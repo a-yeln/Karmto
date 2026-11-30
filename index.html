@@ -2853,8 +2853,8 @@ async function writeSettingsFieldPath_(path, value){
   settings = applySettingsDefaults_(JSON.parse(res.value));
   return settings;
 }
-function priceOnDate(pid, iso){
-  const hist = (settings.priceHistory[pid]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+function priceOnDate(pid, iso, histOverride){
+  const hist = (histOverride || settings.priceHistory[pid]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
   const applicable = hist.filter(h=>h.date<=iso);
   if(applicable.length) return applicable[applicable.length-1].price;
   if(hist.length) return hist[0].price;
@@ -5368,6 +5368,7 @@ async function renderLeftover(){
       // ตอนตัดต้นทุนปกติ) ไม่งั้นของที่เคลม/ทิ้งไปแล้วจะยังค้างรอตัดต้นทุนอยู่ ทั้งที่ไม่มีวันขายได้อีกแล้ว — เขียนจุดนี้
       // ก่อนบันทึกรายการของเสีย (ยังไม่มีอะไรถูกบันทึกเลยถ้าพัง ไม่ต้อง rollback) แล้วเก็บ ops ย้อนกลับไว้เผื่อขั้นถัดไปพัง
       let lotClaimAllocations = [];
+      let lotCostLeak = 0;
       const lotsForClaim = await loadRawLots();
       if(lotsForClaim.some(l=>l.productId===pid)){
         const {allocations} = await allocateClaimToDrawsFIFO_(pid, qty, iso, lotsForClaim);
@@ -5376,6 +5377,7 @@ async function renderLeftover(){
           for(const a of allocations){
             const lot = lotsForClaim.find(l=>l.id===a.lotId);
             const draw = lot && (lot.draws||[]).find(d=>d.id===a.drawId);
+            if(draw) lotCostLeak += lotClaimCostLeak_(draw, lot, Number(a.qty||0)); // ก่อนบวก claimedQty (ราคาเก่า→ใหม่)
             const prevClaimedQty = Number((draw&&draw.claimedQty)||0);
             const newClaimedQty = Math.round((prevClaimedQty+a.qty)*100)/100;
             setOps.push({matchField:'id', matchValue:a.lotId, nested:{field:'draws', matchField:'id', matchValue:a.drawId, set:{claimedQty:newClaimedQty}}});
@@ -5390,7 +5392,7 @@ async function renderLeftover(){
       // ทับทั้งก้อนแบบเดิมมีช่องให้ชนกับ ensureClaimsLinkedToLots_ (backfill ที่รันอัตโนมัติทุกครั้งที่โหลดล็อต) ได้ ถ้ารันซ้อน
       // กันพอดี ฝั่งนั้นจะเขียนทับรายการนี้หายไปเงียบๆ ทั้งที่ rawLots (claimedQty) ถูกบวกไปแล้วจริง — เป็นสาเหตุจริงที่เจอ
       // (เคลม 2 โลครั้งเดียว แต่ค้างตัดต้นทุนของล็อตขึ้น 4 เพราะสองจุดนี้บวก claimedQty ซ้ำกันคนละรอบ)
-      const wasteEntry = {id:wasteId, productId:pid, qty, date:iso, note:(noteInput&&noteInput.value.trim())||'', estCostPerKg, estCost: Math.round(qty*estCostPerKg), reason, ...(lotClaimAllocations.length?{lotClaimAllocations}:{})};
+      const wasteEntry = {id:wasteId, productId:pid, qty, date:iso, note:(noteInput&&noteInput.value.trim())||'', estCostPerKg, estCost: Math.round(qty*estCostPerKg), reason, ...(lotClaimAllocations.length?{lotClaimAllocations, lotCostLeak: Math.round(lotCostLeak*100)/100}:{})};
       await writeRootArrayOp_('wasteRecords', {push:wasteEntry}, arr=>{wasteRecordsCache_=arr;});
       wasteRecordSaved = true;
       const remain = Math.max(0, Math.round((currentLeftover-qty)*100)/100);
@@ -7678,9 +7680,10 @@ function computeMonthFinancialsCore_(isoList, dayMap, debtsByOwner, wasteTotal){
     if(dayRevenue>0 || dayExpense>0 || dayCogs>0) daily[iso] = {revenue: dayRevenue, expense: dayExpense + dayCogs};
   }
   const grossProfit = revenue - cogsTotal;
-  // ของเสีย/เคลม (wasteTotal) — ของที่จ่ายเงินซื้อมาแล้วแต่ไม่ได้แปลงเป็นยอดขาย (ตัดทิ้ง หรือส่งไปแล้วสาขาเคลมกลับมา)
-  // เดิมมีการ์ดบันทึกอยู่แล้วแต่ไม่เคยถูกดึงไปหักกำไรในสรุปไหนเลยจริงๆ — หักออกจากกำไรสุทธิเหมือนรายจ่ายอื่นๆ (แต่ไม่ใช่เงินสดจ่ายออกจริง
-  // จึงไม่หักใน netCashFlow ด้านล่าง ซึ่งเป็นเรื่องเงินเข้า-ออกบัญชีจริงคนละเรื่องกัน)
+  // ของเสีย/เคลม (wasteTotal) = เฉพาะต้นทุนที่ "ไม่เคยเข้า" ต้นทุนซื้อ (COGS) — ซื้อสดลง COGS เต็มตั้งแต่วันซื้อแล้ว (ไม่หักซ้ำ)
+  // ส่วนล็อต: เคลมหลังตัดต้นทุนไปบางส่วน ต้นทุนต่อหน่วยของที่เหลือขึ้น แต่ส่วนที่ตัดไปก่อนคิดราคาเก่า → ต้นทุนส่วนต่างหายจาก COGS
+  // (ดู lotClaimCostLeak_) — เดิมหักทุกรายการด้วยราคาขาย ทำให้หักซ้ำกับ COGS และกำไรต่ำกว่าจริง
+  // ไม่ใช่เงินสดจ่ายออกจริง จึงไม่หักใน netCashFlow ด้านล่าง
   const netProfit = grossProfit - expenseTotal - feeTotal - wasteTotal;
   const orgDebtPayments = (debtsByOwner['ก้ามโต'] || {principal:0}).principal;
   const orgDebtInterest = (debtsByOwner['ก้ามโต'] || {interest:0}).interest;
@@ -7689,8 +7692,31 @@ function computeMonthFinancialsCore_(isoList, dayMap, debtsByOwner, wasteTotal){
 }
 // รวมยอดของเสีย/เคลม (ประมาณต้นทุน) ของเดือนที่ระบุ — wasteRecords เก็บแยกจาก dayData (ใช้ข้ามวันได้เหมือนล็อต) เลย
 // ต้องกรองเอาเองตาม prefix วันที่ ไม่ได้มากับ loadDaysBulk เหมือนข้อมูลรายวันอื่นๆ
-function sumWasteForMonth_(wasteRecords, monthVal){
-  return wasteRecords.filter(r=>String(r.date||'').startsWith(monthVal)).reduce((s,r)=>s+Number(r.estCost||0),0);
+// ต้นทุนล็อตที่ "หาย" จาก COGS เพราะการเคลม/ทิ้ง 1 ครั้ง — เคลม q หน่วยทำให้ต้นทุนต่อหน่วยของรอบเบิก (drawCostPerUnit_)
+// ขึ้นจาก T/(s−c) เป็น T/(s−c−q) ของที่ยังไม่ตัดจะรับราคาใหม่ แต่ของที่ตัดไปแล้ว (costedQty) คิดราคาเก่าไปแล้ว
+// → ส่วนที่หาย = costedQty × (ราคาใหม่ − ราคาเก่า) รวมทุกครั้งที่เคลมแล้วจะเท่ากับ totalCost − ต้นทุนที่เข้า COGS ทั้งหมดพอดี
+// คำนวณตอนบันทึกเคลม (ก่อนบวก claimedQty) แล้วเก็บไว้ในรายการของเสีย (lotCostLeak)
+function lotClaimCostLeak_(draw, lot, q){
+  const costed = Number(draw.costedQty||0);
+  if(!(costed>0) || !(q>0)) return 0;
+  const before = drawCostPerUnit_(draw, lot);
+  const after = drawCostPerUnit_(Object.assign({}, draw, {claimedQty: Number(draw.claimedQty||0)+q}), lot);
+  return Math.round(costed*(after-before)*100)/100;
+}
+// ยอดที่หักจากกำไรของรายการของเสีย 1 รายการ: ใช้ lotCostLeak ที่จดไว้ตอนเคลม; รายการเก่าที่ผูกล็อตแต่ไม่มีค่านี้
+// = ประมาณด้วย จำนวนที่ผูกล็อต × ต้นทุนต่อหน่วยปัจจุบัน (ราคาทุน ไม่ใช่ราคาขาย); ไม่ผูกล็อต (ซื้อสด) = 0 เพราะอยู่ใน COGS แล้ว
+function wasteCostOfRecord_(rec, lots){
+  if(rec && rec.lotCostLeak!=null && isFinite(Number(rec.lotCostLeak))) return Math.round(Number(rec.lotCostLeak));
+  let cost = 0;
+  ((rec && rec.lotClaimAllocations)||[]).forEach(a=>{
+    const lot = (lots||[]).find(l=>l.id===a.lotId);
+    const draw = lot && (lot.draws||[]).find(d=>d.id===a.drawId);
+    if(draw) cost += Number(a.qty||0)*drawCostPerUnit_(draw, lot);
+  });
+  return Math.round(cost);
+}
+function sumWasteForMonth_(wasteRecords, monthVal, lots){
+  return wasteRecords.filter(r=>String(r.date||'').startsWith(monthVal)).reduce((s,r)=>s+wasteCostOfRecord_(r, lots),0);
 }
 async function computeMonthFinancials(monthVal){
   const listRes = await window.storage.list('day:'+monthVal);
@@ -7698,7 +7724,7 @@ async function computeMonthFinancials(monthVal){
   const dayMap = await loadDaysBulk(isoList);
   const debtsByOwner = await computeDebtPaymentsByOwnerForMonth(monthVal);
   const wasteRecords = await loadWasteRecords();
-  const wasteTotal = sumWasteForMonth_(wasteRecords, monthVal);
+  const wasteTotal = sumWasteForMonth_(wasteRecords, monthVal, await loadRawLots());
   return computeMonthFinancialsCore_(isoList, dayMap, debtsByOwner, wasteTotal);
 }
 function computeDebtsByOwnerForMonthFromDebts_(debts, monthVal){
@@ -7721,8 +7747,8 @@ async function computeDebtPaymentsByOwnerForMonth(monthVal){
   return computeDebtsByOwnerForMonthFromDebts_(debts, monthVal);
 }
 // เวอร์ชันช่วงวันที่กำหนดเอง (ไม่ใช่ทั้งเดือน) ของ sumWasteForMonth_/computeDebtsByOwnerForMonthFromDebts_ — ใช้กับปฏิทินเลือกช่วงวันที่
-function sumWasteForRange_(wasteRecords, startIso, endIso){
-  return wasteRecords.filter(r=>{ const d = String(r.date||''); return d>=startIso && d<=endIso; }).reduce((s,r)=>s+Number(r.estCost||0),0);
+function sumWasteForRange_(wasteRecords, startIso, endIso, lots){
+  return wasteRecords.filter(r=>{ const d = String(r.date||''); return d>=startIso && d<=endIso; }).reduce((s,r)=>s+wasteCostOfRecord_(r, lots),0);
 }
 function computeDebtsByOwnerForRangeFromDebts_(debts, startIso, endIso){
   const result = {};
@@ -7753,7 +7779,7 @@ async function computeRangeFinancials(startIso, endIso, branchCodes){
   const debts = await loadDebts();
   const debtsByOwner = computeDebtsByOwnerForRangeFromDebts_(debts, startIso, endIso);
   const wasteRecords = await loadWasteRecords();
-  const wasteTotal = sumWasteForRange_(wasteRecords, startIso, endIso);
+  const wasteTotal = sumWasteForRange_(wasteRecords, startIso, endIso, await loadRawLots());
   const core = computeMonthFinancialsCore_(isoList, dayMap, debtsByOwner, wasteTotal);
   const hasBranchFilter = !!(branchCodes && branchCodes.size);
   const productTotals = {}; PRODUCTS.forEach(p=>productTotals[p.id]=0);
@@ -7874,7 +7900,7 @@ async function renderMonthPL(){
           <tr class="pl-sub"><td><b>กำไรขั้นต้น</b></td><td class="num"><b>${money(r.grossProfit)}</b></td></tr>
           ${row('รายจ่ายกิจการอื่นๆ'+pctChangeBadge(r.expenseTotal, prevR.expenseTotal), '-'+money(r.expenseTotal), 'neg')}
           ${row('ค่าธรรมเนียมบริษัท (Brand fee)', '-'+money(r.feeTotal), 'neg')}
-          ${row('ของเสีย/เคลม'+pctChangeBadge(r.wasteTotal, prevR.wasteTotal), '-'+money(r.wasteTotal), 'neg')}
+          ${row('ของเสีย/เคลม (ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ · ซื้อสดอยู่ใน COGS แล้ว)'+pctChangeBadge(r.wasteTotal, prevR.wasteTotal), '-'+money(r.wasteTotal), 'neg')}
           </table>
           <div class="pl-grand ${sign(r.netProfit)}"><span>กำไรสุทธิโดยประมาณ</span><span class="num">${money(r.netProfit)}</span></div>
         </div>
@@ -7973,6 +7999,7 @@ async function computeYearFinancials(year){
   const dayMap = await loadDaysBulk(allIso);
   const debts = await loadDebts();
   const wasteRecords = await loadWasteRecords();
+  const lotsForWaste = await loadRawLots();
   const byMonth = {};
   allIso.forEach(iso=>{ const mv = iso.slice(0,7); (byMonth[mv]=byMonth[mv]||[]).push(iso); });
   let revenue=0, revenuePaid=0, cogsTotal=0, expenseTotal=0, feeTotal=0, wasteTotal=0, netProfit=0;
@@ -7983,7 +8010,7 @@ async function computeYearFinancials(year){
     if(monthVal > curMonth) break;
     const isoList = byMonth[monthVal] || [];
     const debtsByOwner = computeDebtsByOwnerForMonthFromDebts_(debts, monthVal);
-    const r = computeMonthFinancialsCore_(isoList, dayMap, debtsByOwner, sumWasteForMonth_(wasteRecords, monthVal));
+    const r = computeMonthFinancialsCore_(isoList, dayMap, debtsByOwner, sumWasteForMonth_(wasteRecords, monthVal, lotsForWaste));
     revenue += r.revenue; revenuePaid += r.revenuePaid; cogsTotal += r.cogsTotal;
     expenseTotal += r.expenseTotal; feeTotal += r.feeTotal; wasteTotal += r.wasteTotal; netProfit += r.netProfit;
     monthly.push({month:m, monthVal, revenue:r.revenue, netProfit:r.netProfit});
@@ -8079,7 +8106,7 @@ async function renderYearSummary(){
       <tr><td>ต้นทุนซื้อ (COGS) รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.cogsTotal)}</td></tr>
       <tr><td>รายจ่ายกิจการอื่นๆ รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.expenseTotal)}</td></tr>
       <tr><td>Brand fee รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.feeTotal)}</td></tr>
-      <tr><td>ของเสีย/เคลม รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.wasteTotal)}</td></tr>
+      <tr><td>ของเสีย/เคลม รวมทั้งปี (ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ)</td><td class="num num" style="color:var(--danger);">-${money(r.wasteTotal)}</td></tr>
       </table>
       </div>`;
     const yearSelectedEl = document.getElementById('yearSelectedValue');
@@ -9216,12 +9243,56 @@ function renderPriceHistory(){
     btn.addEventListener('click', async ()=>{
       if(!confirm('ลบประวัติราคานี้?')) return;
       const [ppid, pdate] = btn.getAttribute('data-delprice').split('|');
-      settings.priceHistory[ppid] = settings.priceHistory[ppid].filter(h=>h.date!==pdate);
+      const newHist = settings.priceHistory[ppid].filter(h=>h.date!==pdate);
+      if(!(await confirmPriceChange_(ppid, newHist))) return;
+      settings.priceHistory[ppid] = newHist;
       await writeSettingsFieldPath_(['priceHistory', ppid], settings.priceHistory[ppid]); { const pp=PRODUCTS.find(x=>x.id===ppid); logActivity_(`ลบประวัติราคาขาย ${pp?pp.emoji+pp.name:ppid}`); }
       renderPriceHistory();
       showToast('ลบประวัติราคาแล้ว');
     });
   });
+}
+// ผลกระทบของการเปลี่ยนประวัติราคาขาย (เพิ่ม/ลบ) ต่อบิลที่มีอยู่แล้ว — ราคาย้อนวันที่ทำให้ยอดบิลเก่าเปลี่ยนตาม
+// คืน {closed:[iso...], paid:[{iso, code, oldAmt, newAmt}]} เฉพาะวัน/สาขาที่สั่งสินค้านี้และยอดเปลี่ยนจริง
+async function priceChangeImpact_(pid, newHist){
+  const oldHist = (settings.priceHistory[pid]||[]).slice();
+  const isos = dayIsos_(await window.storage.list('day:')).filter(iso=>priceOnDate(pid, iso, oldHist) !== priceOnDate(pid, iso, newHist));
+  const out = {closed:[], paid:[]};
+  if(!isos.length) return out;
+  const dayMap = await loadDaysBulk(isos);
+  isos.sort().forEach(iso=>{
+    const d = dayMap[iso]; if(!d) return;
+    const rows = Object.entries(d.orders||{}).filter(([code,row])=>Number((billRow_(d, code, row)||{})[pid]||0)>0);
+    if(!rows.length) return;
+    if(isMonthClosed_(iso)){ out.closed.push(iso); return; }
+    rows.forEach(([code,row])=>{
+      if(!(d.billingPaid||{})[code]) return;
+      const q = Number(billRow_(d, code, row)[pid]||0);
+      const base = branchBillAmount(row, iso, d, code) + Number((d.billExtra||{})[code]||0);
+      const diff = q*(priceOnDate(pid, iso, newHist) - priceOnDate(pid, iso, oldHist));
+      out.paid.push({iso, code, oldAmt: base, newAmt: base + diff});
+    });
+  });
+  return out;
+}
+// ตรวจก่อนเขียนประวัติราคาใหม่: เดือนที่ปิดแล้ว = บล็อก; บิลที่จ่ายแล้วยอดเปลี่ยน = ถามยืนยันพร้อมยอดเก่า→ใหม่ (กฎเหล็ก)
+async function confirmPriceChange_(pid, newHist){
+  let imp;
+  try{ imp = await priceChangeImpact_(pid, newHist); }
+  catch(e){ showToast('เช็คบิลที่ได้รับผลกระทบไม่ได้ (เน็ตมีปัญหา?) ยังไม่ได้บันทึกราคา'); return false; }
+  if(imp.closed.length){
+    const months = [...new Set(imp.closed.map(i=>i.slice(0,7)))].map(monthLabel_).join(', ');
+    showToast(`🔒 ราคานี้ย้อนไปกระทบเดือนที่ปิดแล้ว (${months}) — ยังไม่ได้บันทึก ให้เลือกวันที่เริ่มหลังเดือนที่ปิด`);
+    return false;
+  }
+  if(imp.paid.length){
+    const p = PRODUCTS.find(x=>x.id===pid);
+    const sumOld = imp.paid.reduce((s,x)=>s+x.oldAmt,0), sumNew = imp.paid.reduce((s,x)=>s+x.newAmt,0);
+    const lines = imp.paid.slice(0,8).map(x=>`• ${formatDDMMYYYY(x.iso)} ${branchName(x.code)}: ${money(x.oldAmt)} → ${money(x.newAmt)}`);
+    if(imp.paid.length>8) lines.push(`…และอีก ${imp.paid.length-8} บิล`);
+    return confirm(`ราคา ${p?p.name:pid} ที่เปลี่ยนนี้ทำให้ยอดบิลที่ "จ่ายแล้ว" ${imp.paid.length} บิลเปลี่ยน\nรวม ${money(sumOld)} → ${money(sumNew)}\n\n${lines.join('\n')}\n\nยืนยันบันทึกราคานี้?`);
+  }
+  return true;
 }
 async function addPriceHistory(){
   const pid = document.getElementById('priceProductSelect').value;
@@ -9230,8 +9301,9 @@ async function addPriceHistory(){
   const date = dateEl.value; const price = Number(priceEl.value||0);
   if(!date || price<=0){ showToast('กรอกวันที่และราคาให้ครบ'); return; }
   if(!settings.priceHistory[pid]) settings.priceHistory[pid] = [];
-  settings.priceHistory[pid] = settings.priceHistory[pid].filter(h=>h.date!==date);
-  settings.priceHistory[pid].push({date, price});
+  const newHist = settings.priceHistory[pid].filter(h=>h.date!==date).concat([{date, price}]);
+  if(!(await confirmPriceChange_(pid, newHist))) return;
+  settings.priceHistory[pid] = newHist;
   await writeSettingsFieldPath_(['priceHistory', pid], settings.priceHistory[pid]); { const pp=PRODUCTS.find(x=>x.id===pid); logActivity_(`ตั้งราคาขาย ${pp?pp.emoji+pp.name:pid} ${money(price)} เริ่มวันที่ ${formatDDMMYYYY(date)}`); }
   dateEl.value=''; priceEl.value='';
   renderPriceHistory();
@@ -10826,17 +10898,19 @@ async function ensureClaimsLinkedToLots_(lots){
     for(const r of unlinked){
       const {allocations} = await allocateClaimToDrawsFIFO_(r.productId, r.qty, r.date, lots);
       if(!allocations.length) continue;
-      wasteOps.push({matchField:'id', matchValue:r.id, set:{lotClaimAllocations:allocations}});
+      let leak = 0;
       for(const a of allocations){
         const lot = lots.find(l=>l.id===a.lotId);
         const draw = lot && (lot.draws||[]).find(d=>d.id===a.drawId);
         if(!draw) continue;
+        leak += lotClaimCostLeak_(draw, lot, Number(a.qty||0)); // ก่อนบวก claimedQty — ต้นทุนส่วนที่หายจาก COGS (ดู lotClaimCostLeak_)
         const newClaimedQty = Math.round((Number(draw.claimedQty||0)+a.qty)*100)/100;
         // อัปเดตในหน่วยความจำด้วย ไม่ใช่แค่เก็บ op ไว้เฉยๆ — กันรายการเคลมถัดไปในลูปเดียวกัน (สินค้าเดียวกัน) คำนวณ
         // ค้างตัดต้นทุนจากค่าเก่าที่ยังไม่ถูกหัก แล้วหักซ้ำทับช่วงเดียวกันของรอบเบิกเดิม
         draw.claimedQty = newClaimedQty;
         rawLotsOps.push({matchField:'id', matchValue:a.lotId, nested:{field:'draws', matchField:'id', matchValue:a.drawId, set:{claimedQty:newClaimedQty}}});
       }
+      wasteOps.push({matchField:'id', matchValue:r.id, set:{lotClaimAllocations:allocations, lotCostLeak: Math.round(leak*100)/100}});
     }
     if(!wasteOps.length) return;
     // เขียน wasteRecords (ผูก lotClaimAllocations ไว้เป็นหลักฐานว่า "เชื่อมแล้ว") ก่อน rawLots (บวก claimedQty จริง) — ถ้า
@@ -15364,7 +15438,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-11-30.1';
+const APP_BUILD = '2026-11-30.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

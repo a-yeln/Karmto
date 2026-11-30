@@ -431,6 +431,7 @@ table.plain td.num{text-align:right;}
 .linemsg{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:8px;padding:8px 10px;margin-top:8px;}
 .linemsg pre{white-space:pre-wrap;font-family:inherit;font-size:12.5px;margin:6px 0 0;line-height:1.5;}
 .settings-branch{display:flex;gap:6px;align-items:center;margin-bottom:7px;}
+.settings-branch input,.settings-branch select{min-width:0;}
 .settings-branch input:first-child{width:52px;flex:none;text-align:center;}
 .empty{color:var(--text-faint);font-size:13px;text-align:center;padding:18px 0;}
 .loading{color:var(--text-faint);font-size:13px;text-align:center;padding:18px 0;}
@@ -2764,49 +2765,49 @@ window.addEventListener('karmto-saved', e=>{
   setTimeout(()=>pop.remove(), 1700);
 });
 
-async function loadSettings(){
-  try{
-    const r = await window.storage.get('settings');
-    settings = JSON.parse(r.value);
-    if(!settings.priceHistory) settings.priceHistory = {};
-    if(!settings.billInfo) settings.billInfo = {...DEFAULT_BILL_INFO};
-    if(!settings.expenseCategories) settings.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
+// เติมค่าเริ่มต้น/ซ่อมข้อมูลเก่าของ settings ในหน่วยความจำ — ใช้ทั้งตอนโหลด และหลังเขียนทีละฟิลด์ (writeSettingsFieldPath_)
+// เดิมทำแค่ตอนโหลด พอเขียนฟิลด์ใดก็ตาม settings จะถูกแทนด้วยก้อนดิบจากเซิร์ฟเวอร์ ค่าที่เติมไว้ (เช่น shelfLifeDays,
+// purchaseSellers) หายจนหน้าซื้อ/ของเหลือพังจนกว่าจะรีโหลด
+function applySettingsDefaults_(s){
+    if(!s.priceHistory) s.priceHistory = {};
+    if(!s.billInfo) s.billInfo = {...DEFAULT_BILL_INFO};
+    if(!s.expenseCategories) s.expenseCategories = [...DEFAULT_EXPENSE_CATEGORIES];
     // หมวด "ค่าส่ง/ลาล่า" เพิ่มให้ร้านเดิมครั้งเดียว (ธงถูกเซฟไปกับ settings — AY ลบทิ้งทีหลังจะไม่เด้งกลับ)
-    if(!settings._expCatLalamove){ if(!settings.expenseCategories.includes('ค่าส่ง/ลาล่า')) settings.expenseCategories.push('ค่าส่ง/ลาล่า'); settings._expCatLalamove = true; }
-    if(!settings.debtOwners) settings.debtOwners = [...DEFAULT_DEBT_OWNERS];
-    if(!settings._debtOwnersReset){ settings.debtOwners = [...DEFAULT_DEBT_OWNERS]; settings._debtOwnersReset = true; }
-    if(!settings.debtTypes) settings.debtTypes = [...DEFAULT_DEBT_TYPES];
-    if(!settings.personalIncomeCategories) settings.personalIncomeCategories = [...DEFAULT_PERSONAL_INCOME_CATEGORIES];
-    if(!settings.personalExpenseCategories) settings.personalExpenseCategories = [...DEFAULT_PERSONAL_EXPENSE_CATEGORIES];
-    if(!settings.purchaseSellers) settings.purchaseSellers = [...DEFAULT_PURCHASE_SELLERS];
-    if(!settings.purchaseSellers.includes('อื่นๆ')) settings.purchaseSellers.push('อื่นๆ');
-    if(settings.calendarDotsEnabled===undefined) settings.calendarDotsEnabled = true;
-    if(!settings.shelfLifeDays) settings.shelfLifeDays = {};
-    PRODUCTS.forEach(p=>{ if(!settings.shelfLifeDays[p.id]) settings.shelfLifeDays[p.id] = DEFAULT_SHELF_LIFE_DAYS[p.id] || 2; });
+    if(!s._expCatLalamove){ if(!s.expenseCategories.includes('ค่าส่ง/ลาล่า')) s.expenseCategories.push('ค่าส่ง/ลาล่า'); s._expCatLalamove = true; }
+    if(!s.debtOwners) s.debtOwners = [...DEFAULT_DEBT_OWNERS];
+    if(!s._debtOwnersReset){ s.debtOwners = [...DEFAULT_DEBT_OWNERS]; s._debtOwnersReset = true; }
+    if(!s.debtTypes) s.debtTypes = [...DEFAULT_DEBT_TYPES];
+    if(!s.personalIncomeCategories) s.personalIncomeCategories = [...DEFAULT_PERSONAL_INCOME_CATEGORIES];
+    if(!s.personalExpenseCategories) s.personalExpenseCategories = [...DEFAULT_PERSONAL_EXPENSE_CATEGORIES];
+    if(!s.purchaseSellers) s.purchaseSellers = [...DEFAULT_PURCHASE_SELLERS];
+    if(!s.purchaseSellers.includes('อื่นๆ')) s.purchaseSellers.push('อื่นๆ');
+    if(s.calendarDotsEnabled===undefined) s.calendarDotsEnabled = true;
+    if(!s.shelfLifeDays) s.shelfLifeDays = {};
+    PRODUCTS.forEach(p=>{ if(!s.shelfLifeDays[p.id]) s.shelfLifeDays[p.id] = DEFAULT_SHELF_LIFE_DAYS[p.id] || 2; });
     // จัดให้ "อื่นๆ" กลับไปอยู่ท้ายสุดของทุกลิสต์เสมอ เผื่อเคยหลุดตำแหน่งจากบั๊กเพิ่มหมวดใหม่ก่อนหน้านี้
-    ensureOtherLast(settings.expenseCategories);
-    ensureOtherLast(settings.purchaseSellers);
-    ensureOtherLast(settings.personalIncomeCategories);
-    ensureOtherLast(settings.personalExpenseCategories);
-    ensureOtherLast(settings.debtTypes);
+    ensureOtherLast(s.expenseCategories);
+    ensureOtherLast(s.purchaseSellers);
+    ensureOtherLast(s.personalIncomeCategories);
+    ensureOtherLast(s.personalExpenseCategories);
+    ensureOtherLast(s.debtTypes);
     // ล็อควัตถุดิบเป็นผู้ขายที่ใช้ประจำ — ถ้ายังไม่เคยตั้งผู้ขายล่าสุด ให้หาในรายชื่อที่มีอยู่แล้วว่าชื่อไหนมีคำว่า "เจ๊ต๊อก"
     // (ไม่เดาชื่อเต็มแล้วเพิ่มใหม่ซ้ำ เพราะอาจตั้งชื่อเต็มไว้แล้ว เช่น "เจ๊ต๊อกทะเลไทย")
-    if(!settings.lastLotSeller){
-      const existingTok = settings.purchaseSellers.find(s=>s.includes('เจ๊ต๊อก'));
-      if(existingTok) settings.lastLotSeller = existingTok;
+    if(!s.lastLotSeller){
+      const existingTok = s.purchaseSellers.find(s=>s.includes('เจ๊ต๊อก'));
+      if(existingTok) s.lastLotSeller = existingTok;
     }
     // Self-heal branch "area" fields that got corrupted with a duplicated "สาขา N" prefix
     // (e.g. area = "สาขา 2 เทิดราชัน" instead of just "เทิดราชัน") from an earlier version.
-    (settings.branches||[]).forEach(b=>{ if(b.area) b.area = b.area.replace(/^สาขา\s*\d+\s*/,''); });
+    (s.branches||[]).forEach(b=>{ if(b.area) b.area = b.area.replace(/^สาขา\s*\d+\s*/,''); });
     // Correct branch names that were set incompletely before (only fixes if still the old default,
     // so it won't overwrite anything you've customized yourself).
-    (settings.branches||[]).forEach(b=>{
+    (s.branches||[]).forEach(b=>{
       if(b.code==='00' && b.area==='ธงหมูกะทะ') b.area = 'ธงหมูกะทะ หลักสี่';
       if(b.code==='11' && b.area==='ลำลูกกา') b.area = 'ลำลูกกาคลอง4';
     });
     // Strip the branch identifier back out of billAddr if it was typed in there too —
     // it now belongs in the name field (buyerInfoFor), so leaving it in billAddr duplicates it.
-    (settings.branches||[]).forEach(b=>{
+    (s.branches||[]).forEach(b=>{
       if(b.billAddr){
         const auto = branchAutoAddr(b);
         if(auto && b.billAddr.trim().startsWith(auto)){
@@ -2814,6 +2815,13 @@ async function loadSettings(){
         }
       }
     });
+  return s;
+}
+async function loadSettings(){
+  try{
+    const r = await window.storage.get('settings');
+    settings = JSON.parse(r.value);
+    applySettingsDefaults_(settings);
   }catch(e){
     const isNotFound = e && e.message && e.message.indexOf('Key not found') === 0;
     const priceHistory = {};
@@ -2842,7 +2850,7 @@ async function saveSettings(){ await window.storage.set('settings', JSON.stringi
 // ที่เพิ่งเกิดขึ้นที่เราไม่รู้ตัว
 async function writeSettingsFieldPath_(path, value){
   const res = await window.storage.patchField('settings', path, value);
-  settings = JSON.parse(res.value);
+  settings = applySettingsDefaults_(JSON.parse(res.value));
   return settings;
 }
 function priceOnDate(pid, iso){
@@ -3424,7 +3432,9 @@ function renderActivityFeed_(){
   if(mb) mb.addEventListener('click', async ()=>{ mb.disabled = true; await loadActivityLog(true); renderActivityFeed_(); });
 }
 
-function computeTotals(orders){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0); Object.values(orders).forEach(row=>{ PRODUCTS.forEach(p=>{ t[p.id]+=Number(row[p.id]||0); }); }); return t; }
+// ปัดผลรวมจำนวนเป็นทศนิยม 2 ตำแหน่ง — กันเศษ float จากการบวก 0.1 หลายครั้ง (เช่น 1.1+2.2 โชว์ "3.3000000000000003 กก.")
+function qtySum2_(t){ Object.keys(t).forEach(k=>{ t[k] = Math.round(t[k]*100)/100; }); return t; }
+function computeTotals(orders){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0); Object.values(orders).forEach(row=>{ PRODUCTS.forEach(p=>{ t[p.id]+=Number(row[p.id]||0); }); }); return qtySum2_(t); }
 // ---- ป้าย "ไม่มีสินค้า" (d.noStock) ----
 // ออเดอร์ยังเก็บจำนวนที่สาขาสั่งไว้ตามจริง (ใช้สั่งของ/จัดของ/ล็อต/สต๊อกเหมือนเดิม) แต่ "เงิน" ทุกจุด (บิล ค้างโอน จับคู่สลิป P&L
 // ศูนย์บัญชาการ Brand fee) นับช่องที่ไม่มีสินค้าเป็น 0 — ค่าของสาขาชนะค่าทั้งวัน (false = สาขานี้ได้ของ แม้ทั้งวันติ๊กไม่มี)
@@ -3466,7 +3476,7 @@ function noStockItems_(d, code, row){
   row = row || {};
   return PRODUCTS.filter(p=>Number(row[p.id]||0)>0 && isNoStock_(d, code, p.id));
 }
-function computeFeeTotals(orders, d){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0); Object.entries(orders||{}).forEach(([code,row])=>{ if(isFeeExempt(code)) return; const r = d ? billRow_(d, code, row) : row; PRODUCTS.forEach(p=>{ t[p.id]+=Number(r[p.id]||0); }); }); return t; }
+function computeFeeTotals(orders, d){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0); Object.entries(orders||{}).forEach(([code,row])=>{ if(isFeeExempt(code)) return; const r = d ? billRow_(d, code, row) : row; PRODUCTS.forEach(p=>{ t[p.id]+=Number(r[p.id]||0); }); }); return qtySum2_(t); }
 // เช็คว่าแถวออเดอร์นี้ "มีออเดอร์จริง" วันนั้นไหม ต้องนับทั้งสินค้าหลัก 7 รายการและสินค้าอื่นๆ (+ อื่นๆ) ด้วยเสมอ — เดิมหลาย
 // จุดในแอปเช็คแค่ 7 รายการหลักอย่างเดียว ทำให้สาขาที่สั่งแต่ของนอกแคตตาล็อกล้วนๆ (ไม่มีจำนวนใน 7 รายการหลักเลย แต่มี
 // รายการใน row.custom) ถูกมองว่า "ไม่มีออเดอร์วันนี้" ไปเงียบๆ ทั้งที่มีออเดอร์จริงและมีมูลค่าจริง (เข้า branchBillAmount
@@ -3484,7 +3494,7 @@ function branchCountLabel(orders){
   const separate = entries.filter(([c])=>isFeeExempt(c)).length;
   return `${normal}${separate?('+'+separate):''}`;
 }
-function computeFee(totals){ const kg = KG_FEE_IDS.reduce((s,id)=>s+totals[id],0); const oyster = totals.p7; return {kg, oyster, kgAmt:kg*5, oysterAmt:oyster*3, total:kg*5+oyster*3}; }
+function computeFee(totals){ const kg = Math.round(KG_FEE_IDS.reduce((s,id)=>s+totals[id],0)*100)/100; const oyster = totals.p7; return {kg, oyster, kgAmt:kg*5, oysterAmt:oyster*3, total:kg*5+oyster*3}; }
 // รวมยอดสินค้าอื่นๆ (นอกแคตตาล็อก) เข้ายอดบิลของสาขาด้วยเสมอ ไม่ว่าจะเป็นสาขาปกติหรือสาขา "แยกส่ง" — เพราะ "แยกส่ง" มีผลแค่กับ
 // Brand Fee เท่านั้น (ดู isFeeExempt/computeFeeTotals) ไม่เกี่ยวกับยอดบิล/รายได้ที่เรียกเก็บจากสาขาซึ่งนับทุกสาขาอยู่แล้ว
 function branchBillAmount(row, iso, d, code){ if(d && code!=null) row = billRow_(d, code, row); return PRODUCTS.reduce((s,p)=> s + Number(row[p.id]||0) * priceOnDate(p.id, iso), 0) + (row.custom||[]).reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0), 0); }
@@ -4111,7 +4121,7 @@ async function saveRow(){
   if(orderSaving_){ showToast('กำลังบันทึกสาขาอื่นอยู่ รอสักครู่แล้วกดบันทึกอีกครั้ง'); return false; }
   const row = {};
   // ปัด 1 ตำแหน่งทศนิยม (ตรงกับ step="0.1" ของช่องกรอก) กันเศษทศนิยมแปลกๆ จากการคำนวณ float (เช่น 2.3000000000000003)
-  document.querySelectorAll('.prodinput').forEach(inp=>{ row[inp.getAttribute('data-pid')] = Math.round(Number(inp.value||0)*10)/10; });
+  document.querySelectorAll('.prodinput').forEach(inp=>{ row[inp.getAttribute('data-pid')] = Math.max(0, Math.round((Number(inp.value)||0)*10)/10); }); // ติดลบ/ไม่ใช่ตัวเลข = 0 (กันยอดบิลติดลบ)
   if(customItemsStaged.length) row.custom = customItemsStaged.map(it=>({...it})); // สินค้าอื่นๆ ที่พิมพ์เอง (ดูคอมเมนต์ที่ renderCustomItemsSection_)
   const t0 = Date.now();
   const v = orderSavedView_ = {iso, code, row: JSON.parse(JSON.stringify(row)), phase: 'saving', seq: ++orderSaveSeq_};
@@ -5621,7 +5631,7 @@ async function renderMonthFee(){
     // โชว์ทุกวันของเดือนเรียงตามวันที่เสมอ ไม่ใช่แค่วันที่มีออเดอร์ — วันที่ไม่มีออเดอร์เลยจะโชว์ตัวเลขว่างเปล่า (ไม่ใช่ 0) แต่ยัง
     // เห็นวันที่อยู่ในตาราง พร้อมกรอกหมายเหตุอธิบายได้ (เช่น "น้ำท่วม การจราจรไม่ปกติ") — สะสม (cum) ยังไล่ตามลำดับวันปกติ
     const ledgerRows = allRows.map(r=>{ cum += r.fee.total; return {...r, cum}; });
-    const sumOf = f => allRows.reduce((a,r)=>a+(r.hasOrders?f(r):0),0);
+    const sumOf = f => Math.round(allRows.reduce((a,r)=>a+(r.hasOrders?f(r):0),0)*100)/100;
     const totalRow = `<tr class="fee-total-row"><td>รวมทั้งเดือน</td>
           ${PRODUCTS.map(p=>`<td class="num">${sumOf(r=>Number(r.totals[p.id]||0)).toLocaleString('th-TH')}</td>`).join('')}
           <td class="num">${sumOf(r=>r.fee.kg).toLocaleString('th-TH')}</td>
@@ -5659,7 +5669,7 @@ async function renderMonthFee(){
     }));
 
     const grandTotals = {}; PRODUCTS.forEach(p=>grandTotals[p.id]=0);
-    dataRows.forEach(r=>PRODUCTS.forEach(p=>grandTotals[p.id]+=r.totals[p.id]));
+    dataRows.forEach(r=>PRODUCTS.forEach(p=>grandTotals[p.id]+=r.totals[p.id])); qtySum2_(grandTotals);
     const grandTotal = cum;
     if(dataRows.length===0){
       sumEl.innerHTML = '<div class="empty">ยังไม่มีข้อมูลออเดอร์เดือนนี้เลย</div>';
@@ -7631,7 +7641,10 @@ function renderExpenseCategorySettings(){
 async function saveExpenseCategories(){
   const inputs = document.querySelectorAll('[data-expcat]');
   settings.expenseCategories = Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);
-  await writeSettingsFieldPath_(['expenseCategories'], settings.expenseCategories); logActivity_('แก้ไขตั้งค่า: หมวดรายจ่ายกิจการ');
+  const cats = settings.expenseCategories;
+  // จดธงลง settings บนเซิร์ฟเวอร์ก่อน — ไม่งั้นหมวด "ค่าส่ง/ลาล่า" ที่ AY ลบทิ้งจะถูกเติมกลับทุกครั้งที่เปิดแอป
+  await writeSettingsFieldPath_(['_expCatLalamove'], true);
+  await writeSettingsFieldPath_(['expenseCategories'], cats); logActivity_('แก้ไขตั้งค่า: หมวดรายจ่ายกิจการ');
   showToast('บันทึกหมวดรายจ่ายแล้ว');
 }
 function addExpenseCategory(){
@@ -8002,7 +8015,7 @@ function buildPieChartSVG(segments){
     const pct = Math.round(seg.value/total*100);
     return `<div style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:4px;">
       <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${seg.color};flex:none;"></span>
-      <span style="flex:1;color:var(--text-dim);">${seg.label}</span>
+      <span style="flex:1;color:var(--text-dim);">${escapeHtml(seg.label)}</span>
       <span class="num" style="color:var(--text);">${money(seg.value)} (${pct}%)</span>
     </div>`;
   }).join('');
@@ -9727,7 +9740,7 @@ async function addPersonalExpense(){
   logActivity_(`เพิ่มรายจ่ายส่วนตัว ${person||'-'} ${category} ${money(amount)} — วันที่ ${formatDDMMYYYY(iso)}`);
 }
 async function computePersonalMonth(monthVal){
-  const listRes = await window.storage.list('day:');
+  const listRes = await window.storage.list('day:'+monthVal); // เฉพาะเดือนที่เลือก (เดิมดึงรายชื่อทุกวันทั้งหมด)
   const isoList = dayIsos_(listRes).filter(iso=>iso.startsWith(monthVal));
   const dayMap = await loadDaysBulk(isoList);
   let income=0, expense=0;
@@ -9761,14 +9774,14 @@ async function renderPersonalMonthSummary(){
     el.innerHTML = `
       <div class="dash-grid" style="margin-bottom:10px;">
         <div class="dash-metric hero ${r.net>=0?'success':'danger'}"><div class="dm-label">คงเหลือสุทธิ</div><div class="dm-value num">${money(r.net)}</div></div>
-        ${personRows.map(([p,v])=>`<div class="dash-metric ${(v.income-v.expense)>=0?'success':'danger'}"><div class="dm-label">${p}</div><div class="dm-value num">${money(v.income-v.expense)}</div></div>`).join('')}
+        ${personRows.map(([p,v])=>`<div class="dash-metric ${(v.income-v.expense)>=0?'success':'danger'}"><div class="dm-label">${escapeHtml(p)}</div><div class="dm-value num">${money(v.income-v.expense)}</div></div>`).join('')}
       </div>
       <table class="plain">
       <tr><td>รายรับส่วนตัวรวม</td><td class="num num" style="color:var(--success);">+${money(r.income)}</td></tr>
       <tr><td>รายจ่ายส่วนตัวรวม</td><td class="num num" style="color:var(--danger);">-${money(r.expense)}</td></tr>
       </table>
       ${catRows.length? `<div class="hint" style="margin-top:12px;margin-bottom:4px;">🥧 สัดส่วนรายจ่ายแยกตามหมวด</div>${buildPieChartSVG(catRows.map(([c,a],i)=>({label:c, value:a, color:PIE_COLORS[i%PIE_COLORS.length]})))}` : ''}
-      ${catRows.length? `<div class="hint" style="margin-top:10px;margin-bottom:4px;">รายจ่ายแยกตามหมวด (ตาราง)</div><table class="plain">${catRows.map(([c,a])=>`<tr><td>${c}</td><td class="num num">${money(a)}</td></tr>`).join('')}</table>` : ''}
+      ${catRows.length? `<div class="hint" style="margin-top:10px;margin-bottom:4px;">รายจ่ายแยกตามหมวด (ตาราง)</div><table class="plain">${catRows.map(([c,a])=>`<tr><td>${escapeHtml(c)}</td><td class="num num">${money(a)}</td></tr>`).join('')}</table>` : ''}
     `;
   }catch(e){ el.className='empty'; el.innerHTML = 'โหลดข้อมูลไม่สำเร็จ'; }
 }
@@ -12888,7 +12901,7 @@ function renderPurchaseGroups(){
     const total = subtotal + Number(info.extra||0);
     const showDatePicker = purchGroupEditingSeller===seller;
     const itemsText = items.map(e=>{
-      if(e.customName) return `📦${e.customName} ${e.qty}×${e.price}`;
+      if(e.customName) return `📦${escapeHtml(e.customName)} ${e.qty}×${e.price}`;
       const p=PRODUCTS.find(x=>x.id===e.productId); return `${p.emoji}${p.name} ${e.qty}${purchaseBuyUnit(e.productId)}×${e.price}`;
     }).join(' • ');
     const rowKey = 'pg-'+seller.replace(/[^a-zA-Z0-9ก-๙]/g,'');
@@ -12897,7 +12910,7 @@ function renderPurchaseGroups(){
         <div class="left" data-billrowtoggle="${rowKey}" style="cursor:pointer;"><div class="n">${escapeHtml(seller)}</div></div>
         <div class="amtcol"><div class="amt num">${money(total)}</div>${paidTagHtml(info.paid, info.paidDate)}</div>
         <div class="acts2">
-          <button class="paytoggle ${info.paid?'paid':'unpaid'}" data-grouppay="${seller}">${info.paid?'จ่ายแล้ว':'รอจ่าย'}</button>
+          <button class="paytoggle ${info.paid?'paid':'unpaid'}" data-grouppay="${escapeHtml(seller)}">${info.paid?'จ่ายแล้ว':'รอจ่าย'}</button>
           <button class="iconbtn" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button>
         </div>
       </div>
@@ -12905,13 +12918,13 @@ function renderPurchaseGroups(){
         <div class="hint" style="margin-top:6px;">${itemsText}</div>
         <div style="display:flex;gap:6px;margin-top:8px;align-items:center;">
           <label style="flex:none;">ค่าใช้จ่ายเพิ่มเติม(+/-)</label>
-          <input type="number" step="1" data-groupextra="${seller}" value="${info.extra||''}" placeholder="0 = ยอดตรงกับรายการด้านบน">
+          <input type="number" step="1" data-groupextra="${escapeHtml(seller)}" value="${info.extra||''}" placeholder="0 = ยอดตรงกับรายการด้านบน">
         </div>
-        <input type="text" data-groupnote="${seller}" value="${escapeHtml(info.note)}" placeholder="+ หมายเหตุบิลนี้ (ถ้ามี)" style="margin-top:6px;font-size:12.5px;">
+        <input type="text" data-groupnote="${escapeHtml(seller)}" value="${escapeHtml(info.note)}" placeholder="+ หมายเหตุบิลนี้ (ถ้ามี)" style="margin-top:6px;font-size:12.5px;">
         ${showDatePicker ? `<div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="date" id="groupdate-${seller}" value="${lastUsedPayDate}" style="flex:1;">
-          <button class="btn small" data-groupconfirm="${seller}" style="width:auto;">ยืนยัน</button>
-          <button class="btn small secondary" data-groupcancel="${seller}" style="width:auto;">ยกเลิก</button>
+          <input type="date" id="groupdate-${escapeHtml(seller)}" value="${lastUsedPayDate}" style="flex:1;">
+          <button class="btn small" data-groupconfirm="${escapeHtml(seller)}" style="width:auto;">ยืนยัน</button>
+          <button class="btn small secondary" data-groupcancel="${escapeHtml(seller)}" style="width:auto;">ยกเลิก</button>
         </div>` : ''}
       </div>
     </div>`;
@@ -13289,7 +13302,10 @@ function renderDebtOwnerSettings(){
 async function saveDebtOwners(){
   const inputs = document.querySelectorAll('[data-debtowner]');
   settings.debtOwners = Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);
-  await writeSettingsFieldPath_(['debtOwners'], settings.debtOwners); logActivity_('แก้ไขตั้งค่า: รายชื่อเจ้าของหนี้');
+  const owners = settings.debtOwners;
+  // จดธงก่อน — ไม่งั้นรายชื่อที่บันทึกจะถูกรีเซ็ตกลับเป็นค่าเริ่มต้นทุกครั้งที่เปิดแอป
+  await writeSettingsFieldPath_(['_debtOwnersReset'], true);
+  await writeSettingsFieldPath_(['debtOwners'], owners); logActivity_('แก้ไขตั้งค่า: รายชื่อเจ้าของหนี้');
   showToast('บันทึกรายชื่อเจ้าของหนี้แล้ว');
 }
 function addDebtOwner(){
@@ -15348,7 +15364,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-11-26.5';
+const APP_BUILD = '2026-11-30.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -16758,9 +16774,9 @@ async function init(){
   document.getElementById('noLeftoverBtn').addEventListener('click', confirmNoLeftover);
   document.getElementById('clearLeftoverBtn').addEventListener('click', clearLeftoverToday);
   document.getElementById('monthInput').addEventListener('change', renderMonthFee);
-  document.getElementById('addPriceBtn').addEventListener('click', addPriceHistory);
-  document.getElementById('saveShelfLifeBtn').addEventListener('click', saveShelfLifeSettings);
-  document.getElementById('saveBillInfoBtn').addEventListener('click', saveBillInfo);
+  guardedClick('addPriceBtn', addPriceHistory);
+  guardedClick('saveShelfLifeBtn', saveShelfLifeSettings);
+  guardedClick('saveBillInfoBtn', saveBillInfo);
   document.getElementById('saveBranchesBtn').addEventListener('click', saveBranches);
   document.getElementById('addBranchBtn').addEventListener('click', addBranch);
   document.getElementById('exportDataBtn').addEventListener('click', exportAllData);
@@ -16850,7 +16866,7 @@ async function init(){
   document.getElementById('saveAllBillsBtn').addEventListener('click', saveAllReceiptsAsImages);
   document.getElementById('saveAllOrderTicketsBtn').addEventListener('click', saveAllOrderTicketsAsImages);
   document.getElementById('addExpCategoryBtn').addEventListener('click', addExpenseCategory);
-  document.getElementById('saveExpCategoriesBtn').addEventListener('click', saveExpenseCategories);
+  guardedClick('saveExpCategoriesBtn', saveExpenseCategories);
   guardedClick('addDebtBtn', addDebt);
   document.getElementById('cancelDebtEditBtn').addEventListener('click', cancelDebtEdit);
   guardedClick('addPIncomeBtn', addPersonalIncome);
@@ -16858,7 +16874,7 @@ async function init(){
   document.getElementById('personalMonthInput').addEventListener('change', renderPersonalMonthSummary);
   document.getElementById('addPIncomeCategoryBtn').addEventListener('click', addPIncomeCategory);
   document.getElementById('addPExpenseCategoryBtn').addEventListener('click', addPExpenseCategory);
-  document.getElementById('savePCategoriesBtn').addEventListener('click', savePersonalCategories);
+  guardedClick('savePCategoriesBtn', savePersonalCategories);
   guardedClick('addPurchaseBtn', addPurchase);
   guardedClick('addCustomPurchaseBtn', addCustomPurchase);
   guardedClick('addShortfallBtn', addShortfall);
@@ -16932,11 +16948,11 @@ async function init(){
   });
   document.getElementById('purMonthInput').addEventListener('change', renderPurchMonthSummary);
   document.getElementById('addPurchSellerBtn').addEventListener('click', addPurchSeller);
-  document.getElementById('savePurchSellersBtn').addEventListener('click', savePurchSellers);
+  guardedClick('savePurchSellersBtn', savePurchSellers);
   document.getElementById('addDebtOwnerBtn').addEventListener('click', addDebtOwner);
-  document.getElementById('saveDebtOwnersBtn').addEventListener('click', saveDebtOwners);
+  guardedClick('saveDebtOwnersBtn', saveDebtOwners);
   document.getElementById('addDebtTypeBtn').addEventListener('click', addDebtType);
-  document.getElementById('saveDebtTypesBtn').addEventListener('click', saveDebtTypes);
+  guardedClick('saveDebtTypesBtn', saveDebtTypes);
   // ใช้ '.tab[data-tab]' ไม่ใช่แค่ '.tab' เฉยๆ เพราะปุ่มแท็บย่อยอื่นๆ (กรองสถานะจ่าย/ช่วงเวลาสรุปอันดับ ฯลฯ)
   // ก็ใช้คลาส "tab" ร่วมกัน (แค่ยืมสไตล์) แต่ไม่มี data-tab — ถ้าเลือกแค่ '.tab' ปุ่มพวกนี้จะโดนผูก
   // switchTab(null) ซ้อนเข้ามาโดยไม่ตั้งใจ พอกด switchTab(null) จะไล่ปิด class "active" ของทุกแผงเพราะ

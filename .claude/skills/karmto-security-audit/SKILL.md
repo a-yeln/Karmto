@@ -7,7 +7,7 @@ description: เช็คลิสต์และคำสั่งสแกน�
 ## จุดเสี่ยงที่รู้แล้ว (ณ 2026-11-07)
 - `innerHTML` ~233 จุด แต่ `escapeHtml` (~L2227) ถูกใช้ ~112 จุด → ทุก string จากผู้ใช้/OCR/LINE ต้องผ่าน `escapeHtml`
   จุดที่ควรตรวจ: `lotLabel_` (customName), ชื่อสินค้า/สาขา/ผู้ขาย/หมวด, รายการบิลพิเศษ, ข้อความ OCR, `logActivity_` → `renderActivityFeed_`
-- `ensureLib_` (~L2107) โหลด html2canvas / tesseract.js@5 (เวอร์ชันลอย) / jszip โดยไม่มี SRI
+- `ensureLib_` (~L2107) โหลด html2canvas / tesseract.js@5.1.1 (ล็อกเวอร์ชันแล้ว 1/12) / jszip โดยไม่มี SRI
 - API key อยู่ใน localStorage และส่งใน query string (GET) — ระวังไม่ให้ไปโผล่ใน log/ลิงก์ที่แชร์
 - ไม่พบ `eval` / `new Function` / `setTimeout(string)` — ต้องคงไว้แบบนี้
 - **`KARMTO_KEY` ยังไม่ได้ตั้ง** (ณ 2026-11-17) → ตอนนี้ใครมีลิงก์ `/exec` ก็อ่าน/เขียนข้อมูลได้ — ทางแก้จริงคือเจ้าของตั้งรหัสเอง

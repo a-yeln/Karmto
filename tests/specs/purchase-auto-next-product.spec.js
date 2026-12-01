@@ -24,9 +24,14 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(1800);
   check('Shows which product it moved to', (await page.evaluate(() => document.getElementById('toast').textContent)).includes('เนื้อหอยนางรม'));
 
-  // ปิดสวิตช์ → ไม่เลื่อน
-  await page.evaluate(() => { const t = document.getElementById('purchAutoNext'); t.checked = false; t.dispatchEvent(new Event('change')); });
-  await fill(4, 27); await page.evaluate(async () => { await addPurchToStage(); });
-  check('Switch off: product stays as chosen', await sel() === 'p7');
+  // ปุ่ม › = ข้ามไปสินค้าถัดไปตามลำดับในลิสต์ (ไม่ต้องเปิดดรอปดาวน์) · ไม่มีสวิตช์ "รันตัวถัดไป" แล้ว (เปิดตลอด)
+  check('No auto-next checkbox any more', await page.evaluate(() => !document.getElementById('purchAutoNext')));
+  const order = await page.evaluate(() => PRODUCTS.map(p => p.id));
+  await page.evaluate(() => { const s = document.getElementById('purchProduct'); s.value = 'p1'; s.dispatchEvent(new Event('change')); });
+  const w0 = await page.evaluate(() => window.__writes.length);
+  const hops = [];
+  for (let i = 0; i < 3; i++) { await page.click('#purchNextProdBtn'); hops.push(await sel()); }
+  check('› button steps through products in list order (p1 → p2 → p3 → p4), no dropdown needed', JSON.stringify(hops) === JSON.stringify(order.slice(1, 4)), hops);
+  check('› button writes nothing', (await page.evaluate(() => window.__writes.length)) === w0);
   await finish(browser);
 })();

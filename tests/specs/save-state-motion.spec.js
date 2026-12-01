@@ -14,6 +14,7 @@ const PAID13 = { paid: true, paidDate: '2026-11-19', transferAmount: 1000, bille
 // เปิดแอป + mock storage + ตัวจัดการ dialog + ตะขอ get/patchField/patchOps (ชั้นนอกสุด เพื่อหน่วง/ทำให้ล้ม/แทรก "อีกเครื่องเขียน") + ดักข้อความ toast
 async function boot(browser, { store = {}, viewport, theme } = {}) {
   const page = await openApp(browser, { store: Object.assign({ rawLots: [] }, store), date: TODAY, viewport });
+  await page.evaluate(() => { window.__noAfterSaveFlow = true; }); // spec นี้ตรวจการ์ด "บันทึกแล้ว" ที่ค้างบนจอ — ปิดการเลื่อนลง/เปิดสาขาถัดไปอัตโนมัติ (ดู order-after-save-flow.spec.js)
   await page.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await page.clock.setSystemTime(new Date(TODAY + 'T10:00:00+07:00'));
   const dlg = { log: [], mode: 'dismiss' };

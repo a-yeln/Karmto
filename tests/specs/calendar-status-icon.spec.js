@@ -22,14 +22,15 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const dot = el.querySelector('.cal-dots span');
     return {
       buy: !!el.querySelector('.dot-buy'), sell: !!el.querySelector('.dot-sell'), exp: !!el.querySelector('.dot-exp'),
-      check: !!el.querySelector('.cal-check'), dotW: dot ? dot.getBoundingClientRect().width : null,
+      tick: !!el.querySelector('.cal-tick'), done: el.classList.contains('cal-done'), autoCheck: !!el.querySelector('.cal-check'), dotW: dot ? dot.getBoundingClientRect().width : null,
     };
   }, iso);
   const c10 = await cell('2026-10-10'), c11 = await cell('2026-10-11'), c12 = await cell('2026-10-12'), c13 = await cell('2026-10-13');
-  check('Balanced purchase + orders + expense: all three dots and ✅', c10.buy && c10.sell && c10.exp && c10.check, c10);
-  check('Purchase short of orders: no ✅ even with expense', c11.buy && c11.sell && c11.exp && !c11.check, c11);
-  check('Expense only: yellow dot only, no ✅', c12.exp && !c12.buy && !c12.sell && !c12.check, c12);
-  check('Balanced but no business expense: no ✅, no yellow dot', c13.buy && c13.sell && !c13.exp && !c13.check, c13);
+  // เจ้าของสั่ง 30/11: ไม่ใช้ ✅ อัตโนมัติจากเงื่อนไขอีกต่อไป — ติ๊กมุมช่องให้ AY กดยืนยันเอง (ดู calendar-day-confirm.spec.js)
+  check('Balanced purchase + orders + expense: all three dots, tick button, NO automatic ✅/background', c10.buy && c10.sell && c10.exp && c10.tick && !c10.autoCheck && !c10.done, c10);
+  check('Purchase short of orders: still just dots + tick (system does not judge completeness)', c11.buy && c11.sell && c11.exp && c11.tick && !c11.autoCheck && !c11.done, c11);
+  check('Expense only: yellow dot + tick', c12.exp && !c12.buy && !c12.sell && c12.tick && !c12.done, c12);
+  check('Balanced but no business expense: no yellow dot, no automatic background', c13.buy && c13.sell && !c13.exp && !c13.autoCheck && !c13.done, c13);
   check('Dots are smaller than before (was 5px)', c10.dotW > 0 && c10.dotW < 5, c10.dotW);
 
   const icon = await page.evaluate(() => ({ mon: document.getElementById('calIconMon').textContent, day: document.getElementById('calIconDay').textContent, iso: todayISO() }));

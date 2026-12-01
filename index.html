@@ -209,7 +209,31 @@ h1,h2,h3{font-family:'IBM Plex Sans Thai','IBM Plex Sans',sans-serif;font-weight
 .dwh-wd{flex:none;min-width:26px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;text-align:center;}
 .dwh-wd:empty{display:none;}
 .dwh-wd.sun{background:var(--danger-soft);color:#C2475D;}
-.cal-check{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:.38;pointer-events:none;}
+.cal-day .cal-tick{position:absolute;right:1px;bottom:1px;width:16px;height:16px;min-width:0;min-height:0;box-sizing:border-box;padding:0;border-radius:50%;border:1.6px solid color-mix(in srgb,var(--text-faint) 80%,transparent);background:var(--surface);color:transparent;font-size:10px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;font-family:inherit;}
+.cal-day .cal-tick::after{content:"";position:absolute;inset:-7px;}
+.cal-day .cal-tick:active{transform:scale(.88);}
+.cal-day.cal-done{background:linear-gradient(160deg,color-mix(in srgb,var(--success) 26%,var(--surface)),color-mix(in srgb,var(--success) 48%,var(--surface)));border-color:var(--success);color:var(--success-ink);font-weight:800;}
+.cal-day.cal-done .cal-tick{background:var(--success);border-color:var(--success);color:#fff;}
+.cal-day.cal-done.cal-selected{box-shadow:0 0 0 2px var(--accent);}
+@media (max-width:560px){.cal-popup{position:fixed;left:50%;right:auto;top:96px;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));box-sizing:border-box;}}
+.dcf-card{position:relative;width:100%;max-width:340px;border-radius:30px;overflow:hidden;background:var(--paper,var(--surface));border:2px solid var(--success);box-shadow:0 24px 60px rgba(20,60,50,.38);animation:dcfIn .32s cubic-bezier(.3,1.4,.5,1);}
+@keyframes dcfIn{from{opacity:0;transform:translateY(18px) scale(.92);}to{opacity:1;transform:none;}}
+.dcf-hero{padding:22px 18px 16px;text-align:center;background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.55),transparent 55%),linear-gradient(150deg,#7EE3C9,#5AB8F2 60%,#7C6CF0);color:#0d3b36;}
+.dcf-badge{width:68px;height:68px;margin:0 auto 8px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(20,60,80,.28);}
+.dcf-badge svg{width:38px;height:38px;fill:none;stroke:var(--success);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:dcfDraw .5s ease .2s forwards;}
+@keyframes dcfDraw{to{stroke-dashoffset:0;}}
+.dcf-date{font-size:13px;font-weight:700;opacity:.8;}
+.dcf-title{margin:2px 0 0;font-size:19px;font-weight:800;line-height:1.3;color:#0d3b36;}
+.dcf-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;}
+.dcf-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.dcf-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:13px;font-weight:700;background:var(--success-soft);color:var(--success-ink);}
+.dcf-chip.no{background:var(--surface-3,#eee);color:var(--text-dim);}
+.dcf-note{margin:0;text-align:center;font-size:12.5px;color:var(--text-dim);}
+.dcf-actions{display:flex;gap:8px;}
+.dcf-actions button{flex:1;min-height:46px;border-radius:999px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;border:2px solid var(--border);background:var(--surface);color:var(--text);}
+.dcf-actions button.go{background:var(--success);border-color:var(--success);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--success) 60%,#000);}
+.dcf-actions button.undo{background:var(--danger-soft);border-color:var(--danger);color:var(--danger-ink);}
+.dcf-actions button:disabled{opacity:.6;}
 .cal-day .cal-num{position:relative;z-index:1;}
 .calicon{display:inline-flex;flex-direction:column;width:22px;height:23px;border-radius:5px;border:1.5px solid var(--danger);background:#fff;overflow:hidden;vertical-align:middle;}
 .calicon b{background:var(--danger);color:#fff;font-size:7px;line-height:8px;font-weight:700;letter-spacing:.4px;text-align:center;}
@@ -266,6 +290,10 @@ label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;}
 .orow .code{color:var(--accent);font-weight:600;margin-right:6px;}
 .orow .items{color:var(--text-dim);font-size:12px;margin-top:2px;}
 .orow .acts{display:flex;gap:6px;flex:none;}
+.orow .iconbtn.armed{background:var(--accent);color:#fff;border-color:var(--accent);}
+.oticket-prev{position:relative;overflow:hidden;margin:-2px 0 4px;padding:0;border-radius:12px;animation:otpIn .22s ease;}
+.oticket-prev-in{transform-origin:top left;width:380px;}
+@keyframes otpIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
 .iconbtn{background:var(--surface-3);border:1px solid var(--border);color:var(--text-dim);border-radius:6px;width:30px;height:30px;font-size:13px;cursor:pointer;flex:none;}
 .iconbtn.danger{background:var(--danger-soft);border-color:var(--danger);color:var(--danger);}
 .iconbtn.copied{background:var(--success-soft);border-color:var(--success);color:var(--success);}
@@ -1367,7 +1395,7 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 .age-wrap{display:block;width:100%;border:none;background:none;padding:0;margin:8px 0 2px;cursor:pointer;font-family:inherit;color:inherit;text-align:left;}
 .age-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface-2);}
 .age-bar i,.age-legend i{display:block;}
-.age-wrap i.ok{background:#3DBE8B;}.age-wrap i.warn{background:#F2B33D;}.age-wrap i.bad{background:#E0475A;}
+.age-wrap i.ok{background:#8EE3B8;}.age-wrap i.warn{background:#FBE08A;}.age-wrap i.bad{background:#F59AA6;}
 .age-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:11.5px;color:var(--text-dim);}
 .age-legend span{display:inline-flex;align-items:center;gap:4px;}
 .age-legend i{width:8px;height:8px;border-radius:2px;}
@@ -1383,7 +1411,83 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 @media (prefers-reduced-motion:reduce){.wfall-track i{animation:none;}}
 /* ---- การ์ด "สาขาวันนี้" (หน้าออเดอร์): แตะแถบหัว = พับ/กาง (ไม่มีปุ่ม/คำอธิบาย) • 2 หน้าปัดข้าง
    หน้า 1 = สาขาปกติ (ไม่นานๆ ที) / หน้า 2 = 🚚 แยกส่ง ก่อน ⏳ นานๆ ที — สีผ่าน token ล้วนทุกธีม ---- */
-#branchGridCard{padding-bottom:12px;}
+.rdr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.rdr-pick{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:999px;border:2px solid var(--accent);background:var(--surface);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.rdr-pick:active{transform:scale(.96);}
+.rdr-status{margin:0;flex:1 1 140px;min-width:0;}
+.msg-seg{display:inline-flex;gap:0;border:2px solid var(--accent);border-radius:999px;overflow:hidden;margin:0 0 8px;}
+.msg-seg button{border:0;background:var(--surface);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;padding:6px 14px;cursor:pointer;}
+.msg-seg button.on{background:var(--accent);color:#fff;}
+.psec-bar{position:sticky;top:var(--psec-top,0px);z-index:9;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;background:var(--bg);scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.psec-bar::-webkit-scrollbar{display:none;}
+.psec-bar button{flex:none;font-family:inherit;font-size:14px;font-weight:800;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--field-bd);background:var(--surface);color:var(--text-dim);cursor:pointer;white-space:nowrap;}
+.psec-bar button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 60%,#000);}
+#panel-purchase .card[id^="purchSec"]{scroll-margin-top:calc(var(--psec-top,0px) + 62px);}
+.purch-prod-row{display:flex;gap:6px;align-items:stretch;}
+.purch-prod-row select{flex:1 1 auto;min-width:0;}
+.bnext.sm{width:42px;font-size:24px;border-radius:12px;}
+.purch-compact .field{margin-bottom:6px;}
+.purch-compact label{font-size:12px;margin-bottom:2px;}
+.purch-compact input:not([type=checkbox]),.purch-compact select{height:42px;padding-top:0;padding-bottom:0;font-size:15px;}
+#purchSecBuy .purch-row2{grid-template-columns:1fr 1fr;gap:0 8px;margin-top:4px!important;}
+#purchSecBuy .grid7,#purchSecExp .grid7{grid-template-columns:1fr 1fr;gap:8px;margin-top:0!important;}
+#purchSecBuy .purch-note-row{margin-top:2px;align-items:flex-end;}
+#purchSecBuy .purch-tabs{flex-direction:row;padding-bottom:0;}
+#purchSecBuy #addPurchaseBtn,#purchSecExp #addExpenseBtn{margin-top:6px!important;min-height:46px;}
+.exp-row2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;}
+.exp-row2 .field{min-width:0;}
+.exp-amtwrap{position:relative;}
+.exp-amtwrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--text-dim);pointer-events:none;}
+.exp-amtwrap input{padding-left:30px!important;font-weight:800;font-size:17px!important;font-variant-numeric:tabular-nums;}
+.aex-sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+.aex-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--surface-3,#eee);color:var(--text-dim);}
+.aex-chip i{font-style:normal;font-weight:800;color:var(--text);}
+.aex-chip.tot{background:var(--accent-soft);color:var(--accent);}
+.aex-chip.bad{background:var(--danger-soft);color:var(--danger-ink);}
+.aex-chip.ok{background:var(--success-soft);color:var(--success-ink);}
+.delayrow.aex{padding:9px 10px 9px 0;margin-bottom:8px;border:2px solid var(--border-soft);border-left:6px solid var(--aex-c,var(--border));border-radius:14px;background:var(--surface);overflow:hidden;}
+.aex.ok{--aex-c:var(--success);} .aex.new{--aex-c:#F2B705;} .aex.warn{--aex-c:#F5A623;} .aex.bad{--aex-c:var(--danger);}
+.aex-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding-left:8px;}
+.aex-cal{flex:none;width:44px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--aex-c,var(--border)) 22%,var(--surface));display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;}
+.aex-cal b{font-size:19px;font-weight:800;color:var(--text);}
+.aex-cal i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--text-dim);margin-top:3px;}
+.aex-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.aex-mid .allexp-name{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aex-label{font-size:12.5px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aex-mid .allexp-date{font-size:11.5px;}
+.aex-right{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.aex-right .allexp-amount{font-size:16px;font-weight:800;text-align:right;}
+.aex-right .paytoggle{width:auto;min-width:86px;}
+.pm-hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.pm-hero-c{padding:12px 12px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,#7C6CF0 18%,var(--surface)),color-mix(in srgb,#5AB8F2 26%,var(--surface)));display:flex;flex-direction:column;gap:3px;}
+.pm-hero-c.up{background:linear-gradient(150deg,color-mix(in srgb,#7EE3C9 30%,var(--surface)),color-mix(in srgb,#A6E36F 26%,var(--surface)));}
+.pm-hero-c.down{background:linear-gradient(150deg,color-mix(in srgb,#FFB37A 32%,var(--surface)),color-mix(in srgb,#F05A8B 26%,var(--surface)));}
+.pm-hero-c span{font-size:11.5px;font-weight:700;color:var(--text-dim);}
+.pm-hero-c b{font-size:20px;font-weight:800;color:var(--text);}
+.pm-insight{font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:12px;background:var(--surface);border:1.5px dashed var(--border);margin-bottom:10px;color:var(--text-dim);}
+.pm-insight b{color:var(--text);}
+.pm-list{display:flex;flex-direction:column;gap:8px;}
+.pm-item{padding:10px 12px;border-radius:16px;background:var(--surface);border:2px solid var(--border-soft);}
+.pm-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.pm-name{font-weight:800;font-size:14px;}
+.pm-cost{font-weight:800;font-size:15px;}
+.pm-barrow{display:flex;align-items:center;gap:8px;margin:7px 0 6px;}
+.pm-bar{position:relative;flex:1 1 auto;height:12px;border-radius:999px;background:var(--surface-3,#eee);overflow:hidden;}
+.pm-pct{flex:none;min-width:34px;text-align:right;font-size:11.5px;font-weight:800;color:var(--text-dim);}
+.pm-bar i{display:block;height:100%;border-radius:999px;}
+.pm-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+.pm-p{font-weight:800;}.pm-p.up{color:var(--success-ink);}.pm-p.down{color:var(--danger-ink);}
+.pm-how{margin-top:10px;font-size:12px;color:var(--text-dim);}
+.pm-how summary{cursor:pointer;font-weight:700;}
+.bpick-row{display:flex;gap:8px;align-items:stretch;}
+.bpick-row select{flex:1 1 auto;min-width:0;}
+.bnext{flex:none;width:48px;border-radius:14px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-size:26px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit;}
+.bnext:active{transform:scale(.94);}
+#orderFormCard[data-save="saving"] .bnext{pointer-events:none;opacity:.6;}
+#orderBackFab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#fff;font-size:24px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.28);cursor:pointer;opacity:0;transform:translateY(14px) scale(.8);pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.3,1.5,.5,1);}
+#orderBackFab.on{opacity:1;transform:none;pointer-events:auto;animation:fabBounce 1.6s ease-in-out .3s 2;}
+@keyframes fabBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+#branchGridCard{padding-bottom:10px;--card-bg:var(--surface);--card-bd:var(--b-mint);}
 .bgc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:12px;}
 .bgc-head:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 .bgc-head h3{margin:0;font-size:16.5px;line-height:1.3;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;}
@@ -1401,22 +1505,22 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 .bgc-fold-in{overflow:hidden;min-height:0;min-width:0;}
 .bgc-vp{position:relative;margin-top:2px;}
 /* #branchGrid = รางสไลด์ (ปัดนิ้วเนทีฟ scroll-snap) หน้า 2 โผล่ขอบ 24px */
-.bgrid{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;padding:12px 12px 9px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+.bgrid{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;padding:8px 12px 6px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
 .bgrid::-webkit-scrollbar{display:none;}
 @media (max-width:767px){.bgrid{height:var(--bgc-h,auto);overflow-y:hidden;transition:height .25s ease;}}
 .bgc-page{flex:0 0 calc(100% - 24px);min-width:0;scroll-snap-align:start;}
 .bgc-page:only-child{flex-basis:100%;}
-.bgc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
-.bgc-page.p1 .bgc-grid{row-gap:12px;}
+.bgc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.bgc-page.p1 .bgc-grid{row-gap:9px;}
 .bgc-divider{height:0;border-top:1.5px dashed var(--border);margin:8px 2px;}
-.bg-chip{position:relative;height:48px;min-width:0;box-sizing:border-box;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 2px;border:2px dashed color-mix(in srgb,var(--text-faint) 55%,transparent);background:var(--surface);color:var(--text-dim);font-family:inherit;cursor:pointer;transition:transform .12s ease,background .2s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent;}
-.bg-chip .n{font-size:21px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+.bg-chip{position:relative;height:44px;min-width:0;box-sizing:border-box;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 2px;border:2px dashed color-mix(in srgb,var(--text-faint) 55%,transparent);background:var(--surface);color:var(--text-dim);font-family:inherit;cursor:pointer;transition:transform .12s ease,background .2s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent;}
+.bg-chip .n{font-size:17px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
 .bg-chip .ck{flex:none;width:14px;height:14px;display:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;margin-top:1px;}
 .bg-chip:active{transform:scale(.94);}
-.bg-chip.has{border-style:solid;border-color:var(--b-mint);background:var(--c-mint);color:var(--success-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--b-mint) 70%,transparent);}
+.bg-chip.has{border-style:solid;border-color:var(--success);background:var(--success);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--success) 60%,#000);}
 .bg-chip.has .ck{display:block;}
 .bg-chip.split{border-color:var(--b-lav);color:var(--sep-ink);}
-.bg-chip.split.has{background:var(--c-lav);border-color:var(--b-lav);color:var(--sep-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--b-lav) 70%,transparent);}
+.bg-chip.split.has{background:var(--sep-fill);border-color:var(--sep-fill);color:#fff;box-shadow:0 2px 0 color-mix(in srgb,var(--sep-fill) 60%,#000);}
 .bg-chip.rare:not(.has){border-color:var(--b-sky);}
 .bg-chip.sel{box-shadow:0 0 0 2px var(--surface),0 0 0 4.5px var(--accent);}
 .bgc-tk{position:absolute;top:-8px;right:-6px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--sep-fill);border:2px solid var(--surface);box-shadow:0 2px 0 rgba(60,25,90,.45);display:flex;align-items:center;justify-content:center;font-size:10.5px;line-height:1;pointer-events:none;}
@@ -1426,7 +1530,7 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 .bgc-hgb svg,.bgc-ico svg{display:block;fill:none;stroke:var(--text);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;color:var(--text);}
 #bgc-hg .sand{fill:currentColor;fill-opacity:.4;stroke:none;}
 /* แถบนำกลุ่มของหน้า 2 = ไอคอนล้วน (🚚 วงม่วง / ⏳ วงเทา) ไม่มีข้อความ */
-.bgc-lead{grid-row:span var(--rs,1);min-height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;}
+.bgc-lead{grid-row:span var(--rs,1);min-height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;}
 .bgc-lead.sep{background:linear-gradient(180deg,var(--c-lav),color-mix(in srgb,var(--c-lav) 72%,var(--b-lav)));}
 .bgc-lead.rare{background:linear-gradient(180deg,var(--surface-3),color-mix(in srgb,var(--surface-3) 72%,var(--b-sky)));}
 .bgc-ico{width:32px;height:32px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface);}
@@ -1662,6 +1766,73 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 @media (prefers-reduced-motion:reduce){.slip-inbox-head i{animation:none;}}
 .slip-warn{margin-top:8px;font-size:12.5px;color:var(--danger-ink);font-weight:600;overflow-wrap:anywhere;}
 @media (prefers-reduced-motion:reduce){.lot-tank .lt-pend::before{animation:none;}.lot-hold.go u{transition:transform 1s steps(4,end);}}
+
+/* ===== Dashboard ปรับใหม่ (30/11): การ์ดเล็ก 3 ช่องต่อแถว • กำไรวันนี้ซ้าย-ขวา • แถบอายุค้างไล่สี • กราฟไล่เฉด + insight • ดรอปดาวน์เดือน/ปีอยู่บรรทัดหัวข้อ ===== */
+.age-bar{background:var(--surface-2);height:14px;border-radius:999px;}
+.age-bar i{background:transparent!important;}
+.pf-tile{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.pf-left{min-width:0;flex:1 1 auto;}
+.pf-left .dm-label{margin-bottom:5px;}
+.pf-lines{font-size:11.5px;line-height:1.55;color:var(--text-dim);}
+.pf-lines b{color:var(--text);font-weight:700;}
+.pf-lines span{opacity:.7;margin-left:2px;}
+.pf-right{flex:none;text-align:right;}
+.pf-right .dm-value{font-size:30px;line-height:1.1;}
+#dashTrend .tbar{background:linear-gradient(180deg,#7C6CF0,#5AB8F2 55%,#7EE3C9);border-radius:6px 6px 2px 2px;max-width:16px;}
+#dashTrend .tbar.today{background:linear-gradient(180deg,#F28CC0,#C27BEA 55%,#F5A623);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px #C27BEA;}
+#dashTrend .trendchart{position:relative;gap:3px;min-height:96px;}
+#dashTrend .trendchart::before{content:"";position:absolute;left:0;right:0;bottom:calc(var(--avg,0px) + 17px);border-top:1.5px dashed color-mix(in srgb,var(--text-faint) 60%,transparent);pointer-events:none;}
+.tr-stats,.pd-insight,.yr-chips{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px;}
+.pd-insight{margin:8px 0 0;}
+.tr-chip,.pdi,.yr-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--surface-3,#eee);color:var(--text-dim);}
+.tr-chip b,.pdi b,.yr-chip b{color:var(--text);font-weight:800;}
+.tr-chip.up,.pdi em.up{color:var(--danger-ink);} .tr-chip.down,.pdi em.down{color:var(--success-ink);}
+.pdi{font-size:12px;} .pdi em{font-style:normal;font-weight:800;}
+.pdi.good,.yr-chip.good{background:var(--success-soft);color:var(--success-ink);}
+.pdi.bad,.yr-chip.bad{background:var(--danger-soft);color:var(--danger-ink);}
+.h3-withsel{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;font-size:15px;}
+.h3-withsel .h3sel{margin-left:auto;flex:none;width:auto;height:30px;min-width:0;padding:0 20px 0 9px;font-size:12.5px;font-weight:700;border-radius:999px;}
+.h3-withsel .chev{margin-left:0;}
+.yr-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:22px;margin-bottom:10px;background:linear-gradient(135deg,color-mix(in srgb,#7C6CF0 22%,var(--surface)),color-mix(in srgb,#5AB8F2 30%,var(--surface)) 60%,color-mix(in srgb,#7EE3C9 34%,var(--surface)));}
+.yr-hero.down{background:linear-gradient(135deg,color-mix(in srgb,#FFB37A 34%,var(--surface)),color-mix(in srgb,#F05A8B 28%,var(--surface)));}
+.yr-hero-l{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.yr-hero-l>span{font-size:12px;font-weight:700;color:var(--text-dim);}
+.yr-hero-l>b{font-size:28px;font-weight:800;line-height:1.1;color:var(--text);}
+.yr-sub{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:var(--text-dim);margin-top:4px;}
+.yr-sub b{color:var(--text);}
+.yr-ring{--p:0;flex:none;width:84px;height:84px;border-radius:50%;background:conic-gradient(#7C6CF0,#5AB8F2 calc(var(--p)*.5%),#7EE3C9 calc(var(--p)*1%),color-mix(in srgb,var(--text-faint) 25%,transparent) 0);display:flex;align-items:center;justify-content:center;}
+.yr-ring-in{width:62px;height:62px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-align:center;}
+.yr-ring-in b{font-size:16px;font-weight:800;} .yr-ring-in span{font-size:7.5px;color:var(--text-dim);max-width:52px;}
+.yr-costs{display:flex;flex-direction:column;gap:10px;}
+.yr-cost-top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;align-items:baseline;} .yr-cost-top span{min-width:0;}
+.yr-cost-bar{height:8px;border-radius:999px;background:var(--surface-3,#eee);margin:5px 0 2px;overflow:hidden;} .yr-cost-bar i{display:block;height:100%;border-radius:999px;}
+.yr-cost-pct{font-size:10.5px;color:var(--text-faint);}
+@media (max-width:767px){
+  .dash-wide-bento{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .dwtile.hero,.dwtile.chart,.dwtile.feed{grid-column:1/-1;}
+  .dash-wide-bento > .dwtile.wide2{grid-column:span 1;}
+  .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed){padding:10px 10px 9px;border-radius:16px;}
+  .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed) .dm-label{font-size:11px;margin-bottom:4px;line-height:1.25;}
+  .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed) .dm-value{font-size:18px;line-height:1.15;}
+  .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed) .subhint{display:none;}
+  table.dwtile-outtable tbody tr{border:1px solid var(--border-soft);border-left:6px solid var(--sev-c,var(--border));border-radius:14px;padding:10px 12px;background:var(--surface);}
+  table.dwtile-outtable tbody tr[data-sev="bad"]{--sev-c:var(--danger);}
+  table.dwtile-outtable tbody tr[data-sev="warn"]{--sev-c:#F5A623;}
+  table.dwtile-outtable tbody tr[data-sev="new"]{--sev-c:#F2B705;}
+  table.dwtile-outtable tbody tr[data-sev="ok"]{--sev-c:var(--success);}
+  .dwtile-mcard-top{align-items:center;font-weight:800;}
+  .dwtile-mcard-top .badge-delay{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;}
+  .dwtile-mcard-amt{font-size:20px;font-weight:800;margin:2px 0 8px;}
+  .dwtile-mcard-grid{display:flex;gap:6px;text-align:left;}
+  .dwtile-mcard-grid div{flex:1 1 0;min-width:0;background:var(--surface-3);border-radius:10px;padding:5px 8px;}
+}
+@media (max-width:767px){
+  html[data-theme=sea][data-tmode=full] .dash-wide-bento{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile.hero,html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile.chart,html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile.feed{grid-column:1/-1;}
+  html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed){padding:6px;}
+  html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed) .dm-label{font-size:9.5px;margin-bottom:2px;}
+  html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile:not(.hero):not(.chart):not(.feed) .dm-value{font-size:15px;}
+}
 </style>
 </head>
 <body>
@@ -1771,7 +1942,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
               <button id="calBtn" aria-label="เปิดปฏิทิน"><span class="calicon"><b id="calIconMon"></b><i id="calIconDay"></i></span></button>
               <div class="cal-popup" id="calPopup" style="display:none;">
                 <div class="cal-switchrow">
-                  <span>แสดงจุดสถานะข้อมูล (แดง=ซื้อ เขียว=ขาย เหลือง=รายจ่ายกิจการ ✅=ซื้อตรงออเดอร์+ลงรายจ่ายแล้ว)</span>
+                  <span>แสดงจุดสถานะข้อมูล</span>
                   <label class="cal-switch"><input type="checkbox" id="calDotsToggle"><span class="track"></span><span class="knob"></span></label>
                 </div>
                 <div class="cal-switchrow">
@@ -1807,7 +1978,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
         <div class="cmd-center" id="cmdCenter" aria-label="ศูนย์บัญชาการวันนี้"></div>
         <div class="wf-journey" id="wfJourney" aria-label="เช็คลิสต์งานประจำวัน"></div>
         <div class="dash-wide-bento">
-          <div class="dwtile hero success" data-tone="mint" id="dashProfitCardWide"><div class="dm-label">📈 กำไรวันนี้ (ประมาณการ)</div><div class="dm-value num" id="dashProfitTodayWide">฿0</div><div id="dashCostBreakdownWide" class="hint" style="margin-top:8px;"></div></div>
+          <div class="dwtile hero success pf-tile" data-tone="mint" id="dashProfitCardWide"><div class="pf-left"><div class="dm-label">📈 กำไรวันนี้ (ประมาณการ)</div><div id="dashCostBreakdownWide" class="pf-lines"></div></div><div class="pf-right"><div class="dm-value num" id="dashProfitTodayWide">฿0</div></div></div>
           <div class="dwtile hero success" data-tone="lemon"><button type="button" class="dwtile-note-btn" id="dashDayNoteBtn" aria-label="เพิ่ม/แก้ไขหมายเหตุวันนี้" title="เพิ่ม/แก้ไขหมายเหตุวันนี้">📝</button><div class="dm-label">💵 ยอดขายประมาณการ</div><div class="dm-value num" id="dashRevenueWide">฿0</div><div id="dashDayNoteText" class="hint" style="margin-top:6px;display:none;white-space:pre-wrap;"></div></div>
           <div class="dwtile chart">
             <div class="dm-label" style="margin-bottom:4px;">🏷️ เทรนด์ Brand fee 14 วันล่าสุด</div>
@@ -1823,21 +1994,20 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
         </div>
         <div class="card dash-wide-card pd-card">
           <h3>📊 กำไรรายวัน <span class="pl-legend" style="margin-left:auto;"><i class="pd-sw-bar"></i>กำไรสุทธิ <i class="pd-sw-line"></i>เฉลี่ย 7 วัน</span></h3>
-          <div id="pdInfo" class="hint" style="min-height:18px;">แตะแท่งเพื่อดูตัวเลข · เลื่อนซ้าย-ขวาเพื่อดูย้อนหลัง</div>
+          <div id="pdInfo" class="hint" style="min-height:18px;"></div>
           <div id="profitDailyChart" class="loading">กำลังโหลด…</div>
+          <div id="pdInsight" class="pd-insight"></div>
         </div>
         <div class="card dash-wide-card pl-card">
-          <h3>📈 สรุปกำไร-ขาดทุนรายเดือน</h3>
-          <div class="field"><label>เดือน</label><input type="month" id="plMonthInput"></div>
+          <h3 class="h3-withsel">📈 กำไร-ขาดทุนรายเดือน <select id="plMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
           <div id="plSummary" class="loading">กำลังโหลด…</div>
         </div>
         <div class="card dash-wide-card yr-card">
-          <h3>📅 สรุปรวมรายปี</h3>
-          <div class="field"><label>ปี</label><select id="yearSummaryInput"></select></div>
+          <h3 class="h3-withsel">📅 สรุปรวมรายปี <select id="yearSummaryInput" class="h3sel" aria-label="เลือกปี"></select></h3>
           <div id="yearSummary" class="loading">กำลังโหลด…</div>
         </div>
         <div class="card dash-wide-card">
-          <h3>⚠️ สาขาที่ต้องติดตามด่วน <span class="subhint">(กดหัวตารางเพื่อเรียงลำดับ)</span></h3>
+          <h3>⚠️ สาขาที่ต้องติดตามด่วน</h3>
           <div class="dash-outstanding-filter" id="dashOutstandingFilter">
             <button data-outfilter="unpaid" class="active">รอจ่าย</button>
             <button data-outfilter="paid">โอนแล้ว</button>
@@ -1852,9 +2022,11 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
   <div class="panel" id="panel-order">
     <div class="card dash-wide-card" style="border-color:var(--accent);">
       <h3>📷 อ่านออเดอร์จากรูปภาพ</h3>
-      <div class="hint">อ่านฟรีในเครื่อง (ไม่เสียเงิน ไม่ต้องเน็ตเร็ว) แต่อาจอ่านตัวเลข/ชื่อสินค้าผิดบ้าง ต้องตรวจทานทุกครั้งก่อนบันทึก — เลือกรูปเดียวจะเติมลงฟอร์มให้ตรวจก่อนบันทึกเอง ถ้าเลือกหลายรูปพร้อมกันระบบจะอ่านแล้วบันทึกให้ทุกสาขาทันที (ควรไล่เช็คตัวเลขแต่ละสาขาที่ "สาขาที่บันทึกแล้ว" เทียบกับภาพอีกรอบ)</div>
-      <input type="file" accept="image/*" id="orderImageInput" multiple style="margin-top:8px;">
-      <div id="orderImageStatus" class="hint" style="margin-top:6px;"></div>
+      <div class="rdr-row">
+        <label class="rdr-pick" for="orderImageInput">📷 เลือกรูปออเดอร์</label>
+        <input type="file" accept="image/*" id="orderImageInput" multiple hidden>
+        <div id="orderImageStatus" class="hint rdr-status"></div>
+      </div>
       <div id="lineOrderDrafts" class="slip-inbox" style="display:none;margin-top:10px;"></div>
     </div>
     <div class="card dash-wide-card" data-no-collapse="1" id="branchGridCard">
@@ -1895,7 +2067,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
       <div class="osw-bar" id="orderSideBar" aria-hidden="true"></div>
       <div class="field">
         <div class="oss-lblrow"><label for="branchPick">สาขา</label><span id="orderDirtyDot" class="oss-dirty" hidden>● ยังไม่บันทึก</span></div>
-        <select id="branchPick"></select>
+        <div class="bpick-row"><select id="branchPick"></select><button type="button" id="branchNextBtn" class="bnext" aria-label="ข้ามไปสาขาถัดไป" title="สาขาถัดไป">›</button></div>
         <!-- แหล่งความจริงของรหัสสาขาในฟอร์ม (ทุกรหัส รวม T คู่) — ซ่อนไว้ ผู้ใช้เลือกผ่าน #branchPick + สวิตช์ปกติ|แยกส่ง -->
         <select id="branchSelect" style="display:none" tabindex="-1" aria-hidden="true"></select>
       </div>
@@ -1998,14 +2170,19 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
   </div>
 
   <div class="panel" id="panel-purchase">
+    <nav class="psec-bar" id="purchSecBar" aria-label="ไปยังหัวข้อในหน้านี้">
+      <button type="button" class="on" data-psec="purchSecBuy">🛒 ซื้อ</button>
+      <button type="button" data-psec="purchSecLot">📦 ล็อต</button>
+      <button type="button" data-psec="purchSecExp">💸 รายจ่าย</button>
+      <button type="button" data-psec="purchSecBill">🧾 บิล</button>
+      <button type="button" data-psec="purchSecMonth">📊 สรุป</button>
+    </nav>
     <div id="pendingStockValueCard"></div>
-    <div class="card dash-wide-card">
+    <div class="card dash-wide-card purch-compact" id="purchSecBuy">
       <h3>🛒 บันทึกต้นทุนซื้อวันนี้</h3>
       <div id="purchaseFormGapWarning"></div>
-      <div class="hint" style="color:var(--accent);margin-top:2px;">🧊 ซื้อวันต่อวัน (ม๊ะก๊าด/มนต์/อื่นๆ ปกติ)</div>
-      <div class="hint">หอยนางรมซื้อเป็น กก. แต่กรอก "จำนวนที่ทำได้" เป็นกระปุก (เว้นว่าง = เท่ากับจำนวนซื้อ) — สินค้าอื่นปกติจำนวนที่ทำได้เท่ากับจำนวนซื้อ ช่องนี้คือจำนวนที่แปลงหน่วยได้ทั้งหมด ไม่ใช่จำนวนที่ขายได้จริงวันนั้น ถ้าทำเสร็จแล้วขายไม่หมด ส่วนที่เหลือให้ไปกรอกที่แท็บ "ของเหลือค้าง" แยกต่างหาก</div>
       <div class="purch-row2" style="margin-top:8px;">
-        <div class="field"><div class="purch-prod-head"><label for="purchProduct">สินค้า</label><label class="purch-auto-next" title="บันทึก/เพิ่มในบิลแล้ว เลื่อนไปสินค้าตัวถัดไปของร้านเดียวกันให้เอง"><input type="checkbox" id="purchAutoNext"> ➡️ รันตัวถัดไป</label></div><select id="purchProduct"></select></div>
+        <div class="field"><label for="purchProduct">สินค้า</label><div class="purch-prod-row"><select id="purchProduct"></select><button type="button" id="purchNextProdBtn" class="bnext sm" aria-label="สินค้าถัดไป" title="สินค้าถัดไป">›</button></div></div>
         <div class="field"><label>ผู้ขาย/แหล่งซื้อ</label><select id="purchSeller"></select>
           <input type="text" id="purchSellerOther" placeholder="ชื่อร้าน/ผู้ขาย" style="display:none;margin-top:6px;">
         </div>
@@ -2066,7 +2243,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
       <div id="purchaseGapsToday" style="margin-bottom:8px;"></div>
       <div id="purchaseList" class="loading">กำลังโหลด…</div>
     </div>
-    <div class="card dash-wide-card" data-no-collapse="1">
+    <div id="purchSecBill" class="card dash-wide-card" data-no-collapse="1">
       <div id="billSummaryToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
         <h3 style="margin:0;">🧾 สรุปบิลวันนี้ <span class="subhint">(รอจ่าย/จ่ายแล้ว)</span></h3>
         <span id="billSummaryChevron" style="font-size:14px;color:var(--accent);flex:none;">▾</span>
@@ -2093,7 +2270,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
       </div>
       </div>
     </div>
-    <div class="card dash-wide-card">
+    <div id="purchSecLot" class="card dash-wide-card">
       <h3>📦 เพิ่มล็อตใหม่ <span class="subhint">(ล็อตวัตถุดิบ — ซื้อเผื่อหลายวัน — ปูจืด/เชอรี่/นางรม ฯลฯ)</span></h3>
       <div class="hint">สำหรับทริปที่สั่งหลายสินค้าพร้อมกันเป็นบิลเดียว (เช่น ปูจืด+เชอรี่+หอยนางรมจากตลาดใหม่) แล้วทยอยเบิกมาทำทีละวัน — ระบบคิดต้นทุน/หน่วยขายตามจำนวนที่เบิกจริงแต่ละวัน ไม่เฉลี่ยเท่ากันทุกวัน</div>
       <div class="field" style="margin-top:8px;"><label>ผู้ขายสินค้า (บิลเดียวกัน)</label><select id="lotSeller"></select></div>
@@ -2110,11 +2287,13 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
       <div id="lotFormTotal" class="hint" style="margin-top:8px;font-weight:700;color:var(--accent);"></div>
       <button class="btn" id="addLotBtn" style="margin-top:6px;">+ บันทึกล็อตทั้งหมด</button>
     </div>
-    <div class="card dash-wide-card">
-      <h3>💸 รายจ่ายกิจการวันนี้ <span class="subhint">จ่ายให้ซัพพลายเออร์/อื่นๆ — ไม่ใช่การซื้อสินค้า</span></h3>
-      <div class="field">
-        <label>หมวด</label>
-        <select id="expCategory"></select>
+    <div id="purchSecExp" class="card dash-wide-card purch-compact">
+      <h3>💸 รายจ่ายกิจการวันนี้</h3>
+      <div class="exp-row2">
+        <div class="field"><label for="expCategory">หมวด</label><select id="expCategory"></select></div>
+        <div class="field"><label for="expPayee">จ่ายให้ใคร</label><select id="expPayee"><option value="">— ไม่ระบุ —</option></select>
+          <input type="text" id="expPayeeOther" placeholder="ชื่อ/ร้าน" style="display:none;margin-top:6px;">
+        </div>
       </div>
       <div id="expGoodsBox" style="display:none;">
         <label style="font-size:12px;font-weight:700;">รายการสินค้า <span class="subhint">(ค่าสินค้า — กรอกได้หลายรายการ)</span></label>
@@ -2132,13 +2311,11 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
         <label>ระบุ (ขนส่ง/ผู้ให้บริการ)</label>
         <input type="text" id="expTransportCarrier" placeholder="เช่น Lalamove, Kerry, รถส่งเอง">
       </div>
-      <div class="field"><label>จ่ายให้ใคร (ถ้ามี — เช่น จ่ายรวมกับค่าเชอรี่ให้พี่พัฒน์)</label><select id="expPayee"><option value="">— ไม่ระบุ —</option></select>
-        <input type="text" id="expPayeeOther" placeholder="ชื่อ/ร้าน" style="display:none;margin-top:6px;">
+      <div class="exp-row2">
+        <div class="field"><label for="expNote">รายละเอียด</label><input type="text" id="expNote" placeholder="เช่น น้ำแข็ง 5 ถุง"></div>
+        <div class="field"><label for="expAmount">จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" id="expAmount" placeholder="0" inputmode="decimal"></div></div>
       </div>
-      <div class="field"><label>รายละเอียด (ถ้ามี)</label><input type="text" id="expNote" placeholder="เช่น น้ำแข็ง 5 ถุง"></div>
-      <div class="field"><label>จำนวนเงิน</label><input type="number" step="1" id="expAmount" placeholder="0"></div>
-      <button class="btn secondary" id="addExpenseBtn">+ เพิ่มรายจ่าย</button>
-      <div class="hint" style="margin-top:8px;">รายการที่บันทึกแล้ว ดูและเปลี่ยนสถานะจ่าย/รอจ่ายได้ที่การ์ด "สรุปบิลวันนี้" ด้านบน</div>
+      <button class="btn" id="addExpenseBtn">+ เพิ่มรายจ่าย</button>
     </div>
     <div class="card dash-wide-card">
       <h3>📉 ของขาด/มูลค่าที่ต้องชดใช้</h3>
@@ -2155,8 +2332,8 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
       <button class="btn" id="addShortfallBtn" style="margin-top:10px;">+ บันทึกของขาด</button>
       <div id="shortfallList" style="margin-top:12px;"></div>
     </div>
-    <div class="card dash-wide-card">
-      <h3>📊 สรุปต้นทุนรายเดือน <span class="subhint">แยกตามสินค้า — รายงาน/สรุปภาพรวม ไม่ใช่การกรอกข้อมูล</span></h3>
+    <div id="purchSecMonth" class="card dash-wide-card">
+      <h3>📊 สรุปต้นทุนรายเดือน</h3>
       <div class="field"><label>เดือน</label><input type="month" id="purMonthInput"></div>
       <div id="purMonthSummary" class="loading">กำลังโหลด…</div>
     </div>
@@ -2517,6 +2694,9 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
       <button class="btn" style="flex:1;" id="dashExpenseModalSave">+ เพิ่มรายจ่าย</button>
     </div>
   </div>
+</div>
+<div class="modalOverlay" id="dayConfirmOverlay" style="display:none;z-index:130;" role="dialog" aria-modal="true" aria-labelledby="dcfTitle">
+  <div class="dcf-card" id="dayConfirmBox"></div>
 </div>
 <div class="modalOverlay" id="calRangeModalOverlay" style="display:none;">
   <div class="modalBox">
@@ -3765,6 +3945,77 @@ function renderCustomItemsSection_(){
     onOrderFormChanged_();
   });
 }
+// ---- หลังบันทึกสาขา: ลงไปดูลิสต์ + ฟอร์มรันสาขาถัดไป + ปุ่ม ↑ ลอย + ปุ่ม › ข้ามสาขา ----
+// เงื่อนไขกันพลาด: ไม่ทำถ้ามีคำเตือนบิล/ร่างอีกฝั่งค้าง/ผู้ใช้เริ่มพิมพ์ใหม่/เปลี่ยนสาขา-วันแล้ว (ปล่อยการ์ด "บันทึกแล้ว" ไว้ตามเดิม)
+let orderBackFabOn_ = false, orderBackFabAway_ = false;
+function scheduleAfterOrderSaved_(v, code, iso, hasWarn, delayMs){
+  setTimeout(()=>{
+    try{
+      if(!document.getElementById('panel-order').classList.contains('active')) return; // สลับแท็บไปแล้ว ไม่ย้ายสาขา/ไม่ขึ้น toast ที่อ้างถึงปุ่ม ↑
+      if(window.__noAfterSaveFlow) return; // ตัวสวิตช์ให้เทสเก่าที่ตรวจการ์ด "บันทึกแล้ว" ค้างบนหน้าจอ (ผู้ใช้จริงไม่ตั้งค่านี้)
+      if(orderSavedView_ !== v || iso !== currentDate || !orderSaveViewApplies_()) return;
+      if(hasWarn || v.phase === 'mismatch' || v.phase === 'error') return;
+      const m = orderDraftMem_;
+      if(m && m.iso === currentDate && Object.keys(m.drafts||{}).some(c=>c !== code)) return;
+      if(orderFormDirty_()) return;
+      const next = findNextUnrecordedBranch(code);
+      if(next) openBranchForm_(next, {noScroll:true});
+      const list = document.getElementById('orderList');
+      const btn = Array.from(document.querySelectorAll('#orderList [data-edit]')).find(b=>b.getAttribute('data-edit') === code);
+      const target = (btn && btn.closest('.orow')) || list;
+      if(target) target.scrollIntoView({behavior:'smooth', block:'center'});
+      orderBackFabOn_ = true; orderBackFabAway_ = false; updateOrderBackFab_();
+      showToast(next ? `บันทึก ${code} แล้ว ✓ ฟอร์มพร้อมสาขา ${next} — กด ↑ เพื่อกลับไปกรอกต่อ` : `บันทึก ${code} แล้ว ✓ ครบทุกสาขาแล้ว`);
+    }catch(e){ console.error('scheduleAfterOrderSaved_', e); }
+  }, delayMs);
+}
+function updateOrderBackFab_(){
+  let fab = document.getElementById('orderBackFab');
+  if(!fab){
+    fab = document.createElement('button');
+    fab.id = 'orderBackFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'กลับไปบันทึกสาขาถัดไป'); fab.textContent = '↑';
+    fab.addEventListener('click', ()=>{
+      orderBackFabOn_ = false; orderBackFabAway_ = false; updateOrderBackFab_();
+      const card = document.getElementById('orderFormCard');
+      if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    document.body.appendChild(fab);
+    window.addEventListener('scroll', ()=>{ if(orderBackFabOn_) updateOrderBackFab_(); }, {passive:true});
+  }
+  const card = document.getElementById('orderFormCard');
+  const panel = document.getElementById('panel-order');
+  // โชว์เมื่อฟอร์มพ้นจอ (กำลังเลื่อนลงลิสต์) · พอผู้ใช้เลื่อนกลับมาเห็นฟอร์มเองหลังจากเคยพ้นจอ = เลิกโชว์ (ปลดอาวุธ)
+  let show = false;
+  if(orderBackFabOn_ && panel && panel.classList.contains('active') && card){
+    const r = card.getBoundingClientRect();
+    const inView = r.top > -80 && r.top < window.innerHeight - 140; // หัวฟอร์มยังเห็นอยู่ (ฟอร์มสูง เลื่อนผ่านหัวแล้วถือว่าพ้นจอ)
+    if(!inView){ orderBackFabAway_ = true; show = true; }
+    else if(orderBackFabAway_){ orderBackFabOn_ = false; orderBackFabAway_ = false; }
+  }
+  fab.classList.toggle('on', show);
+}
+function wireBranchNextBtn_(){
+  const btn = document.getElementById('branchNextBtn');
+  if(!btn || btn.dataset.wired) return; btn.dataset.wired = '1';
+  btn.addEventListener('click', ()=>{
+    if(orderSaving_) return;
+    const sel = document.getElementById('branchSelect');
+    const next = findNextUnrecordedBranch(sel ? sel.value : '');
+    if(!next){ showToast('ครบทุกสาขาแล้ว ไม่มีสาขาถัดไปที่ยังไม่บันทึก'); return; }
+    if(orderFormDirty_() && !confirm('ตัวเลขที่พิมพ์ไว้ยังไม่บันทึก — ข้ามไปสาขา ' + next + ' จะทิ้งตัวเลขนั้น ไปต่อไหม?')) return;
+    openBranchForm_(next);
+  });
+}
+let orderTicketArmed_ = null; // สาขาที่กางภาพปริ้นตัวอย่างอยู่ (หน่วยความจำอย่างเดียว)
+let orderTicketDismissWired_ = false;
+function wireOrderTicketDismiss_(){
+  if(orderTicketDismissWired_) return; orderTicketDismissWired_ = true;
+  document.addEventListener('click', e=>{
+    if(!orderTicketArmed_) return;
+    if(e.target.closest && (e.target.closest('[data-printticket]') || e.target.closest('.oticket-prev'))) return;
+    orderTicketArmed_ = null; renderOrderList();
+  });
+}
 function renderOrderList(){
   const list = document.getElementById('orderList');
   renderBranchGrid_();
@@ -3779,15 +4030,31 @@ function renderOrderList(){
   }
   if(entries.length===0){ list.innerHTML = '<div class="empty">ยังไม่มีสาขาที่บันทึกวันนี้</div>'; return; }
   entries.sort(branchEntrySortSeparateLast_);
+  if(orderTicketArmed_ && !entries.some(([c])=>c===orderTicketArmed_)) orderTicketArmed_ = null;
   list.innerHTML = entries.map(([code,row])=>{
+    const armed = orderTicketArmed_ === code;
     const items = PRODUCTS.filter(p=>Number(row[p.id]||0)>0).map(p=>`${p.emoji}${row[p.id]}`).join(' ')
       + ((row.custom||[]).length ? ' ' + row.custom.map(it=>`📦${escapeHtml(it.name)} ${escapeHtml(it.qty)}`).join(' ') : '');
     const exemptTag = isFeeExempt(code) ? ` <span style="color:var(--text-faint);font-size:10.5px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:1px 6px;">แยกส่ง ไม่คิดค่าธรรมเนียม</span>` : '';
     const codeEsc = escapeHtml(code); // รหัสสาขามาจากตั้งค่า (พิมพ์เองได้) — escape ทุกจุดที่ลง HTML/attribute
     return `<div class="orow"><div><div class="name"><span class="code">${codeEsc}</span>${escapeHtml(branchName(code))}${exemptTag}</div><div class="items">${items}</div></div>
-      <div class="acts"><button class="iconbtn" data-edit="${codeEsc}" aria-label="แก้ไข">✎</button><button class="iconbtn" data-printticket="${codeEsc}" aria-label="บันทึกเป็นภาพสำหรับพิมพ์">🏷️</button><button class="iconbtn" data-del="${codeEsc}" aria-label="ลบ">✕</button></div></div>`;
+      <div class="acts"><button class="iconbtn" data-edit="${codeEsc}" aria-label="แก้ไข">✎</button><button class="iconbtn${armed?' armed':''}" data-printticket="${codeEsc}" aria-label="${armed?'บันทึกภาพปริ้นสาขานี้':'ดูภาพปริ้นสาขานี้'}">${armed?'💾':'🏷️'}</button><button class="iconbtn" data-del="${codeEsc}" aria-label="ลบ">✕</button></div></div>`
+      + (armed ? `<div class="oticket-prev" data-prevcode="${codeEsc}"><div class="oticket-prev-in">${buildOrderTicketHTML(code, currentDate, row)}</div></div>` : '');
   }).join('');
-  list.querySelectorAll('[data-printticket]').forEach(b=>b.addEventListener('click', ()=>saveOrderTicketAsImage(b.getAttribute('data-printticket'))));
+  // ภาพปริ้นตัวอย่าง: ป้ายกว้าง 380px ย่อให้พอดีกว้างของการ์ดบนจอแคบ (ไม่แตะข้อมูล แค่แสดงผล)
+  list.querySelectorAll('.oticket-prev').forEach(box=>{
+    const inner = box.firstElementChild, tk = inner.firstElementChild;
+    const k = Math.min(1, (box.clientWidth || 340) / 380);
+    inner.style.transform = `scale(${k})`;
+    box.style.height = Math.ceil((tk ? tk.offsetHeight : inner.offsetHeight) * k) + 'px';
+  });
+  // 🏷️ ครั้งแรก = โชว์ภาพปริ้น (ไอคอนเปลี่ยนเป็น 💾) · กดอีกครั้ง = บันทึกภาพของสาขานั้น · แตะที่อื่น = พับกลับ (ดู listener ท้ายฟังก์ชัน wireOrderTicketDismiss_)
+  list.querySelectorAll('[data-printticket]').forEach(b=>b.addEventListener('click', ()=>{
+    const code = b.getAttribute('data-printticket');
+    if(orderTicketArmed_ === code){ orderTicketArmed_ = null; renderOrderList(); saveOrderTicketAsImage(code); return; }
+    orderTicketArmed_ = code; renderOrderList();
+  }));
+  wireOrderTicketDismiss_();
   list.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click', ()=>{
     editingCode = b.getAttribute('data-edit');
     document.getElementById('branchSelect').value = editingCode;
@@ -4202,6 +4469,8 @@ async function saveRow(){
         setTimeout(()=>savedRow.classList.remove('flash-saved'), 1400);
       }
     }catch(e){ console.error('saveRow: render after save failed', e); }
+    // บันทึกแล้ว → พาลงไปที่ลิสต์สาขา + เปิดสาขาถัดไปรอในฟอร์ม + ปุ่ม ↑ ลอยกลับมาฟอร์ม (ทำหลังเขียนเสร็จเท่านั้น ไม่แตะข้อมูล)
+    try{ if(!queued) scheduleAfterOrderSaved_(v, code, iso, !!warn, Math.max(0, wait) + (orderMotionOn_() ? ORDER_DONE_MS : 0) + 900); }catch(e){ console.error('after-save flow failed', e); }
     // การ์ดมองไม่เห็น (เปลี่ยนสาขา/เปลี่ยนวัน/ฟอร์มถูกพับ) → บอกทาง toast พร้อมรหัสและวันที่ที่บันทึกจริง
     if(!orderSaveCardVisible_()) showToast(queued ? `📴 เก็บออเดอร์ ${code} (${formatDDMMYYYY(iso)}) ไว้ในเครื่องแล้ว รอส่งเมื่อมีเน็ต` : `บันทึก ${code} — ${branchName(code)} วันที่ ${formatDDMMYYYY(iso)} แล้ว`);
     if(warn && !queued && !paidBefore) showToast(`⚠️ ${warn}`);
@@ -4946,20 +5215,19 @@ async function renderMessages(){
   // สาขาปกติขึ้นก่อนเสมอ ส่วนสาขา "แยกส่ง" (เป็นสาขาเดียวกันแค่แยกบิล/คนรับคนละทาง) แยกไว้ใต้หัวข้อ "แยกส่ง" ท้ายสุด
   // เหมือนข้อความแจ้งหนี้ — ไม่ปนเรียงรวมกับสาขาปกติกลางลิสต์
   const mahkardEntries = Object.entries(dayData.orders).filter(([c,row])=>Number(row.p3||0)>0).sort(branchEntrySortSeparateLast_);
-  const mahkardRowText = ([c,row])=>`${c} : ${row.p3}`;
-  const mahkardNormalRows = mahkardEntries.filter(([c])=>!isFeeExempt(c)).map(mahkardRowText);
-  const mahkardSeparateRows = mahkardEntries.filter(([c])=>isFeeExempt(c)).map(mahkardRowText);
-  const mahkardRows = [...mahkardNormalRows, ...(mahkardSeparateRows.length ? ['', 'แยกส่ง', ...mahkardSeparateRows] : [])];
+  // สาขาแยกส่ง: ต่อท้าย "แยกส่ง" ไว้ในบรรทัดของสาขานั้นเลย (ไม่แยกหัวข้อ) — สาขาปกติขึ้นก่อน แยกส่งตามท้าย
+  const mahkardRowText = ([c,row])=>`${c} : ${row.p3}${isFeeExempt(c)?' แยกส่ง':''}`;
+  const mahkardRows = mahkardEntries.map(mahkardRowText);
   const mahkardLines = [`🚩ออเดอร์ม๊ะก๊าด ${dateStr}`, '', ...mahkardRows, '', `รวมทั้งหมด ${mahkardNet} กก.${Number(leftIn.p3||0)>0?` (สั่ง ${totals.p3} − เหลือจากเมื่อวาน ${leftIn.p3})`:''}`];
   const MONK_EMOJI_OVERRIDE = {p1:'✅', p2:'❎'};
   // สินค้าที่ไม่มีออเดอร์ของมนต์เลยวันนี้ (totals[id]===0) ไม่ต้องขึ้นบรรทัด "0 กิโลกรัม" ให้เลย — ตัดบรรทัดนั้นทิ้งไปเลย ไม่ใช่แค่โชว์ 0
-  const monkLines = [`🚩ออเดอร์มนต์ ${dateStr}`, '', ...MONK_IDS.filter(id=>Number(totals[id]||0)>0).map(id=>{ const p = PRODUCTS.find(x=>x.id===id); const net = Math.max(totals[id]-Number(leftIn[id]||0),0); const emoji = MONK_EMOJI_OVERRIDE[id] || p.emoji; return `${emoji}${p.name} ${net} ${p.unit}`; })];
+  const monkLines = [`🚩ออเดอร์มนต์ ${dateStr}`, '', ...MONK_IDS.filter(id=>Math.max(Number(totals[id]||0)-Number(leftIn[id]||0),0)>0).map(id=>{ const p = PRODUCTS.find(x=>x.id===id); const net = Math.max(totals[id]-Number(leftIn[id]||0),0); const emoji = MONK_EMOJI_OVERRIDE[id] || p.emoji; return `${emoji}${p.name} ${net} ${p.unit}`; })];
   // ของเหลือที่จะ "ออก" ให้พี่พัฒน์รู้ ควรมีความหมายเฉพาะสินค้าที่มีออเดอร์วันนี้จริงๆ — สินค้าที่ไม่มีออเดอร์เลยไม่ต้องบอกว่ามีของเหลือเก็บไว้ (ไม่มีอะไรจะ "ออก")
   const leftoverOutList = LEFTOVER_IDS.filter(id=>Number(leftIn[id]||0)>0 && Number(totals[id]||0)>0).map(id=>`${LEFTOVER_SHORT[id]}${leftIn[id]}`).join(' ');
   // เชอรี่ก็อยู่ในระบบ "ของเหลือ" แล้วเหมือนกัน — หักของเหลือจากเมื่อวานออกจากยอดที่แจ้งพี่พัฒน์เหมือนกับมนต์/ม๊ะก๊าด
   const phatNet = Math.max(totals.p6 - Number(leftIn.p6||0), 0);
   // ถ้าวันนี้ไม่มีออเดอร์เชอรี่เลย (totals.p6===0) ไม่ต้องขึ้นบรรทัดนี้ — ไม่มีออเดอร์จะบอกจำนวนที่ต้องส่งทำไม
-  const phatLines = [`🚩พี่พัฒน์`, '', ...(Number(totals.p6||0)>0 ? [`• เชอรี่ ${phatNet}${Number(leftIn.p6||0)>0?` (สั่ง ${totals.p6} − เหลือจากเมื่อวาน ${leftIn.p6})`:''}`] : []), `• เหลือออก ${leftoverOutList || '-'}`];
+  const phatLines = [`🚩พี่พัฒน์ ${dateStr}`, `ORDER ${orderCountLabel} สาขา`, '', ...(phatNet>0 ? [`• เชอรี่ ${phatNet}${Number(leftIn.p6||0)>0?` (สั่ง ${totals.p6} − เหลือจากเมื่อวาน ${leftIn.p6})`:''}`] : []), `• เหลือออก ${leftoverOutList || '-'}`];
   // ข้อความแจ้งหนี้กลับมาเป็นก้อนเดียวเหมือนเดิม (ไม่แยกทีละสาขาแบบที่เคยลองแล้ว) แต่แบ่งรายชื่อภายในก้อนเดียวกันเป็น 2 ส่วน:
   // สาขาปกติ (รวมส่งบริษัท) ก่อน แล้วค่อยมีหัวข้อแยกต่อท้ายสำหรับสาขาที่ติ๊ก "แยกส่ง (ไม่รวมค่าธรรมเนียมบริษัท)" ไว้แล้วใน
   // ตั้งค่าสาขา (b.separate) เพราะยอดของสาขากลุ่มนี้ส่งแยกไปคนละที่ ไม่ได้รวมอยู่ในก้อนของบริษัท — ใช้ติ๊กเดิมที่มีอยู่แล้ว
@@ -4971,10 +5239,13 @@ async function renderMessages(){
   };
   const debtNormalRows = debtBranchEntries.filter(([code])=>!isFeeExempt(code)).map(debtRowText);
   const debtSeparateRows = debtBranchEntries.filter(([code])=>isFeeExempt(code)).map(debtRowText);
+  // ตัวเลือกของข้อความแจ้งหนี้: รวมสาขาแยกส่ง (ค่าเริ่มต้น) หรือไม่รวม — จำค่าไว้ในเครื่องนี้ (ไม่แตะข้อมูลบันทึก เป็นแค่ตัวสร้างข้อความ)
+  let debtIncludeSep = true; try{ debtIncludeSep = !(localStorage.getItem('karmto_debtMsgSep') === '0' && localStorage.getItem('karmto_debtMsgSepDay') === currentDate); }catch(e){} // ไม่รวมแยกส่ง จำเฉพาะวันที่กด — วันถัดไปกลับเป็นรวมเสมอ กันลืมแล้วส่งยอดไม่ครบ
+  const debtCountLabel = debtIncludeSep ? orderCountLabel : String(orderEntries.filter(([c])=>!isFeeExempt(c)).length);
   const debtLines = [
-    `💢${dateStr}💢`, '', `ORDER ${orderCountLabel} สาขา`, '',
+    `💢${dateStr}💢`, '', `ORDER ${debtCountLabel} สาขา`, '',
     ...debtNormalRows,
-    ...(debtSeparateRows.length ? ['', 'แยกส่ง', ...debtSeparateRows] : []),
+    ...(debtIncludeSep && debtSeparateRows.length ? ['', 'แยกส่ง', ...debtSeparateRows] : []),
   ];
   const overrides = dayData.messageOverrides || {};
   // ถ้าเคยกดแก้ไข/เพิ่มเติมข้อความส่วนไหนไว้ของวันนี้แล้ว ให้โชว์ข้อความที่แก้ไว้แทนข้อความที่ระบบสร้างอัตโนมัติ
@@ -5002,6 +5273,7 @@ async function renderMessages(){
         </div>
       </div>
       <div id="msgblockbody-${i}" style="display:${open?'':'none'};margin-top:6px;">
+        ${b.tag==='debt'?`<div class="msg-seg" role="group" aria-label="รวมสาขาแยกส่ง"><button type="button" data-debtsep="1" class="${debtIncludeSep?'on':''}">รวมแยกส่ง</button><button type="button" data-debtsep="0" class="${debtIncludeSep?'':'on'}">ไม่รวมแยกส่ง</button></div>`:''}
         <pre class="msgtext" id="msgview-${i}">${escapeHtml(b.text)}</pre>
         <div id="msgeditwrap-${i}" style="display:none;margin-top:6px;">
           <textarea id="msgeditarea-${i}" style="width:100%;min-height:120px;font-family:inherit;font-size:13px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;">${escapeHtml(b.text)}</textarea>
@@ -5014,6 +5286,10 @@ async function renderMessages(){
       </div>
     </div>`;
     }).join('');
+  area.querySelectorAll('[data-debtsep]').forEach(btn=>btn.addEventListener('click', ()=>{
+    try{ localStorage.setItem('karmto_debtMsgSep', btn.getAttribute('data-debtsep')); localStorage.setItem('karmto_debtMsgSepDay', currentDate); }catch(e){}
+    renderMessages();
+  }));
   area.querySelectorAll('[data-msgblocktoggle]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const idx = el.getAttribute('data-msgblocktoggle');
@@ -8052,23 +8328,29 @@ function buildPieChartSVG(segments){
   </div>`;
 }
 function buildYearBarSVG(monthly){
-  const W=600, H=140, padL=34, padR=6, padT=8, padB=18;
+  const W=600, H=170, padL=34, padR=6, padT=12, padB=20;
   const w=W-padL-padR, h=H-padT-padB;
   const n = monthly.length || 1;
-  const barW = w/n*0.6;
+  const barW = w/n*0.62;
   const gap = w/n;
   const maxAbs = Math.max(1, ...monthly.map(m=>Math.abs(m.netProfit)));
   const zeroY = padT + h/2;
   const scale = (h/2)/maxAbs;
+  const bestIdx = monthly.reduce((bi,m,i)=> m.netProfit>monthly[bi].netProfit ? i : bi, 0);
   const bars = monthly.map((m,i)=>{
     const x = padL + i*gap + (gap-barW)/2;
     const barH = Math.abs(m.netProfit)*scale;
     const y = m.netProfit>=0 ? zeroY-barH : zeroY;
-    const color = m.netProfit>=0 ? '#3FB58E' : '#E0607E';
-    return `<rect class="km-bar${m.netProfit<0?' neg':''}" data-monthidx="${i}" style="cursor:pointer;--i:${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1,barH).toFixed(1)}" fill="${color}" rx="2"/><text x="${(x+barW/2).toFixed(1)}" y="${H-4}" font-size="9" fill="#87A2A8" text-anchor="middle">${m.month}</text>`;
+    const fill = m.netProfit>=0 ? 'url(#yrPos)' : 'url(#yrNeg)';
+    const star = (i===bestIdx && m.netProfit>0) ? `<text x="${(x+barW/2).toFixed(1)}" y="${(y-4).toFixed(1)}" font-size="11" text-anchor="middle">⭐</text>` : '';
+    return `<rect class="km-bar${m.netProfit<0?' neg':''}" data-monthidx="${i}" style="cursor:pointer;--i:${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2,barH).toFixed(1)}" fill="${fill}" rx="6"/>${star}<text x="${(x+barW/2).toFixed(1)}" y="${H-5}" font-size="9.5" fill="#87A2A8" text-anchor="middle">${ENGLISH_MONTHS[(Number(m.month)||i+1)-1].slice(0,3)}</text>`;
   }).join('');
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;">
-    <line x1="${padL}" y1="${zeroY}" x2="${W-padR}" y2="${zeroY}" stroke="#D3E4E8" stroke-width="1"/>
+    <defs>
+      <linearGradient id="yrPos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C6CF0"/><stop offset=".5" stop-color="#5AB8F2"/><stop offset="1" stop-color="#7EE3C9"/></linearGradient>
+      <linearGradient id="yrNeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB37A"/><stop offset="1" stop-color="#F05A8B"/></linearGradient>
+    </defs>
+    <line x1="${padL}" y1="${zeroY}" x2="${W-padR}" y2="${zeroY}" stroke="#D3E4E8" stroke-width="1" stroke-dasharray="4 4"/>
     ${bars}
   </svg>`;
 }
@@ -8089,25 +8371,34 @@ async function renderYearSummary(){
   try{
     const r = await computeYearFinancials(year);
     el.className='';
+    const act = r.monthly.filter(m=>Math.abs(m.revenue)>0 || Math.abs(m.netProfit)>0);
+    const marginPct = r.revenue>0 ? Math.round(r.netProfit/r.revenue*100) : null;
+    const paidPct = r.revenue>0 ? Math.round(r.revenuePaid/r.revenue*100) : null;
+    const monShort = m => ENGLISH_MONTHS[(Number(m.month)||1)-1].slice(0,3);
+    const bestM = act.length ? act.reduce((a,b)=>b.netProfit>a.netProfit?b:a) : null;
+    const worstM = act.length ? act.reduce((a,b)=>b.netProfit<a.netProfit?b:a) : null;
+    const winM = act.filter(m=>m.netProfit>0).length;
+    const ring = marginPct===null ? '' : `<div class="yr-ring" style="--p:${Math.max(0,Math.min(100,marginPct))}"><div class="yr-ring-in"><b class="num">${marginPct}%</b><span>กำไรสุทธิ/ยอดขาย</span></div></div>`;
+    const costRows = [['🛒','ต้นทุนซื้อ (COGS) รวมทั้งปี',r.cogsTotal,'#5AB8F2,#7C6CF0'],['💸','รายจ่ายกิจการอื่นๆ รวมทั้งปี',r.expenseTotal,'#F5A623,#F2B705'],['🏷️','Brand fee รวมทั้งปี',r.feeTotal,'#F28CC0,#C27BEA'],['🗑️','ของเสีย/เคลม รวมทั้งปี (ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ)',r.wasteTotal,'#FFB37A,#F05A8B']];
     el.innerHTML = `
-      <div class="dash-grid g4" style="margin-bottom:12px;">
-        <div class="dash-metric" data-tone="lav"><div class="dm-label">💰 ยอดขายรวมปีนี้</div><div class="dm-value num">${money(r.revenue)}</div></div>
-        <div class="dash-metric ${r.netProfit>=0?'success':'danger'}" data-tone="mint"><div class="dm-label">📈 กำไรสุทธิรวมปีนี้</div><div class="dm-value num">${money(r.netProfit)}</div></div>
-        <div class="dash-metric" data-tone="sky"><div class="dm-label">📆 กำไรเฉลี่ย/เดือน</div><div class="dm-value num">${money(r.avgProfitPerMonth)}</div></div>
-        <div class="dash-metric success" data-tone="aqua"><div class="dm-label">✅ รับเงินจริงแล้ว</div><div class="dm-value num">${money(r.revenuePaid)}</div></div>
+      <div class="yr-hero ${r.netProfit>=0?'up':'down'}">
+        <div class="yr-hero-l"><span>กำไรสุทธิรวมปี ${escapeHtml(year)}</span><b class="num">${money(r.netProfit)}</b>
+          <div class="yr-sub"><span>ยอดขาย <b class="num">${money(r.revenue)}</b></span><span>เฉลี่ย/เดือน <b class="num">${money(r.avgProfitPerMonth)}</b></span></div></div>
+        ${ring}
+      </div>
+      <div class="yr-chips">
+        ${bestM ? `<span class="yr-chip good">🏆 เดือนที่ดีสุด ${monShort(bestM)} <b class="num">${money(bestM.netProfit)}</b></span>` : ''}
+        ${worstM && worstM!==bestM ? `<span class="yr-chip ${worstM.netProfit<0?'bad':''}">📉 อ่อนสุด ${monShort(worstM)} <b class="num">${money(worstM.netProfit)}</b></span>` : ''}
+        ${act.length ? `<span class="yr-chip ${winM===act.length?'good':''}">✅ กำไร ${winM}/${act.length} เดือน</span>` : ''}
+        ${paidPct!==null ? `<span class="yr-chip">💵 รับเงินจริงแล้ว <b class="num">${money(r.revenuePaid)}</b> (${paidPct}%)</span>` : ''}
       </div>
       <div class="pl-panel">
-      <div class="pl-panel-h">กำไรสุทธิรายเดือนตลอดปี <span class="pl-legend"><i style="background:#3FB58E"></i>กำไร <i style="background:#E0607E"></i>ขาดทุน</span></div>
+      <div class="pl-panel-h">กำไรสุทธิรายเดือนตลอดปี <span class="pl-legend"><i style="background:#5AB8F2"></i>กำไร <i style="background:#F05A8B"></i>ขาดทุน</span></div>
       <div id="yearSelectedValue" class="hint" style="min-height:16px;"></div>
       ${buildYearBarSVG(r.monthly)}
       </div>
-      <div class="pl-panel">
-      <table class="plain pl-table">
-      <tr><td>ต้นทุนซื้อ (COGS) รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.cogsTotal)}</td></tr>
-      <tr><td>รายจ่ายกิจการอื่นๆ รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.expenseTotal)}</td></tr>
-      <tr><td>Brand fee รวมทั้งปี</td><td class="num num" style="color:var(--danger);">-${money(r.feeTotal)}</td></tr>
-      <tr><td>ของเสีย/เคลม รวมทั้งปี (ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ)</td><td class="num num" style="color:var(--danger);">-${money(r.wasteTotal)}</td></tr>
-      </table>
+      <div class="pl-panel yr-costs">
+      ${costRows.map(([ic,label,v,g])=>{ const pct = r.revenue>0 ? Math.min(100, Math.round(v/r.revenue*100)) : 0; return `<div class="yr-cost"><div class="yr-cost-top"><span>${ic} ${label}</span><b class="num" style="color:var(--danger-ink);">-${money(v)}</b></div><div class="yr-cost-bar"><i style="width:${Math.max(pct,v>0?2:0)}%;background:linear-gradient(90deg,${g});"></i></div><div class="yr-cost-pct">${pct}% ของยอดขาย</div></div>`; }).join('')}
       </div>`;
     const yearSelectedEl = document.getElementById('yearSelectedValue');
     el.querySelectorAll('[data-monthidx]').forEach(rect=>{
@@ -8232,16 +8523,28 @@ async function renderAllExpenseList(skipReload){
     }
     if(mySeq !== allExpenseRenderSeq_) return;
     if(visibleRows.length===0){ container.innerHTML = '<div class="empty">ไม่มีรายการ</div>'; return; }
-    container.innerHTML = visibleRows.map(r=>{
+    // ป้ายสรุปบนหัวรายการ (นับเฉพาะที่กรองอยู่) + แถวแบบการ์ด: วันที่ซ้าย • คู่ค้า/รายการกลาง • ยอด+สถานะขวา แถบสีซ้ายตามอายุค้าง
+    const sumAll = visibleRows.reduce((t,r)=>t+r.amount,0);
+    const sumUnpaid = visibleRows.filter(r=>!r.paid).reduce((t,r)=>t+r.amount,0);
+    const nUnpaid = visibleRows.filter(r=>!r.paid).length;
+    const summaryHtml = `<div class="aex-sum"><span class="aex-chip"><i>${visibleRows.length}</i> รายการ</span><span class="aex-chip tot">รวม <b class="num">${money(sumAll)}</b></span>${nUnpaid?`<span class="aex-chip bad">ค้าง ${nUnpaid} · <b class="num">${money(sumUnpaid)}</b></span>`:'<span class="aex-chip ok">✓ ไม่มีค้าง</span>'}</div>`;
+    container.innerHTML = summaryHtml + visibleRows.map(r=>{
       const editing = allExpEditingKey===r.key;
-      return `<div class="delayrow" style="flex-direction:column;align-items:stretch;gap:0;">
-        <div class="allexp-fields">
-          <span class="allexp-name">${escapeHtml(r.seller) || 'ไม่ระบุคู่ค้า'}${r.sellerNote?` (${escapeHtml(r.sellerNote)})`:''}</span>
-          <span class="allexp-amount">${money(r.amount)}</span>
-          <span class="allexp-date${r.paid?' paid':''}">${r.paid ? `✅ ${r.paidDate?formatDDMMYYYY(r.paidDate):'-'}` : '—'}</span>
-          <button class="paytoggle ${r.paid?'paid':'unpaid'}" data-allexppay="${escapeHtml(r.key)}">${r.paid?'จ่ายแล้ว':`ค้าง ${r.delay} วัน`}</button>
+      const sev = r.paid ? 'ok' : (r.delay>=7 ? 'bad' : (r.delay>=3 ? 'warn' : 'new'));
+      const dayNum = Number(r.iso.slice(8,10)), monLbl = ENGLISH_MONTHS[Number(r.iso.slice(5,7))-1].slice(0,3).toUpperCase();
+      return `<div class="delayrow aex ${sev}" style="flex-direction:column;align-items:stretch;gap:0;">
+        <div class="aex-row">
+          <div class="aex-cal" aria-label="${escapeHtml(formatDDMMYYYY(r.iso))}"><b class="num">${dayNum}</b><i>${monLbl}</i></div>
+          <div class="aex-mid">
+            <span class="allexp-name">${escapeHtml(r.seller) || 'ไม่ระบุคู่ค้า'}${r.sellerNote?` (${escapeHtml(r.sellerNote)})`:''}</span>
+            <span class="aex-label">${escapeHtml(r.label)}</span>
+            <span class="allexp-date${r.paid?' paid':''}">${r.paid ? `✅ จ่ายแล้ว ${r.paidDate?formatDDMMYYYY(r.paidDate):''}` : escapeHtml(formatDDMMYYYY(r.iso))}</span>
+          </div>
+          <div class="aex-right">
+            <span class="allexp-amount num">${money(r.amount)}</span>
+            <button class="paytoggle ${r.paid?'paid':'unpaid'}" data-allexppay="${escapeHtml(r.key)}">${r.paid?'จ่ายแล้ว':`ค้าง ${r.delay} วัน`}</button>
+          </div>
         </div>
-        <div class="d" style="margin-top:2px;">${escapeHtml(formatDDMMYYYY(r.iso))} • ${escapeHtml(r.label)}</div>
         ${editing ? `<div style="display:flex;gap:6px;margin-top:8px;">
           <input type="date" id="allexpdate-${encodeURIComponent(r.key)}" value="${lastUsedPayDate}" style="flex:1;">
           <button class="btn small" data-allexpconfirm="${escapeHtml(r.key)}" style="width:auto;">ยืนยัน</button>
@@ -12386,7 +12689,7 @@ function renderPurchStagedList(){
 }
 // ➡️ รันสินค้าตัวถัดไป: หลังบันทึก/เพิ่มในบิล เลื่อนช่อง "สินค้า" ไปตัวถัดไปของร้านเดียวกัน (มนต์: แช่→ดอง→ปู→หมึก→นางรม ข้ามกุ้งตัด/เชอรี่)
 // ผู้ขายคงเดิม — ปิดได้ที่สวิตช์ข้างช่องสินค้า (เคยมีเคสสลับเงียบๆ แล้วกรอกผิดสินค้า เลยต้องเห็นชัด: กระพริบกรอบ + บอกชื่อสินค้าใหม่)
-function purchAutoNextOn_(){ try{ return localStorage.getItem('karmto.purchAutoNext') !== '0'; }catch(e){ return true; } }
+function purchAutoNextOn_(){ return true; } // เปิดตลอด (เอาสวิตช์ออกแล้ว 30/11 — ไม่อ่านค่าเก่าใน localStorage กันเครื่องที่เคยปิดไว้ค้างปิดโดยไม่มีทางเปิดคืน)
 function nextSameShopProduct_(pid){
   const i = PRODUCTS.findIndex(p=>p.id===pid);
   if(i<0) return null;
@@ -13105,19 +13408,25 @@ async function renderPurchMonthSummary(){
     const rows = PRODUCTS.filter(p=>byProduct[p.id]).map(p=>[p.id, byProduct[p.id]]);
     if(rows.length===0){ el.className='empty'; el.innerHTML = 'ยังไม่มีข้อมูลเดือนนี้'; return; }
     el.className='';
-    el.innerHTML = `<div class="scrollx"><table class="plain">
-      <tr><th>สินค้า</th><th class="num">ซื้อ</th><th class="num">ทำได้</th><th class="num">ต้นทุนรวม</th><th class="num">ต้นทุน/หน่วยขาย</th><th class="num">กำไรรวม</th></tr>
-      ${rows.map(([pid,v])=>{ const p = PRODUCTS.find(x=>x.id===pid); const cpu = v.sellQty>0 ? v.cost/v.sellQty : 0; const profitColor = v.profit>=0 ? 'var(--success)' : 'var(--danger)'; return `<tr><td>${p.emoji} ${p.name}</td><td class="num num">${v.qty.toLocaleString('th-TH')} ${purchaseBuyUnit(pid)}</td><td class="num num">${v.sellQty.toLocaleString('th-TH')} ${purchaseSellUnit(pid)}</td><td class="num num">${money(v.cost)}</td><td class="num num" style="color:var(--accent);">${money(cpu)}</td><td class="num num" style="color:${profitColor};font-weight:600;">${money(v.profit)}</td></tr>`; }).join('')}
-      </table></div>
-      <div class="hint" style="margin-top:8px;">กำไรคิดจาก (ราคาขาย ณ วันที่ซื้อ/ทำ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" ของแต่ละรายการซื้อ ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่หมด</div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="color:var(--text-dim);font-size:13px;">ต้นทุนซื้อรวมทั้งเดือน</span>
-        <span class="feebig" style="font-size:20px;">${money(grandTotal)}</span>
+    // การ์ดต่อสินค้า: แท่งไล่สีแสดงสัดส่วนต้นทุนของเดือน + ตัวเลขเดิมทุกตัว (ซื้อ/ทำได้/ต้นทุนรวม/ต้นทุนต่อหน่วยขาย/กำไร) — สูตรไม่เปลี่ยน
+    const maxCost = Math.max(1, ...rows.map(([,v])=>v.cost));
+    const top = rows.slice().sort((a,b)=>b[1].cost-a[1].cost)[0];
+    const topP = PRODUCTS.find(x=>x.id===top[0]);
+    const topShare = grandTotal>0 ? Math.round(top[1].cost/grandTotal*100) : 0;
+    const best = rows.filter(([,v])=>v.sellQty>0).map(([pid,v])=>[pid, v.profit/v.sellQty]).sort((a,b)=>b[1]-a[1])[0];
+    const bestP = best ? PRODUCTS.find(x=>x.id===best[0]) : null;
+    const PM_GRAD = ['#7C6CF0,#5AB8F2','#F28CC0,#C27BEA','#5AB8F2,#7EE3C9','#F5A623,#F2B705','#7EE3C9,#A6E36F','#F05A8B,#FFB37A','#C27BEA,#7C6CF0'];
+    el.innerHTML = `<div class="pm-hero">
+        <div class="pm-hero-c"><span>ต้นทุนซื้อรวมทั้งเดือน</span><b class="num">${money(grandTotal)}</b></div>
+        <div class="pm-hero-c ${grandProfit>=0?'up':'down'}"><span>กำไรโดยประมาณ</span><b class="num">${money(grandProfit)}</b></div>
       </div>
-      <div style="margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="color:var(--text-dim);font-size:13px;">กำไรรวมโดยประมาณทั้งเดือน</span>
-        <span class="feebig" style="font-size:20px;color:${grandProfit>=0?'var(--success)':'var(--danger)'};">${money(grandProfit)}</span>
-      </div>`;
+      <div class="pm-insight">💡 ต้นทุนมากสุด <b>${topP.emoji} ${topP.name}</b> ${topShare}% ของเดือน${bestP?` · กำไรต่อหน่วยขายดีสุด <b>${bestP.emoji} ${bestP.name}</b> ${money(best[1])}`:''}</div>
+      <div class="pm-list">${rows.map(([pid,v],i)=>{ const p = PRODUCTS.find(x=>x.id===pid); const cpu = v.sellQty>0 ? v.cost/v.sellQty : 0; const pct = Math.max(3, Math.round(v.cost/maxCost*100)); const share = grandTotal>0 ? Math.round(v.cost/grandTotal*100) : 0;
+        return `<div class="pm-item"><div class="pm-top"><span class="pm-name">${p.emoji} ${p.name}</span><span class="pm-cost num">${money(v.cost)}</span></div>
+          <div class="pm-barrow"><div class="pm-bar" role="img" aria-label="${share}% ของต้นทุนเดือน"><i style="width:${pct}%;background:linear-gradient(90deg,${PM_GRAD[i%PM_GRAD.length]});"></i></div><span class="pm-pct num">${share}%</span></div>
+          <div class="pm-meta"><span>ซื้อ ${v.qty.toLocaleString('th-TH')} ${purchaseBuyUnit(pid)}</span><span>ทำได้ ${v.sellQty.toLocaleString('th-TH')} ${purchaseSellUnit(pid)}</span><span>ต้นทุน ${money(cpu)}/${purchaseSellUnit(pid)}</span><span class="pm-p ${v.profit>=0?'up':'down'}">กำไร ${money(v.profit)}</span></div>
+        </div>`; }).join('')}</div>
+      <details class="pm-how"><summary>วิธีคิดกำไร</summary>กำไรคิดจาก (ราคาขาย ณ วันที่ซื้อ/ทำ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" ของแต่ละรายการซื้อ ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่ได้</details>`;
   }catch(e){ el.className='empty'; el.innerHTML = 'โหลดข้อมูลไม่สำเร็จ'; }
 }
 function renderPurchSellerSettings(){
@@ -13487,16 +13796,17 @@ function renderTopOutstandingTable(){
     <thead><tr><th>สาขา</th>${sortTh('unpaidTotal','ยอดค้าง')}${sortTh('unpaidCount','รายการ')}${sortTh('avgDelay','Delay เฉลี่ย')}${sortTh('maxDelay','Delay สูงสุด')}<th>สถานะ</th></tr></thead>
     <tbody>${topList.map(a=>{
       let status, statusStyle;
-      if(a.paid){ status = 'โอนแล้ว ✅'; statusStyle='background:var(--success-soft);color:var(--success);'; }
-      else if(a.maxDelay>=14){ status='เร่งด่วน'; statusStyle='background:var(--danger-soft);color:var(--danger);'; }
-      else if(a.maxDelay>=7){ status='ควรติดตาม'; statusStyle='background:var(--accent-soft);color:var(--accent);'; }
-      else { status='ปกติ'; statusStyle='background:var(--success-soft);color:var(--success);'; }
+      if(a.paid){ status = 'โอนแล้ว ✅'; statusStyle='background:var(--success-soft);color:var(--success-ink);'; }
+      else if(a.maxDelay>=14){ status='เร่งด่วน'; statusStyle='background:var(--danger);color:#fff;'; }
+      else if(a.maxDelay>=7){ status='ควรติดตาม'; statusStyle='background:#FBD68A;color:#5A3B00;'; }
+      else { status='ปกติ'; statusStyle='background:var(--success-soft);color:var(--success-ink);'; }
       const avgTxt = a.avgDelay==null ? '—' : a.avgDelay+' วัน';
       const maxTxt = a.maxDelay==null ? '—' : a.maxDelay+' วัน';
-      return `<tr data-toplinkcode="${a.code}" style="cursor:pointer;">
+      const sev = a.paid ? 'ok' : (a.maxDelay>=14 ? 'bad' : (a.maxDelay>=7 ? 'warn' : 'new'));
+      return `<tr data-toplinkcode="${escapeHtml(a.code)}" data-sev="${sev}" style="cursor:pointer;">
         <td>
-          <span class="dwtile-desktop-branch">${branchName(a.code)}</span>
-          <div class="dwtile-mcard-top"><div>${branchName(a.code)}</div><span class="badge-delay" style="${statusStyle}">${status}</span></div>
+          <span class="dwtile-desktop-branch">${escapeHtml(branchName(a.code))}</span>
+          <div class="dwtile-mcard-top"><div>${escapeHtml(branchName(a.code))}</div><span class="badge-delay" style="${statusStyle}">${status}</span></div>
           <div class="dwtile-mcard-amt num">${money(a.amt)}</div>
           <div class="dwtile-mcard-grid">
             <div><span class="k">รายการ</span><span class="v">${a.count}</span></div>
@@ -14478,8 +14788,13 @@ function buildReceivableAging_(raw){
   const total = b.reduce((s,v)=>s+v,0);
   if(!(total > 0)) return '';
   const parts = [[`0–${CMD_OVERDUE_DAYS-1} วัน`,'ok',b[0]],[`${CMD_OVERDUE_DAYS}–7 วัน`,'warn',b[1]],['เกิน 7 วัน','bad',b[2]]];
+  // แถบไล่เฉดต่อเนื่อง เขียว→เหลือง→แดง สีอ่อน (ไม่แบ่งบล็อกสีชัดเจน) — จุดกึ่งกลางของแต่ละช่วงเป็นสีหลักของช่วงนั้น ความกว้างตามยอดจริงเหมือนเดิม
+  const AGE_COL = {ok:'#8EE3B8', warn:'#FBE08A', bad:'#F59AA6'};
+  let acc = 0; const stops = [];
+  parts.forEach(p=>{ if(p[2]>0){ const mid = (acc + p[2]/2) / total * 100; stops.push(`${AGE_COL[p[1]]} ${mid.toFixed(1)}%`); } acc += p[2]; });
+  const barBg = stops.length > 1 ? `linear-gradient(90deg,${stops.join(',')})` : AGE_COL[parts.find(p=>p[2]>0)[1]];
   return `<button type="button" class="age-wrap" data-cmdgo="billing" data-cmdtoday="0" aria-label="อายุค้างรับ กดเพื่อไปหน้าบิล">
-    <span class="age-bar">${parts.filter(p=>p[2]>0).map(p=>`<i class="${p[1]}" style="flex:${p[2]}"></i>`).join('')}</span>
+    <span class="age-bar" style="background:${barBg}">${parts.filter(p=>p[2]>0).map(p=>`<i class="${p[1]}" style="flex:${p[2]}"></i>`).join('')}</span>
     <span class="age-legend">${parts.map(p=>`<span><i class="${p[1]}"></i>${p[0]} <b class="num">${money(p[2])}</b></span>`).join('')}</span>
   </button>`;
 }
@@ -14806,6 +15121,23 @@ async function renderProfitDailyChart_(){
     </svg></div></div>`;
     const sc = document.getElementById('pdScroll');
     sc.scrollLeft = sc.scrollWidth;
+    // insight ใต้กราฟ: ดีสุด/แย่สุด, เฉลี่ย 7 วันเทียบสัปดาห์ก่อน, จำนวนวันขาดทุนใน 30 วันล่าสุด (คิดจากตัวเลขเดียวกับแท่ง)
+    try{
+      const insEl = document.getElementById('pdInsight');
+      const pairs = vals.map((v,i)=>({v, iso:days[i]})).filter(x=>x.v!==null);
+      const avgOf = arr => { const a = arr.filter(x=>x!==null); return a.length ? a.reduce((s,x)=>s+x,0)/a.length : null; };
+      const a7 = avgOf(vals.slice(-7)), p7 = avgOf(vals.slice(-14,-7));
+      const best = pairs.reduce((a,b)=>b.v>a.v?b:a, pairs[0]), worst = pairs.reduce((a,b)=>b.v<a.v?b:a, pairs[0]);
+      const loss30 = vals.slice(-30).filter(v=>v!==null && v<0).length;
+      const dm = iso => `${iso.slice(8,10)}/${iso.slice(5,7)}`;
+      const chg = (a7!==null && p7!==null && p7!==0) ? Math.round((a7-p7)/Math.abs(p7)*100) : null;
+      insEl.innerHTML = pairs.length ? [
+        `<span class="pdi good">🏆 ดีสุด ${dm(best.iso)} <b class="num">${money(best.v)}</b></span>`,
+        `<span class="pdi ${worst.v<0?'bad':''}">📉 แย่สุด ${dm(worst.iso)} <b class="num">${money(worst.v)}</b></span>`,
+        a7!==null ? `<span class="pdi">เฉลี่ย 7 วัน <b class="num">${money(a7)}</b>${chg===null?'':` <em class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'} ${Math.abs(chg)}%</em>`}</span>` : '',
+        `<span class="pdi ${loss30?'bad':'good'}">${loss30 ? `ขาดทุน ${loss30} วัน ใน 30 วันล่าสุด` : '✓ ไม่มีวันขาดทุนใน 30 วันล่าสุด'}</span>`,
+      ].join('') : '';
+    }catch(e){ /* insight เสริม พังก็ไม่กระทบกราฟ */ }
     const info = document.getElementById('pdInfo');
     el.querySelectorAll('[data-pdi]').forEach(r=>r.addEventListener('click', ()=>{
       const i = Number(r.getAttribute('data-pdi'));
@@ -14833,7 +15165,7 @@ async function renderDashboard(){
   setDashDual_('dashCogsToday', money(totalCostToday));
   setDashDual_('dashProfitToday', money(profitToday));
   const profitCardWide = document.getElementById('dashProfitCardWide');
-  if(profitCardWide) profitCardWide.className = 'dwtile hero ' + (profitToday>=0 ? 'success' : 'danger');
+  if(profitCardWide) profitCardWide.className = 'dwtile hero pf-tile ' + (profitToday>=0 ? 'success' : 'danger');
   updateDashNoteBtnState_();
   // รายละเอียดสัดส่วนต้นทุนรวม — แบ่งเป็นต้นทุนซื้อสินค้ากับรายจ่ายกิจการอื่นๆ กี่ % ของแต่ละส่วน
   // ฝั่งจอแคบ (เดิม) โชว์แค่ข้อความ ส่วนฝั่งจอกว้าง (bento ใหม่) เพิ่มแถบสัดส่วนภาพด้วย
@@ -14844,7 +15176,8 @@ async function renderDashboard(){
     const cogsPct = Math.round(cogsToday/costAndFeeToday*100);
     const expensePct = Math.round(expenseToday/costAndFeeToday*100);
     const feePct = 100 - cogsPct - expensePct; // เศษปัดเข้า Brand fee กันรวมกันไม่ครบ100
-    const breakdownText = `แบ่งเป็น 🛒 ต้นทุนสินค้า <b style="color:var(--text);">${money(cogsToday)}</b> (${cogsPct}%) • 💸 รายจ่ายกิจการ <b style="color:var(--text);">${money(expenseToday)}</b> (${expensePct}%) • 🏷️ Brand fee <b style="color:var(--text);">${money(fee.total)}</b> (${feePct}%)`;
+    // 3 บรรทัดสั้นๆ (ไม่มีคำว่า "แบ่งเป็น") ตัวเล็ก — ตัวเลขกำไรใหญ่อยู่ฝั่งขวาของการ์ด
+    const breakdownText = `<div>🛒 ต้นทุนสินค้า <b>${money(cogsToday)}</b> <span>${cogsPct}%</span></div><div>💸 รายจ่ายกิจการ <b>${money(expenseToday)}</b> <span>${expensePct}%</span></div><div>🏷️ Brand fee <b>${money(fee.total)}</b> <span>${feePct}%</span></div>`;
     if(costBreakdownEl) costBreakdownEl.innerHTML = breakdownText;
     if(costBreakdownWideEl) costBreakdownWideEl.innerHTML = breakdownText + `<div class="dash-cost-split"><span>สินค้า ${money(cogsToday)}</span><div class="dash-cost-bar"><span style="width:${cogsPct}%;background:#8BD2EC;"></span><span style="width:${expensePct}%;background:#FCEE9E;"></span><span style="width:${feePct}%;background:#FFBBDA;"></span></div><span>Fee ${money(fee.total)}</span></div>`;
   }else{
@@ -14886,8 +15219,14 @@ async function renderDashboard(){
 
   const trendData = days14.map(iso=>({iso, fee: computeFee(computeFeeTotals(day14Map[iso].orders, day14Map[iso])).total}));
   const maxFee = Math.max(1, ...trendData.map(t=>t.fee));
-  trendEl.className=''; trendEl.innerHTML = `<div class="trendchart">${trendData.map((t,i)=>{
-    const h = Math.max(2, Math.round((t.fee/maxFee)*72));
+  const feeSum14 = trendData.reduce((a,t)=>a+t.fee,0), feeAvg14 = feeSum14 / trendData.length;
+  const feeTop = trendData.reduce((a,t)=>t.fee>a.fee?t:a, trendData[0]);
+  const last7 = trendData.slice(-7).reduce((a,t)=>a+t.fee,0), prev7 = trendData.slice(0,7).reduce((a,t)=>a+t.fee,0);
+  const feePct7 = prev7>0 ? Math.round((last7-prev7)/prev7*100) : null;
+  const trendStatsHtml = `<div class="tr-stats"><span class="tr-chip">รวม 14 วัน <b class="num">${money(feeSum14)}</b></span><span class="tr-chip">เฉลี่ย <b class="num">${money(feeAvg14)}</b>/วัน</span><span class="tr-chip">สูงสุด ${feeTop.iso.slice(8,10)}/${feeTop.iso.slice(5,7)} <b class="num">${money(feeTop.fee)}</b></span>${feePct7===null?'':`<span class="tr-chip ${feePct7>0?'up':'down'}">7 วันล่าสุด ${feePct7>0?'▲':'▼'} ${Math.abs(feePct7)}%</span>`}</div>`;
+  const trendAvgY = Math.round((feeAvg14/maxFee)*72);
+  trendEl.className=''; trendEl.innerHTML = trendStatsHtml + `<div class="trendchart" style="--avg:${trendAvgY}px">${trendData.map((t,i)=>{
+    const h = Math.max(3, Math.round((t.fee/maxFee)*72));
     return `<div class="tbar-wrap" data-tbaridx="${i}" style="cursor:pointer;--i:${i}"><div class="tbar ${t.iso===currentDate?'today':''}" style="height:${h}px" title="${formatDDMMYYYY(t.iso)}: ${money(t.fee)}"></div><div class="tbar-label num">${t.iso.slice(8,10)}</div></div>`;
   }).join('')}</div>`;
   // มือถือ/แท็บเล็ตกด hover ไม่ได้ — แตะแท่งแล้วโชว์ตัวเลขค้างไว้เหนือกราฟ (ไม่ใช้ toast เพราะหายเร็วเกินไป สังเกตยาก)
@@ -14911,7 +15250,7 @@ async function renderDashboard(){
 
 // ---- Tab switching / date ----
 // ---- ตารางสาขาแตะครั้งเดียว: เห็นทุกสาขาพร้อมกันว่าใครบันทึกแล้ว แตะแล้วเปิดฟอร์มสาขานั้น (ไม่บันทึกอะไรเอง) ----
-function openBranchForm_(code){
+function openBranchForm_(code, opts){
   const sel = document.getElementById('branchSelect');
   if(!sel) return false;
   if(![...sel.options].some(o=>o.value===code)) renderBranchSelect(); // ยังไม่เคยวาดรายชื่อสาขา (เช่นเข้าหน้านี้ครั้งแรกของวัน)
@@ -14925,7 +15264,7 @@ function openBranchForm_(code){
   // ปุ่มของรหัสนั้นมีปุ่มเดียวเสมอ (T คู่ = ปุ่มในแถว 🚚 หน้า 2) — ไฮไลต์ตามรหัสที่เปิดจริง
   document.querySelectorAll('#branchGrid .bg-chip').forEach(c=>c.classList.toggle('sel', c.getAttribute('data-bgcode')===code));
   const formCard = sel.closest('.card');
-  if(formCard) formCard.scrollIntoView({behavior:'smooth', block:'start'});
+  if(formCard && !(opts && opts.noScroll)) formCard.scrollIntoView({behavior:'smooth', block:'start'});
   return true;
 }
 // ---- การ์ด "สาขาวันนี้": แตะแถบหัว = พับ/กาง (จำต่อเครื่องใน localStorage ไม่ลงข้อมูลร้าน) • สไลด์ 2 หน้า (scroll-snap เนทีฟ) ----
@@ -14933,7 +15272,11 @@ const BGC_FOLD_KEY = 'karmto.branchGridFold';
 function branchGridFolded_(){ try{ return localStorage.getItem(BGC_FOLD_KEY) === '1'; }catch(e){ return false; } }
 function applyBranchGridFold_(folded){
   const fold = document.getElementById('branchGridFold'), head = document.getElementById('branchGridHead');
-  if(fold) fold.classList.toggle('closed', !!folded);
+  if(fold){
+    // ครั้งแรกของการเปิดแอป: ตั้งสถานะพับ/กางทันทีไม่เล่นแอนิเมชัน (กันเห็นการ์ดหดตัวทุกครั้งที่เข้าหน้า)
+    if(!applyBranchGridFold_.done_){ applyBranchGridFold_.done_ = true; fold.style.transition = 'none'; fold.classList.toggle('closed', !!folded); void fold.offsetHeight; fold.style.transition = ''; }
+    else fold.classList.toggle('closed', !!folded);
+  }
   if(head) head.setAttribute('aria-expanded', String(!folded));
 }
 function updateBranchGridPage_(){
@@ -15099,7 +15442,12 @@ async function switchTab(name){
   // ปุ่มกรองด้านในดูเหมือนไม่มีอันไหนถูกเลือกอยู่เลย ทั้งที่ตัวกรองจริงๆ ยังทำงานถูกต้องอยู่ก็ตาม
   document.querySelectorAll('[data-tab]').forEach(t=>t.classList.toggle('active', t.getAttribute('data-tab')===name));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+name));
-  if(switchTab.lastName_ !== name){ switchTab.lastName_ = name; playIntroMotion_(); }
+  if(switchTab.lastName_ !== name){
+    switchTab.lastName_ = name; playIntroMotion_();
+    if(name!=='order'){ orderBackFabOn_ = false; try{ updateOrderBackFab_(); }catch(e){} }
+    // สลับหน้าแล้วเริ่มที่บนสุดเสมอ (เรียกซ้ำหน้าเดิมตอนเปลี่ยนวัน/รีเฟรช ไม่เลื่อน)
+    try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; const m=document.querySelector('.dash-wide-main'); if(m) m.scrollTop=0; }catch(e){}
+  }
   // sidebar หลักของแอพใช้ปุ่มเดียวกับที่ผูก data-tab ไว้อยู่แล้ว (บรรทัดบน) — เอาไอคอน/ชื่อจากปุ่มที่กำลัง active
   // มาโชว์เป็นหัวข้อในส่วน header ที่ใช้ร่วมกันทุกแท็บ กันไม่ต้องมีตารางชื่อแท็บแยกอีกชุดที่อาจหลุดไม่ตรงกัน
   const activeNavBtn = document.querySelector('.dash-wide-nav [data-tab="'+name+'"]');
@@ -15137,6 +15485,18 @@ const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','ม�
 const ENGLISH_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 // ตัว <input type="month"> เองแสดงผลเป็นภาษาอะไรก็ได้ตามการตั้งค่าของเบราว์เซอร์/OS ผู้ใช้ บังคับผ่าน HTML ไม่ได้ตรงๆ —
 // เลยทำป้ายกำกับภาษาอังกฤษแยกไว้ข้างๆ ให้ชัดเจนแน่นอนเสมอ ไม่ขึ้นกับเบราว์เซอร์
+// ดรอปดาวน์เดือนแบบสั้นภาษาอังกฤษ ("Nov 2026") สำหรับวางในบรรทัดเดียวกับหัวข้อการ์ด — ค่า value เป็น 'YYYY-MM' เหมือน input[type=month] เดิม
+function populateShortMonthSelect_(id, selected){
+  const sel = document.getElementById(id);
+  const [cy, cm] = todayISO().slice(0,7).split('-').map(Number);
+  const opts = [];
+  for(let i=0; i<36; i++){
+    const d = new Date(Date.UTC(cy, cm-1-i, 1));
+    opts.push(`<option value="${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}">${ENGLISH_MONTHS[d.getUTCMonth()].slice(0,3)} ${d.getUTCFullYear()}</option>`);
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = selected;
+}
 function populateEnglishMonthSelect_(id, selected){
   const sel = document.getElementById(id);
   const [cy, cm] = todayISO().slice(0,7).split('-').map(Number);
@@ -15327,7 +15687,66 @@ function closeCalPopup(){
 }
 function calOutsideClickHandler(e){
   const popup = document.getElementById('calPopup');
+  if(e.target.closest && e.target.closest('#dayConfirmOverlay')) return; // กดในการ์ดยืนยันครบวัน ไม่ปิดปฏิทินที่อยู่ข้างหลัง
   if(!popup.contains(e.target) && e.target.id!=='calBtn'){ closeCalPopup(); }
+}
+// ---- ติ๊กยืนยัน "วันนี้กรอกครบแล้ว" บนปฏิทิน (AY กดเอง ระบบไม่ตัดสินให้) ----
+// เก็บที่ day.dayConfirmed = {at, by} ด้วย patchField/deleteKey ฟิลด์เดียว (ซิงก์ข้ามเครื่อง) — ไม่แตะยอด/ต้นทุน/บิล/สต๊อก/ล็อต
+let calDayMap_ = {};
+let dayConfirmBusy_ = false;
+function closeDayConfirm_(){ const ov = document.getElementById('dayConfirmOverlay'); if(ov) ov.style.display = 'none'; }
+function openDayConfirm_(iso, d){
+  d = d || dayCache_[iso] || {};
+  const ov = document.getElementById('dayConfirmOverlay'), box = document.getElementById('dayConfirmBox');
+  if(!ov || !box) return;
+  const conf = (d.dayConfirmed && typeof d.dayConfirmed === 'object') ? d.dayConfirmed : null;
+  const nBuy = (d.purchases||[]).length;
+  const nSell = Object.values(d.orders||{}).filter(row=>orderRowHasOrder_(row)).length;
+  const nExp = (d.expenses||[]).length;
+  const chip = (ok, label) => `<span class="dcf-chip${ok?'':' no'}">${ok?'✓':'–'} ${label}</span>`;
+  const when = conf && conf.at ? new Intl.DateTimeFormat('th-TH-u-ca-gregory', {timeZone:'Asia/Bangkok', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).format(new Date(conf.at)) : '';
+  const dateLbl = `${formatDDMMYYYY(iso)} (${weekdayShortTH_(iso)})`;
+  box.innerHTML = `
+    <div class="dcf-hero">
+      <div class="dcf-badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></div>
+      <div class="dcf-date">${escapeHtml(dateLbl)}</div>
+      <h3 class="dcf-title" id="dcfTitle">${conf ? 'ยืนยันครบแล้ว' : 'วันนี้รายละเอียดครบถ้วนแล้วใช่ไหม?'}</h3>
+    </div>
+    <div class="dcf-body">
+      <div class="dcf-chips">${chip(nBuy>0, `ซื้อ ${nBuy} รายการ`)}${chip(nSell>0, `ออเดอร์ ${nSell} สาขา`)}${chip(nExp>0, `รายจ่าย ${nExp} รายการ`)}</div>
+      <p class="dcf-note">${conf ? `ยืนยันเมื่อ ${escapeHtml(when)}${conf.by ? ' จาก ' + escapeHtml(conf.by) : ''}` : 'ระบบไม่ได้เช็คความครบให้ — กดยืนยันเมื่อคุณตรวจแล้วว่าครบจริง'}</p>
+      <div class="dcf-actions">
+        <button type="button" data-dcf="cancel">${conf ? 'ปิด' : 'ยังก่อน'}</button>
+        ${conf ? '<button type="button" class="undo" data-dcf="undo">ยกเลิกการยืนยัน</button>' : '<button type="button" class="go" data-dcf="ok">✅ ครบแล้ว ยืนยัน</button>'}
+      </div>
+    </div>`;
+  ov.style.display = 'flex';
+  ov.onclick = e=>{ if(e.target === ov) closeDayConfirm_(); };
+  box.querySelectorAll('[data-dcf]').forEach(b=>b.addEventListener('click', async ()=>{
+    const act = b.getAttribute('data-dcf');
+    if(act === 'cancel'){ closeDayConfirm_(); return; }
+    if(dayConfirmBusy_) return;
+    dayConfirmBusy_ = true; b.disabled = true;
+    try{ await setDayConfirmed_(iso, act === 'ok'); closeDayConfirm_(); await renderCalPopup(); }
+    catch(e){
+      console.error('setDayConfirmed_', e);
+      showToast(e && e.monthLocked ? `🔒 เดือน ${monthLabel_(e.monthLocked)} ปิดแล้ว แก้ไม่ได้` : 'บันทึกไม่สำเร็จ (เน็ตมีปัญหา?) ลองกดอีกครั้ง');
+      b.disabled = false;
+    }
+    finally{ dayConfirmBusy_ = false; }
+  }));
+}
+async function setDayConfirmed_(iso, on){
+  let fresh;
+  if(on){ fresh = await writeDayFieldPath_(iso, ['dayConfirmed'], {at: Date.now(), by: deviceName_()}); }
+  else{
+    const res = await window.storage.patchOps('day:'+iso, [{path:['dayConfirmed'], deleteKey:true}], false);
+    fresh = normalizeDay_(JSON.parse(res.value));
+    dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
+  }
+  if(iso === currentDate) dayData = fresh;
+  calDayMap_[iso] = fresh;
+  logActivity_(`${on ? '✅ ยืนยันกรอกครบ' : '↩️ ยกเลิกยืนยันกรอกครบ'} — วันที่ ${formatDDMMYYYY(iso)}`);
 }
 async function renderCalPopup(){
   document.getElementById('calMonthLabel').textContent = `${THAI_MONTHS[calViewMonth]} ${calViewYear+543}`;
@@ -15350,11 +15769,19 @@ async function renderCalPopup(){
     const isRangeEnd = calRangeMode && iso===calRangeEnd;
     const isInRange = calRangeMode && calRangeStart && calRangeEnd && iso>calRangeStart && iso<calRangeEnd;
     const dots = dotMap[iso];
-    const dotsHtml = dots ? `${dots.complete?'<span class="cal-check">✅</span>':''}<div class="cal-dots">${dots.hasBuy?'<span class="dot-buy"></span>':''}${dots.hasSell?'<span class="dot-sell"></span>':''}${dots.hasExpense?'<span class="dot-exp"></span>':''}</div>` : '';
-    const cls = [isToday&&'cal-today', isSelected&&'cal-selected', isRangeStart&&'cal-range-start', isRangeEnd&&'cal-range-end', isInRange&&'cal-in-range'].filter(Boolean).join(' ');
+    // ติ๊กมุมล่างขวา = AY ยืนยันเองว่า "วันนั้นกรอกครบจริง" (ระบบไม่เดาเอง) · ยืนยันแล้ว = พื้นหลังเต็มช่อง
+    const tick = (dots && !calRangeMode) ? `<button type="button" class="cal-tick" data-calconfirm="${iso}" aria-label="${dots.confirmed?'ยืนยันครบแล้ว — แตะเพื่อดู/ยกเลิก':'ยืนยันว่ากรอกครบแล้ว'}">✓</button>` : '';
+    const dotsHtml = dots ? `<div class="cal-dots">${dots.hasBuy?'<span class="dot-buy"></span>':''}${dots.hasSell?'<span class="dot-sell"></span>':''}${dots.hasExpense?'<span class="dot-exp"></span>':''}</div>${tick}` : '';
+    const cls = [isToday&&'cal-today', dots&&dots.confirmed&&'cal-done', isSelected&&'cal-selected', isRangeStart&&'cal-range-start', isRangeEnd&&'cal-range-end', isInRange&&'cal-in-range'].filter(Boolean).join(' ');
     return `<div class="cal-day ${cls}" data-caliso="${iso}"><span class="cal-num">${c.day}</span>${dotsHtml}</div>`;
   }).join('');
-  const bindCellClicks = () => { grid.querySelectorAll('[data-caliso]').forEach(el=>el.addEventListener('click', async (e)=>{
+  const bindCellClicks = () => {
+    grid.querySelectorAll('[data-calconfirm]').forEach(b=>b.addEventListener('click', e=>{
+      e.stopPropagation(); // ไม่ให้เลือกวันที่/ปิดปฏิทิน แค่เปิดการ์ดยืนยัน
+      const iso = b.getAttribute('data-calconfirm');
+      openDayConfirm_(iso, calDayMap_[iso]);
+    }));
+    grid.querySelectorAll('[data-caliso]').forEach(el=>el.addEventListener('click', async (e)=>{
     e.stopPropagation(); // กันไม่ให้ event ไปเข้า calOutsideClickHandler ที่ document — ตอนโหมดช่วงวันที่ re-render กริดใหม่ทันที เซลล์เดิมที่คลิกจะหลุดจาก DOM ก่อน event bubble ไปถึง document ทำให้ contains() เช็คพลาดและ popup ปิดเอง
     const iso = el.getAttribute('data-caliso');
     if(!calRangeMode){
@@ -15394,21 +15821,17 @@ async function renderCalPopup(){
       // ✅ กลางช่อง = วันนั้น "ต้นทุนซื้อตรงกับยอดออเดอร์" (ใช้ตรรกะเดียวกับการ์ดแจ้งเตือนข้อมูลไม่ครบ computeDayGaps_ ไม่มีประเภท
       // ขาด/ไม่ตรง/ซื้อโดยไม่มีออเดอร์) และลงรายจ่ายกิจการแล้ว — ต้องโหลดวันก่อนหน้าของวันที่ 1 ด้วย เพราะของเหลือยกมาถูกหักจากยอดต้องซื้อ
       const prevOfFirst = addDaysISO(isoList[0], -1);
-      const [dayMap, rawLots] = await Promise.all([loadDaysBulk([prevOfFirst, ...isoList]), loadRawLots()]);
+      const dayMap = await loadDaysBulk([prevOfFirst, ...isoList]);
       if(renderYear!==calViewYear || renderMonth!==calViewMonth) return; // ผู้ใช้เปลี่ยนเดือน/ปิดแล้วเปิดใหม่ระหว่างรอโหลด ไม่ต้องเขียนทับกริดเดือนอื่น
-      const lotProductIds = new Set(rawLots.map(l=>l.productId));
       const dotMap = {};
+      calDayMap_ = dayMap;
       isoList.forEach(iso=>{
         const d = dayMap[iso];
         const hasBuy = (d.purchases||[]).length>0;
         const hasSell = Object.values(d.orders||{}).some(row=>orderRowHasOrder_(row));
         const hasExpense = (d.expenses||[]).length>0;
-        let complete = false;
-        if(hasBuy && hasSell && hasExpense){
-          const gaps = computeDayGaps_(iso, d, dayMap[addDaysISO(iso,-1)] || {}, lotProductIds);
-          complete = !gaps.some(g=>g.type==='purchase' || g.type==='purchase-mismatch' || g.type==='purchase-unexpected');
-        }
-        if(hasBuy || hasSell || hasExpense) dotMap[iso] = {hasBuy, hasSell, hasExpense, complete};
+        const confirmed = (d.dayConfirmed && typeof d.dayConfirmed === 'object') ? d.dayConfirmed : null;
+        if(hasBuy || hasSell || hasExpense || confirmed) dotMap[iso] = {hasBuy, hasSell, hasExpense, confirmed};
       });
       grid.innerHTML = buildGridHtml(dotMap);
       bindCellClicks();
@@ -15438,7 +15861,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-11-30.2';
+const APP_BUILD = '2026-12-01.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -16747,7 +17170,7 @@ async function init(){
   initCollapsibleSettings();
   document.getElementById('newPriceDate').value = todayISO();
   populateEnglishMonthSelect_('monthInput', todayISO().slice(0,7));
-  document.getElementById('plMonthInput').value = todayISO().slice(0,7);
+  populateShortMonthSelect_('plMonthInput', todayISO().slice(0,7));
   document.getElementById('personalMonthInput').value = todayISO().slice(0,7);
   document.getElementById('purMonthInput').value = todayISO().slice(0,7);
   document.getElementById('dateInput').addEventListener('change', e=>loadForDate(e.target.value));
@@ -16832,7 +17255,7 @@ async function init(){
     await renderCalPopup();
   });
   document.getElementById('branchSelect').addEventListener('change', renderProductInputs);
-  wireOrderFormSwitch_(); // ดรอปดาวน์สาขาหลัก (#branchPick) + สวิตช์ ส่งปกติ|แยกส่ง (#sepSwitch) — แค่ตั้ง #branchSelect แล้ววาดฟอร์มใหม่ ไม่เขียนข้อมูล
+  wireBranchNextBtn_(); wireOrderFormSwitch_(); // ดรอปดาวน์สาขาหลัก (#branchPick) + สวิตช์ ส่งปกติ|แยกส่ง (#sepSwitch) — แค่ตั้ง #branchSelect แล้ววาดฟอร์มใหม่ ไม่เขียนข้อมูล
   document.getElementById('orderImageInput').addEventListener('change', e=>{ if(e.target.files.length) readOrderImages(e.target.files); });
   guardedClick('saveRowBtn', saveRow);
   wireStickyHeaderVar_(); // วัดความสูงหัวตรึงจริง → --stick-h (ใช้กับ scroll-margin-top ของฟอร์มออเดอร์)
@@ -16856,6 +17279,7 @@ async function init(){
   document.getElementById('exportDataBtn').addEventListener('click', exportAllData);
   document.getElementById('importDataInput').addEventListener('change', e=>{ if(e.target.files[0]) importAllData(e.target.files[0]); });
   document.getElementById('dashBranchSelect').addEventListener('change', e=>renderBranchDetail(e.target.value));
+  document.querySelectorAll('.h3sel').forEach(x=>x.addEventListener('click', e=>e.stopPropagation()));
   document.getElementById('plMonthInput').addEventListener('change', renderMonthPL);
   document.getElementById('yearSummaryInput').addEventListener('change', renderYearSummary);
   guardedClick('addExpenseBtn', addExpense);
@@ -16964,7 +17388,29 @@ async function init(){
   // 📋 ดึงยอดออเดอร์ของสินค้านี้ของวันที่เปิดอยู่ (รวมทุกสาขา) มาใส่ — แค่เติมช่อง ยังไม่บันทึกจนกว่าจะกดบันทึกเอง
   ['purchQty','purchPrice','purchExtra','purchSellable'].forEach(id=>{ const el = document.getElementById(id); if(el) el.addEventListener('input', ()=>updatePurchMarginHint_()); });
   document.getElementById('purchProduct').addEventListener('change', ()=>setTimeout(updatePurchMarginHint_, 600)); // รอราคาที่เติมให้อัตโนมัติก่อน
-  { const t = document.getElementById('purchAutoNext'); t.checked = purchAutoNextOn_(); t.addEventListener('change', ()=>{ try{ localStorage.setItem('karmto.purchAutoNext', t.checked ? '1' : '0'); }catch(e){} showToast(t.checked ? '➡️ เปิดรันสินค้าตัวถัดไปอัตโนมัติ' : 'ปิดรันสินค้าอัตโนมัติ — เลือกสินค้าเองทุกครั้ง'); }); }
+  // ปุ่ม › ข้ามไปสินค้าถัดไปตามลำดับในลิสต์ (ไม่ต้องเปิดดรอปดาวน์) — เหมือนปุ่ม › สาขาถัดไปหน้าออเดอร์ · รันตัวถัดไปหลังบันทึกเปิดตลอด
+  { const b = document.getElementById('purchNextProdBtn'); b.addEventListener('click', ()=>{
+    if(purchEditingId || purchBillEditingId){ showToast('กำลังแก้ไขรายการเดิมอยู่ — กด "ยกเลิก" ก่อนถึงจะเปลี่ยนสินค้าได้'); return; }
+    const sel = document.getElementById('purchProduct');
+    const i = PRODUCTS.findIndex(p=>p.id===sel.value);
+    const nx = PRODUCTS[(i+1)%PRODUCTS.length];
+    sel.value = nx.id; sel.dispatchEvent(new Event('change')); // ยิง change ครั้งเดียว (onchange ของแอปรับเอง + ตัวอัปเดตกำไรประมาณ)
+    sel.classList.remove('purch-advanced'); void sel.offsetWidth; sel.classList.add('purch-advanced'); setTimeout(()=>sel.classList.remove('purch-advanced'), 1500);
+    const q = document.getElementById('purchQty'); if(q) q.placeholder = `จำนวน ${nx.name}`;
+  }); }
+  // แถบหัวข้อบนสุดของหน้าซื้อ: แตะ = เลื่อนไปการ์ดนั้น (กางให้ถ้าพับอยู่) · ตำแหน่งแถบติดใต้หัวจอ
+  { const bar = document.getElementById('purchSecBar');
+    const setTop = ()=>{ const w = document.getElementById('dwhStickyWrap'); const h = w ? Math.round(w.getBoundingClientRect().height) : 0; document.documentElement.style.setProperty('--psec-top', h + 'px'); };
+    setTop(); window.addEventListener('resize', setTop); window.addEventListener('scroll', ()=>{ if(document.getElementById('panel-purchase').classList.contains('active')) setTop(); }, {passive:true});
+    bar.addEventListener('click', e=>{
+      const b = e.target.closest('[data-psec]'); if(!b) return;
+      const card = document.getElementById(b.getAttribute('data-psec')); if(!card) return;
+      bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+      const h3 = card.querySelector('h3.collapsible'); const body = card.querySelector('.card-body');
+      if(h3 && body && body.classList.contains('collapsed')) h3.click();
+      card.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  }
   document.getElementById('purchFillOrderBtn').addEventListener('click', ()=>{
     const pid = document.getElementById('purchProduct').value;
     const p = PRODUCTS.find(x=>x.id===pid);

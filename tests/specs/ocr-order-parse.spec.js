@@ -57,6 +57,25 @@ Bm9 หอยนางรม (กระปุก)`),
 8ทา9 หอยแครง (กก.)                       3 กก.
 8ทา9 หอยบางรน (nn)                       5 กก.
 8ทา9 หอยบงรน (กระป)                      5 กระป`),
+      // ข้อความดิบจริงจากรูปออเดอร์ชุดที่ 2 (สาขา 5/13/27) — "กังแช่" (กุ้ง→กัง) และ "หนึก" ต้องอ่านได้
+      j: pr(`ซ๊” สาขา 5 ลาดพร้าว 101
+
+8ทา9 กังแช่ (กก.)                        3 กก.
+8ทา9 กั้งดอง (กก.)                       3 กก.
+8ทา9 กุ้งตัดหัว (กก.)                    3 กก.
+8ทา9 ปูจิด (กก.)                         1 กก.
+8ทา9 หอยนางรม (กระปุก)                  25 กระปุก`),
+      k: pr(`ซ๊” สาขา 13 ประชาชื่น
+
+8ทา9 กุ้งตัดหัว (กก.)                    10 กก.
+8ทา9 ปูจิด (กก.)                         1 กก.
+8ทา9 หนึกกล้วย (กก.)                     1 กก.
+8ทา9 หอยนางรม (กระปุก)                  20 กระปุก`),
+      l: pr(`ธั๊” สาขา 27 กาญจนาภิเษก
+
+8ทา9 กุ้งตัดหัว (กก.)                    7 กก.
+8ทา9 ปูจิด (กก.)                         1 กก.
+8ทา9 หอยนางรม (กระปุก)                  15 กระปุก`),
     };
   });
   check('All 7 rows + branch from a messy OCR read', r.a.code === '1' && JSON.stringify(r.a.row) === JSON.stringify({ p1: 2, p2: 2, p3: 8, p4: 1, p5: 1, p6: 1, p7: 10 }), r.a);
@@ -68,5 +87,8 @@ Bm9 หอยนางรม (กระปุก)`),
   check('Other misreads of ปูจืด / หมึก / เชอรี่ are still recognised', JSON.stringify(r.g.row) === JSON.stringify({ p4: 2, p5: 3, p6: 4 }), r.g);
   check('A row with an unknown product name is reported (never silently dropped) and not filled', JSON.stringify(r.h.row) === JSON.stringify({ p1: 1 }) && r.h.un === 1, r.h);
   check('Other shellfish / garbled นางรม never fill the เชอรี่ box — reported as unmatched instead', JSON.stringify(r.i.row) === '{}' && r.i.un === 3, r.i);
+  check('Real OCR set 2: branch 5 (กังแช่ misread of กุ้งแช่)', r.j.code === '5' && JSON.stringify(r.j.row) === JSON.stringify({ p1: 3, p2: 3, p3: 3, p4: 1, p7: 25 }) && r.j.un === 0, r.j);
+  check('Real OCR set 2: branch 13 (หนึกกล้วย)', r.k.code === '13' && JSON.stringify(r.k.row) === JSON.stringify({ p3: 10, p4: 1, p5: 1, p7: 20 }) && r.k.un === 0, r.k);
+  check('Real OCR set 2: branch 27', r.l.code === '27' && JSON.stringify(r.l.row) === JSON.stringify({ p3: 7, p4: 1, p7: 15 }) && r.l.un === 0, r.l);
   await finish(browser);
 })();

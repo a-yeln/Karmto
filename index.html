@@ -3951,6 +3951,7 @@ let orderBackFabOn_ = false, orderBackFabAway_ = false;
 function scheduleAfterOrderSaved_(v, code, iso, hasWarn, delayMs){
   setTimeout(()=>{
     try{
+      if(!document.getElementById('panel-order').classList.contains('active')) return; // สลับแท็บไปแล้ว ไม่ย้ายสาขา/ไม่ขึ้น toast ที่อ้างถึงปุ่ม ↑
       if(window.__noAfterSaveFlow) return; // ตัวสวิตช์ให้เทสเก่าที่ตรวจการ์ด "บันทึกแล้ว" ค้างบนหน้าจอ (ผู้ใช้จริงไม่ตั้งค่านี้)
       if(orderSavedView_ !== v || iso !== currentDate || !orderSaveViewApplies_()) return;
       if(hasWarn || v.phase === 'mismatch' || v.phase === 'error') return;
@@ -5239,7 +5240,7 @@ async function renderMessages(){
   const debtNormalRows = debtBranchEntries.filter(([code])=>!isFeeExempt(code)).map(debtRowText);
   const debtSeparateRows = debtBranchEntries.filter(([code])=>isFeeExempt(code)).map(debtRowText);
   // ตัวเลือกของข้อความแจ้งหนี้: รวมสาขาแยกส่ง (ค่าเริ่มต้น) หรือไม่รวม — จำค่าไว้ในเครื่องนี้ (ไม่แตะข้อมูลบันทึก เป็นแค่ตัวสร้างข้อความ)
-  let debtIncludeSep = true; try{ debtIncludeSep = localStorage.getItem('karmto_debtMsgSep') !== '0'; }catch(e){}
+  let debtIncludeSep = true; try{ debtIncludeSep = !(localStorage.getItem('karmto_debtMsgSep') === '0' && localStorage.getItem('karmto_debtMsgSepDay') === currentDate); }catch(e){} // ไม่รวมแยกส่ง จำเฉพาะวันที่กด — วันถัดไปกลับเป็นรวมเสมอ กันลืมแล้วส่งยอดไม่ครบ
   const debtCountLabel = debtIncludeSep ? orderCountLabel : String(orderEntries.filter(([c])=>!isFeeExempt(c)).length);
   const debtLines = [
     `💢${dateStr}💢`, '', `ORDER ${debtCountLabel} สาขา`, '',
@@ -5286,7 +5287,7 @@ async function renderMessages(){
     </div>`;
     }).join('');
   area.querySelectorAll('[data-debtsep]').forEach(btn=>btn.addEventListener('click', ()=>{
-    try{ localStorage.setItem('karmto_debtMsgSep', btn.getAttribute('data-debtsep')); }catch(e){}
+    try{ localStorage.setItem('karmto_debtMsgSep', btn.getAttribute('data-debtsep')); localStorage.setItem('karmto_debtMsgSepDay', currentDate); }catch(e){}
     renderMessages();
   }));
   area.querySelectorAll('[data-msgblocktoggle]').forEach(el=>{
@@ -12688,7 +12689,7 @@ function renderPurchStagedList(){
 }
 // ➡️ รันสินค้าตัวถัดไป: หลังบันทึก/เพิ่มในบิล เลื่อนช่อง "สินค้า" ไปตัวถัดไปของร้านเดียวกัน (มนต์: แช่→ดอง→ปู→หมึก→นางรม ข้ามกุ้งตัด/เชอรี่)
 // ผู้ขายคงเดิม — ปิดได้ที่สวิตช์ข้างช่องสินค้า (เคยมีเคสสลับเงียบๆ แล้วกรอกผิดสินค้า เลยต้องเห็นชัด: กระพริบกรอบ + บอกชื่อสินค้าใหม่)
-function purchAutoNextOn_(){ try{ return localStorage.getItem('karmto.purchAutoNext') !== '0'; }catch(e){ return true; } }
+function purchAutoNextOn_(){ return true; } // เปิดตลอด (เอาสวิตช์ออกแล้ว 30/11 — ไม่อ่านค่าเก่าใน localStorage กันเครื่องที่เคยปิดไว้ค้างปิดโดยไม่มีทางเปิดคืน)
 function nextSameShopProduct_(pid){
   const i = PRODUCTS.findIndex(p=>p.id===pid);
   if(i<0) return null;
@@ -13802,10 +13803,10 @@ function renderTopOutstandingTable(){
       const avgTxt = a.avgDelay==null ? '—' : a.avgDelay+' วัน';
       const maxTxt = a.maxDelay==null ? '—' : a.maxDelay+' วัน';
       const sev = a.paid ? 'ok' : (a.maxDelay>=14 ? 'bad' : (a.maxDelay>=7 ? 'warn' : 'new'));
-      return `<tr data-toplinkcode="${a.code}" data-sev="${sev}" style="cursor:pointer;">
+      return `<tr data-toplinkcode="${escapeHtml(a.code)}" data-sev="${sev}" style="cursor:pointer;">
         <td>
-          <span class="dwtile-desktop-branch">${branchName(a.code)}</span>
-          <div class="dwtile-mcard-top"><div>${branchName(a.code)}</div><span class="badge-delay" style="${statusStyle}">${status}</span></div>
+          <span class="dwtile-desktop-branch">${escapeHtml(branchName(a.code))}</span>
+          <div class="dwtile-mcard-top"><div>${escapeHtml(branchName(a.code))}</div><span class="badge-delay" style="${statusStyle}">${status}</span></div>
           <div class="dwtile-mcard-amt num">${money(a.amt)}</div>
           <div class="dwtile-mcard-grid">
             <div><span class="k">รายการ</span><span class="v">${a.count}</span></div>
@@ -15860,7 +15861,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-01.1';
+const APP_BUILD = '2026-12-01.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

@@ -35,6 +35,10 @@ const T = '2026-11-20', Y = '2026-11-19';
   const d2 = await txt('debt');
   check('Debt (exclude separate): no 13S row, no "แยกส่ง", count 2', !/13S/.test(d2) && !/แยกส่ง/.test(d2) && /ORDER 2 สาขา/.test(d2), d2);
   check('Choice is remembered on this device (localStorage), toggle shows state', await page.evaluate(() => localStorage.getItem('karmto_debtMsgSep') === '0' && document.querySelector('[data-debtsep="0"]').classList.contains('on')));
+  // "ไม่รวมแยกส่ง" จำเฉพาะวันที่กด — วันอื่นกลับเป็นรวมเสมอ (กันลืมแล้วส่งยอดไม่ครบ)
+  await page.evaluate(() => { localStorage.setItem('karmto_debtMsgSepDay', '2026-11-19'); return renderMessages(); });
+  check('Exclude choice made on another day does not carry over (back to include)', /13S/.test(await txt('debt')));
+  await page.evaluate(() => { localStorage.setItem('karmto_debtMsgSepDay', currentDate); return renderMessages(); });
   await page.click('[data-debtsep="1"]');
   check('Switching back restores the separate rows', /13S/.test(await txt('debt')));
   check('Message changes write nothing to storage', (await page.evaluate(() => window.__writes.length)) === 0);

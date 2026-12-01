@@ -77,7 +77,9 @@ function check(label, cond, extra) {
     navigator.canShare = undefined;
     navigator.share = undefined;
   });
-  await page.click('#orderList [data-printticket="11"]');
+  await page.click('#orderList [data-printticket="11"]'); // ครั้งแรก = โชว์ภาพปริ้น (ไอคอนเปลี่ยนเป็น 💾)
+  await page.waitForSelector('#orderList .oticket-prev[data-prevcode="11"]');
+  await page.click('#orderList [data-printticket="11"]'); // ครั้งที่สอง = บันทึกภาพของสาขานั้น
   await page.waitForTimeout(2500);
   const blobSize = await page.evaluate(() => window.__lastBlobSize);
   allPass &= check('Clicking 🏷️ generated a non-empty image blob', typeof blobSize === 'number' && blobSize > 0, blobSize);

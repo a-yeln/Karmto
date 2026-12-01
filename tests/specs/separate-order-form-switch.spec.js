@@ -10,6 +10,7 @@ const mkB = (code, extra) => Object.assign({ code, area: '', label: 'สาข�
 
 async function boot(browser, { store = {}, viewport, add = [mkB('13T')], remove = [], patch = {} } = {}) {
   const page = await openApp(browser, { store: Object.assign({ rawLots: [], ['day:' + TODAY]: mkDay({ orders: {} }) }, store), date: TODAY, viewport });
+  await page.evaluate(() => { window.__noAfterSaveFlow = true; }); // spec นี้ตรวจการ์ด "บันทึกแล้ว" ที่ค้างบนจอ — ปิดการเลื่อนลง/เปิดสาขาถัดไปอัตโนมัติ (ดู order-after-save-flow.spec.js)
   await page.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await page.clock.setSystemTime(new Date(TODAY + 'T10:00:00+07:00')); // วันที่ตรึงไว้ที่ 20/11/2026 10:00 แต่ปล่อยเวลาเดินต่อ (เฟส "done" ของการ์ดบันทึกอิง Date.now() — ตรึงตายตัวจะไม่จบ)
   const dlg = { log: [], mode: 'dismiss' };

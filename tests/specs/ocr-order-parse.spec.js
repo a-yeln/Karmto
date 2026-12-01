@@ -52,6 +52,11 @@ Bm9 หอยนางรม (กระปุก)`),
       h: pr(`สาขา 3 ทดสอบ
 8ทา9 ฟฟฟฟฟ (กก.)                         2 กก.
 8ทา9 กุ้งแช่ (กก.)                       1 กก.`),
+      // หอยอื่น/นางรมที่เพี้ยนจนไม่เข้ากฎ ห้ามไปเติมช่องเชอรี่ (ราคา/หน่วยต่างกัน) — ต้องขึ้น "ต้องกรอกเอง"
+      i: pr(`สาขา 3 ทดสอบ
+8ทา9 หอยแครง (กก.)                       3 กก.
+8ทา9 หอยบางรน (nn)                       5 กก.
+8ทา9 หอยบงรน (กระป)                      5 กระป`),
     };
   });
   check('All 7 rows + branch from a messy OCR read', r.a.code === '1' && JSON.stringify(r.a.row) === JSON.stringify({ p1: 2, p2: 2, p3: 8, p4: 1, p5: 1, p6: 1, p7: 10 }), r.a);
@@ -62,5 +67,6 @@ Bm9 หอยนางรม (กระปุก)`),
   check('Real OCR 1 Dec: ปูจิด + หอยเขอรี่ + นางรม on branch 21', r.f.code === '21' && JSON.stringify(r.f.row) === JSON.stringify({ p4: 1, p6: 1, p7: 5 }), r.f);
   check('Other misreads of ปูจืด / หมึก / เชอรี่ are still recognised', JSON.stringify(r.g.row) === JSON.stringify({ p4: 2, p5: 3, p6: 4 }), r.g);
   check('A row with an unknown product name is reported (never silently dropped) and not filled', JSON.stringify(r.h.row) === JSON.stringify({ p1: 1 }) && r.h.un === 1, r.h);
+  check('Other shellfish / garbled นางรม never fill the เชอรี่ box — reported as unmatched instead', JSON.stringify(r.i.row) === '{}' && r.i.un === 3, r.i);
   await finish(browser);
 })();

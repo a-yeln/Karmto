@@ -27,7 +27,8 @@
 3. เช็ค syntax ของ inline scripts: `node tests/check-syntax.js`
 4. รันเทสครบทุก spec ให้ผ่าน
 5. ห้ามใส่ชื่อ/ID โมเดลใน commit หรือ PR
-6. **อัปเดต `STATUS.md` ทุกครั้งก่อน commit** (วันที่, commit/PR ล่าสุด, `APP_BUILD`, สิ่งที่ทำเสร็จ, งานค้าง Claude/AY) — เจ้าของสั่ง
+6. **เขียนสถานะร่างของเซสชันตัวเองทุกครั้งก่อน commit** ที่ `.claude/status/<ชื่อกิ่ง>.md` (วันที่, commit/PR ล่าสุด, `APP_BUILD`, สิ่งที่ทำเสร็จ, งานค้าง Claude/AY) — เจ้าของสั่ง
+   **ห้ามแก้บรรทัดหัวของ `STATUS.md` ในงานปกติ** (หลายเซสชันทำพร้อมกัน แล้วชนกันที่บรรทัดนั้น) — ให้เซสชันที่ AY สั่งรวมสถานะ หรือตอนจบงานใหญ่ เป็นคนรวมไฟล์ใน `.claude/status/` เข้า `STATUS.md` แล้วลบไฟล์ของกิ่งที่ merge แล้ว (รายละเอียด: `.claude/status/README.md`)
 
 ## ทีม Agent (`.claude/agents/karmto-*.md`) + สกิล (`.claude/skills/karmto-*`)
 18 ตัว (ผังฝ่าย/เจ้าของสกิล/สกิลของแต่ละตัวอยู่ใน `.claude/agents/ORG.md`): `ay-proxy` (ตัวแทน AY, โหมดเงา) • `manager` (วางแผน/แจกงาน/ตัดสิน/สรุป) • `designer` • `plan-reviewer` (รีเช็คก่อนเขียนจริง) •

@@ -1,0 +1,197 @@
+<style>
+#kmPinBar{position:fixed;right:12px;bottom:84px;z-index:99998;display:flex;gap:8px;}
+#kmPinBar button{border:none;border-radius:999px;padding:10px 14px;font:700 14px/1 'IBM Plex Sans Thai',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;background:#fff;color:#b4570f;}
+#kmPinBar button.on,#kmPinToggle{background:#ff8a3d;color:#fff;}
+#kmPinToggle.on{background:#d8402a;}
+#kmPinLayer{position:absolute;left:0;top:0;width:0;height:0;z-index:99990;}
+.km-pin{position:absolute;transform:translate(-50%,-100%);min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:13px 13px 13px 2px;background:#d8402a;color:#fff;font:700 13px/26px sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;}
+.km-pin.done{background:#2e9e6b;}
+.km-flash{outline:3px solid #d8402a!important;outline-offset:2px;transition:outline-color .3s;}
+body.km-pinmode *{cursor:crosshair!important;}
+#kmPinHint{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;background:#d8402a;color:#fff;border-radius:999px;padding:6px 14px;font:600 13px/1.3 'IBM Plex Sans Thai',sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);}
+#kmPinHint[hidden],#kmPinEditor[hidden],#kmPinPanel[hidden]{display:none;}
+#kmPinEditor,#kmPinPanel{position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;max-width:560px;margin:0 auto;background:#fff;color:#222;border:2px solid #ff8a3d;border-radius:18px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.35);font:14px/1.5 'IBM Plex Sans Thai',sans-serif;}
+#kmPinPanel{max-height:72vh;max-height:72dvh;overflow-y:auto;overscroll-behavior:contain;}
+#kmPinEditor .where,#kmPinPanel .where{font-size:12px;color:#8a5a2b;background:#fff1e6;border-radius:8px;padding:2px 8px;display:inline-block;margin-bottom:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#kmPinEditor textarea{width:100%;box-sizing:border-box;min-height:64px;border:1px solid #ccc;border-radius:10px;padding:8px;font:inherit;}
+.km-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.km-row button{border:none;border-radius:10px;padding:9px 14px;font:600 14px/1 'IBM Plex Sans Thai',sans-serif;cursor:pointer;background:#eee;color:#222;}
+.km-row button.pri{background:#ff8a3d;color:#fff;}
+.km-row button.del{background:#fde3df;color:#b0301c;}
+#kmPinPanel h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;font-size:15px;}
+.km-item{border-top:1px solid #eee;padding:8px 0;display:flex;gap:8px;align-items:flex-start;}
+.km-item .num{flex:none;width:26px;height:26px;border-radius:50%;background:#d8402a;color:#fff;font:700 13px/26px sans-serif;text-align:center;}
+.km-item.done .num{background:#2e9e6b;}
+.km-item .body{flex:1;min-width:0;}
+.km-item .reply{font-size:12px;color:#2e6b4f;margin-top:2px;}
+#kmPinStatus{font-size:12px;color:#777;margin-top:6px;}
+</style>
+<div id="kmPinLayer"></div>
+<div id="kmPinHint" hidden>📍 แตะจุดที่อยากแก้ได้เลย (กด "เสร็จ" เพื่อออก)</div>
+<div id="kmPinBar">
+  <button type="button" id="kmPinListBtn">📋 <span id="kmPinCount">0</span></button>
+  <button type="button" id="kmPinToggle">📍 ปักหมุดแก้</button>
+</div>
+<div id="kmPinEditor" hidden>
+  <div class="where" id="kmPinWhere"></div>
+  <textarea id="kmPinText" placeholder="อยากให้แก้จุดนี้ยังไง"></textarea>
+  <div class="km-row">
+    <button type="button" class="pri" id="kmPinSave">บันทึก</button>
+    <button type="button" id="kmPinMic" hidden>🎤 พูด</button>
+    <button type="button" id="kmPinCancel">ยกเลิก</button>
+    <button type="button" class="del" id="kmPinDelete" hidden>ลบหมุด</button>
+  </div>
+</div>
+<div id="kmPinPanel" hidden>
+  <h4><span>📋 จุดที่แจ้งแก้ทั้งหมด</span><button type="button" id="kmPinPanelClose" style="border:none;background:#eee;border-radius:8px;padding:4px 10px;">✕</button></h4>
+  <div class="km-row"><button type="button" id="kmPinCopy">คัดลอกทั้งหมด</button></div>
+  <div id="kmPinStatus"></div>
+  <div id="kmPinList"></div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  var LABEL={dashboard:'Dashboard',order:'Orders',stockform:'จดสต๊อก',purchase:'Purchases',leftover:'Leftover & Claims',billing:'Billing & Transfers',fee:'Brand Fee',debts:'Debts',personal:'Personal Finance',noti:'Notifications',settings:'Settings'};
+  var UI='#kmPinBar,#kmPinEditor,#kmPinPanel,#kmPinLayer,#kmPinHint';
+  var pins=[],col=null,mode=false,draft=null,editingId=null,dict=null,listening=false;
+  function curTab(){var t=document.querySelector('#tabs .tab.active');return t?t.getAttribute('data-tab'):'dashboard';}
+  function cssPath(el){
+    var parts=[];
+    while(el&&el.nodeType===1&&el!==document.body&&parts.length<8){
+      if(el.id){parts.unshift('#'+CSS.escape(el.id));break;}
+      var tag=el.tagName.toLowerCase(),i=1,s=el;
+      while((s=s.previousElementSibling)){if(s.tagName===el.tagName)i++;}
+      parts.unshift(tag+':nth-of-type('+i+')');el=el.parentElement;
+    }
+    return parts.join(' > ');
+  }
+  function labelOf(el){
+    var t=(el.getAttribute&&(el.getAttribute('aria-label')||el.getAttribute('placeholder')))||'';
+    if(!t){var x=el;for(var k=0;k<3&&x;k++){t=(x.innerText||'').replace(/\s+/g,' ').trim();if(t)break;x=x.parentElement;}}
+    return (t||el.tagName.toLowerCase()).slice(0,60);
+  }
+  function numbered(){return pins.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);});}
+  function findEl(p){try{return p.sel?document.querySelector(p.sel):null;}catch(e){return null;}}
+  function renderPins(){
+    var layer=$('kmPinLayer');layer.textContent='';
+    var tab=curTab(),list=numbered();
+    list.forEach(function(p,idx){
+      if(p.tab!==tab)return;
+      var el=findEl(p),x=p.px,y=p.py;
+      if(el){var r=el.getBoundingClientRect();if(r.width||r.height){x=r.left+window.scrollX+Math.min(r.width-6,Math.max(6,(p.ox||0)));y=r.top+window.scrollY+Math.min(r.height,Math.max(0,(p.oy||0)));}}
+      if(x==null)return;
+      var d=document.createElement('div');d.className='km-pin'+(p.done?' done':'');d.textContent=String(idx+1);
+      d.style.left=x+'px';d.style.top=y+'px';
+      d.addEventListener('click',function(e){e.stopPropagation();openEditor(p);});
+      layer.appendChild(d);
+    });
+    $('kmPinCount').textContent=String(pins.length);
+    renderList();
+  }
+  function renderList(){
+    var box=$('kmPinList');box.textContent='';
+    numbered().forEach(function(p,idx){
+      var it=document.createElement('div');it.className='km-item'+(p.done?' done':'');
+      var n=document.createElement('div');n.className='num';n.textContent=String(idx+1);
+      var b=document.createElement('div');b.className='body';
+      var w=document.createElement('div');w.className='where';w.textContent=(LABEL[p.tab]||p.tab)+' · '+(p.label||'');
+      var t=document.createElement('div');t.textContent=(p.done?'✅ ':'')+(p.text||'');
+      b.appendChild(w);b.appendChild(t);
+      if(p.reply){var r=document.createElement('div');r.className='reply';r.textContent='Claude: '+p.reply;b.appendChild(r);}
+      it.appendChild(n);it.appendChild(b);
+      it.addEventListener('click',function(){goTo(p);});
+      box.appendChild(it);
+    });
+    if(!pins.length){var e=document.createElement('div');e.style.color='#888';e.textContent='ยังไม่มีหมุด กด "📍 ปักหมุดแก้" แล้วแตะจุดบนหน้า';box.appendChild(e);}
+  }
+  function goTo(p){
+    $('kmPinPanel').hidden=true;
+    var tb=document.querySelector('#tabs [data-tab="'+p.tab+'"]');if(tb&&curTab()!==p.tab)tb.click();
+    setTimeout(function(){
+      var el=findEl(p);
+      if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('km-flash');setTimeout(function(){el.classList.remove('km-flash');},1600);}
+      else if(p.py!=null){window.scrollTo({top:Math.max(0,p.py-200),behavior:'smooth'});}
+      setTimeout(renderPins,600);
+    },400);
+  }
+  function setMode(on){
+    mode=on;document.body.classList.toggle('km-pinmode',on);
+    $('kmPinHint').hidden=!on;$('kmPinToggle').classList.toggle('on',on);
+    $('kmPinToggle').textContent=on?'✓ เสร็จ':'📍 ปักหมุดแก้';
+    if(on)$('kmPinPanel').hidden=true;
+  }
+  function openEditor(p){
+    editingId=p&&p.id||null;
+    $('kmPinWhere').textContent=(LABEL[(p||draft).tab]||(p||draft).tab)+' · '+((p||draft).label||'');
+    $('kmPinText').value=p?(p.text||''):'';
+    $('kmPinDelete').hidden=!p;
+    $('kmPinEditor').hidden=false;$('kmPinPanel').hidden=true;
+    setTimeout(function(){$('kmPinText').focus();},50);
+  }
+  function closeEditor(){$('kmPinEditor').hidden=true;draft=null;editingId=null;if(listening&&dict)dict.stop();}
+  function persist(p){
+    if(!col){$('kmPinStatus').textContent='ยังเก็บถาวรไม่ได้ ใช้ "คัดลอกทั้งหมด" แล้ววางในแชท';return;}
+    var o={tab:p.tab,label:p.label,sel:p.sel,ox:p.ox,oy:p.oy,px:p.px,py:p.py,text:p.text,ts:p.ts,done:!!p.done};
+    Promise.resolve().then(function(){return col.doc(p.id).set(o);}).then(function(){$('kmPinStatus').textContent='✓ บันทึกแล้ว Claude อ่านได้ทั้งหมด';}).catch(function(){$('kmPinStatus').textContent='บันทึกไม่สำเร็จ ใช้ "คัดลอกทั้งหมด" แล้ววางในแชท';});
+  }
+  document.addEventListener('click',function(e){
+    if(!mode)return;
+    if(e.target.closest&&e.target.closest(UI))return;
+    e.preventDefault();e.stopPropagation();
+    var el=e.target,r=el.getBoundingClientRect();
+    draft={tab:curTab(),label:labelOf(el),sel:cssPath(el),ox:Math.round(e.clientX-r.left),oy:Math.round(e.clientY-r.top),px:Math.round(e.pageX),py:Math.round(e.pageY)};
+    openEditor(null);
+  },true);
+  ['pointerdown','mousedown','touchstart','submit','change'].forEach(function(ev){
+    document.addEventListener(ev,function(e){if(mode&&!(e.target.closest&&e.target.closest(UI))){if(ev!=='touchstart')e.preventDefault();e.stopPropagation();}},true);
+  });
+  $('kmPinToggle').addEventListener('click',function(){setMode(!mode);});
+  $('kmPinListBtn').addEventListener('click',function(){var pn=$('kmPinPanel');pn.hidden=!pn.hidden;if(!pn.hidden){closeEditor();renderList();}});
+  $('kmPinPanelClose').addEventListener('click',function(){$('kmPinPanel').hidden=true;});
+  $('kmPinCancel').addEventListener('click',closeEditor);
+  $('kmPinSave').addEventListener('click',function(){
+    var text=$('kmPinText').value.trim();if(!text)return;
+    var p;
+    if(editingId){p=pins.find(function(x){return x.id===editingId;});if(p)p.text=text;}
+    else if(draft){p=Object.assign({id:'pin'+Date.now(),text:text,ts:Date.now(),done:false},draft);pins.push(p);}
+    closeEditor();
+    if(p){persist(p);renderPins();}
+  });
+  $('kmPinDelete').addEventListener('click',function(){
+    var id=editingId;if(!id)return;
+    pins=pins.filter(function(x){return x.id!==id;});closeEditor();renderPins();
+    if(col){Promise.resolve().then(function(){return col.doc(id).delete();}).catch(function(){});}
+  });
+  $('kmPinCopy').addEventListener('click',function(){
+    var s=numbered().map(function(p,i){return (i+1)+'. ['+(LABEL[p.tab]||p.tab)+' · '+(p.label||'')+'] '+p.text;}).join('\n');
+    try{navigator.clipboard.writeText(s).then(function(){$('kmPinStatus').textContent='คัดลอกแล้ว วางในแชทได้เลย';},function(){$('kmPinStatus').textContent='คัดลอกไม่ได้';});}catch(e){$('kmPinStatus').textContent='คัดลอกไม่ได้';}
+  });
+  $('kmPinMic').addEventListener('click',function(){if(!dict)return;if(listening){dict.stop();return;}dict.start().catch(function(){});});
+  document.addEventListener('click',function(e){if(!mode&&e.target.closest&&e.target.closest('#tabs,#dashNav,#mNav'))setTimeout(renderPins,300);});
+  window.addEventListener('resize',function(){renderPins();});
+  setInterval(function(){if(pins.length)renderPins();},2500);
+  function toArr(snap){
+    var out=[],docs=[];
+    try{
+      if(snap&&snap.docs)docs=snap.docs;else if(Array.isArray(snap))docs=snap;else if(snap&&typeof snap.forEach==='function')snap.forEach(function(x){docs.push(x);});
+      docs.forEach(function(x){var v=typeof x.data==='function'?x.data():(x.data||x);out.push(Object.assign({},v,{id:x.id}));});
+    }catch(e){}
+    return out;
+  }
+  try{
+    if(window.claude&&window.claude.use){
+      window.claude.use('db').then(function(db){
+        if(!db)return;col=db.collection('notes');
+        col.onSnapshot(function(snap){pins=toArr(snap);renderPins();});
+      }).catch(function(){});
+      window.claude.use('dictation').then(function(d){
+        if(!d)return;dict=d;$('kmPinMic').hidden=false;
+        d.onFinal(function(r){var ta=$('kmPinText');ta.value+=(ta.value?' ':'')+r.text;});
+        d.onState(function(s){listening=(s.state==='listening');$('kmPinMic').textContent=listening?'⏹ หยุด':'🎤 พูด';});
+      }).catch(function(){});
+    }
+  }catch(e){}
+  renderPins();
+})();
+</script>
+

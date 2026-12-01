@@ -1,0 +1,7 @@
+/* แก้ตามเม้น AY: เมนูข้าง (drawer มือถือ) เลื่อนได้ในตัวเอง และล็อกไม่ให้หน้าหลังเลื่อนตอนเมนูเปิด */
+@media (max-width:767px){
+  .dash-wide-nav{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:100vh;max-height:100dvh;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));touch-action:pan-y;}
+  .dash-wide-nav > *{flex-shrink:0;}
+  body.dash-nav-open{overflow:hidden;}
+  body.dash-nav-open .dash-wide-scrim{touch-action:none;}
+}

@@ -24,14 +24,15 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const tiles = await page.evaluate(() => ['dashBranchesWide', 'dashCogsTodayWide', 'dashFeeWide', 'dashPaidTodayWide', 'dashPayableTodayWide', 'dashUnpaidWide'].map(id => { const r = document.getElementById(id).closest('.dwtile').getBoundingClientRect(); return { t: Math.round(r.top), l: Math.round(r.left), w: Math.round(r.width) }; }));
   check('Six small tiles sit 3 per row (two rows)', tiles[0].t === tiles[1].t && tiles[1].t === tiles[2].t && tiles[3].t === tiles[4].t && tiles[4].t === tiles[5].t && tiles[3].t > tiles[0].t, tiles);
 
-  const pf = await page.evaluate(() => { const v = document.getElementById('dashProfitTodayWide').getBoundingClientRect(), l = document.querySelector('#dashProfitCardWide .dm-label').getBoundingClientRect(); const bd = document.getElementById('dashCostBreakdownWide'); return { vLeft: Math.round(v.left), lLeft: Math.round(l.left), vRight: Math.round(v.right), card: Math.round(document.getElementById('dashProfitCardWide').getBoundingClientRect().right), lines: bd.querySelectorAll(':scope > div:not(.dash-cost-split)').length, txt: bd.textContent, fs: parseFloat(getComputedStyle(bd).fontSize) }; });
-  check('Profit amount on the right of the tile, details are 3 small lines without "แบ่งเป็น"', pf.vLeft > pf.lLeft + 100 && pf.vRight <= pf.card && pf.lines === 3 && !pf.txt.includes('แบ่งเป็น') && pf.fs <= 12, pf);
+  // รอบ A (2/12): การ์ดกำไรออกแบบใหม่ — ตัวเลขใหญ่ซ้าย + ชิป % กำไร + แถบแบ่งยอดขาย + คำอธิบาย 4 ช่อง (ไม่มีคำว่า "แบ่งเป็น")
+  const pf = await page.evaluate(() => { const bd = document.getElementById('dashCostBreakdownWide'); const chip = document.getElementById('dashMarginChip'); const v = document.getElementById('dashProfitTodayWide'); return { segs: bd.querySelectorAll('.pf2-bar .pf2-seg').length, legend: bd.querySelectorAll('.pf2-leg').length, txt: bd.textContent, chip: chip && !chip.hidden ? chip.textContent.trim() : null, big: parseFloat(getComputedStyle(v).fontSize), fs: parseFloat(getComputedStyle(bd.querySelector('.pf2-leg')).fontSize), rev: document.getElementById('dashProfitRevWide').textContent }; });
+  check('Profit card: big amount, margin chip, split bar (>=3 segments) + 4 legend items, no "แบ่งเป็น"', pf.segs >= 3 && pf.legend === 4 && !pf.txt.includes('แบ่งเป็น') && /กำไร|ขาดทุน/.test(pf.chip || '') && pf.big >= 30 && pf.fs <= 12 && /฿/.test(pf.rev), pf);
 
   const age = await page.evaluate(() => { const b = document.querySelector('#cmdCenter .age-bar'); return b ? getComputedStyle(b).backgroundImage : null; });
   check('Receivable-aging bar is one smooth gradient (green → yellow → red), not solid blocks', age && /linear-gradient/.test(age), age);
 
-  const tr = await page.evaluate(() => ({ chips: document.querySelectorAll('#dashTrend .tr-chip').length, bg: getComputedStyle(document.querySelector('#dashTrend .tbar')).backgroundImage }));
-  check('Brand-fee trend: stat chips + gradient bars', tr.chips >= 3 && /linear-gradient/.test(tr.bg), tr);
+  const tr = await page.evaluate(() => ({ head: !!document.querySelector('#dashTrend .tr-head .tr-total b'), cells: document.querySelectorAll('#dashTrend .tr-grid > div').length, bg: getComputedStyle(document.querySelector('#dashTrend .tbar')).backgroundImage }));
+  check('Brand-fee trend: total header + 2 stat cells + gradient bars', tr.head && tr.cells === 2 && /linear-gradient/.test(tr.bg), tr);
 
   const pd = await page.evaluate(() => ({ info: document.getElementById('pdInfo').textContent.trim(), ins: document.querySelectorAll('#pdInsight .pdi').length, txt: document.getElementById('pdInsight').textContent }));
   check('Daily-profit: description removed, insight chips shown (best / worst / 7-day avg / loss days)', pd.info === '' && pd.ins >= 3 && /ดีสุด/.test(pd.txt) && /แย่สุด/.test(pd.txt), pd);

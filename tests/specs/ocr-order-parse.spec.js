@@ -24,10 +24,43 @@ Bm9 กุ้งตัดหัว (กก.)                      12an.
 8ทา9 หมึกกล้วย (nn)
 1กก.
 Bm9 หอยนางรม (กระปุก)`),
+      // ข้อความดิบจริงที่ตัวอ่านในแอปอ่านได้จากรูปออเดอร์ 1 ธ.ค. 2026 (หมึก→"หนึก", เชอรี่→"เขอรี่" ที่ตัว ช หาย) — เดิมหลุดเงียบทั้งหมึกและเชอรี่
+      d: pr(`ธั๊” สาขา 1 ประชาอุทิศ
+
+8ทา9 กั้งแชซ่ (กก.)                      1 กก.
+8ทา9 กั้งดอง (กก.)                       1 กก.
+8ทา9 กุ้งตัดหัว (กก.)                    2 กก.
+8ทา9 ปูจิด (กก.)                         1 กก.
+8ทา9 หนึกกล้วย (กก.)                     1 กก.
+8ทา9 หอยนางรม (กระปุก)                  15 กระปุก`),
+      e: pr(`ซ๊” สาขา 4 คลอง3ธัญบุรี
+
+8ทา9 กุ้งตัดหัว (กก.)                    10 กก.
+8ทา9 ปูจิด (กก.)                         1 กก.
+8ทา9 หอยเขอรี่ (กก.)                     1 กก.`),
+      f: pr(`ซ๊” สาขา21 ประชาอุทิศ-คู่สร้าง
+
+8ทา9 ปูจิด (กก.)                         1 กก.
+8ทา9 หอยเขอรี่ (กก.)                     1 กก.
+8ทา9 หอยนางรม (กระปุก)                   5 กระปุก`),
+      // คำเพี้ยนอื่นที่เป็นไปได้ของ ปูจืด/หมึก/เชอรี่ ต้องไม่หลุด
+      g: pr(`สาขา 3 ทดสอบ
+8ทา9 ปจืด (กก.)                          2 กก.
+8ทา9 หมีกกล้วย (กก.)                     3 กก.
+8ทา9 หอยเชอรึ่ (กก.)                     4 กก.`),
+      // ชื่อที่ไม่รู้จักจริงๆ ต้องโผล่ใน "ต้องกรอกเอง" ห้ามหายเงียบ
+      h: pr(`สาขา 3 ทดสอบ
+8ทา9 ฟฟฟฟฟ (กก.)                         2 กก.
+8ทา9 กุ้งแช่ (กก.)                       1 กก.`),
     };
   });
   check('All 7 rows + branch from a messy OCR read', r.a.code === '1' && JSON.stringify(r.a.row) === JSON.stringify({ p1: 2, p2: 2, p3: 8, p4: 1, p5: 1, p6: 1, p7: 10 }), r.a);
   check('"ธง" branch, misread นางรม still recognised by its jar unit', r.b.code === '00' && r.b.area === 'หลักสี่' && r.b.row.p3 === 1 && r.b.row.p7 === 3, r.b);
   check('Never takes the "9" of a garbled Bm9 as a quantity; qty on the next line is used', r.c.row.p3 === 12 && r.c.row.p5 === 1 && r.c.row.p7 === undefined && r.c.un === 1, r.c);
+  check('Real OCR 1 Dec: หนึกกล้วย (หมึก) is read, all 6 rows', r.d.code === '1' && JSON.stringify(r.d.row) === JSON.stringify({ p1: 1, p2: 1, p3: 2, p4: 1, p5: 1, p7: 15 }), r.d);
+  check('Real OCR 1 Dec: หอยเขอรี่ (เชอรี่) is read', r.e.code === '4' && JSON.stringify(r.e.row) === JSON.stringify({ p3: 10, p4: 1, p6: 1 }), r.e);
+  check('Real OCR 1 Dec: ปูจิด + หอยเขอรี่ + นางรม on branch 21', r.f.code === '21' && JSON.stringify(r.f.row) === JSON.stringify({ p4: 1, p6: 1, p7: 5 }), r.f);
+  check('Other misreads of ปูจืด / หมึก / เชอรี่ are still recognised', JSON.stringify(r.g.row) === JSON.stringify({ p4: 2, p5: 3, p6: 4 }), r.g);
+  check('A row with an unknown product name is reported (never silently dropped) and not filled', JSON.stringify(r.h.row) === JSON.stringify({ p1: 1 }) && r.h.un === 1, r.h);
   await finish(browser);
 })();

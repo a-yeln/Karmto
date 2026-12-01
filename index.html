@@ -4815,12 +4815,17 @@ function matchProductFromOcrName(name){
   if(has('แช่')||has('แซ่')) return 'p1';
   if(has('ดอง')) return 'p2';
   if(has('ตัดปาก')||has('ตัดหัว')||has('ตัด')||has('กุ้งตัด')) return 'p3';
-  if(has('ปูจืด')||has('ปู')) return 'p4';
-  if(has('หมึกกล้วย')||has('หมึก')) return 'p5';
-  if(has('เชอรี่')||has('เชอร์รี่')||has('หอยเชอรี่')||has('เนื้อหอยเชอรี่')||has('เซอรี่')||has('ซอรี่')||has('หอยเซ')||has('เชอรี')) return 'p6';
+  // ปูจืด: OCR อ่าน "ปูจืด" เพี้ยนเป็น ปูจิด/ปจืด/จืด ฯลฯ — เจอส่วนใดส่วนหนึ่งก็ถือเป็นปูจืด (ไม่มีสินค้าอื่นมีคำพวกนี้)
+  if(has('ปูจืด')||has('ปู')||has('ปจ')||has('จืด')||has('จิด')||has('จึด')) return 'p4';
+  // หมึกกล้วย: เจอจริง 1 ธ.ค. 2026 อ่านเป็น "หนึกกล้วย" (ม→น) — จับที่คำ "กล้วย" ด้วย (ไม่มีสินค้าอื่นมีคำนี้) + หมึกที่เพี้ยนเป็น หนึก/หมีก/หมืก/หมิก
+  if(has('หมึกกล้วย')||has('หมึก')||has('กล้วย')||has('คล้วย')||has('หนึก')||has('หนีก')||has('หมีก')||has('หมืก')||has('หมิก')) return 'p5';
+  // เชอรี่: เจอจริง 1 ธ.ค. 2026 อ่านเป็น "หอยเขอรี่" (ตัว ช หาย) — จับที่ก้อน "เชอร/เขอร/เซอร" + "อรี" ด้วย
+  if(has('เชอรี่')||has('เชอร์รี่')||has('หอยเชอรี่')||has('เนื้อหอยเชอรี่')||has('เซอรี่')||has('ซอรี่')||has('หอยเซ')||has('เชอรี')||has('เชอร')||has('เขอร')||has('เซอร')||has('อรี')||has('อรึ')) return 'p6';
   if(has('นางรม')||has('หอยนางรม')||has('เนื้อหอยนางรม')) return 'p7';
   // OCR อ่านนางรมเพี้ยนบ่อย (นาจรม/นบางรม/หอยนา…) — สินค้าเดียวที่นับเป็น "กระปุก" คือหอยนางรม ใช้หน่วยช่วยยืนยันได้
   if(has('นาจรม')||has('นบางรม')||has('างรม')||has('หอยนา')||has('กระปุก')||has('กระปก')) return 'p7';
+  // หอยที่ไม่ใช่นางรม (ไม่มีหน่วยกระปุก) เหลือแค่เนื้อหอยเชอรี่ตัวเดียว
+  if(has('หอย')) return 'p6';
   return null;
 }
 function withOcrTimeout_(promise, label, ms){
@@ -4958,7 +4963,11 @@ function parseOcrText(text){
   for(let i=0; i<lines.length; i++){
     const line = stripOcrSkuPrefix(lines[i]);
     const pid = matchProductFromOcrName(line);
-    if(!pid) continue;
+    if(!pid){
+      // บรรทัดหน้าตาเป็นแถวสินค้า (มีวงเล็บหน่วย กก./กระปุก) แต่จับชื่อไม่ได้ — ห้ามหายเงียบ ให้โผล่ในรายการ "ต้องกรอกเอง"
+      if(/[(（][^)）]{0,12}(?:กก|กร|กระ|คก|ปุก|nn|an)/i.test(line)) unmatched.push({name: line, nearbyLines: [lines[i]]});
+      continue;
+    }
     const q0 = ocrQtyFromLine_(line);
     let numMatches = q0 ? [String(q0)] : null;
     // ถ้าบรรทัดนี้ไม่มีตัวเลข ลองดูบรรทัดถัดไปอีกสูงสุด 2 บรรทัด (บางทีชื่อสินค้า/หน่วย/จำนวน ถูกอ่านแยกคนละบรรทัดกันหลายชั้น
@@ -4990,7 +4999,7 @@ function hasNonEmptyOrder_(row){
 function formatUnmatchedOcr_(unmatched){
   if(!unmatched || !unmatched.length) return '';
   const items = unmatched.slice(0,5).map(u=>`"${u.nearbyLines.join(' / ')}"`).join(', ');
-  return ` — ⚠️ เจอชื่อสินค้าในภาพแต่หาจำนวนไม่เจอ ${unmatched.length} รายการ (ยังไม่ได้เติมให้ ต้องกรอกเอง): ${items}`;
+  return ` — ⚠️ อ่านบรรทัดสินค้าได้แต่ยังไม่ได้เติมให้ ${unmatched.length} รายการ (ไม่รู้จักชื่อสินค้า หรือหาจำนวนไม่เจอ — ต้องกรอกเอง): ${items}`;
 }
 async function readOrderImage(file){
   const statusEl = document.getElementById('orderImageStatus');
@@ -15861,7 +15870,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-01.2';
+const APP_BUILD = '2026-12-01.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

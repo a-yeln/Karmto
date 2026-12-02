@@ -1860,6 +1860,79 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
   .dwh-addexp-btn::before{content:"+";font-size:26px;font-weight:600;line-height:1;}
   .dwh-idchip{padding:4px;}
 }
+/* ================= เม้น 2/12: หน้า Purchases ================= */
+/* --- ปุ่มช่วย 2 ปุ่ม (➕ เพิ่มในบิล / ✚ อื่นๆ): บล็อกสี่เหลี่ยมมน ไอคอนใหญ่บน ป้ายสั้นล่าง มีมิติ --- */
+#purchSecBuy .purch-tabs{gap:6px;align-self:flex-end;}
+.purch-tab{flex-direction:column;justify-content:center;align-items:center;gap:1px;min-width:60px;height:50px;padding:3px 8px;border-radius:16px;border:2px solid var(--b-lav,var(--border));background:linear-gradient(180deg,#fff,var(--c-lav,var(--surface-2)));color:var(--sep-ink,var(--text-dim));box-shadow:0 3px 0 rgba(120,90,170,.28);transition:transform .12s ease,box-shadow .12s ease;}
+.purch-tab .pt-ic{font-size:18px;line-height:1;font-weight:800;}
+.purch-tab .pt-lb{font-size:10.5px;line-height:1.1;font-weight:800;}
+#customPurchToggleBtn{border-color:var(--b-mint,var(--border));background:linear-gradient(180deg,#fff,var(--c-mint,var(--surface-2)));color:var(--success-ink);box-shadow:0 3px 0 rgba(40,140,100,.28);}
+.purch-tab:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(120,90,170,.28);}
+.purch-tab.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 0 var(--btn-depth,#0a5c6e);}
+/* --- ฟอร์มกระชับ: ของขาด + เพิ่มล็อตใหม่ --- */
+.sf-grid,.lot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;}
+.sf-grid .field,.lot-grid .field{min-width:0;margin-bottom:6px;}
+.sf-grid .sf-wide,.lot-grid .lot-wide{grid-column:1/-1;}
+.sf-grid label,.lot-grid label,.lot-row label{margin-bottom:2px;font-size:11.5px;}
+.sf-grid input,.sf-grid select,.lot-grid input,.lot-grid select,.lot-row input,.lot-row select{min-height:40px;padding:6px 9px;}
+.lot-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) auto;gap:0 6px;align-items:end;margin-bottom:6px;}
+.lot-row > div{min-width:0;}
+.lot-row .lr-x{padding-bottom:2px;min-width:32px;}
+.lot-row .lr-x .iconbtn{width:32px;height:40px;}
+.lot-compact > h3,#purchSecLot > h3{margin-bottom:4px;}
+/* --- น้ำแข็ง: ช่องจำนวนถุง + ปุ่ม 1–5 --- */
+.ice-chips{display:flex;gap:5px;margin-top:5px;}
+.ice-chips button{flex:1 1 0;min-height:34px;border-radius:12px;border:2px solid var(--b-sky);background:linear-gradient(180deg,#fff,var(--c-sky));font-family:inherit;font-weight:800;font-size:14px;color:var(--text);cursor:pointer;box-shadow:0 2px 0 rgba(70,120,160,.25);}
+.ice-chips button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 0 var(--btn-depth,#0a5c6e);}
+/* --- หมายเหตุใต้รายการซื้อพับไว้เสมอ --- */
+.pu-notes{margin:8px 0 0;}
+.pu-notes .hint{margin-top:6px;}
+/* --- รายการต้นทุนซื้อวันนี้: มือถือเป็นการ์ด (ชื่อ+สถานะ+ปุ่มบนสุด ตัวเลข 5 ช่องเป็นป้ายเล็ก) --- */
+@media (max-width:767px){
+  table.purch-table,table.purch-table tbody{display:block;width:100%;}
+  table.purch-table tr:first-child{display:none;}
+  table.purch-table tr:not(:first-child){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 6px;align-items:center;margin:0 0 9px;padding:10px 11px;border:2px solid var(--b-sky);border-left-width:6px;border-radius:18px;background:linear-gradient(180deg,#fff,var(--c-sky));box-shadow:0 3px 0 rgba(70,120,160,.16);}
+  table.purch-table td{display:block;padding:0;border:0;min-width:0;white-space:normal;text-align:left;}
+  table.purch-table td:nth-child(1){grid-area:1/1/2/4;}
+  table.purch-table td:nth-child(7){grid-area:1/4/2/5;justify-self:end;}
+  table.purch-table td:nth-child(8){grid-area:1/5/2/7;justify-self:end;}
+  table.purch-table td.num{text-align:left;}
+  table.purch-table td:nth-child(2){grid-area:2/1/3/4;}
+  table.purch-table td:nth-child(4){grid-area:2/4/3/7;}
+  table.purch-table td:nth-child(3){grid-area:3/1/4/3;}
+  table.purch-table td:nth-child(5){grid-area:3/3/4/5;}
+  table.purch-table td:nth-child(6){grid-area:3/5/4/7;}
+  table.purch-table td:nth-child(n+2):nth-child(-n+6){background:rgba(255,255,255,.75);border-radius:12px;padding:5px 8px;}
+  table.purch-table td:nth-child(n+2):nth-child(-n+6)::before{display:block;font-size:10px;font-weight:700;color:var(--text-faint);margin-bottom:1px;}
+  table.purch-table td:nth-child(2)::before{content:"ซื้อ × ราคา";}
+  table.purch-table td:nth-child(3)::before{content:"ทำได้";}
+  table.purch-table td:nth-child(4)::before{content:"ต้นทุน";}
+  table.purch-table td:nth-child(5)::before{content:"ราคาขาย";}
+  table.purch-table td:nth-child(6)::before{content:"กำไร";}
+  table.purch-table .pt-main{font-size:13px;font-weight:800;line-height:1.2;}
+  table.purch-table td:nth-child(1) .pt-main{font-size:15px;}
+  table.purch-table .pt-sub{font-size:10.5px;line-height:1.2;}
+}
+/* --- ป้าย PeriPage: หัวป้ายไม่ล้นกรอบเมื่อรหัสสาขายาว (เช่น 13S) หรือชื่อสาขายาว — ฝั่งซ้ายยอมหด/ตัดบรรทัด รหัสยาวลดขนาดลงนิด (ยังขาว-ดำ กว้าง 380 เหมือนเดิม) --- */
+.orderticket-numhead{gap:6px;}
+.orderticket-numhead .orderticket-left{flex:1 1 0;max-width:none;min-width:0;}
+.orderticket-numhead .orderticket-code{flex:none;margin:0;min-width:0;}
+.orderticket-numhead .orderticket-code.long{font-size:38px;padding:8px 10px 10px;}
+.orderticket-numhead .orderticket-right{flex:none;}
+/* --- หัวจอมือถือ: ชื่อหน้า • วันที่ • ➕ • 🦐 อยู่บรรทัดเดียวกัน (เจ้าของสั่ง 2/12) — วันที่เป็นข้อความสั้น dd/mm/yy แตะแล้วเปิดตัวเลือกวันที่เดิม (input โปร่งใสทับอยู่) --- */
+.dwh-dshort{display:none;}
+@media (max-width:767px){
+  .dash-wide-header{flex-wrap:nowrap;align-items:center;gap:5px;}
+  .dwh-datenav{flex:none;flex-basis:auto;order:0;gap:1px;padding:2px 3px;}
+  .dwh-datenav button{width:24px;height:30px;}
+  .dwh-wd{display:none;}
+  .dwh-dwrap{position:relative;display:inline-flex;align-items:center;}
+  .dwh-dshort{display:inline-block;font-size:12.5px;font-weight:800;padding:0 3px;white-space:nowrap;}
+  .dwh-datenav input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;}
+  .dwh-titles{flex:1 1 0;min-width:0;}
+  .dwh-titles h2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:17px;}
+  .dwh-idchip{padding:3px;}
+}
 /* --- แถบหัวข้อลัดทุกหน้า (ใช้หน้าตาเดียวกับ .psec-bar ของหน้าซื้อ) --- */
 .panel > .psec-bar[data-gsec]{margin:-4px 0 10px;}
 .panel > .psec-bar[data-gsec][hidden]{display:none;}
@@ -1892,15 +1965,15 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .pf2-main{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:6px 0 10px;}
 .pf2-main .dm-value{font-size:36px;font-weight:800;line-height:1;letter-spacing:-.5px;}
 .pf2-rev{font-size:11.5px;color:var(--text-dim);} .pf2-rev b{color:var(--text);}
-.pf2-bar{display:flex;gap:2px;height:12px;border-radius:999px;overflow:hidden;background:rgba(40,60,80,.09);}
-.pf2-seg{display:block;height:100%;min-width:0;}
-.pf2-seg.cogs,.pf2-leg.cogs i{background:#6FB8E8;} .pf2-seg.exp,.pf2-leg.exp i{background:#F5C451;} .pf2-seg.fee,.pf2-leg.fee i{background:#F29BC0;}
-.pf2-seg.profit,.pf2-leg.profit i{background:#3DBE8B;} .pf2-leg.loss i{background:#E0475A;}
-.pf2-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px;}
-.pf2-leg{display:grid;grid-template-columns:9px minmax(0,1fr);column-gap:6px;align-items:center;font-size:11px;color:var(--text-dim);}
-.pf2-leg i{width:9px;height:9px;border-radius:3px;}
+.pf2-bar{height:14px;border-radius:999px;overflow:hidden;background:rgba(40,60,80,.08);box-shadow:inset 0 1px 2px rgba(40,60,80,.10);}
+.pf2-leg.cogs i{background:#9CD3F3;} .pf2-leg.exp i{background:#FBE08F;} .pf2-leg.fee i{background:#F6B8D4;}
+.pf2-leg.profit i{background:#9BE7C4;} .pf2-leg.loss i{background:#F59AA6;}
+.pf2-legend{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:10px;}
+.pf2-leg{display:grid;grid-template-columns:10px minmax(0,1fr) auto;column-gap:7px;align-items:center;font-size:12px;color:var(--text-dim);}
+.pf2-leg i{width:10px;height:10px;border-radius:50%;}
 .pf2-leg .pf2-lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pf2-leg .pf2-lv{grid-column:2;display:flex;align-items:baseline;gap:5px;}
+.pf2-leg .pf2-lv{grid-column:3;display:flex;align-items:baseline;gap:6px;white-space:nowrap;}
+.pf2-leg .pf2-lv em{min-width:30px;text-align:right;}
 .pf2-leg b{font-size:13.5px;color:var(--text);line-height:1.2;}
 .pf2-leg em{font-style:normal;font-size:10.5px;color:var(--text-faint);font-weight:600;}
 .pf2-leg.loss b{color:var(--danger-ink);}
@@ -1949,6 +2022,9 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .yr-sel-r{background:var(--c-sky);color:#1B5E8E;}
 .pd-month{font-size:11px;}
 .pl-warn{margin:2px 0 6px;font-size:12px;font-weight:700;color:var(--danger-ink);}
+.h3-withsel .h3sel,.h3sel{font-family:'Mali','IBM Plex Sans Thai',sans-serif;font-weight:700;letter-spacing:.2px;}
+.h3-withsel .h3-t{min-width:0;flex:1 1 auto;}
+.h3-sub{display:inline-block;font-size:10.5px;font-weight:600;color:var(--text-faint);letter-spacing:.2px;margin-left:2px;vertical-align:middle;}
 .pl-note{margin:2px 0 8px;font-size:12px;color:var(--text-dim);} .pl-note summary{cursor:pointer;font-weight:700;list-style:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--surface-3);} .pl-note summary::-webkit-details-marker{display:none;} .pl-note[open] summary{background:var(--accent-soft);color:var(--accent);}
 table.dwtile-outtable tbody tr td{border-bottom:none;}
 /* --- ปรับให้เข้าธีมอื่น: เงือก (ไอคอนหอยซ้ำกับไอคอนการ์ด), นีออน (พื้นมืด ห้ามมีแสงขาวจ้า) --- */
@@ -1987,86 +2063,7 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
   #orderFormCard #customItemsSection{margin-top:6px!important;}
   #orderFormCard #branchPick{min-height:42px;}
 }
-/* ===== รอบ B (2/12): หัวจอบรรทัดเดียว + หน้าซื้อ/บิล/fee/ของเหลือ — ท้ายสไตล์เพื่อชนะกฎธีม ===== */
-/* หัวจอมือถือ: ☰ | ชื่อหน้า+วันที่ | ‹ ปฏิทิน › | + | 🦐 อยู่บรรทัดเดียว (ช่องวันที่ยาวๆ ถูกแทนด้วยไอคอนปฏิทิน + วันที่ใต้ชื่อหน้า) */
-@media (max-width:767px){
-  .dash-wide-header{flex-wrap:nowrap;gap:5px;}
-  .dwh-titles{flex:1 1 0;min-width:0;margin-right:0;}
-  .dwh-titles h2{font-size:clamp(12.5px,3.6vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dwh-titles p{display:block;font-size:10.5px;line-height:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .dwh-datenav{flex:none;flex-basis:auto;order:0;gap:0;padding:2px 3px;}
-  .dwh-datenav button{width:24px;height:30px;}
-  .dwh-datenav .dwh-wd,.dwh-datenav input[type=date]{display:none;}
-  .dwh-datenav .dwh-calwrap{order:1;}
-  .dwh-datenav #dwhNextDay{order:2;}
-  .dwh-menu-btn{width:36px;height:36px;}
-  .dwh-addexp-btn{width:36px;height:36px;}
-  .dwh-idchip{padding:3px;}
-  html[data-theme=neon][data-tmode=full] .dwh-titles h2{font-size:clamp(11px,3.1vw,14px);letter-spacing:.3px;}
-}
-/* --- รายการต้นทุนซื้อวันนี้: การ์ดต่อรายการ สีพาสเทลหมุนตามสินค้า (ไม่ต้องเลื่อนข้าง) --- */
-.pcard-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px;}
-.pcard{--pc-bg:var(--c-sky);--pc-bd:var(--b-sky);background:var(--pc-bg);border:2px solid var(--pc-bd);border-radius:16px;padding:9px 12px 8px;box-shadow:0 3px 0 color-mix(in srgb,var(--pc-bd) 75%,transparent);min-width:0;}
-.pcard[data-tone=mint]{--pc-bg:var(--c-mint);--pc-bd:var(--b-mint);} .pcard[data-tone=lav]{--pc-bg:var(--c-lav);--pc-bd:var(--b-lav);}
-.pcard[data-tone=peach]{--pc-bg:var(--c-peach);--pc-bd:var(--b-peach);} .pcard[data-tone=lemon]{--pc-bg:var(--c-lemon);--pc-bd:var(--b-lemon);}
-.pcard[data-tone=pink]{--pc-bg:var(--c-pink);--pc-bd:var(--b-pink);} .pcard[data-tone=aqua]{--pc-bg:var(--c-aqua);--pc-bd:var(--b-aqua);}
-.pcard[data-tone=lime]{--pc-bg:var(--c-lime);--pc-bd:var(--b-lime);}
-.pc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.pc-name{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.pc-name b{font-size:15px;white-space:nowrap;}
-.pc-seller{font-size:11px;font-weight:600;color:var(--text-dim);background:color-mix(in srgb,var(--paper,#fff) 75%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap;}
-.pc-cost{font-size:18px;font-weight:800;flex:none;color:var(--text);}
-.pc-mid{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
-.pc-chip{font-size:12px;background:color-mix(in srgb,var(--paper,#fff) 75%,transparent);border-radius:999px;padding:2px 9px;white-space:nowrap;}
-.pc-chip small{font-size:.82em;color:var(--text-faint);}
-.pc-chip.acc{color:var(--accent);font-weight:700;}
-.pc-bot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px;}
-.pc-profit{font-size:12px;font-weight:600;}
-.pc-profit small{font-weight:500;opacity:.8;}
-.pc-acts{display:inline-flex;align-items:center;gap:4px;margin-left:auto;}
-.pc-st{font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--paper,#fff) 78%,transparent);color:var(--text-dim);white-space:nowrap;}
-.pc-st.paid{background:var(--success-soft);color:var(--success-ink,var(--success));}
-.pc-st.lot{background:var(--accent-soft);color:var(--accent);}
-.pcard-total{margin-top:10px;padding-top:8px;border-top:2px dashed var(--b-lemon,var(--border));display:flex;justify-content:space-between;align-items:baseline;color:var(--text-dim);font-size:13px;}
-.pcard-total .feebig{font-size:21px;}
-/* ปุ่ม เพิ่มในบิล / อื่นๆ: ไทล์ 2 บรรทัด วงกลมไอคอนไล่สี ปุ่มมีมิติ */
-#purchSecBuy .purch-tabs{gap:6px;}
-#purchSecBuy .purch-tab{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:14px;border:2px solid var(--pt-bd);border-left-width:2px;background:var(--pt-bg);color:var(--text);box-shadow:0 3px 0 color-mix(in srgb,var(--pt-bd) 80%,#000 8%);transition:transform .12s,box-shadow .12s;}
-#purchSecBuy .purch-tab:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--pt-bd) 80%,#000 8%);}
-#purchSecBuy .purch-tab.pt-stage{--pt-bg:var(--c-mint);--pt-bd:var(--b-mint);--pt-ic1:#5ED6A6;--pt-ic2:#2FA37B;}
-#purchSecBuy .purch-tab.pt-custom{--pt-bg:var(--c-lav);--pt-bd:var(--b-lav);--pt-ic1:#C79BF2;--pt-ic2:#8B62D6;}
-#purchSecBuy .purch-tab.on{background:var(--pt-bg);border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 3px 0 color-mix(in srgb,var(--pt-bd) 80%,#000 8%);}
-#purchSecBuy .purch-note-row{flex-direction:column;align-items:stretch;gap:6px;margin-top:4px;}
-#purchSecBuy .purch-note-field{order:1;}
-#purchSecBuy .purch-tabs{order:2;width:100%;}
-#purchSecBuy .purch-tab{flex:1 1 0;justify-content:flex-start;}
-.ptb-ic{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(145deg,var(--pt-ic1,#5ED6A6),var(--pt-ic2,#2FA37B));box-shadow:inset 0 -2px 0 rgba(0,0,0,.14);flex:none;}
-.ptb-tx{display:flex;flex-direction:column;line-height:1.1;text-align:left;}
-.ptb-tx b{font-size:12.5px;} .ptb-tx small{font-size:10px;font-weight:600;color:var(--text-faint);}
-/* ฟอร์มล็อต/ของขาด: กระชับ ไม่ยาว */
-.lot-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px;}
-.lot-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px;}
-.lot-form .field,.short-form .field{margin-bottom:6px;}
-.lot-item{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,.9fr) 34px;gap:6px;margin-bottom:6px;align-items:center;}
-.lot-item select,.lot-item input{height:42px;min-width:0;}
-.lot-item .iconbtn{width:34px;height:34px;padding:0;}
-.lot-add{margin:0 0 8px;}
-.lot-total{font-size:13px;font-weight:800;color:var(--accent);margin:2px 0 6px;} .lot-total:empty{display:none;}
-.lot-form h3,.short-form h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start;}
-.lot-form h3 details.lot-info:not([open]),.short-form h3 details.lot-info:not([open]){margin-right:auto;}
-.pc-acts .iconbtn{width:30px;height:30px;padding:0;font-size:13px;}
-details.lot-info{margin:0;display:inline-block;font-size:12px;font-weight:400;}
-details.lot-info[open]{display:block;flex-basis:100%;}
-details.lot-info .hint{margin-top:6px;font-weight:400;}
-.lot-form .lot-transport .field,.lot-form .lot-transport label{margin-bottom:4px;}
-/* หมวดน้ำแข็ง: ช่องจำนวนถุง + ปุ่ม ▾ เลือก 1–5 (แตะช่องเพื่อพิมพ์เองได้) */
-.ice-pick{position:relative;}
-.ice-pick.on input{padding-right:42px!important;}
-.ice-pick-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:10px;border:none;background:var(--accent-soft);color:var(--accent);font-size:16px;cursor:pointer;font-family:inherit;}
-.ice-pick-menu{position:absolute;z-index:30;left:0;top:calc(100% + 4px);display:flex;gap:6px;padding:6px;background:var(--paper,#fff);border:2px solid var(--field-bd,var(--border));border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.18);}
-.ice-pick-menu button{width:42px;height:42px;border-radius:12px;border:2px solid var(--card-bd,var(--field-bd));background:var(--surface-2);font-weight:800;font-size:17px;font-family:inherit;cursor:pointer;color:var(--text);}
-.ice-pick-menu button:active{background:var(--accent-soft);}
-.ice-pick-btn[hidden],.ice-pick-menu[hidden]{display:none;}
+/* ===== รอบ B (2/12): บิล / Brand fee / ของเหลือ ===== */
 /* --- หน้าบิล: เลขสาขาในกรอบเข้ม / การ์ดไม่มีสินค้า / ชุดควบคุมรายการต้องตามโอน --- */
 .branchbill .left .bb-code{flex:none;min-width:30px;text-align:center;padding:2px 8px;border-radius:9px;background:linear-gradient(145deg,#2E6075,#16384A);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.2);font-variant-numeric:tabular-nums;}
 .nostock-card{padding:12px 14px 12px;}
@@ -2122,13 +2119,6 @@ details.lot-info .hint{margin-top:6px;font-weight:400;}
 .dateic .calicon.sm{flex:none;}
 h3 .dateic,.subhint .dateic{font-weight:600;}
 td .dateic{white-space:nowrap;}
-/* --- ใบพิมพ์ PeriPage (380px ตายตัว): หัวสามคอลัมน์ไม่ล้นกรอบ แม้ชื่อสาขายาว (คอมเมนต์ "ล้น") --- */
-.orderticket-numhead{gap:6px;padding-left:10px;padding-right:10px;}
-.orderticket-numhead .orderticket-left{flex:1 1 0;max-width:none;min-width:0;}
-.orderticket-numhead .orderticket-code{flex:none;margin:0;min-width:64px;padding:8px 10px 10px;font-size:44px;}
-.orderticket-numhead .orderticket-right{flex:none;gap:5px;}
-.orderticket-kicker{letter-spacing:.5px;font-size:13.5px;white-space:nowrap;}
-.orderticket-date{padding:3px 9px;font-size:13px;}
 /* ===== /รอบ B ===== */
 </style>
 </head>
@@ -2233,7 +2223,7 @@ td .dateic{white-space:nowrap;}
           <div class="dwh-datenav">
             <button id="dwhPrevDay" aria-label="วันก่อนหน้า">‹</button>
             <span id="dwhWeekday" class="dwh-wd"></span>
-            <input type="date" id="dwhDateInput">
+            <span class="dwh-dwrap"><span class="dwh-dshort num" id="dwhDateShort" aria-hidden="true"></span><input type="date" id="dwhDateInput"></span>
             <button id="dwhNextDay" aria-label="วันถัดไป">›</button>
             <div class="dwh-calwrap">
               <button id="calBtn" aria-label="เปิดปฏิทิน"><span class="calicon"><b id="calIconMon"></b><i id="calIconDay"></i></span></button>
@@ -2296,7 +2286,7 @@ td .dateic{white-space:nowrap;}
           <div id="pdInsight" class="pd-insight"></div>
         </div>
         <div class="card dash-wide-card pl-card">
-          <h3 class="h3-withsel">📈 กำไร-ขาดทุนรายเดือน <select id="plMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
+          <h3 class="h3-withsel"><span class="h3-t">📈 กำไร-ขาดทุนรายเดือน <small class="h3-sub" id="plVsPrev"></small></span> <select id="plMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
           <div id="plSummary" class="loading">กำลังโหลด…</div>
         </div>
         <div class="card dash-wide-card yr-card">
@@ -2501,8 +2491,8 @@ td .dateic{white-space:nowrap;}
       <div id="purchMarginHint" class="purch-margin" style="display:none;"></div>
       <div class="purch-note-row">
         <div class="purch-tabs" role="group" aria-label="ตัวช่วยบิล">
-          <button type="button" class="purch-tab pt-stage" id="purchAddToStageBtn" title="บิลนี้มีหลายรายการ — พักรายการนี้ไว้แล้วกรอกรายการถัดไป"><span class="ptb-ic" aria-hidden="true">＋</span><span class="ptb-tx"><b>เพิ่มในบิล</b><small>พักไว้ก่อน</small></span></button>
-          <button type="button" class="purch-tab pt-custom" id="customPurchToggleBtn" title="สินค้านอกแคตตาล็อก 7 รายการหลัก"><span class="ptb-ic" aria-hidden="true">✦</span><span class="ptb-tx"><b>อื่นๆ</b><small>นอกรายการ</small></span></button>
+          <button type="button" class="purch-tab" id="purchAddToStageBtn" title="บิลนี้มีหลายรายการ — พักรายการนี้ไว้แล้วกรอกรายการถัดไป"><span class="pt-ic" aria-hidden="true">➕</span><span class="pt-lb">เพิ่มในบิล</span></button>
+          <button type="button" class="purch-tab" id="customPurchToggleBtn" title="สินค้านอกแคตตาล็อก 7 รายการหลัก"><span class="pt-ic" aria-hidden="true">✚</span><span class="pt-lb">อื่นๆ</span></button>
         </div>
         <div class="field purch-note-field"><label for="purchNote">หมายเหตุ</label><input type="text" id="purchNote" placeholder="เช่น ซื้อที่พี่ฝน"></div>
       </div>
@@ -2539,7 +2529,8 @@ td .dateic{white-space:nowrap;}
       </div>
     </div>
     <div class="card dash-wide-card">
-      <h3>📋 รายการต้นทุนซื้อวันนี้</h3>
+      <h3>📋 รายการต้นทุนซื้อวันนี้ <span class="subhint">(รายละเอียดแยกสินค้า)</span></h3>
+      <div class="hint">เช็คว่าที่เพิ่งกรอกไปถูกต้องหรือเปล่า ก่อนไปดูสรุปตามผู้ขาย</div>
       <div id="purchaseGapsToday" style="margin-bottom:8px;"></div>
       <div id="purchaseList" class="loading">กำลังโหลด…</div>
     </div>
@@ -2570,22 +2561,23 @@ td .dateic{white-space:nowrap;}
       </div>
       </div>
     </div>
-    <div id="purchSecLot" class="card dash-wide-card purch-compact lot-form">
-      <h3>📦 เพิ่มล็อตใหม่ <details class="pl-note lot-info"><summary>ⓘ</summary><div class="hint">ล็อตวัตถุดิบ ซื้อเผื่อหลายวัน (ปูจืด/เชอรี่/นางรม ฯลฯ) — สำหรับทริปที่สั่งหลายสินค้าพร้อมกันเป็นบิลเดียว แล้วทยอยเบิกมาทำทีละวัน ระบบคิดต้นทุน/หน่วยขายตามจำนวนที่เบิกจริงแต่ละวัน ไม่เฉลี่ยเท่ากันทุกวัน · ค่าขนส่งจ่ายแยกกับผู้ขายสินค้า ระบบแบ่งตามสัดส่วนน้ำหนักให้อัตโนมัติ</div></details></h3>
-      <div class="lot-row2">
-        <div class="field"><label for="lotSeller">ผู้ขาย</label><select id="lotSeller"></select></div>
-        <div class="field"><label for="lotBuyDate">วันที่ซื้อ</label><input type="date" id="lotBuyDate"></div>
+    <div id="purchSecLot" class="card dash-wide-card lot-compact">
+      <h3>📦 เพิ่มล็อตใหม่</h3>
+      <details class="pl-note"><summary>ⓘ ล็อตคืออะไร</summary><div class="hint"><b>(ล็อตวัตถุดิบ — ซื้อเผื่อหลายวัน — ปูจืด/เชอรี่/นางรม ฯลฯ)</b><br>สำหรับทริปที่สั่งหลายสินค้าพร้อมกันเป็นบิลเดียว (เช่น ปูจืด+เชอรี่+หอยนางรมจากตลาดใหม่) แล้วทยอยเบิกมาทำทีละวัน — ระบบคิดต้นทุน/หน่วยขายตามจำนวนที่เบิกจริงแต่ละวัน ไม่เฉลี่ยเท่ากันทุกวัน<br>🚚 ค่าขนส่ง — จ่ายแยกกับผู้ขายสินค้า (เช่น จ่ายให้คนขนส่งต่างหาก) ระบบจะแบ่งตามสัดส่วนน้ำหนักให้อัตโนมัติ</div></details>
+      <div class="lot-grid">
+        <div class="field"><label>ผู้ขาย</label><select id="lotSeller"></select></div>
+        <div class="field"><label>วันที่ซื้อ</label><input type="date" id="lotBuyDate"></div>
+        <div class="field lot-wide"><label>หมายเหตุผู้ขาย <span class="subhint">(ถ้ามี)</span></label><input type="text" id="lotSellerNote" placeholder="เช่น เจ๊ต๊อกล็อตเช้า / คุณสมชาย"></div>
       </div>
-      <div class="field"><input type="text" id="lotSellerNote" placeholder="หมายเหตุผู้ขาย (ถ้ามี) เช่น เจ๊ต๊อกล็อตเช้า" aria-label="หมายเหตุผู้ขาย"></div>
-      <div id="lotItemRows" class="lot-items"></div>
-      <button class="btn small secondary lot-add" id="addLotItemRowBtn" style="width:auto;">+ เพิ่มสินค้า</button>
-      <div class="lot-row2 lot-transport">
-        <div class="field"><label for="lotTransportTotal">🚚 ค่าขนส่งรวม</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" id="lotTransportTotal" placeholder="0" inputmode="decimal"></div></div>
-        <div class="field"><label for="lotTransportPayee">จ่ายให้ใคร</label><select id="lotTransportPayee"><option value="">— ไม่ระบุ —</option></select></div>
+      <div id="lotItemRows" style="margin-top:2px;"></div>
+      <button class="btn small secondary" id="addLotItemRowBtn" style="width:auto;margin-top:2px;">+ เพิ่มสินค้า</button>
+      <div class="lot-grid" style="margin-top:8px;">
+        <div class="field"><label>🚚 ค่าขนส่งทั้งทริป</label><input type="number" step="1" id="lotTransportTotal" placeholder="0"></div>
+        <div class="field"><label>จ่ายให้ใคร</label><select id="lotTransportPayee"><option value="">— ไม่ระบุ —</option></select></div>
+        <div class="field lot-wide"><label>หมายเหตุ</label><input type="text" id="lotNote" placeholder="เช่น ตลาดใหม่ คุณสมชาย"></div>
       </div>
-      <div class="field"><input type="text" id="lotNote" placeholder="หมายเหตุล็อต เช่น ตลาดใหม่ คุณสมชาย" aria-label="หมายเหตุ"></div>
-      <div id="lotFormTotal" class="lot-total"></div>
-      <button class="btn" id="addLotBtn">+ บันทึกล็อตทั้งหมด</button>
+      <div id="lotFormTotal" class="hint" style="margin-top:4px;font-weight:700;color:var(--accent);"></div>
+      <button class="btn" id="addLotBtn" style="margin-top:4px;">+ บันทึกล็อตทั้งหมด</button>
     </div>
     <div id="purchSecExp" class="card dash-wide-card purch-compact">
       <h3>💸 รายจ่ายกิจการวันนี้</h3>
@@ -2612,29 +2604,33 @@ td .dateic{white-space:nowrap;}
         <input type="text" id="expTransportCarrier" placeholder="เช่น Lalamove, Kerry, รถส่งเอง">
       </div>
       <div class="exp-row2">
-        <div class="field"><label for="expNote">รายละเอียด</label><input type="text" id="expNote" placeholder="เช่น น้ำแข็ง 5 ถุง"></div>
+        <div class="field" id="expNoteField"><label for="expNote">รายละเอียด</label><input type="text" id="expNote" placeholder="เช่น น้ำแข็ง 5 ถุง"></div>
+        <div class="field" id="expIceField" style="display:none;"><label for="expIceQty">จำนวน (ถุง)</label>
+          <input type="text" inputmode="numeric" id="expIceQty" list="expIceOpts" placeholder="1–5 หรือพิมพ์เอง" autocomplete="off">
+          <datalist id="expIceOpts"><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>
+          <div class="ice-chips" role="group" aria-label="จำนวนถุงน้ำแข็ง"><button type="button" data-ice="1">1</button><button type="button" data-ice="2">2</button><button type="button" data-ice="3">3</button><button type="button" data-ice="4">4</button><button type="button" data-ice="5">5</button></div>
+        </div>
         <div class="field"><label for="expAmount">จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" id="expAmount" placeholder="0" inputmode="decimal"></div></div>
       </div>
       <button class="btn" id="addExpenseBtn">+ เพิ่มรายจ่าย</button>
     </div>
-    <div class="card dash-wide-card purch-compact short-form">
-      <h3>📉 ของขาด/มูลค่าที่ต้องชดใช้ <details class="pl-note lot-info"><summary>ⓘ</summary><div class="hint">กรณีจัดของให้สาขาไม่ครบ (เช่น สั่ง 15 ได้รับ 10) ต้องสั่งใหม่ไปให้ครบแต่มีคนต้องรับผิดชอบส่วนต่างเอง (ไม่จำเป็นต้องเป็นผู้ส่งเสมอไป บางทีก็เป็นความผิดพลาดของร้านเอง) — บันทึกไว้เป็นยอดค้างเฉยๆ (ไม่กระทบต้นทุน/รายจ่ายจริงใดๆ ในระบบ) ไว้เอาไปหักตอนจ่ายค่าแรงเองภายหลัง · มูลค่าที่ควรหัก กรอกเอง ระบบไม่คำนวณให้</div></details></h3>
-      <div class="lot-row2">
-        <div class="field"><label for="shortfallSeller">ผู้รับผิดชอบ</label><select id="shortfallSeller"></select></div>
-        <div class="field"><label for="shortfallBranch">สาขาที่ได้รับ</label><select id="shortfallBranch"></select></div>
+    <div class="card dash-wide-card">
+      <h3>📉 ของขาด/มูลค่าที่ต้องชดใช้</h3>
+      <details class="pl-note"><summary>ⓘ ใช้ตอนไหน</summary><div class="hint">กรณีจัดของให้สาขาไม่ครบ (เช่น สั่ง 15 ได้รับ 10) ต้องสั่งใหม่ไปให้ครบแต่มีคนต้องรับผิดชอบส่วนต่างเอง (ไม่จำเป็นต้องเป็นผู้ส่งเสมอไป บางทีก็เป็นความผิดพลาดของร้านเอง) — บันทึกไว้เป็นยอดค้างเฉยๆ (ไม่กระทบต้นทุน/รายจ่ายจริงใดๆ ในระบบ) ไว้เอาไปหักตอนจ่ายค่าแรงเองภายหลัง</div></details>
+      <div class="sf-grid">
+        <div class="field"><label>ผู้รับผิดชอบ</label><select id="shortfallSeller"></select></div>
+        <div class="field"><label>สาขาที่ได้รับ</label><select id="shortfallBranch"></select></div>
+        <div class="field sf-wide"><label>สินค้า</label><select id="shortfallProduct"></select></div>
+        <div class="field"><label>สั่งไป</label><input type="number" step="0.01" id="shortfallOrdered" placeholder="0"></div>
+        <div class="field"><label>ได้รับจริง</label><input type="number" step="0.01" id="shortfallReceived" placeholder="0"></div>
+        <div class="field"><label>มูลค่าที่หัก (บาท)</label><input type="number" step="1" id="shortfallValue" placeholder="0"></div>
+        <div class="field"><label>หมายเหตุ</label><input type="text" id="shortfallNote" placeholder="เช่น สั่งใหม่ไปแทนแล้ว"></div>
       </div>
-      <div class="field"><label for="shortfallProduct">สินค้า</label><select id="shortfallProduct"></select></div>
-      <div class="lot-row3">
-        <div class="field"><label for="shortfallOrdered">สั่งไป</label><input type="number" step="0.01" id="shortfallOrdered" placeholder="0"></div>
-        <div class="field"><label for="shortfallReceived">ได้รับจริง</label><input type="number" step="0.01" id="shortfallReceived" placeholder="0"></div>
-        <div class="field"><label for="shortfallValue">มูลค่าหัก ฿</label><input type="number" step="1" id="shortfallValue" placeholder="0"></div>
-      </div>
-      <div class="field"><input type="text" id="shortfallNote" placeholder="หมายเหตุ เช่น สั่งใหม่ไปแทนแล้ว" aria-label="หมายเหตุ"></div>
-      <button class="btn" id="addShortfallBtn">+ บันทึกของขาด</button>
+      <button class="btn" id="addShortfallBtn" style="margin-top:4px;">+ บันทึกของขาด</button>
       <div id="shortfallList" style="margin-top:12px;"></div>
     </div>
     <div id="purchSecMonth" class="card dash-wide-card">
-      <h3 class="h3-withsel">📊 สรุปต้นทุนรายเดือน <select id="purMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
+      <h3 class="h3-withsel"><span class="h3-t">📊 สรุปต้นทุนรายเดือน</span> <select id="purMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
       <div id="purMonthSummary" class="loading">กำลังโหลด…</div>
     </div>
     <div class="card dash-wide-card">
@@ -4884,7 +4880,7 @@ function buildOrderTicketHTML(code, iso, row, cardId){
            ${showSaxaKicker ? '<div class="orderticket-saxa">สาขา</div>' : ''}
            <div class="orderticket-name">${escapeHtml(branchAreaLabel)}</div>
          </div>
-         <div class="orderticket-code">${escapeHtml(code)}</div>
+         <div class="orderticket-code${String(code).length>=3?' long':''}">${escapeHtml(code)}</div>
          <div class="orderticket-right">
            <div class="orderticket-kicker">🦀 KARMTO</div>
            <div class="orderticket-date">${formatDDMMYYYY(iso)}</div>
@@ -5524,8 +5520,8 @@ async function renderMessages(){
   // สาขาปกติขึ้นก่อนเสมอ ส่วนสาขา "แยกส่ง" (เป็นสาขาเดียวกันแค่แยกบิล/คนรับคนละทาง) แยกไว้ใต้หัวข้อ "แยกส่ง" ท้ายสุด
   // เหมือนข้อความแจ้งหนี้ — ไม่ปนเรียงรวมกับสาขาปกติกลางลิสต์
   const mahkardEntries = Object.entries(dayData.orders).filter(([c,row])=>Number(row.p3||0)>0).sort(branchEntrySortSeparateLast_);
-  // สาขาแยกส่ง: ต่อท้าย "แยกส่ง" ไว้ในบรรทัดของสาขานั้นเลย (ไม่แยกหัวข้อ) — สาขาปกติขึ้นก่อน แยกส่งตามท้าย
-  const mahkardRowText = ([c,row])=>`${c} : ${row.p3}${isFeeExempt(c)?' แยกส่ง':''}`;
+  // ข้อความม๊ะก๊าด: ไม่มีคำว่า "แยกส่ง" (เจ้าของสั่ง 2/12) — สาขาปกติขึ้นก่อน สาขาแยกส่งตามท้ายด้วยลำดับเท่านั้น (รหัสสาขา เช่น 13S บอกอยู่แล้ว)
+  const mahkardRowText = ([c,row])=>`${c} : ${row.p3}`;
   const mahkardRows = mahkardEntries.map(mahkardRowText);
   const mahkardLines = [`🚩ออเดอร์ม๊ะก๊าด ${dateStr}`, '', ...mahkardRows, '', `รวมทั้งหมด ${mahkardNet} กก.${Number(leftIn.p3||0)>0?` (สั่ง ${totals.p3} − เหลือจากเมื่อวาน ${leftIn.p3})`:''}`];
   const MONK_EMOJI_OVERRIDE = {p1:'✅', p2:'❎'};
@@ -7989,8 +7985,8 @@ async function addExpense(){
   if(!hasOrdersToday){
     document.getElementById('expNote').value=''; document.getElementById('expAmount').value='';
     document.getElementById('expCategory').selectedIndex = 0;
+    if(window.syncIceQtyField_) window.syncIceQtyField_();
     setPayeeOtherValue_('expPayee', 'expPayeeOther', '');
-    syncIcePickers_();
   }
 }
 async function addExpenseFromDashboard(){
@@ -8004,7 +8000,6 @@ async function addExpenseFromDashboard(){
   dashExpDraft_ = null;
   document.getElementById('dashExpNote').value=''; document.getElementById('dashExpAmount').value='';
   document.getElementById('dashExpCategory').selectedIndex = 0;
-  syncIcePickers_();
   setPayeeOtherValue_('dashExpPayee', 'dashExpPayeeOther', '');
   closeDashExpenseModal_();
 }
@@ -8037,7 +8032,6 @@ async function prefillDashExpenseRoutine_(iso){
     if(noteEl) noteEl.value = '';
   }
   togglePayeeOther_('dashExpPayee', 'dashExpPayeeOther');
-  syncIcePickers_();
 }
 // ร่างที่กรอกค้างไว้ (ปิดหน้าต่างก่อนกดบันทึก) — เปิดใหม่แล้วกรอกต่อได้เลย ไม่ต้องพิมพ์ใหม่ ล้างทิ้งเมื่อบันทึกสำเร็จ
 let dashExpDraft_ = null;
@@ -8472,6 +8466,7 @@ async function renderMonthPL(){
     const r = await computeMonthFinancials(monthVal);
     const prevR = await computeMonthFinancials(prevMonthOf(monthVal));
     el.className='';
+    { const vs = document.getElementById('plVsPrev'); if(vs) vs.textContent = 'vs ' + formatMonthEnglish_(prevMonthOf(monthVal)).replace(/^(\w{3})\w*/, '$1'); } // คำอธิบาย "เทียบเดือนก่อน" ต่อท้ายหัวข้อ (เจ้าของสั่ง 2/12)
     const dayEntries = Object.entries(r.daily);
     let bestDayHtml = '', worstDayHtml = '';
     if(dayEntries.length){
@@ -8483,7 +8478,6 @@ async function renderMonthPL(){
     const sign = v => v>=0 ? 'success' : 'danger';
     const row = (label, val, kind) => `<tr><td>${label}</td><td class="num" style="color:${kind==='neg'?'var(--danger)':kind==='pos'?'var(--success)':'var(--text-faint)'};">${val}</td></tr>`;
     el.innerHTML = `
-      <div class="hint" style="margin-bottom:8px;">เทียบกับเดือนก่อนหน้า (${prevMonthOf(monthVal)})</div>
       <div class="dash-grid g4" style="margin-bottom:12px;">
         <div class="dash-metric kpi" data-tone="lav"><span class="kpi-ic" aria-hidden="true">💰</span><div class="dm-label">ยอดขายรวม</div><div class="dm-value num">${money(r.revenue)}${pctChangeBadge(r.revenue, prevR.revenue)}</div></div>
         <div class="dash-metric kpi success" data-tone="mint"><span class="kpi-ic" aria-hidden="true">✅</span><div class="dm-label">รายรับจริง</div><div class="dm-value num">${money(r.revenuePaid)}${pctChangeBadge(r.revenuePaid, prevR.revenuePaid)}</div></div>
@@ -8634,7 +8628,10 @@ function buildPieChartSVG(segments){
   if(total<=0) return '<div class="empty">ยังไม่มีข้อมูลพอจะสร้างแผนภูมิ</div>';
   const size = 180, r = 80, cx = size/2, cy = size/2, innerR = 46;
   let angle = -90; // เริ่มจากด้านบน
-  const paths = filtered.map(seg=>{
+  const pieUid = 'pg' + (buildPieChartSVG._n = (buildPieChartSVG._n||0) + 1);
+  const mixWhite = (hex, k)=>{ const m = /^#([0-9a-f]{6})$/i.exec(hex||''); if(!m) return hex; const n = parseInt(m[1],16); const f = c=>Math.round(c + (255-c)*k); return '#' + [f(n>>16&255), f(n>>8&255), f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join(''); };
+  const gdefs = filtered.map((seg,i)=>`<radialGradient id="${pieUid}_${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset="${(innerR/r).toFixed(2)}" stop-color="${mixWhite(seg.color,.55)}"/><stop offset="1" stop-color="${seg.color}"/></radialGradient>`).join('');
+  const paths = filtered.map((seg,si)=>{
     const frac = seg.value/total;
     const startAngle = angle;
     const sweep = frac*360;
@@ -8645,7 +8642,7 @@ function buildPieChartSVG(segments){
     const [ix2,iy2] = toXY(endAngle, innerR); const [ix1,iy1] = toXY(startAngle, innerR);
     const largeArc = sweep>180 ? 1 : 0;
     const d = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${ix2.toFixed(2)} ${iy2.toFixed(2)} A ${innerR} ${innerR} 0 ${largeArc} 0 ${ix1.toFixed(2)} ${iy1.toFixed(2)} Z`;
-    return `<path d="${d}" fill="${seg.color}"/>`;
+    return `<path d="${d}" fill="url(#${pieUid}_${si})"/>`;
   }).join('');
   const legend = filtered.map(seg=>{
     const pct = Math.round(seg.value/total*100);
@@ -8656,7 +8653,7 @@ function buildPieChartSVG(segments){
     </div>`;
   }).join('');
   return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
-    <svg class="km-donut" viewBox="0 0 ${size} ${size}" style="width:150px;height:150px;flex:none;">${paths}</svg>
+    <svg class="km-donut" viewBox="0 0 ${size} ${size}" style="width:150px;height:150px;flex:none;"><defs>${gdefs}</defs>${paths}</svg>
     <div style="flex:1;min-width:140px;">${legend}</div>
   </div>`;
 }
@@ -10595,9 +10592,9 @@ async function updatePurchaseLeftoverHint(){
   if(todayOrder===0 && leftoverIn===0){ hintEl.innerHTML = ''; return; }
   if(leftoverIn>0){
     const net = Math.max(todayOrder - leftoverIn, 0);
-    hintEl.innerHTML = `📌 สั่ง ${todayOrder} − เหลือเมื่อวาน ${leftoverIn} ${p.unit} = <b style="color:${net===0?'var(--success-ink,var(--success))':'var(--accent)'};">${net===0?'ไม่ต้องซื้อเพิ่ม':`ซื้อเพิ่ม ~${net} ${p.unit}`}</b>`;
+    hintEl.innerHTML = `📌 วันนี้สั่ง ${todayOrder} ${p.unit} − มีของเหลือจากเมื่อวาน ${leftoverIn} ${p.unit} = <b style="color:${net===0?'var(--success)':'var(--accent)'};">${net===0?'ไม่ต้องซื้อเพิ่มวันนี้ (ของเหลือครอบคลุมแล้ว)':`ต้องซื้อเพิ่มประมาณ ${net} ${p.unit}`}</b>`;
   }else{
-    hintEl.innerHTML = `📌 สั่ง ${todayOrder} ${p.unit}`;
+    hintEl.innerHTML = `📌 วันนี้สั่ง ${todayOrder} ${p.unit} ไม่มีของเหลือจากเมื่อวาน`;
   }
 }
 function purchaseAutoSeller(pid){
@@ -11664,11 +11661,13 @@ async function autofillLotRowPrice_(rid){
 function renderLotItemRows(){
   const wrap = document.getElementById('lotItemRows');
   wrap.innerHTML = lotFormRows.map((row,i)=>`
-    <div class="lot-item" data-lotrow="${row.rid}">
-      <select data-lotrowproduct="${row.rid}" aria-label="สินค้า">${PRODUCTS.map(p=>`<option value="${p.id}" ${p.id===row.productId?'selected':''}>${p.emoji} ${p.name}</option>`).join('')}</select>
-      <input type="number" step="0.01" data-lotrowqty="${row.rid}" value="${row.qty}" placeholder="กก." aria-label="จำนวนซื้อ (กก.)" inputmode="decimal">
-      <input type="number" step="0.01" data-lotrowprice="${row.rid}" value="${row.price}" placeholder="฿/กก." aria-label="ราคา/กก." inputmode="decimal">
-      ${lotFormRows.length>1?`<button type="button" class="iconbtn" data-lotrowdel="${row.rid}" aria-label="ลบสินค้านี้">✕</button>`:'<span class="lot-item-sp"></span>'}
+    <div class="lot-row" data-lotrow="${row.rid}">
+      <div class="lr-p"><label>สินค้า</label>
+        <select data-lotrowproduct="${row.rid}">${PRODUCTS.map(p=>`<option value="${p.id}" ${p.id===row.productId?'selected':''}>${p.emoji} ${p.name}</option>`).join('')}</select>
+      </div>
+      <div><label>จำนวน (กก.)</label><input type="number" step="0.01" data-lotrowqty="${row.rid}" value="${row.qty}" placeholder="0"></div>
+      <div><label>ราคา/กก.</label><input type="number" step="0.01" data-lotrowprice="${row.rid}" value="${row.price}" placeholder="0"></div>
+      <div class="lr-x">${lotFormRows.length>1?`<button type="button" class="iconbtn" data-lotrowdel="${row.rid}" aria-label="ลบสินค้านี้">✕</button>`:''}</div>
     </div>`).join('');
   wrap.querySelectorAll('[data-lotrowproduct]').forEach(sel=>sel.addEventListener('change', ()=>{
     const rid = Number(sel.getAttribute('data-lotrowproduct'));
@@ -13443,9 +13442,9 @@ function renderPurchaseList(){
     const sq = purchaseSellableQty(e);
     return s + (sellPrice - purchaseCostPerUnit(e)) * sq;
   }, 0);
-  // การ์ดต่อรายการ (แทนตารางกว้าง 8 คอลัมน์ที่ต้องเลื่อนข้าง): ตัวเลข/สูตรทุกตัวเดิมเป๊ะ เปลี่ยนแค่การจัดวาง — หมายเหตุ/คำอธิบายพับไว้ใน ⓘ เสมอ
-  const PC_TONES = ['sky','mint','lav','peach','lemon','pink','aqua','lime'];
-  wrap.innerHTML = `<div class="pcard-list">${list.map(e=>{
+  wrap.innerHTML = `<div class="scrollx"><table class="plain purch-table">
+    <tr><th>สินค้า <small>· ผู้ขาย</small></th><th class="num">ซื้อ <small>× ราคา</small></th><th class="num">ทำได้</th><th class="num">ต้นทุน <small>/หน่วยขาย</small></th><th class="num">ขาย <small>/หน่วย</small></th><th class="num">กำไร <small>/หน่วย</small></th><th>สถานะ</th><th></th></tr>
+    ${list.map(e=>{
       // สินค้าอื่นๆ (นอกแคตตาล็อก) ไม่มี productId จริง — ใช้ชื่อ/ราคาขายที่พิมพ์เองแทนการค้น PRODUCTS/priceOnDate ทุกจุด
       const isCustom = !!e.customName;
       const p = isCustom ? null : PRODUCTS.find(x=>x.id===e.productId);
@@ -13455,38 +13454,27 @@ function renderPurchaseList(){
       const hasSellPrice = !isCustom || Number(e.customSellPrice||0)>0;
       const profitPerUnit = sellPrice - cpu;
       const profitTotal = profitPerUnit * sq;
-      const profitColor = profitTotal>=0 ? 'var(--success-ink,var(--success))' : 'var(--danger-ink,var(--danger))';
+      const profitColor = profitTotal>=0 ? 'var(--success)' : 'var(--danger)';
       const displayName = isCustom ? `📦 ${escapeHtml(e.customName)}` : `${p.emoji} ${p.name}`;
       const buyUnit = isCustom ? '' : purchaseBuyUnit(e.productId);
       const sellUnit = isCustom ? '' : purchaseSellUnit(e.productId);
       const extraTxt = Number(e.extra||0) ? ` + ${numP(e.productId, e.extra)}` : '';
-      const pi = isCustom ? 7 : Math.max(0, PRODUCTS.findIndex(x=>x.id===e.productId));
-      const stTxt = e.fromLot?'จากล็อต':(e.paid?'จ่ายแล้ว':'รอจ่าย');
-      const stCls = e.fromLot?'lot':(e.paid?'paid':'');
-      return `<div class="pcard" data-tone="${PC_TONES[pi%PC_TONES.length]}">
-        <div class="pc-top">
-          <div class="pc-name"><b>${displayName}</b><span class="pc-seller">${escapeHtml(e.seller||'-')}${e.fromLot?' · 📦 ล็อต':''}</span></div>
-          <div class="pc-cost num">${moneyP(e.productId, ct)}</div>
-        </div>
-        <div class="pc-mid">
-          <span class="pc-chip">ซื้อ <b class="num">${e.qty}</b> <small>${buyUnit}</small> × ${numP(e.productId, e.price)} = ${numP(e.productId, e.qty*e.price)}${extraTxt}</span>
-          <span class="pc-chip">ทำได้ <b class="num">${sq}</b> <small>${sellUnit}</small></span>
-          <span class="pc-chip acc">${moneyP(e.productId, cpu)}<small>/หน่วยขาย</small></span>
-        </div>
-        <div class="pc-bot">
-          <span class="pc-profit num" style="color:${profitColor};">${hasSellPrice ? `ขาย ${moneyP(e.productId, sellPrice)} · กำไร <b>${moneyP(e.productId, profitTotal)}</b> <small>(${moneyP(e.productId, profitPerUnit)}/หน่วย)</small>` : '<small>ยังไม่ได้ใส่ราคาขาย</small>'}</span>
-          <span class="pc-acts"><span class="pc-st ${stCls}">${stTxt}</span>${isCustom ? '' : `<button class="iconbtn" data-purchedit="${e.id}" aria-label="แก้ไข">✎</button>`}<button class="iconbtn" data-purchdel="${e.id}" aria-label="ลบรายการนี้">✕</button>${(e.billId && billIdCounts[e.billId]>1) ? `<button class="iconbtn" data-purchdelbill="${e.billId}" aria-label="ลบทั้งบิล" title="ลบทั้งบิล (${billIdCounts[e.billId]} รายการ)">🗑️</button>` : ''}</span>
-        </div>
-      </div>`;
-    }).join('')}</div>
-  <details class="pl-note"><summary>ⓘ หมายเหตุ</summary>
-    <div class="hint" style="margin-top:6px;">${purchaseNoteHint(list)}</div>
-    <div class="hint" style="margin-top:4px;">สถานะจ่าย/รอจ่ายจัดการรวมเป็นบิลได้ที่การ์ด "สรุปบิลตามผู้ขายวันนี้" ด้านบน — รายการที่มี 📦 คือเบิกจากล็อตวัตถุดิบ จ่ายเงินไปตอนซื้อล็อตแล้ว กดดินสอแก้ตัวเลขที่พิมพ์ผิดได้ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ ต้องไปที่การ์ด "ล็อตที่มีอยู่" ด้านบนแทน)</div>
-    <div class="hint" style="margin-top:4px;">กำไรคำนวณจาก (ราคาขาย/หน่วย ณ วันนี้ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" — เป็นกำไรตามจำนวนที่ผลิตได้จริง ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่หมด</div>
-  </details>
-  <div class="pcard-total">
-    <span>ต้นทุนซื้อรวมวันนี้</span>
-    <span class="feebig num">${money(totalCost)}</span>
+      return `<tr>
+        <td><div class="pt-main">${displayName}</div><div class="pt-sub">${escapeHtml(e.seller||'-')}${e.fromLot?' · 📦 ล็อต':''}</div></td>
+        <td class="num"><div class="pt-main">${e.qty} <small>${buyUnit}</small> × ${numP(e.productId, e.price)}</div><div class="pt-sub">= ${numP(e.productId, e.qty*e.price)}${extraTxt}</div></td>
+        <td class="num"><div class="pt-main">${sq} <small>${sellUnit}</small></div></td>
+        <td class="num"><div class="pt-main">${moneyP(e.productId, ct)}</div><div class="pt-sub" style="color:var(--accent);">${moneyP(e.productId, cpu)}<small>/หน่วยขาย</small></div></td>
+        <td class="num"><div class="pt-main">${hasSellPrice ? moneyP(e.productId, sellPrice) : '-'}</div></td>
+        <td class="num" style="color:${profitColor};"><div class="pt-main">${hasSellPrice ? moneyP(e.productId, profitTotal) : '-'}</div><div class="pt-sub" style="color:${profitColor};">${hasSellPrice ? moneyP(e.productId, profitPerUnit)+'<small>/หน่วย</small>' : ''}</div></td>
+        <td><span class="badge-delay" style="${e.fromLot?'background:var(--accent-soft);color:var(--accent);':(e.paid?'background:var(--success-soft);color:var(--success);':'')}">${e.fromLot?'จากล็อต':(e.paid?'จ่ายแล้ว':'รอจ่าย')}</span></td>
+        <td><div style="display:flex;gap:4px;">${isCustom ? '' : `<button class="iconbtn" data-purchedit="${e.id}" aria-label="แก้ไข">✎</button>`}<button class="iconbtn" data-purchdel="${e.id}" aria-label="ลบรายการนี้">✕</button>${(e.billId && billIdCounts[e.billId]>1) ? `<button class="iconbtn" data-purchdelbill="${e.billId}" aria-label="ลบทั้งบิล" title="ลบทั้งบิล (${billIdCounts[e.billId]} รายการ)">🗑️</button>` : ''}</div></td>
+      </tr>`;
+    }).join('')}
+  </table></div>
+  <details class="pl-note pu-notes"><summary>ⓘ หมายเหตุ</summary><div class="hint">${purchaseNoteHint(list)}</div><div class="hint">สถานะจ่าย/รอจ่ายจัดการรวมเป็นบิลได้ที่การ์ด "สรุปบิลตามผู้ขายวันนี้" ด้านบน — รายการที่มี 📦 คือเบิกจากล็อตวัตถุดิบ จ่ายเงินไปตอนซื้อล็อตแล้ว กดดินสอแก้ตัวเลขที่พิมพ์ผิดได้ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ ต้องไปที่การ์ด "ล็อตที่มีอยู่" ด้านบนแทน)</div><div class="hint">กำไรคำนวณจาก (ราคาขาย/หน่วย ณ วันนี้ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" — เป็นกำไรตามจำนวนที่ผลิตได้จริง ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่หมด</div></details>
+  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;">
+    <span style="color:var(--text-dim);font-size:13px;">ต้นทุนซื้อรวมวันนี้</span>
+    <span class="feebig" style="font-size:20px;">${money(totalCost)}</span>
   </div>`;
   wrap.querySelectorAll('[data-purchedit]').forEach(btn=>btn.addEventListener('click', ()=>startEditPurchase(btn.getAttribute('data-purchedit'))));
   wrap.querySelectorAll('[data-purchdel]').forEach(btn=>btn.addEventListener('click', async ()=>{
@@ -15526,7 +15514,12 @@ async function renderDashboard(){
         {k:'profit '+(profitToday>=0?'':'loss'), l: profitToday>=0 ? '💰 กำไร' : '⚠️ ขาดทุน', v:Math.abs(profitToday)},
       ];
       const barParts = parts.filter(x=>!(x.k.startsWith('profit') && profitToday<0));
-      costBreakdownWideEl.innerHTML = `<div class="pf2-bar" role="img" aria-label="สัดส่วนยอดขายวันนี้">${barParts.map(x=>`<span class="pf2-seg ${x.k}" style="width:${(x.v/base*100).toFixed(2)}%"></span>`).join('')}</div><div class="pf2-legend">${parts.map(x=>`<div class="pf2-leg ${x.k}"><i></i><span class="pf2-lt">${x.l}</span><span class="pf2-lv"><b class="num">${money(x.v)}</b><em>${revenue>0?pct(x.v)+'%':''}</em></span></div>`).join('')}</div>`;
+      // แถบแบ่งยอดขาย: สีพาสเทล ไล่ระหว่างช่วงต่อเนื่องเป็นผืนเดียว (ไม่มีเส้นตัดแยกช่อง)
+      const PAL = {cogs:'#9CD3F3', exp:'#FBE08F', fee:'#F6B8D4', profit:'#9BE7C4'};
+      let acc = 0; const stops = [];
+      barParts.forEach((x,i)=>{ const w = x.v/base*100, a = acc, z = acc + w; acc = z; const c = PAL[x.k.split(' ')[0]] || '#ccc'; const pad = Math.min(3, w/2); stops.push(`${c} ${(a+(i?pad:0)).toFixed(2)}%`, `${c} ${(z-(i<barParts.length-1?pad:0)).toFixed(2)}%`); });
+      const barBg = stops.length ? `linear-gradient(90deg,${stops.join(',')}) 0 0/${Math.min(100,acc).toFixed(2)}% 100% no-repeat` : 'none';
+      costBreakdownWideEl.innerHTML = `<div class="pf2-bar" role="img" aria-label="สัดส่วนยอดขายวันนี้" style="background:${barBg},rgba(40,60,80,.08);"></div><div class="pf2-legend">${parts.map(x=>`<div class="pf2-leg ${x.k}"><i></i><span class="pf2-lt">${x.l}</span><span class="pf2-lv"><b class="num">${money(x.v)}</b><em>${revenue>0?pct(x.v)+'%':''}</em></span></div>`).join('')}</div>`;
     }else{ costBreakdownWideEl.innerHTML = ''; }
   }
 
@@ -15996,6 +15989,8 @@ function updateWeekdayBadge_(iso){
   if(badge){ badge.textContent = wd; badge.classList.toggle('sun', wd==='อา'); }
   const label = document.getElementById('dwhDateLabel');
   if(label) label.textContent = `${formatDDMMYYYY(iso)} (${wd})${isMonthClosed_(iso) ? ' 🔒 ปิดเดือนแล้ว' : ''}`;
+  const sh = document.getElementById('dwhDateShort');
+  if(sh){ const [y,m,d] = iso.split('-'); sh.textContent = `${d}/${m}/${y.slice(2)}${isMonthClosed_(iso) ? '🔒' : ''}`; }
 }
 // ภาพเคลื่อนไหวตอนเปิดแอป/สลับแท็บ (ดู CSS "motion-intro") — เปิดไว้เป็นค่าเริ่มต้น ปิดได้ในตั้งค่า (เก็บในเครื่อง)
 // ใส่คลาสไว้ช่วงสั้นๆ แล้วถอดออก ของที่โหลดเสร็จช้าภายในช่วงนี้ก็ยังได้เล่น แต่การเรนเดอร์ซ้ำหลังกดบันทึกปกติจะไม่เล่นซ้ำ
@@ -16331,7 +16326,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-02.2';
+const APP_BUILD = '2026-12-02.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -16562,42 +16557,24 @@ function wireIceAutoCalc_(catId, noteId, amtId){
   noteEl.addEventListener('input', recalc);
   catEl.addEventListener('change', recalc);
 }
-// หมวด "น้ำแข็ง": ช่องรายละเอียดกลายเป็นช่อง "จำนวน (ถุง)" ที่มีปุ่ม ▾ เปิดรายการ 1–5 ให้แตะเลือก — แตะที่ช่องเพื่อพิมพ์เองได้เหมือนเดิม
-// (แค่เติมค่าลงช่อง แล้วยิง input เพื่อให้ wireIceAutoCalc_ คิดยอดเงินตามสูตรเดิม ×ICE_PRICE_PER_UNIT_ — ไม่บันทึก/ไม่แตะข้อมูลอะไร)
-function wireIceQtyPicker_(catId, noteId){
-  const catEl = document.getElementById(catId), noteEl = document.getElementById(noteId);
-  if(!catEl || !noteEl || noteEl.dataset.icePick) return;
-  noteEl.dataset.icePick = '1';
-  const wrap = document.createElement('div'); wrap.className = 'ice-pick';
-  noteEl.parentNode.insertBefore(wrap, noteEl); wrap.appendChild(noteEl);
-  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'ice-pick-btn'; btn.hidden = true;
-  btn.setAttribute('aria-label', 'เลือกจำนวนถุง 1 ถึง 5'); btn.textContent = '▾';
-  const menu = document.createElement('div'); menu.className = 'ice-pick-menu'; menu.hidden = true;
-  menu.innerHTML = [1,2,3,4,5].map(n=>`<button type="button" data-ice="${n}">${n}</button>`).join('');
-  wrap.appendChild(btn); wrap.appendChild(menu);
-  const lbl = noteEl.closest('.field') && noteEl.closest('.field').querySelector('label');
-  const origLbl = lbl ? lbl.textContent : '', origPh = noteEl.placeholder;
-  const sync = ()=>{
-    const ice = catEl.value === 'น้ำแข็ง';
-    btn.hidden = !ice; if(!ice) menu.hidden = true;
-    wrap.classList.toggle('on', ice);
-    noteEl.inputMode = ice ? 'decimal' : '';
-    noteEl.placeholder = ice ? 'จำนวนถุง' : origPh;
-    if(lbl) lbl.textContent = ice ? 'จำนวน (ถุง)' : origLbl;
+// หมวด "น้ำแข็ง": โชว์ช่อง "จำนวน (ถุง)" แทนช่องรายละเอียด — เลือก 1–5 จากปุ่ม/รายการ หรือพิมพ์เองก็ได้ (เจ้าของสั่ง 2/12)
+// ใช้กติกาเดิมของ wireIceAutoCalc_: ตัวเลขจำนวนถุงลงช่อง expNote → ระบบเติมจำนวนเงินให้ (จำนวน × ฿40) ไม่ได้เปลี่ยนสูตร ไม่เขียนข้อมูลเอง
+function wireIceQtyField_(){
+  const cat = document.getElementById('expCategory'), note = document.getElementById('expNote'), noteF = document.getElementById('expNoteField'), iceF = document.getElementById('expIceField'), q = document.getElementById('expIceQty');
+  if(!cat || !note || !noteF || !iceF || !q) return;
+  const mark = ()=>{ iceF.querySelectorAll('.ice-chips button').forEach(b=>b.classList.toggle('on', b.getAttribute('data-ice')===q.value.trim())); };
+  const push = ()=>{ const n = Number(q.value); note.value = (q.value.trim() && Number.isFinite(n) && n>0 && n<=999) ? String(n) : ''; /* ไม่รับเลขเกิน 999 ถุง/ค่าผิดปกติ (เช่น 1e999) */ note.dispatchEvent(new Event('input',{bubbles:true})); mark(); };
+  window.syncIceQtyField_ = ()=>{
+    const ice = cat.value === 'น้ำแข็ง';
+    iceF.style.display = ice ? '' : 'none'; noteF.style.display = ice ? 'none' : '';
+    if(ice){ const n = Number(note.value); if(note.value.trim() && !(n>0)) note.value = ''; /* ข้อความเก่าจากหมวดอื่นไม่ค้างเป็นหมายเหตุที่มองไม่เห็น */ q.value = (note.value.trim() && n>0) ? String(n) : ''; } else { q.value = ''; }
+    mark();
   };
-  catEl._iceSync = sync;
-  catEl.addEventListener('change', sync);
-  btn.addEventListener('click', e=>{ e.stopPropagation(); menu.hidden = !menu.hidden; });
-  menu.addEventListener('click', e=>{
-    const b = e.target.closest('[data-ice]'); if(!b) return;
-    e.stopPropagation();
-    noteEl.value = b.dataset.ice; menu.hidden = true;
-    noteEl.dispatchEvent(new Event('input', {bubbles:true}));
-  });
-  document.addEventListener('click', e=>{ if(!menu.hidden && !wrap.contains(e.target)) menu.hidden = true; });
-  sync();
+  q.addEventListener('input', push); q.addEventListener('change', push);
+  iceF.querySelectorAll('.ice-chips button').forEach(b=>b.addEventListener('click', ()=>{ q.value = b.getAttribute('data-ice'); push(); }));
+  cat.addEventListener('change', window.syncIceQtyField_);
+  window.syncIceQtyField_();
 }
-function syncIcePickers_(){ ['expCategory','dashExpCategory'].forEach(id=>{ const el = document.getElementById(id); if(el && el._iceSync) el._iceSync(); }); }
 // พับการ์ด "รายจ่ายกิจการวันนี้" อัตโนมัติถ้ากรอกไว้แล้วอย่างน้อย 1 รายการ — ใช้เป็น fallback สำหรับวันที่ไม่มีออเดอร์เลย
 // (ไม่เข้าเงื่อนไข routine ค่าแรง/น้ำแข็งด้านล่าง)
 function updateExpenseFormAutoFold(){
@@ -16646,8 +16623,8 @@ function applyDailyExpenseRoutine_(){
   }
   // ตั้งค่าตรงๆ ด้านบนไม่ยิง onchange — ซิงก์ช่องพิมพ์ชื่อเองของ "จ่ายให้ใคร" ให้ซ่อนตามเสมอ (ไม่งั้นค้างโชว์จากที่เลือกไว้ก่อนหน้า)
   togglePayeeOther_('expPayee', 'expPayeeOther');
+  if(window.syncIceQtyField_) window.syncIceQtyField_();
   renderExpGoods_();
-  syncIcePickers_();
 }
 // พับการ์ด "อ่านออเดอร์จากรูปภาพ" กับ "บันทึกออเดอร์ทีละสาขา" อัตโนมัติถ้าวันนี้มีออเดอร์บันทึกไว้แล้ว (ดูย้อนหลังจะได้เห็นแต่รายชื่อสาขาที่บันทึกแล้วเลย)
 function updateOrderFormAutoFold(){
@@ -17787,15 +17764,13 @@ async function init(){
   document.getElementById('importDataInput').addEventListener('change', e=>{ if(e.target.files[0]) importAllData(e.target.files[0]); });
   document.getElementById('dashBranchSelect').addEventListener('change', e=>renderBranchDetail(e.target.value));
   document.querySelectorAll('.h3sel').forEach(x=>x.addEventListener('click', e=>e.stopPropagation()));
-  document.querySelectorAll('.lot-info').forEach(x=>x.addEventListener('click', e=>e.stopPropagation()));
   document.getElementById('plMonthInput').addEventListener('change', renderMonthPL);
   document.getElementById('yearSummaryInput').addEventListener('change', renderYearSummary);
   guardedClick('addExpenseBtn', addExpense);
   wireIceAutoCalc_('expCategory','expNote','expAmount');
-  wireIceQtyPicker_('expCategory','expNote');
+  wireIceQtyField_();
   wireExpGoods_(); renderExpGoods_();
   wireIceAutoCalc_('dashExpCategory','dashExpNote','dashExpAmount');
-  wireIceQtyPicker_('dashExpCategory','dashExpNote');
   document.getElementById('dashExpDate').addEventListener('change', e=>{ if(e.target.value) prefillDashExpenseRoutine_(e.target.value); });
   document.querySelectorAll('[data-expfilter]').forEach(btn=>btn.addEventListener('click', async ()=>{
     expenseFilterMode = btn.getAttribute('data-expfilter');

@@ -95,7 +95,7 @@ function check(label, cond, extra) {
   allPass &= check('Mahkard message: normal branch rows present (01, 03)', idx01 !== -1 && idx03 !== -1, {idx01, idx03});
   // เจ้าของสั่ง (30/11): สาขาแยกส่งไม่มีหัวข้อแยก — ต่อท้าย "แยกส่ง" ไว้ในบรรทัดของสาขานั้นเลย และเรียงไว้ท้ายสุด
   const line13S = (mahkardText.split('\n').find(l => l.startsWith('13S : ')) || '');
-  allPass &= check('Mahkard message: separate row (13S) comes after normal rows and ends with " แยกส่ง" (no separate heading line)', idx03 < idx13S && /แยกส่ง$/.test(line13S) && !mahkardText.split('\n').some(l => l.trim() === 'แยกส่ง'), {idx03, idxHeading, idx13S, line13S});
+  allPass &= check('Mahkard message: separate row (13S) comes after normal rows; the word "แยกส่ง" is no longer written (2/12)', idx03 < idx13S && !/แยกส่ง/.test(mahkardText), {idx03, idxHeading, idx13S, line13S});
 
   // ===== Test 3: ข้อความแจ้งหนี้ — already had this grouping; confirm it still holds after reusing the shared comparator =====
   const debtText = await page.evaluate(() => {

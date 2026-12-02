@@ -2063,6 +2063,183 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
   #orderFormCard #customItemsSection{margin-top:6px!important;}
   #orderFormCard #branchPick{min-height:42px;}
 }
+/* ===== รอบ C (2/12): Purchases ต้นทุนทั้งหมด • Debts • Personal • Settings • Notifications — แสดงผลอย่างเดียว ===== */
+/* Purchases: ตัวกรองการ์ดต้นทุนซื้อทั้งหมด */
+.aex-filter{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-width:0;}
+.aex-seg{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-soft);gap:2px;}
+.aex-seg .tab{border:none;padding:6px 11px;font-size:12.5px;font-weight:700;white-space:nowrap;}
+.aex-seg .tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 38%,transparent);}
+.aex-filter select{flex:1 1 0;min-width:0;height:36px;padding:0 22px 0 10px;font-size:13px;font-weight:700;border-radius:999px;margin:0;}
+.aex-seller-total{margin:0 0 10px;}
+.aex-st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+@media (min-width:640px){.aex-st-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+.aex-st{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:9px 11px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);min-width:0;}
+.aex-st i{font-style:normal;font-size:18px;grid-row:1/3;}
+.aex-st .l{font-size:11.5px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aex-st b{font-size:16px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.aex-st.tot{background:var(--accent-soft);} .aex-st.tot b{color:var(--accent);}
+.aex-st.ok{background:var(--success-soft);} .aex-st.ok b{color:var(--success-ink);}
+.aex-st.bad{background:var(--danger-soft);} .aex-st.bad b{color:var(--danger-ink);}
+.aex-bar{height:8px;border-radius:999px;background:var(--danger-soft);overflow:hidden;margin-top:8px;}
+.aex-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8BD96B,#3DBE8B,#3DD6C0);}
+
+/* Debts */
+.dbt-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+@media (min-width:760px){.dbt-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;}}
+.dbt-remain{margin:0!important;padding:16px!important;}
+.dbt-remain .dm-value{font-size:32px;line-height:1.1;}
+.dbt-remain.danger .dm-value{color:var(--danger-ink);} .dbt-remain.success .dm-value{color:var(--success-ink);}
+.dbt-prog{height:10px;border-radius:999px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;margin-top:12px;}
+.dbt-prog span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F28CC0,#C27BEA,#5AB8F2);transition:width .6s cubic-bezier(.2,.8,.2,1);}
+.dbt-prog-l{font-size:12px;color:var(--text-dim);margin-top:6px;}
+.dbt-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.dbt-st{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:9px 11px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);min-width:0;}
+.dbt-st .ic{font-size:18px;grid-row:1/3;}
+.dbt-st .l{font-size:11.5px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dbt-st b{font-size:16px;font-weight:800;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dbt-st.ok{background:var(--success-soft);} .dbt-st.ok b{color:var(--success-ink);}
+.dbt-st.warn{background:var(--sunset-soft,var(--danger-soft));} .dbt-st.warn b{color:var(--danger-ink);}
+.dbt-owners{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;}
+.dbt-own{padding:11px 12px;border-radius:16px;background:var(--c-pink);border:1px solid var(--b-pink);min-width:0;}
+.dbt-own[data-tone=sky]{background:var(--c-sky);border-color:var(--b-sky);} .dbt-own[data-tone=mint]{background:var(--c-mint);border-color:var(--b-mint);}
+.dbt-own[data-tone=lemon]{background:var(--c-lemon);border-color:var(--b-lemon);} .dbt-own[data-tone=lav]{background:var(--c-lav);border-color:var(--b-lav);}
+.dbt-own-h{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.dbt-own-n{font-weight:800;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dbt-own-p{flex:none;font-size:11px;font-weight:700;color:var(--text-dim);background:color-mix(in srgb,var(--surface) 70%,transparent);padding:2px 8px;border-radius:999px;}
+.dbt-own-v{font-size:21px;font-weight:800;color:var(--text);margin:4px 0 6px;}
+.dbt-own.done .dbt-own-v{color:var(--success-ink);}
+.dbt-own-bar{height:7px;border-radius:999px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden;}
+.dbt-own-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F28CC0,#C27BEA);}
+.dbt-own-s{font-size:11px;color:var(--text-dim);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dbt-adv{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:7px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);border-left:5px solid var(--accent);min-width:0;}
+.dbt-adv.bad{border-left-color:var(--danger);background:var(--danger-soft);} .dbt-adv.warn{border-left-color:#F5A623;background:var(--warn-bg,var(--surface-2));}
+.dbt-adv-n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:var(--surface);color:var(--text);border:1px solid var(--border-soft);}
+.dbt-adv-m{flex:1 1 auto;min-width:0;}
+.dbt-adv-t{font-weight:800;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dbt-adv-o{font-size:11px;font-weight:700;color:var(--text-dim);background:var(--surface);border-radius:999px;padding:1px 7px;margin-left:4px;}
+.dbt-adv-r{font-size:12px;color:var(--text-dim);}
+.dbt-adv.bad .dbt-adv-r{color:var(--danger-ink);font-weight:700;}
+.dbt-adv-a{flex:none;font-weight:800;font-size:15px;color:var(--text);}
+.dbt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;}
+.dbt-form .field{min-width:0;margin-bottom:8px;}
+.dbt-form .dbt-f-wide{grid-column:1/-1;}
+@media (min-width:760px){.dbt-form{grid-template-columns:repeat(4,minmax(0,1fr));}.dbt-form .dbt-f-wide{grid-column:span 2;}}
+.dbt-info{border:none;background:var(--accent-soft);color:var(--accent);width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;cursor:pointer;padding:0;line-height:22px;margin-left:4px;vertical-align:middle;}
+.dbt-remain-hint{margin:0 0 8px;}
+.dbt-item{padding:12px;margin-bottom:10px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border-soft);}
+.dbt-item.done{opacity:.72;}
+.dbt-item-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.dbt-item-m{min-width:0;flex:1 1 auto;}
+.dbt-item-n{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dbt-item-t{font-size:11px;font-weight:700;color:var(--text-dim);background:var(--surface);border-radius:999px;padding:1px 8px;margin-left:4px;}
+.dbt-item-s{font-size:12px;color:var(--text-dim);margin-top:2px;}
+.dbt-item-nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px;}
+.dbt-item-nums > div{padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--border-soft);min-width:0;}
+.dbt-item-nums .l{display:block;font-size:11px;color:var(--text-dim);}
+.dbt-item-nums b{font-size:17px;font-weight:800;color:var(--text);}
+.dbt-item-nums .rem{background:var(--danger-soft);} .dbt-item-nums .rem b{color:var(--danger-ink);}
+.dbt-item.done .dbt-item-nums .rem{background:var(--success-soft);} .dbt-item.done .dbt-item-nums .rem b{color:var(--success-ink);}
+.dbt-item-hint{font-size:11.5px;color:var(--text-dim);margin-top:6px;}
+.dbt-pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px;}
+.dbt-pay2{display:flex;gap:8px;margin-top:6px;align-items:stretch;}
+.dbt-pay2 input{flex:1 1 auto;min-width:0;margin:0;}
+.dbt-pay input{margin:0;min-width:0;}
+.dbt-save{flex:none;width:46px;min-height:44px;border:none;border-radius:12px;font-size:20px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),#C27BEA);box-shadow:0 3px 8px color-mix(in srgb,var(--accent) 35%,transparent);}
+.dbt-save:disabled{opacity:.55;}
+.dbt-save:active{transform:scale(.94);}
+
+/* Personal */
+.psn-hero{padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--success-soft),var(--c-sky));border:1px solid var(--b-mint);}
+.psn-hero.neg{background:linear-gradient(135deg,var(--danger-soft),var(--c-lemon));border-color:var(--b-pink);}
+.psn-hero-l{font-size:12px;font-weight:700;color:var(--text-dim);}
+.psn-hero-v{font-size:34px;font-weight:800;line-height:1.15;color:var(--success-ink);margin:2px 0 10px;}
+.psn-hero.neg .psn-hero-v{color:var(--danger-ink);}
+.psn-flow{display:flex;height:10px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--text) 8%,transparent);}
+.psn-flow .in{background:linear-gradient(90deg,#8BD96B,#3DBE8B);} .psn-flow .out{background:linear-gradient(90deg,#F28CC0,#E0609A);}
+.psn-hero-s{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:8px;flex-wrap:wrap;}
+.psn-in-t b{color:var(--success-ink);} .psn-out-t b{color:var(--danger-ink);}
+.psn-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px;}
+.psn-p{padding:10px 12px;border-radius:14px;background:var(--c-sky);border:1px solid var(--b-sky);min-width:0;}
+.psn-p[data-tone=pink]{background:var(--c-pink);border-color:var(--b-pink);} .psn-p[data-tone=mint]{background:var(--c-mint);border-color:var(--b-mint);}
+.psn-p[data-tone=lemon]{background:var(--c-lemon);border-color:var(--b-lemon);} .psn-p[data-tone=lav]{background:var(--c-lav);border-color:var(--b-lav);}
+.psn-p-n{font-weight:800;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.psn-p-v{font-size:19px;font-weight:800;color:var(--success-ink);} .psn-p.neg .psn-p-v{color:var(--danger-ink);}
+.psn-p-s{font-size:11px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.psn-sec{font-size:12.5px;font-weight:800;color:var(--text-dim);margin:14px 0 6px;}
+.psn-cats{display:grid;gap:7px;}
+.psn-cat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:8px;align-items:center;}
+.psn-dot{width:10px;height:10px;border-radius:50%;}
+.psn-cat-n{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.psn-cat-a{font-size:13px;font-weight:800;}
+.psn-cat-bar{grid-column:2/4;height:6px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden;}
+.psn-cat-bar span{display:block;height:100%;border-radius:999px;opacity:.9;}
+.psn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;}
+.psn-grid .field{min-width:0;margin-bottom:8px;}
+.psn-grid .exp-amtwrap{position:relative;}
+.psn-grid .exp-amtwrap span{top:calc(50% + 10px);}
+.psn-in{border-left:6px solid var(--success)!important;} .psn-out{border-left:6px solid var(--danger)!important;}
+
+/* Settings */
+.bst-sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+.bst-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--surface-2);color:var(--text-dim);border:1px solid var(--border-soft);}
+.bst-chip b{color:var(--text);font-weight:800;}
+.bst-chip.sep{background:var(--accent-soft);color:var(--accent);} .bst-chip.sep b{color:var(--accent);}
+.bst-chip.rare{background:var(--c-lemon);} 
+.bst-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-bottom:12px;}
+.bst-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:6px 4px;border-radius:12px;border:1px solid var(--b-sky);background:var(--c-sky);color:var(--text);cursor:pointer;font-family:inherit;min-width:0;box-shadow:0 2px 0 var(--b-sky);}
+.bst-tile b{font-size:16px;font-weight:800;}
+.bst-tile span{font-size:10.5px;color:var(--text-dim);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bst-tile.sep{background:var(--c-pink);border-color:var(--b-pink);box-shadow:0 2px 0 var(--b-pink);}
+.bst-tile.rare:not(.sep){background:var(--c-lemon);border-color:var(--b-lemon);box-shadow:0 2px 0 var(--b-lemon);}
+.bst-tile:active{transform:translateY(2px);box-shadow:none;}
+.bst-card{margin-bottom:8px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border-soft);overflow:hidden;}
+.bst-card > summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;min-height:44px;}
+.bst-card > summary::-webkit-details-marker{display:none;}
+.bst-card > summary::after{content:'▾';margin-left:auto;color:var(--text-faint);transition:transform .2s;}
+.bst-card[open] > summary::after{transform:rotate(180deg);}
+.bst-code{flex:none;min-width:34px;text-align:center;padding:3px 8px;border-radius:9px;background:var(--text);color:var(--surface);font-weight:800;font-size:13px;}
+.bst-area{font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bst-badge{flex:none;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);}
+.bst-badge.rare{background:var(--c-lemon);color:var(--text-dim);}
+.bst-body{padding:4px 12px 12px;}
+.bst-checks{display:grid;gap:4px;margin-bottom:6px;}
+.bst-checks label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-dim);margin:0;}
+.bst-checks label.on{color:var(--accent);font-weight:700;}
+.bst-body textarea{resize:vertical;}
+.bst-flash{animation:bstFlash 1.3s ease;}
+@keyframes bstFlash{0%,60%{box-shadow:0 0 0 3px var(--accent);}100%{box-shadow:0 0 0 0 transparent;}}
+@media (prefers-reduced-motion:reduce){.bst-flash{animation:none;outline:2px solid var(--accent);}}
+.bi-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;}
+.bi-row2 .field{min-width:0;}
+.set-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;}
+.set-row2 .field{min-width:0;}
+.shl-h{display:flex;align-items:center;gap:6px;}
+#shelfLifeSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;}
+#shelfLifeSettings .lrow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border-soft);min-width:0;margin:0;}
+#shelfLifeSettings .lname{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#shelfLifeSettings input{width:52px;flex:none;margin:0;padding:6px 6px;text-align:center;font-weight:800;}
+.pmx-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0;}
+.pmx-chips{display:flex;gap:5px;overflow-x:auto;flex:1 1 auto;min-width:0;padding-bottom:2px;-webkit-overflow-scrolling:touch;}
+.pmx-chips .tab{padding:5px 10px;white-space:nowrap;}
+.pmx-flip{width:auto!important;flex:none;margin:0!important;}
+table.pmx{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%;}
+table.pmx th,table.pmx td{padding:7px 10px;border-bottom:1px solid var(--border-soft);text-align:right;white-space:nowrap;}
+table.pmx thead th{position:sticky;top:0;background:var(--accent-soft);color:var(--accent);font-weight:800;text-align:center;}
+table.pmx thead th span{display:block;font-size:10px;font-weight:600;color:var(--text-dim);}
+table.pmx th.pmx-d,table.pmx th.pmx-p{text-align:left;background:var(--surface-2);font-weight:800;position:sticky;left:0;}
+table.pmx td.pmx-v{font-weight:800;color:var(--text);background:var(--c-mint);}
+table.pmx td.pmx-n{color:var(--text-faint);text-align:center;}
+table.pmx td.pmx-now{font-weight:800;color:var(--accent);background:var(--accent-soft);}
+
+/* Notifications: สีไม่กลืน */
+.noti-card .delayrow{padding:10px 12px;margin-bottom:7px;border:1px solid var(--border-soft);border-left:5px solid var(--accent);border-radius:14px;background:var(--surface);}
+.noti-card .delayrow.size-warn,.noti-card .delayrow.price-warn{border-left-color:#F5A623;background:var(--warn-bg,var(--surface));}
+.noti-card .delayrow .badge-delay{background:var(--accent);color:#fff;font-weight:800;}
+.noti-card .delayrow .d{color:var(--text-dim);}
+.noti-feed .dwtile-feed-item{display:block;padding:9px 12px;margin-bottom:6px;border-radius:12px;background:var(--surface);border:1px solid var(--border-soft);border-left:4px solid var(--c-lav);font-size:13px;color:var(--text);line-height:1.45;}
+.noti-feed .dwtile-feed-time{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800;}
+.noti-feed .actfeed-day{margin:10px 0 6px;font-size:12px;font-weight:800;color:var(--text);}
+.noti-feed .actfeed-dev{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--c-sky);color:var(--text-dim);font-size:11px;font-weight:700;}
 /* ===== รอบ B (2/12): บิล / Brand fee / ของเหลือ ===== */
 /* --- หน้าบิล: เลขสาขาในกรอบเข้ม / การ์ดไม่มีสินค้า / ชุดควบคุมรายการต้องตามโอน --- */
 .branchbill .left .bb-code{flex:none;min-width:30px;text-align:center;padding:2px 8px;border-radius:9px;background:linear-gradient(145deg,#2E6075,#16384A);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.2);font-variant-numeric:tabular-nums;}
@@ -2635,13 +2812,15 @@ td .dateic{white-space:nowrap;}
     </div>
     <div class="card dash-wide-card">
       <h3>⏳ รายการต้นทุนซื้อทั้งหมด</h3>
-      <div style="display:flex;gap:6px;margin-bottom:10px;">
-        <button class="tab active" data-expfilter="all">ทั้งหมด</button>
-        <button class="tab" data-expfilter="unpaid">เฉพาะค้างจ่าย</button>
-        <button class="tab" data-expfilter="paid">จ่ายแล้ว</button>
+      <div class="aex-filter">
+        <div class="aex-seg" role="group" aria-label="กรองสถานะ">
+          <button class="tab active" data-expfilter="all">ทั้งหมด</button>
+          <button class="tab" data-expfilter="unpaid">ค้างจ่าย</button>
+          <button class="tab" data-expfilter="paid">จ่ายแล้ว</button>
+        </div>
+        <select id="expSellerFilter" aria-label="กรองเฉพาะคู่ค้า"><option value="">— ทุกคู่ค้า —</option></select>
       </div>
-      <div class="field"><label>กรองเฉพาะคู่ค้า (เช็คยอดค้างแต่ละราย)</label><select id="expSellerFilter"><option value="">— ทุกคู่ค้า —</option></select></div>
-      <div id="expSellerTotal" class="hint" style="margin-bottom:6px;"></div>
+      <div id="expSellerTotal" class="aex-seller-total"></div>
       <div id="allExpenseList" class="loading">กำลังโหลด…</div>
     </div>
   </div>
@@ -2707,37 +2886,41 @@ td .dateic{white-space:nowrap;}
   </div>
 
   <div class="panel" id="panel-debts">
-    <div class="card dash-wide-card">
+    <div class="card dash-wide-card dbt-card">
       <h3>💳 ยอดหนี้สินรวม</h3>
-      <div class="dash-grid" id="debtOwnerTotals"></div>
-      <div class="dash-metric hero" style="margin-top:12px;">
-        <div class="dm-label">เงินต้นคงเหลือปัจจุบัน</div>
-        <div class="dm-value num" id="debtPrincipalRemain">฿0</div>
+      <div class="dbt-hero">
+        <div class="dash-metric hero dbt-remain">
+          <div class="dm-label">เงินต้นคงเหลือปัจจุบัน</div>
+          <div class="dm-value num" id="debtPrincipalRemain">฿0</div>
+          <div class="dbt-prog" aria-hidden="true"><span id="debtProgFill" style="width:0%"></span></div>
+          <div class="dbt-prog-l" id="debtProgTxt"></div>
+        </div>
+        <div class="dbt-stats">
+          <div class="dbt-st"><span class="ic">🏦</span><span class="l">เงินต้นตั้งต้น</span><b class="num" id="debtPrincipalStart">฿0</b></div>
+          <div class="dbt-st ok"><span class="ic">✂️</span><span class="l">ตัดเงินต้นแล้ว</span><b class="num" id="debtPrincipalPaid">฿0</b></div>
+          <div class="dbt-st warn"><span class="ic">💸</span><span class="l">ดอกเบี้ยจ่ายสะสม</span><b class="num" id="debtInterestPaidAll">฿0</b></div>
+          <div class="dbt-st"><span class="ic">📋</span><span class="l">รายการที่ยังค้าง</span><b class="num" id="debtActiveCount">0</b></div>
+        </div>
       </div>
-      <table class="plain" style="margin-top:12px;">
-        <tr><td>เงินต้นตั้งต้นทั้งหมด</td><td class="num num" id="debtPrincipalStart">฿0</td></tr>
-        <tr><td>ตัดเงินต้นแล้ว</td><td class="num num" id="debtPrincipalPaid">฿0</td></tr>
-      </table>
+      <div class="dbt-owners" id="debtOwnerTotals"></div>
     </div>
-    <div class="card dash-wide-card" style="border-color:var(--accent);">
-      <h3>💡 ตัวช่วยแนะนำ: ควรจัดการหนี้ตัวไหนก่อน</h3>
-      <div class="hint">เรียงลำดับให้อัตโนมัติ: หนี้ที่ครบกำหนด/ใกล้ครบกำหนดมาก่อน จากนั้นเรียงตามดอกเบี้ยสูงสุด (จ่ายดอกเบี้ยสูงก่อนจะประหยัดดอกเบี้ยรวมได้มากสุด) — เป็นแนวทางทั่วไป ไม่ใช่คำแนะนำทางการเงินเฉพาะบุคคล</div>
-      <div id="debtAdvisor" style="margin-top:10px;"></div>
+    <div class="card dash-wide-card dbt-adv-card">
+      <h3>💡 จัดการหนี้ตัวไหนก่อน</h3>
+      <div class="hint">เรียงตามกำหนดจ่าย แล้วดอกเบี้ยสูงสุด</div>
+      <div id="debtAdvisor" style="margin-top:8px;"></div>
     </div>
-    <div class="card dash-wide-card">
+    <div class="card dash-wide-card dbt-form-card">
       <h3 id="debtFormTitle">เพิ่มหนี้ใหม่</h3>
-      <div class="field"><label>เจ้าหนี้ / ชื่อรายการ</label><input type="text" id="debtCreditor" placeholder="เช่น CardX, ธนาคาร, ยืมเพื่อน"></div>
-      <div class="field"><label>ประเภท</label><select id="debtType"></select></div>
-      <div class="field"><label>เจ้าของหนี้</label><select id="debtOwner"></select></div>
-      <div class="grid7">
-        <div><label>ดอกเบี้ย (%/ปี)</label><input type="number" step="0.01" id="debtInterest" placeholder="0"></div>
-        <div><label>ครบกำหนด (ถ้ามี)</label><input type="date" id="debtDueDate"></div>
+      <div class="dbt-form">
+        <div class="field dbt-f-wide"><label>เจ้าหนี้ / ชื่อรายการ</label><input type="text" id="debtCreditor" placeholder="เช่น CardX, ธนาคาร, ยืมเพื่อน"></div>
+        <div class="field"><label>ประเภท</label><select id="debtType"></select></div>
+        <div class="field"><label>เจ้าของหนี้</label><select id="debtOwner"></select></div>
+        <div class="field"><label>ดอกเบี้ย (%/ปี)</label><input type="number" step="0.01" id="debtInterest" placeholder="0"></div>
+        <div class="field"><label>ครบกำหนด (ถ้ามี)</label><input type="date" id="debtDueDate"></div>
+        <div class="field"><label>เงินต้นตั้งต้น</label><input type="number" step="1" id="debtPrincipal" placeholder="0"></div>
+        <div class="field"><label>คงเหลือตอนนี้ <button type="button" class="dbt-info" id="debtRemainInfoBtn" aria-label="อธิบายช่องคงเหลือ">ⓘ</button></label><input type="number" step="1" id="debtRemainNow" placeholder="เท่าเงินต้น"></div>
       </div>
-      <div class="grid7" style="margin-top:8px;">
-        <div><label>เงินต้นตั้งต้น</label><input type="number" step="1" id="debtPrincipal" placeholder="0"></div>
-        <div><label>คงเหลือปัจจุบัน (ถ้าต่างจากเงินต้น)</label><input type="number" step="1" id="debtRemainNow" placeholder="เท่ากับเงินต้น"></div>
-      </div>
-      <div class="hint">ถ้าตอนเพิ่มหนี้นี้เข้าระบบ มีการตัดต้นไปแล้วบางส่วน กรอกยอด "คงเหลือปัจจุบัน" ให้น้อยกว่าเงินต้นได้เลย ระบบจะบันทึกส่วนต่างเป็นยอดที่จ่ายไปแล้วให้อัตโนมัติ ไม่ต้องยุ่งกับเงินต้นตั้งต้นอีก</div>
+      <div class="hint dbt-remain-hint" id="debtRemainHint" hidden>ถ้าตอนเพิ่มหนี้นี้เข้าระบบ มีการตัดต้นไปแล้วบางส่วน กรอก "คงเหลือตอนนี้" ให้น้อยกว่าเงินต้นได้เลย ระบบจะบันทึกส่วนต่างเป็นยอดที่ตัดไปแล้ว</div>
       <div style="display:flex;gap:8px;margin-top:6px;">
         <button class="btn" id="addDebtBtn">+ เพิ่มหนี้</button>
         <button class="btn secondary" id="cancelDebtEditBtn" style="display:none;width:auto;padding:10px 16px;">ยกเลิก</button>
@@ -2750,26 +2933,29 @@ td .dateic{white-space:nowrap;}
   </div>
 
   <div class="panel" id="panel-personal">
-    <div class="card dash-wide-card">
-      <h3>💰 สรุปการเงินส่วนตัวรายเดือน</h3>
-      <div class="field"><label>เดือน</label><input type="month" id="personalMonthInput"></div>
+    <div class="card dash-wide-card psn-card">
+      <h3 class="h3-withsel"><span class="h3-t">💰 สรุปการเงินส่วนตัวรายเดือน</span> <select id="personalMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
       <div id="personalMonthSummary" class="loading">กำลังโหลด…</div>
     </div>
-    <div class="card dash-wide-card">
+    <div class="card dash-wide-card psn-form psn-in">
       <h3>➕ รายรับส่วนตัววันนี้</h3>
-      <div class="field"><label>เจ้าของ</label><select id="pIncomePerson"></select></div>
-      <div class="field"><label>หมวด</label><select id="pIncomeCategory"></select></div>
-      <div class="field"><label>รายละเอียด (ถ้ามี)</label><input type="text" id="pIncomeNote" placeholder="เช่น โบนัส"></div>
-      <div class="field"><label>จำนวนเงิน</label><input type="number" step="1" id="pIncomeAmount" placeholder="0"></div>
+      <div class="psn-grid">
+        <div class="field"><label>เจ้าของ</label><select id="pIncomePerson"></select></div>
+        <div class="field"><label>หมวด</label><select id="pIncomeCategory"></select></div>
+        <div class="field"><label>รายละเอียด (ถ้ามี)</label><input type="text" id="pIncomeNote" placeholder="เช่น โบนัส"></div>
+        <div class="field exp-amtwrap"><label>จำนวนเงิน</label><span>฿</span><input type="number" step="1" id="pIncomeAmount" placeholder="0"></div>
+      </div>
       <button class="btn" id="addPIncomeBtn">+ เพิ่มรายรับ</button>
       <div class="rowlist" id="pIncomeList" style="margin-top:12px;"></div>
     </div>
-    <div class="card dash-wide-card">
+    <div class="card dash-wide-card psn-form psn-out">
       <h3>➖ รายจ่ายส่วนตัววันนี้</h3>
-      <div class="field"><label>เจ้าของ</label><select id="pExpensePerson"></select></div>
-      <div class="field"><label>หมวด</label><select id="pExpenseCategory"></select></div>
-      <div class="field"><label>รายละเอียด (ถ้ามี)</label><input type="text" id="pExpenseNote" placeholder="เช่น ค่ากาแฟ"></div>
-      <div class="field"><label>จำนวนเงิน</label><input type="number" step="1" id="pExpenseAmount" placeholder="0"></div>
+      <div class="psn-grid">
+        <div class="field"><label>เจ้าของ</label><select id="pExpensePerson"></select></div>
+        <div class="field"><label>หมวด</label><select id="pExpenseCategory"></select></div>
+        <div class="field"><label>รายละเอียด (ถ้ามี)</label><input type="text" id="pExpenseNote" placeholder="เช่น ค่ากาแฟ"></div>
+        <div class="field exp-amtwrap"><label>จำนวนเงิน</label><span>฿</span><input type="number" step="1" id="pExpenseAmount" placeholder="0"></div>
+      </div>
       <button class="btn secondary" id="addPExpenseBtn">+ เพิ่มรายจ่าย</button>
       <div class="rowlist" id="pExpenseList" style="margin-top:12px;"></div>
     </div>
@@ -2818,10 +3004,12 @@ td .dateic{white-space:nowrap;}
         <button type="button" class="theme-opt" role="radio" data-themeopt="sea"><span class="sw sw-sea"></span><b>Pastel Sea</b><small>ฟ้า เหลือง ชมพู กระจกใส คลื่นทะเล</small></button>
         <button type="button" class="theme-opt" role="radio" data-themeopt="neon"><span class="sw sw-neon"></span><b>Dark Neon</b><small>โหมดมืด สีนีออนเรืองแสง</small></button>
       </div>
+      <div class="set-row2">
       <div class="field"><label for="themeModeSelect">เปลี่ยนแค่ไหน</label>
         <select id="themeModeSelect"><option value="full">ทั้งดีไซน์ (สี + ฟอนต์ + ทรงการ์ด + พื้นหลัง)</option><option value="color">เฉพาะสี (เลย์เอาต์เหมือนเดิม)</option></select></div>
       <div class="field"><label for="billThemeSelect">บิลที่ส่งสาขา</label>
         <select id="billThemeSelect"><option value="classic">แบบคลาสสิก (เหมือนเดิม)</option><option value="theme">ตามธีมที่เลือก</option></select></div>
+      </div>
       <div class="hint" style="margin-bottom:12px;">เก็บไว้ในเครื่องนี้ — แต่ละเครื่องเลือกธีมของตัวเองได้ · ป้าย PeriPage ยังเป็นขาว-ดำเสมอ (เครื่องพิมพ์ความร้อน)</div>
       <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);margin:0;cursor:pointer;">
         <input type="checkbox" id="motionToggle" style="width:auto;"> ภาพเคลื่อนไหวตอนเปิดแอป/สลับหน้า (การ์ดลอยขึ้น กราฟเด้งขึ้นลงก่อนหยุด)
@@ -2840,8 +3028,13 @@ td .dateic{white-space:nowrap;}
     </div>
     <div class="card dash-wide-card">
       <h3>💲 ประวัติราคาขายสินค้า <span class="subhint">รองรับกรอกย้อนหลัง</span></h3>
-      <div class="field">
-        <label>เลือกสินค้า</label>
+      <div class="pmx-head">
+        <div class="pmx-chips" id="priceMatrixChips" role="group" aria-label="เลือกดูสินค้า"></div>
+        <button type="button" class="btn small secondary pmx-flip" id="priceMatrixFlip" aria-label="สลับแนวตาราง">⇄ สลับแนว</button>
+      </div>
+      <div class="scrollx"><div id="priceMatrix"></div></div>
+      <div class="field" style="margin-top:12px;">
+        <label>เพิ่ม/ลบราคาของสินค้า</label>
         <select id="priceProductSelect"></select>
       </div>
       <div id="priceCurrentView"></div>
@@ -2854,8 +3047,8 @@ td .dateic{white-space:nowrap;}
       <div class="hint">ราคาที่ใช้คำนวณบิลจะยึดราคาที่มีผลบังคับใช้ล่าสุด ณ วันที่ของออเดอร์นั้นๆ</div>
     </div>
     <div class="card dash-wide-card">
-      <h3>⏰ อายุเก็บของเหลือก่อนเสี่ยงเสีย</h3>
-      <div class="hint">ตั้งจำนวนวันสูงสุดที่ยอมให้ของเหลือเก็บข้ามวันได้ต่อสินค้าแต่ละชนิด (ของสด เสื่อมสภาพเร็วช้าไม่เท่ากัน) ถ้าของเหลือของสินค้าไหนเก็บมาเกินจำนวนวันนี้ ระบบจะเตือนในแท็บ "ของเหลือค้าง" พร้อมปุ่มบันทึกของเสีย/ตัดทิ้งให้</div>
+      <h3 class="shl-h">⏰ อายุเก็บของเหลือก่อนเสี่ยงเสีย <button type="button" class="dbt-info" id="shelfInfoBtn" aria-label="อธิบาย">ⓘ</button></h3>
+      <div class="hint" id="shelfInfoHint" hidden>ตั้งจำนวนวันสูงสุดที่ยอมให้ของเหลือเก็บข้ามวันได้ต่อสินค้าแต่ละชนิด ถ้าของเหลือเก็บเกินจำนวนวันนี้ ระบบจะเตือนในแท็บ "ของเหลือค้าง" พร้อมปุ่มบันทึกของเสีย/ตัดทิ้งให้</div>
       <div id="shelfLifeSettings"></div>
       <button class="btn secondary" id="saveShelfLifeBtn" style="margin-top:8px;">บันทึกอายุเก็บ</button>
     </div>
@@ -2864,13 +3057,16 @@ td .dateic{white-space:nowrap;}
       <div class="field"><label>ชื่อร้าน (ผู้ขาย)</label><input type="text" id="biSellerName"></div>
       <div class="field"><label>ที่อยู่ร้าน บรรทัด 1</label><input type="text" id="biSellerAddr1"></div>
       <div class="field"><label>ที่อยู่ร้าน บรรทัด 2</label><input type="text" id="biSellerAddr2"></div>
-      <div class="field"><label>โทร / Line</label><input type="text" id="biSellerContact"></div>
+      <div class="bi-row2">
+        <div class="field"><label>📞 โทร</label><input type="text" id="biSellerPhone" inputmode="tel" placeholder="เช่น (+66)92-xxx-xxxx"></div>
+        <div class="field"><label>💬 Line</label><input type="text" id="biSellerLine" placeholder="เช่น Karmto"></div>
+      </div>
       <button class="btn secondary" id="saveBillInfoBtn">บันทึกข้อมูลบิล</button>
       <div class="hint">ชื่อผู้ซื้อในบิลจะใส่ชื่อสาขาอัตโนมัติถ้าไม่กรอกเฉพาะ — แก้ชื่อ/เลขภาษี/ที่อยู่จัดส่งของแต่ละสาขาได้ที่ "รายชื่อสาขา" ด้านล่าง</div>
     </div>
     <div class="card dash-wide-card">
       <h3>🏪 รายชื่อสาขา</h3>
-      <div class="hint">ติ๊ก "แยกส่ง" สำหรับสาขาที่สั่งส่วนตัวโดยตรง (ไม่นับรวมในค่าธรรมเนียมจ่ายบริษัท) ช่องข้อมูลบิลของแต่ละสาขาเป็นอิสระจากกัน เว้นว่างไว้ = บิลนั้นจะว่างช่องนั้นไปเลย</div>
+      <div class="hint">แตะเลขสาขาเพื่อไปแก้ • ติ๊ก "แยกส่ง" = ไม่นับค่าธรรมเนียมบริษัท • ช่องบิลเว้นว่าง = บิลว่างช่องนั้น</div>
       <div id="branchExemptSummary" style="margin:8px 0;"></div>
       <div id="branchSettings"></div>
       <div style="display:flex;gap:6px;margin-top:8px;">
@@ -8842,12 +9038,14 @@ async function renderAllExpenseList(skipReload){
       const paidAmount = paidRows.reduce((s,r)=>s+r.amount,0);
       const unpaidRows = sellerRows.filter(r=>!r.paid);
       const unpaidAmount = unpaidRows.reduce((s,r)=>s+r.amount,0);
-      totalEl.innerHTML = `<div class="dash-grid" style="margin:4px 0 10px;">
-        <div class="dash-metric"><div class="dm-label">จำนวนบิล</div><div class="dm-value num">${billCount} บิล</div></div>
-        <div class="dash-metric"><div class="dm-label">ยอดรวมทั้งหมด</div><div class="dm-value num">${money(totalAmount)}</div></div>
-        <div class="dash-metric success"><div class="dm-label">ยอดโอนแล้ว (${paidRows.length})</div><div class="dm-value num">${money(paidAmount)}</div></div>
-        <div class="dash-metric danger"><div class="dm-label">ยอดค้างจ่าย (${unpaidRows.length})</div><div class="dm-value num">${money(unpaidAmount)}</div></div>
-      </div>`;
+      const paidPct = totalAmount>0 ? Math.round(paidAmount/totalAmount*100) : 0;
+      totalEl.innerHTML = `<div class="aex-st-grid">
+        <div class="aex-st"><i>🧾</i><span class="l">จำนวนบิล</span><b class="num">${billCount} บิล</b></div>
+        <div class="aex-st tot"><i>💰</i><span class="l">ยอดรวมทั้งหมด</span><b class="num">${money(totalAmount)}</b></div>
+        <div class="aex-st ok"><i>✅</i><span class="l">โอนแล้ว (${paidRows.length})</span><b class="num">${money(paidAmount)}</b></div>
+        <div class="aex-st bad"><i>⏳</i><span class="l">ค้างจ่าย (${unpaidRows.length})</span><b class="num">${money(unpaidAmount)}</b></div>
+      </div>
+      <div class="aex-bar" title="จ่ายแล้ว ${paidPct}%"><span style="width:${paidPct}%"></span></div>`;
     }else{
       totalEl.innerHTML = '';
     }
@@ -9864,9 +10062,36 @@ function renderPriceProductSelect(){
   const sel = document.getElementById('priceProductSelect');
   sel.innerHTML = PRODUCTS.map(p=>`<option value="${p.id}">${p.emoji} ${p.name}</option>`).join('');
   sel.addEventListener('change', renderPriceHistory);
+  const flip = document.getElementById('priceMatrixFlip');
+  if(flip) flip.addEventListener('click', ()=>{ priceMatrixFlip_ = !priceMatrixFlip_; renderPriceMatrix_(); });
   renderPriceHistory();
 }
+// ตารางราคาขายทุกสินค้า (แสดงผลอย่างเดียว): แถวตามวันที่ที่มีการตั้งราคา × คอลัมน์สินค้า (หรือสลับแนว) + กรองดูสินค้าเดียวได้
+// ช่องว่าง "·" = วันนั้นไม่ได้เปลี่ยนราคาสินค้านั้น (ใช้ราคาล่าสุดก่อนหน้า) — ลบ/เพิ่มราคายังทำที่ช่องด้านล่างเหมือนเดิม
+let priceMatrixPid_ = 'all', priceMatrixFlip_ = false;
+function renderPriceMatrix_(){
+  const wrap = document.getElementById('priceMatrix'), chips = document.getElementById('priceMatrixChips');
+  if(!wrap || !chips) return;
+  chips.innerHTML = `<button type="button" class="tab${priceMatrixPid_==='all'?' active':''}" data-pmx="all">ทุกสินค้า</button>` + PRODUCTS.map(p=>`<button type="button" class="tab${priceMatrixPid_===p.id?' active':''}" data-pmx="${p.id}" title="${escapeHtml(p.name)}">${p.emoji}</button>`).join('');
+  chips.querySelectorAll('[data-pmx]').forEach(b=>b.addEventListener('click', ()=>{ priceMatrixPid_ = b.getAttribute('data-pmx'); renderPriceMatrix_(); }));
+  const prods = priceMatrixPid_==='all' ? PRODUCTS : PRODUCTS.filter(p=>p.id===priceMatrixPid_);
+  const dateSet = new Set();
+  prods.forEach(p=>(settings.priceHistory[p.id]||[]).forEach(h=>dateSet.add(h.date)));
+  const dates = Array.from(dateSet).sort((a,b)=>b.localeCompare(a));
+  const today = todayISO();
+  // แถว/คอลัมน์ "ตอนนี้" = ราคาที่ใช้คิดบิลวันนี้ (priceOnDate เดิม) — สินค้าที่ยังไม่เคยตั้งประวัติก็เห็นราคาครบ
+  const nowCell = pid=>`<td class="num pmx-now">${money(priceOnDate(pid, today))}</td>`;
+  const cell = (pid,iso)=>{ const h=(settings.priceHistory[pid]||[]).find(x=>x.date===iso); return h ? `<td class="num pmx-v">${money(h.price)}</td>` : '<td class="pmx-n">·</td>'; };
+  let html;
+  if(!priceMatrixFlip_){
+    html = `<table class="pmx"><thead><tr><th>วันที่</th>${prods.map(p=>`<th title="${escapeHtml(p.name)}">${p.emoji}<span>${escapeHtml(p.name)}</span></th>`).join('')}</tr></thead><tbody><tr><th class="pmx-d">ตอนนี้</th>${prods.map(p=>nowCell(p.id)).join('')}</tr>${dates.map(iso=>`<tr><th class="pmx-d num">${escapeHtml(formatDDMMYYYY(iso))}</th>${prods.map(p=>cell(p.id,iso)).join('')}</tr>`).join('')}</tbody></table>`;
+  }else{
+    html = `<table class="pmx"><thead><tr><th>สินค้า</th><th>ตอนนี้</th>${dates.map(iso=>`<th class="pmx-d num">${escapeHtml(formatDDMMYYYY(iso))}</th>`).join('')}</tr></thead><tbody>${prods.map(p=>`<tr><th class="pmx-p">${p.emoji} ${escapeHtml(p.name)}</th>${nowCell(p.id)}${dates.map(iso=>cell(p.id,iso)).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  wrap.innerHTML = html;
+}
 function renderPriceHistory(){
+  renderPriceMatrix_();
   const pid = document.getElementById('priceProductSelect').value;
   const p = PRODUCTS.find(x=>x.id===pid);
   document.getElementById('priceCurrentView').innerHTML = `<div class="pricecur">${money(priceOnDate(pid, todayISO()))} <span style="font-size:13px;color:var(--text-dim);font-weight:400;">/ ${p.unit} (ราคาปัจจุบัน)</span></div>`;
@@ -9960,53 +10185,97 @@ async function saveShelfLifeSettings(){
   renderShelfLifeSettings();
   showToast('บันทึกอายุเก็บแล้ว');
 }
+// ช่องติดต่อในบิลแยกเป็น โทร + Line — เก็บค่าเดิม sellerContact ไว้เสมอ (บิลทุกที่ยังอ่านตัวนี้): ถ้าไม่แก้ 2 ช่องใหม่ จะไม่แตะค่าเดิมเลย
+function parseSellerContact_(str){
+  const t = String(str||'');
+  const m = t.match(/^\s*(?:โทร\.?)?\s*(.*?)\s*(?:Line\s*:?\s*(.*))?$/i);
+  if(/Line/i.test(t) && m) return {phone:(m[1]||'').trim(), line:(m[2]||'').trim()};
+  return {phone:t.replace(/^\s*โทร\.?\s*/,'').trim(), line:''};
+}
+function composeSellerContact_(phone, line){
+  const parts = [];
+  if(phone) parts.push(`โทร. ${phone}`);
+  if(line) parts.push(`Line : ${line}`);
+  return parts.join('   ');
+}
 function renderBillInfoForm(){
   const bi = settings.billInfo;
   document.getElementById('biSellerName').value = bi.sellerName;
   document.getElementById('biSellerAddr1').value = bi.sellerAddr1;
   document.getElementById('biSellerAddr2').value = bi.sellerAddr2;
-  document.getElementById('biSellerContact').value = bi.sellerContact;
+  const hasNew = (bi.sellerPhone!==undefined || bi.sellerLine!==undefined);
+  const pc = hasNew ? {phone:bi.sellerPhone||'', line:bi.sellerLine||''} : parseSellerContact_(bi.sellerContact);
+  const ph = document.getElementById('biSellerPhone'), ln = document.getElementById('biSellerLine');
+  ph.value = pc.phone; ln.value = pc.line;
+  ph.dataset.orig = pc.phone; ln.dataset.orig = pc.line;
 }
 async function saveBillInfo(){
+  const ph = document.getElementById('biSellerPhone'), ln = document.getElementById('biSellerLine');
+  const phone = ph.value.trim(), line = ln.value.trim();
+  const unchanged = (phone===(ph.dataset.orig||'') && line===(ln.dataset.orig||''));
   settings.billInfo = {
     ...settings.billInfo,
     sellerName: document.getElementById('biSellerName').value,
     sellerAddr1: document.getElementById('biSellerAddr1').value,
     sellerAddr2: document.getElementById('biSellerAddr2').value,
-    sellerContact: document.getElementById('biSellerContact').value,
+    sellerPhone: phone,
+    sellerLine: line,
+    sellerContact: unchanged ? settings.billInfo.sellerContact : composeSellerContact_(phone, line),
   };
   await writeSettingsFieldPath_(['billInfo'], settings.billInfo); logActivity_('แก้ไขตั้งค่า: ข้อมูลออกบิล');
+  ph.dataset.orig = phone; ln.dataset.orig = line;
   showToast('บันทึกข้อมูลบิลแล้ว');
 }
+let branchSetOpen_ = new Set();
 function renderBranchSettings(){
   const summaryEl = document.getElementById('branchExemptSummary');
   const exemptList = settings.branches.filter(b=>b.separate);
-  summaryEl.innerHTML = exemptList.length
-    ? `<div class="hint" style="color:var(--accent);">✅ สาขาที่ติ๊ก "แยกส่ง" อยู่ตอนนี้ (${exemptList.length}): ${exemptList.map(b=>`${escapeHtml(b.code)} ${escapeHtml(b.area||b.label||'')}`).join(', ')}</div>`
-    : `<div class="hint" style="color:var(--danger);">⚠️ ยังไม่มีสาขาไหนติ๊ก "แยกส่ง" เลย — ถ้าคิดว่าควรมี ให้เลื่อนหาสาขานั้นด้านล่างแล้วติ๊กให้ถูก</div>`;
+  const rareList = settings.branches.filter(b=>b.rare);
+  // การ์ดตัวเลขทุกสาขา: แตะแล้วกางการ์ดสาขานั้นและเลื่อนไปให้เลย ไม่ต้องไล่เลื่อนลงลึก (แสดงผลอย่างเดียว)
+  summaryEl.innerHTML = `<div class="bst-sum">
+      <span class="bst-chip"><b class="num">${settings.branches.length}</b> สาขา</span>
+      <span class="bst-chip sep"><b class="num">${exemptList.length}</b> แยกส่ง</span>
+      <span class="bst-chip rare"><b class="num">${rareList.length}</b> สั่งนานๆ ที</span>
+    </div>
+    <div class="bst-tiles">${settings.branches.map((b,i)=>`<button type="button" class="bst-tile${b.separate?' sep':''}${b.rare?' rare':''}" data-bjump="${i}" aria-label="ไปที่สาขา ${escapeHtml(b.code)}"><b class="num">${escapeHtml(b.code)}</b><span>${escapeHtml(b.area||b.label||'')}</span></button>`).join('')}</div>`;
   const wrap = document.getElementById('branchSettings');
   wrap.innerHTML = settings.branches.map((b,i)=>`
-    <div class="card" style="background:var(--surface-2);padding:10px;margin-bottom:8px;">
+    <details class="bst-card${b.separate?' sep':''}" data-bcard="${i}" ${branchSetOpen_.has(i)?'open':''}>
+      <summary><span class="bst-code num">${escapeHtml(b.code)}</span><span class="bst-area">${escapeHtml(b.area||b.label||'')}</span>${b.separate?'<span class="bst-badge sep">แยกส่ง</span>':''}${b.rare?'<span class="bst-badge rare">นานๆ ที</span>':''}</summary>
+      <div class="bst-body">
       <div class="settings-branch">
         <input type="text" data-bcode="${i}" value="${escapeHtml(b.code)}" placeholder="รหัส">
         <input type="text" data-barea="${i}" value="${escapeHtml(b.area)}" placeholder="ชื่อพื้นที่">
         <button class="iconbtn" data-brdel="${i}" aria-label="ลบสาขา">✕</button>
       </div>
       <input type="text" data-blabel="${i}" value="${escapeHtml(b.label)}" placeholder="ป้ายชื่อกำหนดเอง (ถ้ามี เช่น สาขา 13(แยกส่ง))" style="margin-bottom:6px;">
-      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:${b.separate?'var(--accent)':'var(--text-dim)'};margin-bottom:6px;font-weight:${b.separate?'600':'400'};">
-        <input type="checkbox" data-bsep="${i}" ${b.separate?'checked':''} style="width:auto;"> แยกส่ง (ไม่รวมค่าธรรมเนียมบริษัท)${b.separate?' ✓':''}
+      <div class="bst-checks">
+      <label class="${b.separate?'on':''}">
+        <input type="checkbox" data-bsep="${i}" ${b.separate?'checked':''} style="width:auto;"> แยกส่ง (ไม่รวมค่าธรรมเนียมบริษัท)
       </label>
-      <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:${b.rare?'var(--accent)':'var(--text-dim)'};margin-bottom:6px;font-weight:${b.rare?'600':'400'};">
-        <input type="checkbox" data-brare="${i}" ${b.rare?'checked':''} style="width:auto;"> นานๆ สั่งที (ย้ายไปกลุ่มท้ายดรอปดาวน์เลือกสาขา)${b.rare?' ✓':''}
+      <label class="${b.rare?'on':''}">
+        <input type="checkbox" data-brare="${i}" ${b.rare?'checked':''} style="width:auto;"> นานๆ สั่งที (ไปกลุ่มท้ายดรอปดาวน์เลือกสาขา)
       </label>
+      </div>
       <input type="text" data-bbillname="${i}" value="${escapeHtml(b.billName)}" placeholder="ชื่อผู้ซื้อเฉพาะ (ว่าง = ใช้ชื่อสาขาอัตโนมัติ)" style="margin-bottom:6px;">
-      <textarea data-bbilladdr="${i}" placeholder="รายละเอียดที่อยู่เพิ่มเติม เช่น เลขที่ 28/1 หมู่ 7 ต.บางรัก... (ไม่ต้องพิมพ์ชื่อสาขาซ้ำ ระบบใส่ให้ในชื่อผู้ซื้อแล้ว) ว่าง = ว่างบนบิล" rows="2" style="margin-bottom:6px;resize:vertical;">${escapeHtml(b.billAddr)}</textarea>
+      <textarea data-bbilladdr="${i}" placeholder="รายละเอียดที่อยู่เพิ่มเติม เช่น เลขที่ 28/1 หมู่ 7 ต.บางรัก... (ไม่ต้องพิมพ์ชื่อสาขาซ้ำ) ว่าง = ว่างบนบิล" rows="2" style="margin-bottom:6px;">${escapeHtml(b.billAddr)}</textarea>
       <input type="text" data-bbilltax="${i}" value="${escapeHtml(b.billTax)}" placeholder="เลขภาษีเฉพาะ (ว่าง = ว่างบนบิล)">
-    </div>`).join('');
+      </div>
+    </details>`).join('');
+  wrap.querySelectorAll('details[data-bcard]').forEach(dt=>dt.addEventListener('toggle', ()=>{
+    const i = Number(dt.getAttribute('data-bcard')); if(dt.open) branchSetOpen_.add(i); else branchSetOpen_.delete(i);
+  }));
+  summaryEl.querySelectorAll('[data-bjump]').forEach(btn=>btn.addEventListener('click', ()=>{
+    const dt = wrap.querySelector(`details[data-bcard="${btn.getAttribute('data-bjump')}"]`);
+    if(!dt) return;
+    dt.open = true;
+    dt.scrollIntoView({behavior:'smooth', block:'center'});
+    dt.classList.add('bst-flash'); setTimeout(()=>dt.classList.remove('bst-flash'), 1400);
+  }));
   wrap.querySelectorAll('[data-brdel]').forEach(btn=>btn.addEventListener('click', async ()=>{
     if(!confirm('ลบสาขานี้ออกจากรายชื่อสาขา? (ออเดอร์เก่าที่เคยบันทึกไว้ของสาขานี้จะยังอยู่ แต่จะไม่มีในรายชื่อให้เลือกอีก)')) return;
     const removed = settings.branches[Number(btn.getAttribute('data-brdel'))];
-    settings.branches.splice(Number(btn.getAttribute('data-brdel')),1); renderBranchSettings();
+    settings.branches.splice(Number(btn.getAttribute('data-brdel')),1); branchSetOpen_ = new Set(); renderBranchSettings();
     await saveBranches({silent:true});
     showToast('ลบสาขาแล้ว');
     if(removed) logActivity_(`ลบสาขา ${removed.code} ${removed.area||removed.label||''}`.trim());
@@ -10476,17 +10745,20 @@ async function renderPersonalMonthSummary(){
     const catRows = Object.entries(r.byCategory).sort((a,b)=>b[1]-a[1]);
     const personRows = Object.entries(r.byPerson);
     el.className='';
+    // แสดงผลอย่างเดียว — ตัวเลขมาจาก computePersonalMonth เดิม ไม่เขียนข้อมูล; ห้ามใช้แท็ก i/u (spec ตรวจ escape ชื่อ)
+    const flow = (r.income + r.expense) || 1;
+    const maxCat = Math.max(1, ...catRows.map(([,a])=>a));
     el.innerHTML = `
-      <div class="dash-grid" style="margin-bottom:10px;">
-        <div class="dash-metric hero ${r.net>=0?'success':'danger'}"><div class="dm-label">คงเหลือสุทธิ</div><div class="dm-value num">${money(r.net)}</div></div>
-        ${personRows.map(([p,v])=>`<div class="dash-metric ${(v.income-v.expense)>=0?'success':'danger'}"><div class="dm-label">${escapeHtml(p)}</div><div class="dm-value num">${money(v.income-v.expense)}</div></div>`).join('')}
+      <div class="psn-hero ${r.net>=0?'pos':'neg'}">
+        <div class="psn-hero-l">คงเหลือสุทธิเดือนนี้</div>
+        <div class="psn-hero-v num">${money(r.net)}</div>
+        <div class="psn-flow" aria-hidden="true"><span class="in" style="width:${Math.round(r.income/flow*100)}%"></span><span class="out" style="width:${Math.round(r.expense/flow*100)}%"></span></div>
+        <div class="psn-hero-s"><span class="psn-in-t">▲ รับ <b class="num">+${money(r.income)}</b></span><span class="psn-out-t">▼ จ่าย <b class="num">-${money(r.expense)}</b></span></div>
       </div>
-      <table class="plain">
-      <tr><td>รายรับส่วนตัวรวม</td><td class="num num" style="color:var(--success);">+${money(r.income)}</td></tr>
-      <tr><td>รายจ่ายส่วนตัวรวม</td><td class="num num" style="color:var(--danger);">-${money(r.expense)}</td></tr>
-      </table>
-      ${catRows.length? `<div class="hint" style="margin-top:12px;margin-bottom:4px;">🥧 สัดส่วนรายจ่ายแยกตามหมวด</div>${buildPieChartSVG(catRows.map(([c,a],i)=>({label:c, value:a, color:PIE_COLORS[i%PIE_COLORS.length]})))}` : ''}
-      ${catRows.length? `<div class="hint" style="margin-top:10px;margin-bottom:4px;">รายจ่ายแยกตามหมวด (ตาราง)</div><table class="plain">${catRows.map(([c,a])=>`<tr><td>${escapeHtml(c)}</td><td class="num num">${money(a)}</td></tr>`).join('')}</table>` : ''}
+      ${personRows.length? `<div class="psn-people">${personRows.map(([p,v],i)=>`<div class="psn-p ${(v.income-v.expense)>=0?'pos':'neg'}" data-tone="${['pink','sky','mint','lemon','lav'][i%5]}"><div class="psn-p-n">${escapeHtml(p)}</div><div class="psn-p-v num">${money(v.income-v.expense)}</div><div class="psn-p-s">รับ ${money(v.income)} • จ่าย ${money(v.expense)}</div></div>`).join('')}</div>` : ''}
+      ${catRows.length? `<div class="psn-sec">🥧 รายจ่ายแยกตามหมวด</div>
+        <div class="psn-cats">${catRows.map(([c,a],i)=>`<div class="psn-cat"><span class="psn-dot" style="background:${PIE_COLORS[i%PIE_COLORS.length]}"></span><span class="psn-cat-n">${escapeHtml(c)}</span><span class="psn-cat-a num">${money(a)}</span><div class="psn-cat-bar"><span style="width:${Math.round(a/maxCat*100)}%;background:${PIE_COLORS[i%PIE_COLORS.length]}"></span></div></div>`).join('')}</div>
+        ${buildPieChartSVG(catRows.map(([c,a],i)=>({label:c, value:a, color:PIE_COLORS[i%PIE_COLORS.length]})))}` : '<div class="empty">เดือนนี้ยังไม่มีรายจ่ายส่วนตัว</div>'}
     `;
   }catch(e){ el.className='empty'; el.innerHTML = 'โหลดข้อมูลไม่สำเร็จ'; }
 }
@@ -13819,9 +14091,20 @@ async function renderDebts(){
     byOwner[d.owner].paid += paid;
     byOwner[d.owner].remain += remain;
   });
-  document.getElementById('debtOwnerTotals').innerHTML = Object.entries(byOwner).map(([o,v])=>
-    `<div class="dash-metric ${v.remain>0?'danger':''}"><div class="dm-label">หนี้สิน${escapeHtml(o)}</div><div class="dm-value num">${money(v.remain)}</div></div>`
-  ).join('');
+  // แสดงผลอย่างเดียว: ตัวเลขทุกตัวมาจาก debtPaid/debtRemaining เดิม ไม่คำนวณสูตรใหม่
+  const ownerEntries = Object.entries(byOwner);
+  const maxOwnerRemain = Math.max(1, ...ownerEntries.map(([,v])=>v.remain));
+  const OWNER_TONES = ['pink','sky','mint','lemon','lav'];
+  document.getElementById('debtOwnerTotals').innerHTML = ownerEntries.map(([o,v],i)=>{
+    const pct = v.start>0 ? Math.max(0, Math.min(100, Math.round(v.paid/v.start*100))) : 0;
+    const share = Math.round(v.remain/maxOwnerRemain*100);
+    return `<div class="dbt-own${v.remain<=0?' done':''}" data-tone="${OWNER_TONES[i%OWNER_TONES.length]}">
+      <div class="dbt-own-h"><span class="dbt-own-n">${escapeHtml(o)}</span><span class="dbt-own-p">ตัดแล้ว ${pct}%</span></div>
+      <div class="dbt-own-v num">${money(v.remain)}</div>
+      <div class="dbt-own-bar" title="สัดส่วนเทียบเจ้าของที่หนี้มากสุด"><span style="width:${share}%"></span></div>
+      <div class="dbt-own-s">จาก ${money(v.start)} • ตัดแล้ว ${money(v.paid)}</div>
+    </div>`;
+  }).join('');
   document.getElementById('debtPrincipalStart').textContent = money(totalStart);
   document.getElementById('debtPrincipalPaid').textContent = money(totalPaid);
   const remainNow = totalStart-totalPaid;
@@ -13829,17 +14112,24 @@ async function renderDebts(){
   remainTile.textContent = money(remainNow);
   remainTile.closest('.dash-metric').classList.toggle('danger', remainNow>0);
   remainTile.closest('.dash-metric').classList.toggle('success', remainNow<=0);
+  const progPct = totalStart>0 ? Math.max(0, Math.min(100, Math.round(totalPaid/totalStart*100))) : 0;
+  const pf = document.getElementById('debtProgFill'); if(pf) pf.style.width = progPct+'%';
+  const pt = document.getElementById('debtProgTxt'); if(pt) pt.textContent = totalStart>0 ? `ตัดเงินต้นไปแล้ว ${progPct}% ของ ${money(totalStart)}` : 'ยังไม่มีรายการหนี้';
+  const intAll = debts.reduce((t,d)=>t+debtInterestPaid(d),0);
+  const intEl = document.getElementById('debtInterestPaidAll'); if(intEl) intEl.textContent = money(intAll);
+  const cntEl = document.getElementById('debtActiveCount'); if(cntEl) cntEl.textContent = `${debts.filter(d=>debtRemaining(d)>0).length} / ${debts.length}`;
 
   const ranked = rankDebts(debts);
   const advEl = document.getElementById('debtAdvisor');
   advEl.innerHTML = ranked.length ? ranked.map((d,i)=>{
-    let reason, badgeStyle;
-    if(d.overdue){ reason = `เลยกำหนดชำระแล้ว ${Math.abs(d.daysToDue)} วัน`; badgeStyle='background:var(--danger-soft);color:var(--danger);'; }
-    else if(d.urgent){ reason = `ใกล้ครบกำหนดใน ${d.daysToDue} วัน`; badgeStyle='background:var(--danger-soft);color:var(--danger);'; }
-    else { reason = `ดอกเบี้ย ${d.interestRate||0}%/ปี`; badgeStyle='background:var(--accent-soft);color:var(--accent);'; }
-    return `<div class="delayrow">
-      <div><div><b class="num">#${i+1}</b> ${escapeHtml(d.creditor)} <span style="color:var(--text-faint);">(${escapeHtml(d.owner)})</span></div><div class="d">${reason} • เหลือ ${money(d.remaining)}</div></div>
-      <span class="badge-delay" style="${badgeStyle}">${money(d.remaining)}</span>
+    let reason, tone;
+    if(d.overdue){ reason = `เลยกำหนด ${Math.abs(d.daysToDue)} วัน`; tone='bad'; }
+    else if(d.urgent){ reason = `ครบกำหนดใน ${d.daysToDue} วัน`; tone='warn'; }
+    else { reason = `ดอกเบี้ย ${d.interestRate||0}%/ปี`; tone='int'; }
+    return `<div class="dbt-adv ${tone}">
+      <span class="dbt-adv-n num">${i+1}</span>
+      <div class="dbt-adv-m"><div class="dbt-adv-t">${escapeHtml(d.creditor)} <span class="dbt-adv-o">${escapeHtml(d.owner)}</span></div><div class="dbt-adv-r">${reason}</div></div>
+      <span class="dbt-adv-a num">${money(d.remaining)}</span>
     </div>`;
   }).join('') : '<div class="empty">ไม่มีหนี้ค้างชำระ 🎉</div>';
 
@@ -13848,23 +14138,27 @@ async function renderDebts(){
   listEl.innerHTML = debts.map(d=>{
     const remain = debtRemaining(d);
     const paid = debtPaid(d);
-    return `<div class="card" style="background:var(--surface-2);padding:12px;margin-bottom:10px;">
-      <div class="orow" style="background:transparent;border:none;padding:0;">
-        <div><div class="name"><b>${escapeHtml(d.creditor)}</b> <span style="color:var(--text-faint);">${escapeHtml(d.type)}</span></div>
-        <div class="items">เจ้าของ: ${escapeHtml(d.owner)} • ดอกเบี้ย ${d.interestRate||0}%/ปี ${d.dueDate?`• ครบกำหนด ${formatDDMMYYYY(d.dueDate)}`:''}</div></div>
-        <div class="acts"><button class="iconbtn" data-debtedit="${d.id}" aria-label="แก้ไข">✎</button><button class="iconbtn" data-debtdel="${d.id}" aria-label="ลบ">✕</button></div>
+    const pct = Number(d.principalStart||0)>0 ? Math.max(0, Math.min(100, Math.round(paid/Number(d.principalStart)*100))) : 0;
+    return `<div class="dbt-item${remain<=0?' done':''}">
+      <div class="dbt-item-h">
+        <div class="dbt-item-m"><div class="dbt-item-n"><b>${escapeHtml(d.creditor)}</b> <span class="dbt-item-t">${escapeHtml(d.type)}</span></div>
+        <div class="dbt-item-s">${escapeHtml(d.owner)} • ดอกเบี้ย ${d.interestRate||0}%/ปี${d.dueDate?` • ครบ ${escapeHtml(formatDDMMYYYY(d.dueDate))}`:''}</div></div>
+        <div class="acts"><button class="iconbtn" data-debtedit="${escapeHtml(d.id)}" aria-label="แก้ไข">✎</button><button class="iconbtn" data-debtdel="${escapeHtml(d.id)}" aria-label="ลบ">✕</button></div>
       </div>
-      <div class="dash-grid" style="margin-top:10px;">
-        <div class="dash-metric"><div class="dm-label">เงินต้นทั้งหมด</div><div class="dm-value num">${money(d.principalStart)}</div></div>
-        <div class="dash-metric ${remain>0?'danger':''}"><div class="dm-label">คงเหลือปัจจุบัน</div><div class="dm-value num">${money(remain)}</div></div>
+      <div class="dbt-item-nums">
+        <div><span class="l">เงินต้น</span><b class="num">${money(d.principalStart)}</b></div>
+        <div class="rem"><span class="l">คงเหลือ</span><b class="num">${money(remain)}</b></div>
       </div>
-      <div class="hint" style="margin-top:6px;">ตัดเงินต้นไปแล้ว ${(d.payments||[]).length} ครั้ง รวม ${money(paid)}${debtInterestPaid(d)>0?` • จ่ายดอกเบี้ยสะสม ${money(debtInterestPaid(d))}`:''}</div>
-      <div style="display:flex;gap:8px;margin-top:8px;">
-        <input type="date" data-paydateinput="${d.id}" value="${todayISO()}" style="flex:1;">
-        <input type="number" step="1" placeholder="จำนวนที่จ่ายทั้งหมด" data-paymentinput="${d.id}" style="flex:1;">
+      <div class="dbt-own-bar"><span style="width:${pct}%"></span></div>
+      <div class="dbt-item-hint">ตัดเงินต้นแล้ว ${(d.payments||[]).length} ครั้ง รวม ${money(paid)}${debtInterestPaid(d)>0?` • ดอกเบี้ยสะสม ${money(debtInterestPaid(d))}`:''}</div>
+      <div class="dbt-pay">
+        <input type="date" data-paydateinput="${escapeHtml(d.id)}" value="${todayISO()}" aria-label="วันที่จ่าย">
+        <input type="number" step="1" placeholder="จ่ายทั้งหมด" data-paymentinput="${escapeHtml(d.id)}" aria-label="จำนวนที่จ่ายทั้งหมด">
       </div>
-      <input type="number" step="1" placeholder="ในนั้นเป็นดอกเบี้ยเท่าไร (ถ้ามี, เว้นว่าง=0)" data-interestinput="${d.id}" style="margin-top:6px;">
-      <button class="btn small secondary" data-addpayment="${d.id}" style="width:auto;margin-top:6px;">บันทึกจ่าย</button>
+      <div class="dbt-pay2">
+        <input type="number" step="1" placeholder="ในนั้นเป็นดอกเบี้ย (ถ้ามี)" data-interestinput="${escapeHtml(d.id)}" aria-label="ในนั้นเป็นดอกเบี้ยเท่าไร (ถ้ามี เว้นว่าง=0)">
+        <button class="dbt-save" data-addpayment="${escapeHtml(d.id)}" aria-label="บันทึกจ่าย" title="บันทึกจ่าย">💾</button>
+      </div>
     </div>`;
   }).join('');
   listEl.querySelectorAll('[data-debtedit]').forEach(btn=>btn.addEventListener('click', async ()=>{
@@ -16326,7 +16620,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-02.3';
+const APP_BUILD = '2026-12-02.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -17655,7 +17949,7 @@ async function init(){
   document.getElementById('newPriceDate').value = todayISO();
   populateEnglishMonthSelect_('monthInput', todayISO().slice(0,7));
   populateShortMonthSelect_('plMonthInput', todayISO().slice(0,7));
-  document.getElementById('personalMonthInput').value = todayISO().slice(0,7);
+  populateShortMonthSelect_('personalMonthInput', todayISO().slice(0,7));
   populateShortMonthSelect_('purMonthInput', todayISO().slice(0,7));
   document.getElementById('dateInput').addEventListener('change', e=>loadForDate(e.target.value));
   document.getElementById('prevDay').addEventListener('click', ()=>loadForDate(addDaysISO(currentDate,-1)));
@@ -17852,6 +18146,10 @@ async function init(){
   guardedClick('saveExpCategoriesBtn', saveExpenseCategories);
   guardedClick('addDebtBtn', addDebt);
   document.getElementById('cancelDebtEditBtn').addEventListener('click', cancelDebtEdit);
+  { const sb = document.getElementById('shelfInfoBtn'), sh = document.getElementById('shelfInfoHint');
+    if(sb && sh) sb.addEventListener('click', ()=>{ sh.hidden = !sh.hidden; }); }
+  { const ib = document.getElementById('debtRemainInfoBtn'), ih = document.getElementById('debtRemainHint');
+    if(ib && ih) ib.addEventListener('click', (e)=>{ e.preventDefault(); ih.hidden = !ih.hidden; }); }
   guardedClick('addPIncomeBtn', addPersonalIncome);
   guardedClick('addPExpenseBtn', addPersonalExpense);
   document.getElementById('personalMonthInput').addEventListener('change', renderPersonalMonthSummary);

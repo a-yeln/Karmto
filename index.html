@@ -14142,8 +14142,8 @@ async function renderDebts(){
     return `<div class="dbt-item${remain<=0?' done':''}">
       <div class="dbt-item-h">
         <div class="dbt-item-m"><div class="dbt-item-n"><b>${escapeHtml(d.creditor)}</b> <span class="dbt-item-t">${escapeHtml(d.type)}</span></div>
-        <div class="dbt-item-s">${escapeHtml(d.owner)} • ดอกเบี้ย ${d.interestRate||0}%/ปี${d.dueDate?` • ครบ ${formatDDMMYYYY(d.dueDate)}`:''}</div></div>
-        <div class="acts"><button class="iconbtn" data-debtedit="${d.id}" aria-label="แก้ไข">✎</button><button class="iconbtn" data-debtdel="${d.id}" aria-label="ลบ">✕</button></div>
+        <div class="dbt-item-s">${escapeHtml(d.owner)} • ดอกเบี้ย ${d.interestRate||0}%/ปี${d.dueDate?` • ครบ ${escapeHtml(formatDDMMYYYY(d.dueDate))}`:''}</div></div>
+        <div class="acts"><button class="iconbtn" data-debtedit="${escapeHtml(d.id)}" aria-label="แก้ไข">✎</button><button class="iconbtn" data-debtdel="${escapeHtml(d.id)}" aria-label="ลบ">✕</button></div>
       </div>
       <div class="dbt-item-nums">
         <div><span class="l">เงินต้น</span><b class="num">${money(d.principalStart)}</b></div>
@@ -14152,12 +14152,12 @@ async function renderDebts(){
       <div class="dbt-own-bar"><span style="width:${pct}%"></span></div>
       <div class="dbt-item-hint">ตัดเงินต้นแล้ว ${(d.payments||[]).length} ครั้ง รวม ${money(paid)}${debtInterestPaid(d)>0?` • ดอกเบี้ยสะสม ${money(debtInterestPaid(d))}`:''}</div>
       <div class="dbt-pay">
-        <input type="date" data-paydateinput="${d.id}" value="${todayISO()}" aria-label="วันที่จ่าย">
-        <input type="number" step="1" placeholder="จ่ายทั้งหมด" data-paymentinput="${d.id}" aria-label="จำนวนที่จ่ายทั้งหมด">
+        <input type="date" data-paydateinput="${escapeHtml(d.id)}" value="${todayISO()}" aria-label="วันที่จ่าย">
+        <input type="number" step="1" placeholder="จ่ายทั้งหมด" data-paymentinput="${escapeHtml(d.id)}" aria-label="จำนวนที่จ่ายทั้งหมด">
       </div>
       <div class="dbt-pay2">
-        <input type="number" step="1" placeholder="ในนั้นเป็นดอกเบี้ย (ถ้ามี)" data-interestinput="${d.id}" aria-label="ในนั้นเป็นดอกเบี้ยเท่าไร (ถ้ามี เว้นว่าง=0)">
-        <button class="dbt-save" data-addpayment="${d.id}" aria-label="บันทึกจ่าย" title="บันทึกจ่าย">💾</button>
+        <input type="number" step="1" placeholder="ในนั้นเป็นดอกเบี้ย (ถ้ามี)" data-interestinput="${escapeHtml(d.id)}" aria-label="ในนั้นเป็นดอกเบี้ยเท่าไร (ถ้ามี เว้นว่าง=0)">
+        <button class="dbt-save" data-addpayment="${escapeHtml(d.id)}" aria-label="บันทึกจ่าย" title="บันทึกจ่าย">💾</button>
       </div>
     </div>`;
   }).join('');

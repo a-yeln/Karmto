@@ -57,6 +57,18 @@ const DEBTS = [
   check('Debts: the icon save button still records the payment (1 payment on d2)', pay === 1, pay);
   check('Debts: rendering made no writes before the payment click', wBeforePay === w0, { w0, wBeforePay });
 
+  // ===== XSS: ชื่อที่ผู้ใช้พิมพ์ต้องไม่กลายเป็น element =====
+  const xss = await page.evaluate(async () => {
+    const bad = '<img src=x onerror=window.__xss=1>';
+    const v = window.__store['debts']; const arr = typeof v === 'string' ? JSON.parse(v) : v;
+    window.__store['debts'] = arr.concat([{ id: 'dx', creditor: bad, type: bad, owner: 'AY', interestRate: 1, principalStart: 1000, payments: [] }]);
+    debtsCache_ = null; await renderDebts();
+    settings.branches[0].area = bad; settings.branches[0].label = bad; renderBranchSettings();
+    await new Promise(r => setTimeout(r, 200));
+    return { img: document.querySelectorAll('#debtList img, #debtAdvisor img, #branchSettings img, #branchExemptSummary img').length, fired: !!window.__xss };
+  });
+  check('XSS: creditor/type/branch names with <img onerror> create no element and run no script', xss.img === 0 && !xss.fired, xss);
+
   // ===== Personal =====
   const ps = await page.evaluate(async () => {
     await switchTab('personal'); await new Promise(r => setTimeout(r, 200));

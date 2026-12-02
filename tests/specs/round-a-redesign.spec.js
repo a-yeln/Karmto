@@ -144,7 +144,7 @@ function buildStore(withSep) {
       const t = document.getElementById('dwhTitle'), add = document.getElementById('dwhAddExpenseBtn'), chip = document.getElementById('dwhTodayBtn');
       return { title: t.textContent, full: t.scrollWidth <= t.clientWidth + 1, addW: Math.round(add.getBoundingClientRect().width), chipW: Math.round(chip.getBoundingClientRect().width), addText: add.textContent.replace(/\s+/g, ' ').trim(), sub: getComputedStyle(document.querySelector('.dwh-titles p')).display };
     });
-    check('Header at 420px: long page title shown in full (no ellipsis), side buttons compact, text kept in DOM', /Billing/.test(h.title) && h.full && h.addW <= 44 && h.chipW <= 48 && /เพิ่มรายจ่าย/.test(h.addText) && h.sub === 'none', h);
+    check('Header at 420px: long page title shown in full (no ellipsis), side buttons compact, text kept in DOM, date line shown under the title (round B)', /Billing/.test(h.title) && h.full && h.addW <= 44 && h.chipW <= 48 && /เพิ่มรายจ่าย/.test(h.addText) && h.sub === 'block', h);
     await page.close();
   }
 

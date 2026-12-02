@@ -2063,6 +2063,63 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
   #orderFormCard #customItemsSection{margin-top:6px!important;}
   #orderFormCard #branchPick{min-height:42px;}
 }
+/* ===== รอบ B (2/12): บิล / Brand fee / ของเหลือ ===== */
+/* --- หน้าบิล: เลขสาขาในกรอบเข้ม / การ์ดไม่มีสินค้า / ชุดควบคุมรายการต้องตามโอน --- */
+.branchbill .left .bb-code{flex:none;min-width:30px;text-align:center;padding:2px 8px;border-radius:9px;background:linear-gradient(145deg,#2E6075,#16384A);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.2);font-variant-numeric:tabular-nums;}
+.nostock-card{padding:12px 14px 12px;}
+.ns-head{display:flex;align-items:center;gap:10px;}
+.ns-ic{width:38px;height:38px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(145deg,#fff,var(--c-sky));box-shadow:0 3px 0 var(--b-sky);}
+.ns-tt{flex:1;min-width:0;} .ns-tt h3{margin:0;font-size:15px;line-height:1.2;} .ns-tt small{display:block;font-size:11px;color:var(--text-faint);margin-top:1px;}
+.ns-badge{flex:none;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--c-mint);color:var(--success-ink,var(--success));border:1.5px solid var(--b-mint);}
+.ns-badge.on{background:var(--c-pink);color:var(--danger-ink,var(--danger));border-color:var(--b-pink);}
+.nostock-card .nostock-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px;}
+.nostock-card .nostock-chip{border-radius:14px;text-align:left;padding:7px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.06);}
+.nostock-card .nostock-sum{background:var(--c-pink);border-radius:12px;padding:6px 10px;}
+.out-ctl{display:grid;gap:8px;margin-bottom:6px;}
+.out-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:999px;background:var(--surface-3);border:2px solid var(--border-soft,var(--border));}
+.out-seg .tab{margin:0;border:none;border-radius:999px;padding:8px 6px;font-size:13px;white-space:nowrap;background:transparent;box-shadow:none;text-align:center;}
+.out-seg .tab.active{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#8B62D6));color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);}
+.out-seg.sm .tab{padding:6px 4px;font-size:12px;}
+.out-month .omonthrange{background:var(--surface-2);border-radius:14px;padding:6px 8px;}
+.out-lbl{font-size:12px;color:var(--text-dim);flex:none;font-weight:600;}
+.out-filter select{height:40px;}
+.out-sorts{display:flex;flex-wrap:wrap;gap:6px;}
+.out-sorts .btn{width:auto;flex:1 1 auto;font-size:12px;padding:7px 8px;margin:0;}
+.out-recheck{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:14px;background:var(--surface-2);font-size:12.5px;color:var(--text-dim);}
+.out-recheck span{min-width:0;}
+.out-linebtn{width:100%;margin:0;}
+/* --- Brand fee: 2 การ์ดย่อยเรียงคู่ --- */
+.fee-parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.fee-part{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"ic txt" "amt amt";gap:4px 8px;align-items:center;padding:10px 12px 8px;}
+.fee-part-ic{grid-area:ic;width:34px;height:34px;font-size:18px;}
+.fee-part-txt{grid-area:txt;}
+.fee-part-lbl{font-size:11.5px;line-height:1.2;} .fee-part-calc{font-size:12px;white-space:nowrap;}
+.fee-part-amt{grid-area:amt;font-size:22px;line-height:1.1;letter-spacing:-.3px;}
+/* --- ของเหลือ: ไทล์พาสเทล 2 คอลัมน์ + ปุ่มจัดกลุ่ม + ธงวันที่บรรทัดเดียว --- */
+.lo-dateflag{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;font-size:12.5px;color:var(--accent);}
+.lo-dateflag .lo-df-end{margin-left:auto;font-size:11.5px;color:var(--text-faint);}
+.leftover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.lo-item{--lo-bg:var(--c-sky);--lo-bd:var(--b-sky);background:var(--lo-bg);border:2px solid var(--lo-bd);border-radius:16px;padding:8px 10px;box-shadow:0 3px 0 color-mix(in srgb,var(--lo-bd) 75%,transparent);min-width:0;}
+.lo-item[data-tone=pink]{--lo-bg:var(--c-pink);--lo-bd:var(--b-pink);} .lo-item[data-tone=lemon]{--lo-bg:var(--c-lemon);--lo-bd:var(--b-lemon);}
+.lo-item[data-tone=mint]{--lo-bg:var(--c-mint);--lo-bd:var(--b-mint);} .lo-item[data-tone=lav]{--lo-bg:var(--c-lav);--lo-bd:var(--b-lav);}
+.lo-item[data-tone=peach]{--lo-bg:var(--c-peach);--lo-bd:var(--b-peach);} .lo-item[data-tone=aqua]{--lo-bg:var(--c-aqua);--lo-bd:var(--b-aqua);}
+.lo-item[data-tone=lime]{--lo-bg:var(--c-lime);--lo-bd:var(--b-lime);}
+.lo-item.risk{--lo-bd:var(--danger);}
+.lo-item.open{grid-column:1/-1;}
+.lo-item .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name btn" "inp unit";gap:6px;align-items:center;}
+.lo-item .lrow .lname{grid-area:name;width:auto;font-size:13.5px;font-weight:700;color:var(--text);}
+.lo-item .lrow input{grid-area:inp;min-width:0;height:42px;font-size:17px;font-weight:800;text-align:center;}
+.lo-item .lrow > span{grid-area:unit;}
+.lo-item .lrow .iconbtn{grid-area:btn;width:30px;height:30px;padding:0;font-size:13px;}
+.lo-item .lrow-hint{padding-left:0;margin-top:5px;font-size:10.5px;}
+.lo-actions{display:grid;gap:6px;margin-top:10px;}
+.lo-actions .btn{margin:0;}
+.lo-actions2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:6px;}
+.lo-actions2 .btn{font-size:13px;padding-left:8px;padding-right:8px;}
+.dateic .calicon.sm{flex:none;}
+h3 .dateic,.subhint .dateic{font-weight:600;}
+td .dateic{white-space:nowrap;}
+/* ===== /รอบ B ===== */
 </style>
 </head>
 <body>
@@ -2332,8 +2389,8 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
   </div>
 
   <div class="panel" id="panel-leftover">
-    <div class="card dash-wide-card" style="border-color:var(--accent);">
-      <div class="hint" style="color:var(--accent);font-size:12.5px;">⚠️ แท็บนี้อ้างอิงตามวันที่ที่เลือกอยู่ด้านบนเสมอ (ตอนนี้คือ <b id="leftoverActiveDate" class="num" style="color:var(--accent);"></b>) เลื่อนวันที่ให้ตรงก่อนกรอกทุกครั้ง</div>
+    <div class="card dash-wide-card lo-dateflag" style="border-color:var(--accent);" title="แท็บนี้อ้างอิงตามวันที่ที่เลือกอยู่ด้านบนเสมอ — เลื่อนวันที่ให้ตรงก่อนกรอกทุกครั้ง">
+      <span class="lo-df-ic" aria-hidden="true">⚠️</span><span class="lo-df-tx">กำลังดูวันที่</span><b id="leftoverActiveDate" class="num"></b><span class="lo-df-tx lo-df-end">เลื่อนให้ตรงก่อนกรอก</span>
     </div>
     <div class="card dash-wide-card" data-no-collapse="1">
       <div id="leftoverLotStockToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
@@ -2341,7 +2398,7 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
         <span id="leftoverLotStockChevron" style="font-size:14px;color:var(--accent);flex:none;">▾</span>
       </div>
       <div id="leftoverLotStockBody">
-        <div class="hint">คนละเรื่องกับ "ของเหลือที่ต้องเก็บ" ด้านล่าง — อันนี้คือวัตถุดิบดิบที่ซื้อเป็นล็อต (เช่น ปูจืด/เชอรี่/นางรม) ที่ยังไม่ได้เบิกไปทำเลย ไม่ใช่ของที่ทำเสร็จแล้วเหลือจากส่งสาขา</div>
+        <details class="pl-note"><summary>ⓘ ต่างจาก "ของเหลือที่ต้องเก็บ" ยังไง</summary><div class="hint">คนละเรื่องกับ "ของเหลือที่ต้องเก็บ" ด้านล่าง — อันนี้คือวัตถุดิบดิบที่ซื้อเป็นล็อต (เช่น ปูจืด/เชอรี่/นางรม) ที่ยังไม่ได้เบิกไปทำเลย ไม่ใช่ของที่ทำเสร็จแล้วเหลือจากส่งสาขา</div></details>
         <div id="leftoverLotStock" class="loading">กำลังโหลด…</div>
       </div>
     </div>
@@ -2353,10 +2410,14 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
     <div class="card dash-wide-card">
       <h3 id="leftoverOutHeader">ของเหลือที่ต้องเก็บ</h3>
       <div class="leftover-grid" id="leftoverOutForm"></div>
-      <button class="btn" id="saveLeftoverBtn" style="margin-top:10px;">บันทึกของเหลือ</button>
-      <button class="btn secondary" id="noLeftoverBtn" style="margin-top:8px;">✅ วันนี้ไม่มีของเหลือ</button>
-      <button class="btn secondary" id="clearLeftoverBtn" style="margin-top:8px;">🔄 ล้างข้อมูล คำนวณแนะนำใหม่</button>
-      <div class="hint">พี่พัฒน์แจ้งจำนวนที่มนต์ทำเกิน/เก็บไว้ กรอกที่นี่แล้วระบบจะไปหักในข้อความสั่งมนต์ของวันถัดไปอัตโนมัติ ถ้าวันนี้ไม่มีของเหลือเลย กดปุ่ม "วันนี้ไม่มีของเหลือ" เพื่อยืนยันว่าเช็คแล้ว ระบบจะได้ไม่เตือนซ้ำ — ถ้ากรอก/ยืนยันของวันนี้ไว้ผิด กด "ล้างข้อมูล" เพื่อล้างค่าที่บันทึกไว้ของวันนี้ทั้งหมด แล้วระบบจะคำนวณค่าแนะนำใหม่ให้กรอกยืนยันอีกครั้ง</div>
+      <div class="lo-actions">
+        <button class="btn" id="saveLeftoverBtn">💾 บันทึกของเหลือ</button>
+        <div class="lo-actions2">
+          <button class="btn secondary" id="noLeftoverBtn">✅ วันนี้ไม่มีของเหลือ</button>
+          <button class="btn secondary" id="clearLeftoverBtn">🔄 ล้างข้อมูล</button>
+        </div>
+      </div>
+      <details class="pl-note"><summary>ⓘ วิธีใช้</summary><div class="hint">พี่พัฒน์แจ้งจำนวนที่มนต์ทำเกิน/เก็บไว้ กรอกที่นี่แล้วระบบจะไปหักในข้อความสั่งมนต์ของวันถัดไปอัตโนมัติ ถ้าวันนี้ไม่มีของเหลือเลย กดปุ่ม "วันนี้ไม่มีของเหลือ" เพื่อยืนยันว่าเช็คแล้ว ระบบจะได้ไม่เตือนซ้ำ — ถ้ากรอก/ยืนยันของวันนี้ไว้ผิด กด "ล้างข้อมูล" เพื่อล้างค่าที่บันทึกไว้ของวันนี้ทั้งหมด แล้วระบบจะคำนวณค่าแนะนำใหม่ให้กรอกยืนยันอีกครั้ง</div></details>
     </div>
     <div class="card dash-wide-card">
       <h3>🗑️ ของเสีย/ตัดทิ้ง</h3>
@@ -2372,7 +2433,7 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
         <div class="fee-hero-total">
           <div class="fee-hero-lbl">รวมวันนี้</div>
           <div class="fee-hero-val num" id="feeToday">฿0</div>
-          <div class="fee-hero-note">ไม่รวมสาขาที่ตั้งเป็น "แยกส่ง"</div>
+          <div class="fee-hero-note" id="feeHeroNote">&nbsp;</div>
         </div>
         <div class="fee-parts">
           <div class="fee-part" data-tone="peach">
@@ -2600,41 +2661,40 @@ html[data-theme=neon][data-tmode=full] .yr-hero-l>b{background-image:linear-grad
       <div style="display:flex;justify-content:flex-end;"><button type="button" class="btn small secondary" id="billSepOrderToggle" style="width:auto;margin-bottom:6px;display:none;">🔀 แยกส่งไว้ท้าย</button></div>
       <div id="billingList"></div>
     </div>
-    <div class="card dash-wide-card">
-      <h3>⏳ รายการที่ต้องตามโอน <span class="subhint">(ทุกวันที่ยังไม่ปิด)</span></h3>
+    <div class="card dash-wide-card out-card">
+      <h3>⏳ รายการที่ต้องตามโอน</h3>
       <div class="statrow" id="outstandingStats" style="margin-bottom:10px;"></div>
-      <div class="ofilters">
-        <button type="button" class="tab active" data-outstatusfilter="unpaid">ค้างโอน</button>
-        <button type="button" class="tab" data-outstatusfilter="paid">โอนแล้ว</button>
-        <button type="button" class="tab" data-outstatusfilter="all">ทุกบิล</button>
-      </div>
-      <div class="ofilters" style="margin-top:6px;">
-        <span class="lbl">ประเภทบิล</span>
-        <button type="button" class="tab active" data-outtypefilter="all">ทั้งหมด</button>
-        <button type="button" class="tab" data-outtypefilter="main">บิลหลัก</button>
-        <button type="button" class="tab" data-outtypefilter="sep">แยกส่งเท่านั้น</button>
-      </div>
-      <div id="outstandingMonthPickerWrap" style="display:none;margin-top:8px;">
-        <label style="font-size:12.5px;color:var(--text-dim);">ช่วงเดือนที่จะดู (สำหรับ "โอนแล้ว"/"ทุกบิล" — เลือกเดือนเริ่ม-ถึงเดือนได้หลายเดือน บิลที่ยังค้างโอนจะโชว์ทุกวันที่ค้างอยู่เสมอไม่จำกัดเดือน)</label>
-        <div class="omonthrange">
-          <input type="month" id="outstandingMonthInput" aria-label="ตั้งแต่เดือน">
-          <span style="flex:none;color:var(--text-dim);font-size:12px;">ถึง</span>
-          <input type="month" id="outstandingMonthToInput" aria-label="ถึงเดือน">
+      <div class="out-ctl">
+        <div class="out-seg" role="group" aria-label="สถานะบิล">
+          <button type="button" class="tab active" data-outstatusfilter="unpaid">⏳ ค้างโอน</button>
+          <button type="button" class="tab" data-outstatusfilter="paid">✅ โอนแล้ว</button>
+          <button type="button" class="tab" data-outstatusfilter="all">ทุกบิล</button>
         </div>
-      </div>
-      <div class="field" style="margin-top:12px;"><label>กรองเฉพาะสาขา</label><select id="outstandingBranchFilter"><option value="">— ทุกสาขา —</option></select></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-        <button class="btn small secondary" id="outstandingSortToggle" style="width:auto;">⇅ ดีเลย์มาก→น้อย</button>
-        <button class="btn small secondary" id="outstandingDateSortToggle" style="width:auto;">📅 เรียงตามวันที่</button>
-        <button class="btn small secondary" id="outSepOrderToggle" style="width:auto;">🔀 แยกส่งไว้ท้าย</button>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-soft);">
-        <label class="cal-switch"><input type="checkbox" id="recheckModeToggle"><span class="track"></span><span class="knob"></span></label>
-        <span id="recheckModeLabel" style="font-size:13px;color:var(--text-dim);">🔍 โหมดรีเช็ค — ปิดอยู่ เปิดเพื่อไล่เช็คทีละบิลก่อนไปทวง (กันโดนสลิปเก่ามาตบหน้า)</span>
-      </div>
-      <div id="recheckRoundSummary" style="display:none;margin-top:8px;"></div>
-      <div style="margin-top:8px;">
-        <button class="btn small secondary" id="outstandingLineMsgBtn" style="width:auto;">💬 ข้อความทวงยอดส่ง Line (แยกสาขา)</button>
+        <div class="out-seg sm" role="group" aria-label="ประเภทบิล">
+          <button type="button" class="tab active" data-outtypefilter="all">ทั้งหมด</button>
+          <button type="button" class="tab" data-outtypefilter="main">บิลหลัก</button>
+          <button type="button" class="tab" data-outtypefilter="sep">แยกส่ง</button>
+        </div>
+        <div id="outstandingMonthPickerWrap" class="out-month" style="display:none;">
+          <div class="omonthrange" title='ช่วงเดือนสำหรับ "โอนแล้ว"/"ทุกบิล" — บิลที่ยังค้างโอนโชว์ทุกวันที่ค้างอยู่เสมอไม่จำกัดเดือน'>
+            <span class="out-lbl">📅 เดือน</span>
+            <input type="month" id="outstandingMonthInput" aria-label="ตั้งแต่เดือน">
+            <span class="out-lbl">ถึง</span>
+            <input type="month" id="outstandingMonthToInput" aria-label="ถึงเดือน">
+          </div>
+        </div>
+        <div class="out-filter"><select id="outstandingBranchFilter" aria-label="กรองเฉพาะสาขา"><option value="">🏪 ทุกสาขา</option></select></div>
+        <div class="out-sorts">
+          <button class="btn small secondary" id="outstandingSortToggle">⇅ ดีเลย์มาก→น้อย</button>
+          <button class="btn small secondary" id="outstandingDateSortToggle">📅 เรียงตามวันที่</button>
+          <button class="btn small secondary" id="outSepOrderToggle">🔀 แยกส่งไว้ท้าย</button>
+        </div>
+        <div class="out-recheck">
+          <label class="cal-switch"><input type="checkbox" id="recheckModeToggle"><span class="track"></span><span class="knob"></span></label>
+          <span id="recheckModeLabel">🔍 โหมดรีเช็ค · ปิดอยู่</span>
+        </div>
+        <div id="recheckRoundSummary" style="display:none;"></div>
+        <button class="btn small secondary out-linebtn" id="outstandingLineMsgBtn">💬 ข้อความทวงยอดส่ง Line (แยกสาขา)</button>
       </div>
       <div id="outstandingLineMsgs" style="display:none;"></div>
       <div id="outstandingBranchDetail" style="display:none;margin-top:8px;"></div>
@@ -3093,6 +3153,8 @@ function numP(pid, n){
 }
 function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billingPaid:{}, billExtra:{}, billNote:{}, billNoteShowOnBill:{}, billClaimNotes:{}, noStock:{all:{}, branch:{}}, shortQty:{}, expenses:[], personalIncome:[], personalExpense:[], purchases:[], purchaseGroupPayment:{}, messageOverrides:{}, feeNote:'', dashNote:''}; }
 function branchDisplayName(b){ if(b.label) return b.label; return b.code==='00' ? b.area : `สาขา ${b.code} ${b.area}`; }
+// ชื่อสาขาในแถวบิล: ตัดคำว่า "สาขา" และเลขสาขาออก (เลขอยู่ในกรอบเข้มข้างหน้าแล้ว) — แสดงผลอย่างเดียว
+function billRowBranchName_(code){ const n = String(branchName(code)).replace(/^สาขา\s*/,''); return n.replace(new RegExp('^'+String(code).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),'') || n; }
 function branchBillLabel(b){ if(b.label) return b.label; return b.code==='00' ? b.area : `สาขา${b.code}(สาขา${b.area})`; }
 function branchAutoAddr(b){
   if(!b) return '';
@@ -5755,9 +5817,9 @@ async function renderLeftover(){
   const prevDay = await loadDay(prevIso);
   const leftIn = prevDay.leftoverOut || {};
   const prevSince = prevDay.leftoverSince || {};
-  document.getElementById('leftoverActiveDate').textContent = formatDDMMYYYY(currentDate);
-  document.getElementById('leftoverInHeader').innerHTML = `เหลือรับเข้าวันที่ ${formatDDMMYYYY(currentDate)} <span class="subhint">(จากวันที่ ${formatDDMMYYYY(prevIso)})</span>`;
-  document.getElementById('leftoverOutHeader').innerHTML = `👉🏻 เหลือจากวันที่ ${formatDDMMYYYY(currentDate)} <span class="subhint">(หักออกวันที่ ${formatDDMMYYYY(nextIso)})</span>`;
+  document.getElementById('leftoverActiveDate').innerHTML = dateIconHTML_(currentDate);
+  document.getElementById('leftoverInHeader').innerHTML = `📥 เหลือรับเข้า ${dateIconHTML_(currentDate)} <span class="subhint">จาก ${dateIconHTML_(prevIso)}</span>`;
+  document.getElementById('leftoverOutHeader').innerHTML = `👉🏻 เหลือจาก ${dateIconHTML_(currentDate)} <span class="subhint">หักออก ${dateIconHTML_(nextIso)}</span>`;
   await loadProductImages_();
   document.getElementById('leftoverInView').innerHTML = LEFTOVER_IDS.map((id,i)=>leftoverTileHtml_(PRODUCTS.find(x=>x.id===id), Number(leftIn[id]||0), i)).join('');
   // เก็บค่าที่พิมพ์ค้างอยู่ในช่องกรอก "เหลือจากวันที่..." ไว้ก่อนเขียนทับ innerHTML ทั้งก้อนด้านล่าง — ฟังก์ชันนี้ถูกเรียกซ้ำจากปุ่มข้างเคียงที่ไม่
@@ -5778,7 +5840,7 @@ async function renderLeftover(){
   // โชว์เป็นค่าเริ่มต้นในช่องกรอกเฉพาะตอนที่ยังไม่เคยบันทึกของเหลือของวันนี้ไว้ (ถ้าบันทึกแล้วให้โชว์ค่าที่บันทึกไว้ตามเดิม ไม่ทับด้วยค่าคำนวณ) — เข้ามาหน้านี้แล้วมักจะเห็นค่าถูกเติมไว้ให้แล้วจากฟอร์มซื้อ/เบิกล็อต (autoFillLeftoverIfNeeded)
   document.getElementById('leftoverOutForm').innerHTML = '<div class="loading">กำลังโหลด…</div>';
   const rawLotsForLeftover = await loadRawLots();
-  const rowsHtml = await Promise.all(LEFTOVER_IDS.map(async id=>{
+  const rowsHtml = await Promise.all(LEFTOVER_IDS.map(async (id,loIdx)=>{
     const p=PRODUCTS.find(x=>x.id===id);
     const alreadyRecorded = Object.prototype.hasOwnProperty.call(dayData.leftoverOut, id);
     const {suggested, carriedIn, yieldQty, orderedQty} = await computeSuggestedLeftover(id);
@@ -5826,7 +5888,7 @@ async function renderLeftover(){
         <button class="btn small secondary" data-wastecancel="${id}" style="width:auto;">ยกเลิก</button>
       </div>
     </div>` : '';
-    return `<div>
+    return `<div class="lo-item${wasteFormOpen?' open':''}${atRisk?' risk':''}" data-tone="${LT_TONES[loIdx%LT_TONES.length]}">
       <div class="lrow">
         <div class="lname">${p.emoji} ${p.name}</div>
         <input type="number" min="0" step="0.1" inputmode="decimal" data-lpid="${id}" value="${val||val===0?val:''}" placeholder="0" onfocus="this.select()">
@@ -6115,6 +6177,12 @@ function renderFeeToday(){
   document.getElementById('feeKgAmt').textContent = money(fee.kgAmt);
   document.getElementById('feeOyster').textContent = fee.oyster + ' กระปุก';
   document.getElementById('feeOysterAmt').textContent = money(fee.oysterAmt);
+  // บรรทัดย่อยของการ์ดรวม (แสดงผลอย่างเดียว): จำนวนสาขาที่นับ fee วันนี้ + เฉลี่ยต่อสาขา
+  const feeNoteEl = document.getElementById('feeHeroNote');
+  if(feeNoteEl){
+    const feeBranches = Object.entries(dayData.orders||{}).filter(([code,row])=>!isFeeExempt(code) && orderRowHasOrder_(row)).length;
+    feeNoteEl.textContent = feeBranches ? `${feeBranches} สาขา · เฉลี่ย ${money(fee.total/feeBranches)}/สาขา` : 'ยังไม่มีสาขาที่นับ fee';
+  }
   // แสดงรายชื่อสาขาที่ถูกยกเว้นค่าธรรมเนียมวันนี้ชัดๆ เพื่อให้ตรวจสอบได้ว่าระบบยกเว้นถูกสาขาจริง
   const excludedCodes = Object.entries(dayData.orders)
     .filter(([code,row]) => isFeeExempt(code) && PRODUCTS.some(p=>Number(row[p.id]||0)>0))
@@ -6167,7 +6235,7 @@ async function renderMonthFee(){
         const blank = !r.hasOrders;
         const cell = (v)=> blank ? '' : v;
         return `<tr${blank?' style="color:var(--text-faint);"':''}>
-          <td>${formatDDMMYYYY(r.iso)}${r.noStock ? ` <span class="nostock-tag" data-monthnostock="${r.iso}" title="${escapeHtml('ไม่มีสินค้า (ไม่นับ fee): '+r.noStock)}">📦</span>` : ''}</td>
+          <td>${dateIconHTML_(r.iso)}${r.noStock ? ` <span class="nostock-tag" data-monthnostock="${r.iso}" title="${escapeHtml('ไม่มีสินค้า (ไม่นับ fee): '+r.noStock)}">📦</span>` : ''}</td>
           ${PRODUCTS.map(p=>`<td class="num num">${cell(r.totals[p.id])}</td>`).join('')}
           <td class="num num">${cell(r.fee.kg)}</td>
           <td class="num num">${cell(r.fee.oyster)}</td>
@@ -6258,18 +6326,23 @@ async function renderBillingSummaryTiles(){
   const aggAll = await computeBranchAggregates();
   const payables = await computeAllExpensePayables();
   const totalUnpaidCount = Object.values(aggAll).reduce((s,a)=>s+a.unpaidCount,0);
-  let paidTodayTotal = 0;
+  let paidTodayTotal = 0, paidTodayCount = 0, unpaidSum = 0, unpaidBranches = 0, maxDelay = 0;
   Object.values(aggAll).forEach(a=>{
     (a.allBillsList||[]).forEach(b=>{
       if(b.paid && b.payInfo && b.payInfo.paidDate===currentDate){
         paidTodayTotal += Number(b.payInfo.transferAmount!=null ? b.payInfo.transferAmount : b.amt);
+        paidTodayCount += 1;
       }
     });
+    if(a.unpaidTotal>0){ unpaidSum += a.unpaidTotal; unpaidBranches += 1; }
+    if(a.maxDelay>maxDelay) maxDelay = a.maxDelay;
   });
+  // แสดงผลอย่างเดียว: ตัวเลขเดิมทุกตัว (โอนเข้า/รอจ่าย/ค้างโอน) + บรรทัดย่อย + ยอดค้างโอนรวม (บวกจากยอดบิลค้างที่ computeBranchAggregates นับไว้แล้ว)
   wrap.innerHTML = `
-    <div class="dash-metric success"><div class="dm-label">✅ โอนเข้าแล้ววันนี้</div><div class="dm-value num">${money(paidTodayTotal)}</div></div>
-    <div class="dash-metric danger"><div class="dm-label">📤 รอจ่ายทั้งหมด</div><div class="dm-value num">${money(payables.total)}</div></div>
-    <div class="dash-metric danger"><div class="dm-label">⏳ บิลค้างโอน</div><div class="dm-value num">${totalUnpaidCount} บิล</div></div>`;
+    <div class="dash-metric kpi success" data-tone="aqua"><span class="kpi-ic" aria-hidden="true">✅</span><div class="dm-label">โอนเข้าวันนี้</div><div class="dm-value num">${money(paidTodayTotal)}</div><div class="kpi-sub">${paidTodayCount} บิล</div></div>
+    <div class="dash-metric kpi danger" data-tone="lav"><span class="kpi-ic" aria-hidden="true">📤</span><div class="dm-label">รอจ่ายทั้งหมด</div><div class="dm-value num">${money(payables.total)}</div><div class="kpi-sub">${payables.count!=null ? payables.count+' รายการ' : '&nbsp;'}</div></div>
+    <div class="dash-metric kpi danger" data-tone="pink"><span class="kpi-ic" aria-hidden="true">⏳</span><div class="dm-label">บิลค้างโอน</div><div class="dm-value num">${totalUnpaidCount} บิล</div><div class="kpi-sub">${totalUnpaidCount ? 'เก่าสุด '+maxDelay+' วัน' : 'ไม่มีบิลค้าง'}</div></div>
+    <div class="dash-metric kpi danger" data-tone="peach"><span class="kpi-ic" aria-hidden="true">💰</span><div class="dm-label">ยอดค้างโอนรวม</div><div class="dm-value num">${money(unpaidSum)}</div><div class="kpi-sub">${unpaidBranches} สาขา</div></div>`;
 }
 // ---- การ์ด "จับคู่ยอดโอน" (#slipMatchCard) ----
 // AY พิมพ์ยอดโอนเอง → ระบบแค่ "เสนอ" บิลค้างโอนที่ยอดตรง ให้ AY เลือกเองแล้วกดยืนยันเอง ระบบไม่ติ๊กจ่ายให้เด็ดขาด
@@ -6735,8 +6808,8 @@ function renderBillingList(){
     return `<div class="branchbill" id="bb-${escapeHtml(code)}">
       <div class="toprow">
         <div class="left" style="flex-wrap:nowrap;overflow:hidden;">
-          <span class="code" style="color:var(--accent);font-weight:600;flex:none;">${escapeHtml(code)}</span>
-          <span class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(branchName(code))}</span>
+          <span class="code bb-code">${escapeHtml(code)}</span>
+          <span class="n" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(billRowBranchName_(code))}</span>
           ${pairMode && isFeeExempt(code) ? '<span class="billsep-tag">แยกส่ง</span>' : ''}
         </div>
         <span class="amt num big">${money(amt)}</span>
@@ -7031,13 +7104,18 @@ function renderNoStockCard_(){
   const summary = noStockSummaryText_(dayData);
   let cut = 0;
   Object.entries(orders).forEach(([code,row])=>{ if(orderRowHasOrder_(row)) cut += branchBillAmount(row, currentDate) - branchBillAmount(row, currentDate, dayData, code); });
-  wrap.innerHTML = `<div class="card dash-wide-card" style="margin-bottom:16px;">
-    <h3 style="margin:0 0 6px;">📦 ไม่มีสินค้าวันนี้ <span class="subhint">(ออเดอร์ไม่เปลี่ยน บิลขึ้น "ไม่มีสินค้า" ฿0)</span></h3>
+  const nsOn = prods.filter(p=>dayData.noStock && dayData.noStock.all && dayData.noStock.all[p.id]).length;
+  wrap.innerHTML = `<div class="card dash-wide-card nostock-card" style="margin-bottom:16px;">
+    <div class="ns-head">
+      <span class="ns-ic" aria-hidden="true">📦</span>
+      <div class="ns-tt"><h3>ไม่มีสินค้าวันนี้</h3><small title="เฉพาะบางสาขา: เปิดบิลสาขานั้นแล้วแตะ 📦">แตะสินค้าที่ไม่ได้ส่งวันนี้</small></div>
+      <span class="ns-badge${nsOn?' on':''}">${nsOn ? nsOn+' รายการ' : 'ปกติ'}</span>
+    </div>
     <div class="nostock-bar">${prods.map(p=>{
       const on = !!(dayData.noStock && dayData.noStock.all && dayData.noStock.all[p.id]);
       return `<button type="button" class="nostock-chip${on?' on':''}" data-nsall="${p.id}" aria-pressed="${on}">${p.emoji} ${escapeHtml(p.name)}${on?' ✕ ไม่มี':''}</button>`;
     }).join('')}</div>
-    ${summary ? `<div class="nostock-sum" data-nostocksum>${escapeHtml(summary)} — หักจากบิลรวม ${money(cut)} (ไม่มีสินค้า + ส่งขาด, ไม่นับ Brand fee)</div>` : `<div class="hint">แตะสินค้าที่ไม่ได้ส่งวันนี้ = ทุกสาขาไม่มี · ยกเว้นบางสาขา: เปิดบิลสาขานั้นแล้วแตะที่แถบ 📦</div>`}
+    ${summary ? `<div class="nostock-sum" data-nostocksum>${escapeHtml(summary)} — หักจากบิลรวม ${money(cut)} (ไม่มีสินค้า + ส่งขาด, ไม่นับ Brand fee)</div>` : ''}
   </div>`;
   if(!wrap.__wired){
     wrap.__wired = true;
@@ -13612,7 +13690,7 @@ function renderPurchaseGroups(){
   updateBillSummaryVisibility();
 }
 function purchaseNoteHint(list){
-  const notes = list.filter(e=>e.note).map(e=>{ const nm = e.customName || (PRODUCTS.find(p=>p.id===e.productId)||{}).name || ''; return `${nm}: ${escapeHtml(e.note)}`; });
+  const notes = list.filter(e=>e.note).map(e=>{ const nm = e.customName || (PRODUCTS.find(p=>p.id===e.productId)||{}).name || ''; return `${escapeHtml(nm)}: ${escapeHtml(e.note)}`; });
   return notes.length ? notes.map(n=>`• ${n}`).join('<br>') : 'ไม่มีหมายเหตุ';
 }
 async function computePurchaseMonth(monthVal){
@@ -16248,7 +16326,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-02.2';
+const APP_BUILD = '2026-12-02.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -17734,8 +17812,8 @@ async function init(){
     if(!billingRecheckMode) outstandingRecheckView_ = 'all'; // ปิดโหมดรีเช็ค -> ล้างตัวกรอง "เหลือ" ไปด้วย กันค้างข้ามรอบ
     const label = document.getElementById('recheckModeLabel');
     if(label) label.textContent = billingRecheckMode
-      ? '🔍 โหมดรีเช็ค — เปิดอยู่ กดปุ่ม "เช็คแล้ว" ทีละบิลด้านล่างได้เลย'
-      : '🔍 โหมดรีเช็ค — ปิดอยู่ เปิดเพื่อไล่เช็คทีละบิลก่อนไปทวง (กันโดนสลิปเก่ามาตบหน้า)';
+      ? '🔍 โหมดรีเช็ค · เปิดอยู่ กด "เช็คแล้ว" ทีละบิล'
+      : '🔍 โหมดรีเช็ค · ปิดอยู่';
     await renderRecheckRoundSummary_();
     await renderOutstanding();
   });

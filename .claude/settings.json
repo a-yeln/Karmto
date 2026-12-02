@@ -4,9 +4,29 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-commit-check.sh" }
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/pre-commit-check.sh"
+          }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "simplio3d@anthropic-plugin-directory": false,
+    "meshy-3d-agent@anthropic-plugin-directory": false,
+    "opensearch-agent-skills@anthropic-plugin-directory": false,
+    "netlify-skills@anthropic-plugin-directory": false,
+    "hostinger@anthropic-plugin-directory": false,
+    "cloudflare@anthropic-plugin-directory": false,
+    "remotion@anthropic-plugin-directory": false,
+    "mychatbot@anthropic-plugin-directory": false,
+    "sitegpt@anthropic-plugin-directory": false,
+    "blueprint-studio@anthropic-plugin-directory": false,
+    "agentic-harness@anthropic-plugin-directory": false,
+    "planr@anthropic-plugin-directory": false,
+    "zizi-skills@anthropic-plugin-directory": false,
+    "marketing@anthropic-plugin-directory": false,
+    "finance@anthropic-plugin-directory": false
   }
 }

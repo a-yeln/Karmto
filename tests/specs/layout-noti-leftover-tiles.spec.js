@@ -19,7 +19,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const r = id => document.getElementById(id).getBoundingClientRect();
     return { btn: r('dwhAddExpenseBtn').top, title: r('dwhTitle').top, nav: document.querySelector('.dwh-datenav').getBoundingClientRect().top };
   });
-  check('Mobile: add-expense button sits on the title row, date bar below', Math.abs(head.btn - head.title) < 30 && head.nav > head.btn + 20, head);
+  check('Mobile (2/12): add-expense button AND date bar are on the title row (single-line header)', Math.abs(head.btn - head.title) < 30 && Math.abs(head.nav - head.title) < 40, head);
 
   const navOrder = await page.evaluate(() => [...document.querySelectorAll('.dash-wide-nav [data-tab]')].map(b => b.getAttribute('data-tab')));
   check('Noti menu sits right before Settings', navOrder.indexOf('noti') === navOrder.indexOf('settings') - 1, navOrder);

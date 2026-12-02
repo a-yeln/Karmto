@@ -19,7 +19,7 @@ const T = '2026-11-20', Y = '2026-11-19';
 
   const mk = await txt('mahkard');
   const l13 = mk.split('\n').find(l => l.startsWith('13S')) || '';
-  check('Mahkard: separate branch row ends with " แยกส่ง", no separate heading, normal rows first', /แยกส่ง$/.test(l13) && !mk.split('\n').some(l => l.trim() === 'แยกส่ง') && mk.indexOf('03 :') < mk.indexOf('13S'), mk);
+  check('Mahkard (2/12: owner removed the word): no "แยกส่ง" anywhere, separate branch 13S still listed after the normal rows', !/แยกส่ง/.test(mk) && /^13S : 4$/.test(l13) && mk.indexOf('03 :') < mk.indexOf('13S'), mk);
 
   const mn = await txt('monk');
   check('Monk: line dropped when quantity is 0 after leftover (p1 3−3=0), kept when > 0 (p2 4)', !/กุ้งแช่/.test(mn) && /กุ้งดอง 4/.test(mn), mn);

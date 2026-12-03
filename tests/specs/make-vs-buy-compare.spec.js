@@ -325,8 +325,10 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
 
 
   // ===== กลุ่ม 5: ข้อมูลใน storage ที่ถูกเขียนมาแปลกๆ (repo สาธารณะ) ต้องไม่รันสคริปต์ =====
-  const evil = { id: 'cl-<b>x', productId: 'p4', buyDate: '2026-<img src=x onerror=window.__xss6=1>-01', qtyTotal: 10, pricePerKg: 100, extra: 0, note: '', draws: [{ id: 'cd-"><img src=x onerror=window.__xss7=1>', date: '2026-<img src=x onerror=window.__xss7=1>-02', qtyUsed: 5, sellableQty: 5, totalCost: 500 }], uses: [] };
-  const pg5 = await openApp(browser, { store: { ['day:' + TODAY]: mkDay({}), 'day:2026-12-02': mkDay({ purchases: [{ id: 'z', productId: 'p4', seller: '<img src=x onerror=window.__xss5=1>', qty: 10, price: 200, extra: 0, sellableQty: 10 }] }), compareLots: [evil] }, date: TODAY });
+  // วันที่แปลก: ใส่แท็กไว้ "ส่วนวัน" (ผ่าน .slice(0,5) จริง) และให้เรียงก่อนวันนี้ เพื่อให้เข้าเมนูเบิก/รายการล็อต
+  const evil = { id: 'cl-<b>x', productId: 'p4', buyDate: '2026-0<img src=x onerror=window.__xss6=1>', qtyTotal: 10, pricePerKg: 100, extra: 0, note: '', draws: [{ id: 'cd-"><img src=x onerror=window.__xss7=1>', date: '<img src=x onerror=window.__xss7=1>', qtyUsed: 5, sellableQty: 5, totalCost: 500 }], uses: [] };
+  const junk = [null, 5, 'x', [], { id: 'cl-junk', productId: 'p6', buyDate: '2026-12-01', qtyTotal: 5, pricePerKg: 10, extra: 0, draws: 'nope', uses: [null, 3] }, { id: 'cl-proto', productId: '__proto__', buyDate: '2026-12-01', qtyTotal: 1, pricePerKg: 1, extra: 0, draws: [], uses: [{ id: 'cu-p', date: '2026-12-02', qty: 1, buyPrice: 5, costPerUnit: 1, saving: 4 }] }];
+  const pg5 = await openApp(browser, { store: { ['day:' + TODAY]: mkDay({}), 'day:2026-12-02': mkDay({ purchases: [{ id: 'z', productId: 'p4', seller: '<img src=x onerror=window.__xss5=1>', qty: 10, price: 200, extra: 0, sellableQty: 10 }] }), compareLots: [evil, ...junk] }, date: TODAY });
   await pg5.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await pg5.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
   await pg5.waitForSelector('#cmpCard .cmp-card', { timeout: 8000 });
@@ -334,6 +336,10 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   await pg5.waitForTimeout(300);
   check('ผู้ขาย/วันที่ที่ฝังแท็ก: ไม่มี <img> โผล่ในการ์ด', await pg5.evaluate(() => !document.querySelector('#cmpCard img')));
   check('ผู้ขาย/วันที่ที่ฝังแท็ก: สคริปต์ไม่ถูกรัน', await pg5.evaluate(() => window.__xss5 === undefined && window.__xss6 === undefined && window.__xss7 === undefined));
+  await pg5.evaluate(async () => { cmpState_.view = 'month'; cmpState_.ym = '2026-12'; cmpPaint_(); });
+  check("ล็อต productId '__proto__': ไม่ทำให้ Object.prototype เปื้อน", await pg5.evaluate(() => ({}).saving === undefined && ({}).qty === undefined && Object.keys(Object.prototype).length === 0));
+  check('ข้อมูลแปลก (null/ตัวเลข/draws ไม่ใช่อาเรย์) ไม่ทำให้การ์ดล่ม', await pg5.evaluate(() => !!document.querySelector('#cmpCard .cmp-card') && !/โหลดข้อมูลตัวเทียบไม่สำเร็จ/.test(document.querySelector('#cmpCard').textContent)));
+  await pg5.evaluate(async () => { cmpState_.view = 'day'; cmpPaint_(); });
   check('การ์ดยังแสดงผลได้ (ไม่ล่มทั้งการ์ด)', await pg5.evaluate(() => !!document.querySelector('#cmpCard .cmp-prod')));
 
   await finish(browser);

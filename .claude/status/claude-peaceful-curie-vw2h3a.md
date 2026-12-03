@@ -1,5 +1,5 @@
 # claude/peaceful-curie-vw2h3a
-อัปเดต: 2026-12-03 · PR (ร่าง รอเปิด) · APP_BUILD = 2026-12-03.2
+อัปเดต: 2026-12-03 · PR (ร่าง รอเปิด) · APP_BUILD = 2026-12-03.3
 ## ทำเสร็จ
 - ดีไซน์ + แผน "ตัวเทียบทำเอง vs ซื้อ" (`docs/superpowers/specs/2026-12-02-make-vs-buy-compare-design.md`, `docs/superpowers/plans/2026-12-03-make-vs-buy-compare.md`)
 - การ์ด 🧮 "ทำเอง vs ซื้อ" บน 🧭 ศูนย์บัญชาการ (`#cmpCard`, ฟังก์ชัน `cmp*` ใน index.html) สำหรับปูจืด/เชอรี่/นางรม
@@ -10,6 +10,7 @@
   - `compareLots` เพิ่มใน `BACKUP_EXTRA_ROOT_KEYS` (index.html + backend/BackupTrigger.gs)
 - spec ใหม่ `tests/specs/make-vs-buy-compare.spec.js` (คำนวณ/เขียน/การ์ด/เดือน-ปี) ผ่านทั้งหมด; ไม่ล้นจอ 420px ทุกธีม
 - ผล security-guard (ไม่ผ่านรอบแรก) → แก้แล้ว: escape ชื่อผู้ขาย (`def.src`) + ตรวจรูปแบบวันที่ก่อนแสดง (`cmpDate_`) + เทส XSS (แดงก่อนแก้/เขียวหลังแก้); money-guard ผ่าน → ทำรหัส `uses` ตายตัว `cu-<วัน>-<ล็อต>` กันนับซ้ำข้ามเครื่อง
+- security-guard รอบ 2: ปิด B1 (`productId:"__proto__"` ทำ Object.prototype เปื้อน) + กันข้อมูลโครงสร้างแปลก (`cmpNorm_`) + เทสวันที่ให้จับของจริง
 ## ค้าง Claude
 - ขนาดคีย์ `compareLots`: `uses` โตทุกวัน (~115 ตัวอักษร/รายการ) อาจถึงเพดาน ~50,000 ตัวอักษรใน ~3–12 เดือนถ้าบันทึกครบ 3 สินค้าทุกวัน (ประเมิน ยังไม่วัดจริง) → ข้อเสนอ: แยก `uses` เป็นคีย์รายเดือนแบบ `backorders:YYYY-MM` (ต้องถาม AY ก่อน) — แอปเตือนที่หน้า Notifications ตอน 42,000
 - รอเทสชุดเต็ม + CI แล้ว merge

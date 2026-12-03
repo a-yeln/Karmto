@@ -15598,7 +15598,7 @@ function cmpMonthTotals_(lots, ym){
   const byPid = {}; CMP_PIDS.forEach(p=>{ byPid[p] = {saving:0, qty:0}; });
   const days = new Set(); let total = 0, any = false;
   (lots||[]).forEach(l=>{
-    if(!l || !byPid[l.productId]) return;
+    if(!l || !CMP_PIDS.includes(l.productId)) return;
     (l.uses||[]).forEach(u=>{
       if(String(u.date).slice(0,7) !== ym) return;
       any = true; const s = Number(u.saving) || 0, q = Number(u.qty) || 0;
@@ -15617,9 +15617,14 @@ function cmpYearTotals_(lots, y){
 
 // ---- ตัวเทียบ: เก็บข้อมูล (คีย์ compareLots เขียนแบบ patch ทีละรายการเท่านั้น ห้าม set ทั้งก้อน) ----
 let cmpLotsCache_ = null, cmpBusy_ = false;
+// กันข้อมูลโครงสร้างแปลกจาก storage (ล็อตที่ไม่ใช่ object / draws-uses ไม่ใช่อาเรย์) ไม่ให้ทำการ์ดล่ม — ตัดทิ้งเฉพาะตอนอ่านมาแสดง ไม่ได้เขียนกลับ
+function cmpNorm_(v){
+  if(!Array.isArray(v)) return [];
+  return v.filter(l=>l && typeof l === 'object' && !Array.isArray(l)).map(l=>({...l, draws: Array.isArray(l.draws) ? l.draws.filter(d=>d && typeof d === 'object') : [], uses: Array.isArray(l.uses) ? l.uses.filter(u=>u && typeof u === 'object') : []}));
+}
 async function loadCompareLots_(force){
   if(cmpLotsCache_ && !force) return cmpLotsCache_;
-  try{ const r = await window.storage.get(CMP_KEY); const v = JSON.parse(r.value); cmpLotsCache_ = Array.isArray(v) ? v : []; }
+  try{ const r = await window.storage.get(CMP_KEY); cmpLotsCache_ = cmpNorm_(JSON.parse(r.value)); }
   catch(e){ if(e && e.message && e.message.indexOf('Key not found') === 0) cmpLotsCache_ = []; else throw e; }
   return cmpLotsCache_;
 }
@@ -15629,7 +15634,7 @@ function cmpGuard_(){
   return true;
 }
 function cmpNum_(v){ const n = (v === '' || v == null) ? NaN : Number(v); return isFinite(n) ? n : NaN; }
-async function cmpWrite_(ops){ return writeRootArrayOp_(CMP_KEY, ops, a=>{ cmpLotsCache_ = a; }); }
+async function cmpWrite_(ops){ return writeRootArrayOp_(CMP_KEY, ops, a=>{ cmpLotsCache_ = cmpNorm_(a); }); }
 async function cmpCreateLot_(pid, buyDate, qtyTotal, pricePerKg, extra, note){
   if(!CMP_PIDS.includes(pid) || !SLIP_ISO_RE.test(String(buyDate))){ showToast('ข้อมูลล็อตไม่ถูกต้อง'); return null; }
   const q = cmpNum_(qtyTotal), pr = cmpNum_(pricePerKg), ex = (extra === '' || extra == null) ? 0 : cmpNum_(extra);
@@ -17087,7 +17092,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-03.2';
+const APP_BUILD = '2026-12-03.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

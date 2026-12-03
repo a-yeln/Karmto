@@ -2,7 +2,7 @@ const path = require('path');
 const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
 
 // ตัวเทียบ "ทำเอง vs ซื้อ" (ปูจืด/นางรม/เชอรี่): ล็อตจำลองคีย์ compareLots แยกจาก rawLots — ไม่กระทบต้นทุน/บิล/สต๊อกจริง
-// กลุ่ม 1 = ฟังก์ชันคำนวณล้วน • กลุ่ม 2 = เขียนข้อมูล • กลุ่ม 3 = การ์ด • กลุ่ม 4 = เดือน/ปี
+// กลุ่ม 1 = ฟังก์ชันคำนวณล้วน • กลุ่ม 2 = เขียนข้อมูล • กลุ่ม 3 = การ์ด • กลุ่ม 4 = เดือน/ปี • กลุ่ม 5 = ข้อมูลแปลก • กลุ่ม 6 = uses แยกคีย์รายเดือน compareUses:YYYY-MM (ข้ามเดือน)
 const TODAY = '2026-12-03';
 const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots');
 
@@ -81,6 +81,8 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   });
   const store = key => ev(k => JSON.parse(JSON.stringify(window.__store[k] === undefined ? null : window.__store[k])), key);
   const cmpWrites = () => ev(() => window.__writes.filter(w => w.key === 'compareLots').length);
+  // uses อยู่คีย์รายเดือน compareUses:YYYY-MM (ใน compareLots เหลือแค่ล็อต+draws)
+  const usesOf = (ym, pred) => ev(([ym, p]) => (window.__store['compareUses:' + ym] || []).filter(x => !p || (p.date === undefined || x.date === p.date) && (p.lotId === undefined || x.lotId === p.lotId)), [ym, pred || null]);
 
   // ออฟไลน์ = ไม่เขียน
   await ev(() => { window.__forceOffline = true; });
@@ -95,7 +97,7 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   // สร้างล็อต + เบิก
   const lot = await ev(() => cmpCreateLot_('p4', '2026-12-02', 20, 100, 200, 'ล็อตแรก <img src=x onerror=window.__xss=1>'));
   const s1 = await store('compareLots');
-  check('สร้างล็อต: เก็บ 1 ล็อต draws/uses ว่าง id ขึ้นต้น cl-', s1 && s1.length === 1 && /^cl-/.test(s1[0].id) && s1[0].draws.length === 0 && s1[0].uses.length === 0 && s1[0].qtyTotal === 20 && s1[0].pricePerKg === 100 && s1[0].extra === 200, s1);
+  check('สร้างล็อต: เก็บ 1 ล็อต draws ว่าง ไม่มีฟิลด์ uses (ย้ายไปคีย์รายเดือน) id ขึ้นต้น cl-', s1 && s1.length === 1 && /^cl-/.test(s1[0].id) && s1[0].draws.length === 0 && s1[0].uses === undefined && s1[0].qtyTotal === 20 && s1[0].pricePerKg === 100 && s1[0].extra === 200, s1);
   const dr = await ev(id => cmpAddDraw_(id, '2026-12-02', 10, 40), lot.id);
   const s2 = await store('compareLots');
   check('เบิกรอบ 1: ดิบ 10 ทำได้ 40 ต้นทุนรวม 1100 (10×110)', dr && s2[0].draws.length === 1 && s2[0].draws[0].qtyUsed === 10 && s2[0].draws[0].sellableQty === 40 && s2[0].draws[0].totalCost === 1100, s2[0].draws);
@@ -106,15 +108,15 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
 
   // บันทึกใช้ — แทนที่ ไม่ซ้อน แม้กดรัว
   const useRes = await ev(() => Promise.all([cmpSaveUse_('p4', '2026-12-03', 30, 30), cmpSaveUse_('p4', '2026-12-03', 30, 30)]));
-  const s3 = await store('compareLots');
-  const u3 = s3.find(l => l.id === lot.id).uses;
+  const u3 = await usesOf('2026-12', { date: '2026-12-03' });
+  check('บันทึกใช้เขียนลงคีย์ compareUses:2026-12 ไม่ใช่ compareLots (ล็อตไม่มี uses)', (await store('compareLots')).every(l => l.uses === undefined) && (await ev(() => window.__writes.filter(w => w.key === 'compareUses:2026-12').length)) >= 1);
   check('กดบันทึกพร้อมกัน 2 ครั้ง: uses ของวันนั้นมีชุดเดียว', u3.length === 1 && u3[0].date === '2026-12-03' && u3[0].qty === 30 && u3[0].buyPrice === 30 && u3[0].costPerUnit === 27.5 && u3[0].saving === 75, { u3, useRes: useRes.map(x => !!x) });
   await ev(() => cmpSaveUse_('p4', '2026-12-03', 30, 30));
   await ev(() => cmpSaveUse_('p4', '2026-12-03', 20, 32));
-  const u4 = (await store('compareLots')).find(l => l.id === lot.id).uses;
+  const u4 = await usesOf('2026-12', { date: '2026-12-03' });
   check('บันทึกซ้ำวันเดิมด้วยค่าใหม่ = แทนที่ (ยังชุดเดียว qty 20 ราคา 32 ประหยัด 20×(32−27.5)=90)', u4.length === 1 && u4[0].qty === 20 && u4[0].buyPrice === 32 && u4[0].saving === 90, u4);
   // วันถัดไป: ยอดเหลือจำจากเมื่อวาน
-  const evNext = await ev(async () => cmpEvaluate_(await loadCompareLots_(true), 'p4', '2026-12-04', 5, 30));
+  const evNext = await ev(async () => { const b = await loadCompareLots_(true); return cmpEvaluate_(cmpAttachUses_(b, await loadCompareUses_(cmpUseMonths_(b, '2026-12-04'))), 'p4', '2026-12-04', 5, 30); });
   check('วันถัดไปจำยอด: ทำได้คงเหลือ 40−20 = 20', evNext.avail === 20, evNext);
   // ไม่มีราคาซื้อ / ไม่มีล็อต / ของไม่พอ
   check('ไม่ใส่ราคาซื้อ: ไม่บันทึก', (await ev(() => cmpSaveUse_('p4', '2026-12-05', 5, ''))) === null);
@@ -123,12 +125,12 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   const lot2 = await ev(() => cmpCreateLot_('p4', '2026-12-04', 10, 50, 0, ''));
   await ev(id => cmpAddDraw_(id, '2026-12-04', 10, 20), lot2.id);
   const rs = await ev(() => cmpSaveUse_('p4', '2026-12-04', 30, 60));
-  const uAll = (await store('compareLots')).flatMap(l => l.uses.filter(u => u.date === '2026-12-04').map(u => ({ lot: l.id, qty: u.qty, saving: u.saving })));
+  const uAll = (await usesOf('2026-12', { date: '2026-12-04' })).map(u => ({ lot: u.lotId, qty: u.qty, saving: u.saving }));
   check('ใช้ 30 ข้ามสองล็อต: ล็อตแรก 20 (@27.5) + ล็อตสอง 10 (@25) แยกบันทึกรายล็อต', uAll.length === 2 && uAll.find(x => x.lot === lot.id).qty === 20 && uAll.find(x => x.lot === lot2.id).qty === 10, uAll);
   check('ผลรวมประหยัดรายล็อต = ที่ประเมิน', Math.abs(uAll.reduce((s, x) => s + x.saving, 0) - rs.saving) < 0.02, { sum: uAll.reduce((s, x) => s + x.saving, 0), ev: rs.saving });
   // ใช้ 0 = ลบของวันนั้น
   await ev(() => cmpSaveUse_('p4', '2026-12-04', 0, 60));
-  const uAfter = (await store('compareLots')).flatMap(l => l.uses.filter(u => u.date === '2026-12-04'));
+  const uAfter = await usesOf('2026-12', { date: '2026-12-04' });
   check('บันทึกใช้ 0 = ลบบันทึกของวันนั้นทุกล็อต', uAfter.length === 0, uAfter);
 
   // ลบ: ลบรอบเบิกที่มีบันทึกใช้หลังจากนั้น = บล็อก; ลบล็อตที่มีรอบเบิก = บล็อก
@@ -150,10 +152,12 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
 
   // ความปลอดภัยของข้อมูล: ไม่แตะของจริง
   const allWrites = await ev(() => window.__writes.map(w => w.op + ':' + w.key));
-  check('ทั้งหมดที่เขียนมีแต่ compareLots/settings และไม่มี set', allWrites.every(x => /^(patchOps:compareLots|patchField:settings)$/.test(x)), [...new Set(allWrites)]);
+  check('ทั้งหมดที่เขียนมีแต่ compareLots/compareUses:เดือน/settings และไม่มี set', allWrites.every(x => /^(patchOps:compareLots|patchOps:compareUses:\d{4}-\d{2}|patchField:settings)$/.test(x)), [...new Set(allWrites)]);
   check('ไม่มีการเขียน rawLots / day:*', !allWrites.some(x => /rawLots|:day:/.test(x)));
   check('note ที่เป็น HTML ถูกเก็บเป็นข้อความ ไม่ถูกรัน', (await ev(() => window.__xss)) === undefined);
   check('compareLots อยู่ในรายการสำรอง', (await ev(() => BACKUP_EXTRA_ROOT_KEYS.includes('compareLots'))) === true);
+  check('compareUses: อยู่ใน BACKUP_PREFIXES (index.html)', (await ev(() => BACKUP_PREFIXES.includes('compareUses:'))) === true);
+  check('compareUses: อยู่ในอาเรย์ prefix ของ backend/BackupTrigger.gs (เทียบด้วยตาไม่ได้ ให้เทสเทียบให้)', /\[[^\]]*'backorders:'[^\]]*'compareUses:'[^\]]*\]\.forEach/.test(require('fs').readFileSync(path.join(__dirname, '..', '..', 'backend', 'BackupTrigger.gs'), 'utf8')));
 
   // ===== กลุ่ม 3: การ์ดบนแดชบอร์ด =====
   const p7lot = { id: 'cl-p7', productId: 'p7', buyDate: '2026-12-01', qtyTotal: 30, pricePerKg: 90, extra: 0, note: '', draws: [{ id: 'cd-1', date: '2026-12-02', qtyUsed: 10, sellableQty: 80, totalCost: 900 }], uses: [] };
@@ -221,16 +225,16 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   await setVal('[data-cmpself="p7"]', 60);
   await pg.evaluate(() => { window.__w4 = window.__writes.length; });
   await pg.click('[data-cmpsave="p7"]');
-  await pg.waitForFunction(() => { const l = window.__store.compareLots.find(x => x.id === 'cl-p7'); return l && l.uses.length === 1; }, null, { timeout: 8000 });
+  await pg.waitForFunction(() => (window.__store['compareUses:2026-12'] || []).length === 1, null, { timeout: 8000 });
   await pg.waitForSelector('.cmp-prod[data-pid="p7"] .cmp-saved', { timeout: 8000 });
   await settle();
-  const sv = (await pg.evaluate(() => window.__store.compareLots.find(x => x.id === 'cl-p7').uses));
-  check('บันทึกใช้นางรม: qty 60 ราคา 25 ประหยัด 825', sv.length === 1 && sv[0].qty === 60 && sv[0].buyPrice === 25 && sv[0].saving === 825, sv);
+  const sv = (await pg.evaluate(() => window.__store['compareUses:2026-12']));
+  check('บันทึกใช้นางรม: qty 60 ราคา 25 ประหยัด 825', sv.length === 1 && sv[0].lotId === 'cl-p7' && sv[0].id === 'cu-2026-12-03-cl-p7' && sv[0].qty === 60 && sv[0].buyPrice === 25 && sv[0].saving === 825, sv);
   check('ขึ้นป้าย "บันทึกไว้แล้ว"', ((await T('.cmp-prod[data-pid="p7"] .cmp-saved')) || '').includes('บันทึกไว้แล้ว'));
   await pg.click('[data-cmpsave="p7"]');
-  await pg.waitForFunction(() => window.__writes.filter(w => w.key === 'compareLots').length >= 2, null, { timeout: 8000 });
+  await pg.waitForFunction(() => window.__writes.filter(w => w.key === 'compareUses:2026-12').length >= 2, null, { timeout: 8000 });
   await settle();
-  check('กดบันทึกซ้ำ: ยังชุดเดียว', (await pg.evaluate(() => window.__store.compareLots.find(x => x.id === 'cl-p7').uses.length)) === 1);
+  check('กดบันทึกซ้ำ: ยังชุดเดียว', (await pg.evaluate(() => window.__store['compareUses:2026-12'].length)) === 1);
   check('การเขียนทั้งหมดของการ์ดไม่แตะ rawLots / day:*', !(await pg.evaluate(() => window.__writes.some(w => /rawLots|^day:/.test(w.key)))));
 
   // สร้างล็อตเชอรี่จากฟอร์ม + ป้องกัน HTML
@@ -268,17 +272,19 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
 
 
   // ===== กลุ่ม 4: สรุปรายเดือน / รายปี =====
-  const u = (id, date, qty, buyPrice, cpu) => ({ id, date, qty, buyPrice, costPerUnit: cpu, saving: Math.round(qty * (buyPrice - cpu) * 100) / 100 });
+  const u = (id, lotId, date, qty, buyPrice, cpu) => ({ id, lotId, date, qty, buyPrice, costPerUnit: cpu, saving: Math.round(qty * (buyPrice - cpu) * 100) / 100 });
   const lotG1 = { id: 'cl-a', productId: 'p7', buyDate: '2025-10-01', qtyTotal: 100, pricePerKg: 90, extra: 0, note: '', draws: [{ id: 'cd-a', date: '2025-10-02', qtyUsed: 50, sellableQty: 400, totalCost: 4500 }],
-    uses: [u('cu-1', '2026-12-01', 60, 25, 11.25), u('cu-2', '2026-12-02', 40, 25, 11.25), u('cu-3', '2026-11-20', 10, 12, 11.25), u('cu-4', '2025-12-05', 20, 10, 11.25)] };
+    };
   const lotG2 = { id: 'cl-b', productId: 'p4', buyDate: '2026-11-01', qtyTotal: 20, pricePerKg: 100, extra: 0, note: '', draws: [{ id: 'cd-b', date: '2026-11-02', qtyUsed: 10, sellableQty: 10, totalCost: 1000 }],
-    uses: [u('cu-5', '2026-11-25', 5, 90, 100)] };
-  const pg4 = await openApp(browser, { store: { ['day:' + TODAY]: mkDay({}), compareLots: [lotG1, lotG2] }, date: TODAY });
+    };
+  const usesG = { 'compareUses:2026-12': [u('cu-1', 'cl-a', '2026-12-01', 60, 25, 11.25), u('cu-2', 'cl-a', '2026-12-02', 40, 25, 11.25)], 'compareUses:2026-11': [u('cu-3', 'cl-a', '2026-11-20', 10, 12, 11.25), u('cu-5', 'cl-b', '2026-11-25', 5, 90, 100)], 'compareUses:2025-12': [u('cu-4', 'cl-a', '2025-12-05', 20, 10, 11.25)] };
+  const pg4 = await openApp(browser, { store: { ['day:' + TODAY]: mkDay({}), compareLots: [lotG1, lotG2], ...usesG }, date: TODAY });
+  await pg4.evaluate(() => { window.__bulkKeys = []; const o = window.bulkGetStorageImpl; window.bulkGetStorageImpl = async k => { window.__bulkKeys.push(...k); return o(k); }; });
   await pg4.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await pg4.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
   await pg4.waitForSelector('#cmpCard .cmp-prod', { timeout: 8000 });
   const T4 = sel => pg4.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
-  const before4 = JSON.stringify(await pg4.evaluate(() => window.__store.compareLots));
+  const before4 = JSON.stringify(await pg4.evaluate(() => [window.__store.compareLots, window.__store['compareUses:2026-12'], window.__store['compareUses:2026-11'], window.__store['compareUses:2025-12']]));
   const ml = (await T4('[data-cmpmonthline]')) || '';
   // ธ.ค. 2026: (60+40)×13.75 = 1,375  นับ 2 วัน
   check('แท็บวัน: บรรทัดสรุปเดือนนี้ +฿1,375 นับ 2 วัน', ml.includes('1,375') && ml.includes('2 วัน'), ml);
@@ -318,7 +324,7 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   await pg4.waitForSelector('[data-cmpprice]', { timeout: 8000 });
   await pg4.fill('[data-cmpprice="p7"]', '99');
   await pg4.dispatchEvent('[data-cmpprice="p7"]', 'input');
-  check('พิมพ์ราคาอื่นวันนี้: compareLots ในที่เก็บไม่เปลี่ยน (uses เป็นภาพนิ่ง)', JSON.stringify(await pg4.evaluate(() => window.__store.compareLots)) === before4);
+  check('พิมพ์ราคาอื่นวันนี้: compareLots/compareUses ในที่เก็บไม่เปลี่ยน (uses เป็นภาพนิ่ง)', JSON.stringify(await pg4.evaluate(() => [window.__store.compareLots, window.__store['compareUses:2026-12'], window.__store['compareUses:2026-11'], window.__store['compareUses:2025-12']])) === before4);
   check('สรุป/ดูเดือนไม่เขียนอะไรเลย', (await pg4.evaluate(() => window.__writes.filter(w => !/dayRevs/.test(w.key)).length)) === 0, await pg4.evaluate(() => window.__writes.map(w => w.op + ':' + w.key)));
   check('ไม่ล้นจอ 420px (แท็บปี)', await (async () => { await pg4.click('[data-cmpview="year"]'); await pg4.waitForSelector('.cmp-tbl'); return pg4.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1); })());
   await (await pg4.$('#cmpCard')).screenshot({ path: path.join(SHOT_DIR, 'make-vs-buy-year.png') }).catch(() => {});
@@ -328,19 +334,131 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   // วันที่แปลก: ใส่แท็กไว้ "ส่วนวัน" (ผ่าน .slice(0,5) จริง) และให้เรียงก่อนวันนี้ เพื่อให้เข้าเมนูเบิก/รายการล็อต
   const evil = { id: 'cl-<b>x', productId: 'p4', buyDate: '2026-0<img src=x onerror=window.__xss6=1>', qtyTotal: 10, pricePerKg: 100, extra: 0, note: '', draws: [{ id: 'cd-"><img src=x onerror=window.__xss7=1>', date: '<img src=x onerror=window.__xss7=1>', qtyUsed: 5, sellableQty: 5, totalCost: 500 }], uses: [] };
   const junk = [null, 5, 'x', [], { id: 'cl-junk', productId: 'p6', buyDate: '2026-12-01', qtyTotal: 5, pricePerKg: 10, extra: 0, draws: 'nope', uses: [null, 3] }, { id: 'cl-proto', productId: '__proto__', buyDate: '2026-12-01', qtyTotal: 1, pricePerKg: 1, extra: 0, draws: [], uses: [{ id: 'cu-p', date: '2026-12-02', qty: 1, buyPrice: 5, costPerUnit: 1, saving: 4 }] }];
-  const pg5 = await openApp(browser, { store: { ['day:' + TODAY]: mkDay({}), 'day:2026-12-02': mkDay({ purchases: [{ id: 'z', productId: 'p4', seller: '<img src=x onerror=window.__xss5=1>', qty: 10, price: 200, extra: 0, sellableQty: 10 }] }), compareLots: [evil, ...junk] }, date: TODAY });
+  const junkUses = [null, 5, 'x', [], { id: 'cu-p', lotId: 'cl-proto', date: '2026-12-02', qty: 1, buyPrice: 5, costPerUnit: 1, saving: 4 }, { id: 'cu-nolot', date: '2026-12-02', qty: 1, saving: 99 }, { id: 'cu-wrongmonth', lotId: 'cl-junk', date: '2026-11-02', qty: 1, saving: 99 }, { id: 'cu-dup', lotId: 'cl-junk', date: '2026-12-02', qty: 1, buyPrice: 5, costPerUnit: 1, saving: 4 }, { id: 'cu-dup', lotId: 'cl-junk', date: '2026-12-02', qty: 1, buyPrice: 5, costPerUnit: 1, saving: 4 }, { id: 'cu-evil', lotId: '<img src=x onerror=window.__xss8=1>', date: '2026-12-03', qty: 1, saving: 1 }];
+  const pg5 = await openApp(browser, { store: { 'compareUses:2026-12': junkUses, 'compareUses:2026-11': 'notarray',  ['day:' + TODAY]: mkDay({}), 'day:2026-12-02': mkDay({ purchases: [{ id: 'z', productId: 'p4', seller: '<img src=x onerror=window.__xss5=1>', qty: 10, price: 200, extra: 0, sellableQty: 10 }] }), compareLots: [evil, ...junk] }, date: TODAY });
   await pg5.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await pg5.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
   await pg5.waitForSelector('#cmpCard .cmp-card', { timeout: 8000 });
   await pg5.click('[data-cmpdrawnew="p4"]').catch(() => {});
   await pg5.waitForTimeout(300);
   check('ผู้ขาย/วันที่ที่ฝังแท็ก: ไม่มี <img> โผล่ในการ์ด', await pg5.evaluate(() => !document.querySelector('#cmpCard img')));
-  check('ผู้ขาย/วันที่ที่ฝังแท็ก: สคริปต์ไม่ถูกรัน', await pg5.evaluate(() => window.__xss5 === undefined && window.__xss6 === undefined && window.__xss7 === undefined));
+  check('ผู้ขาย/วันที่ที่ฝังแท็ก: สคริปต์ไม่ถูกรัน', await pg5.evaluate(() => window.__xss5 === undefined && window.__xss6 === undefined && window.__xss7 === undefined && window.__xss8 === undefined));
   await pg5.evaluate(async () => { cmpState_.view = 'month'; cmpState_.ym = '2026-12'; cmpPaint_(); });
   check("ล็อต productId '__proto__': ไม่ทำให้ Object.prototype เปื้อน", await pg5.evaluate(() => ({}).saving === undefined && ({}).qty === undefined && Object.keys(Object.prototype).length === 0));
   check('ข้อมูลแปลก (null/ตัวเลข/draws ไม่ใช่อาเรย์) ไม่ทำให้การ์ดล่ม', await pg5.evaluate(() => !!document.querySelector('#cmpCard .cmp-card') && !/โหลดข้อมูลตัวเทียบไม่สำเร็จ/.test(document.querySelector('#cmpCard').textContent)));
   await pg5.evaluate(async () => { cmpState_.view = 'day'; cmpPaint_(); });
   check('การ์ดยังแสดงผลได้ (ไม่ล่มทั้งการ์ด)', await pg5.evaluate(() => !!document.querySelector('#cmpCard .cmp-prod')));
+
+
+  // ===== กลุ่ม 6: uses แยกคีย์รายเดือน compareUses:YYYY-MM — คิดข้ามเดือน โหลดเฉพาะเดือนที่จำเป็น =====
+  // ฟังก์ชันล้วน
+  check('cmpMonthRange_: 2026-11..2026-12 = 2 เดือน, ข้ามปีถูก, ค่าแปลก = []', JSON.stringify(await ev(() => [cmpMonthRange_('2026-11', '2026-12'), cmpMonthRange_('2025-11', '2026-02'), cmpMonthRange_('x', '2026-12'), cmpMonthRange_('2026-13', '2026-12')])) === '[["2026-11","2026-12"],["2025-11","2025-12","2026-01","2026-02"],[],[]]');
+  check('cmpMonthRange_: จำกัด 120 เดือนย้อนจากปลายทาง (กันวันที่แปลกโหลดเป็นพันคีย์)', await ev(() => { const r = cmpMonthRange_('1900-01', '2026-12'); return r.length === 120 && r[119] === '2026-12'; }));
+  check('cmpUsesKey_: คีย์ตามเดือนของวันที่', (await ev(() => cmpUsesKey_('2026-12-03'))) === 'compareUses:2026-12');
+  check('cmpAttachUses_: ประกอบ uses เข้าล็อตตามรหัสล็อต ไม่แก้ของเดิม', await ev(() => { const lots = [{ id: 'a', draws: [], uses: [] }, { id: 'b', draws: [], uses: [] }]; const out = cmpAttachUses_(lots, { '2026-11': [{ id: 'u1', lotId: 'a' }], '2026-12': [{ id: 'u2', lotId: 'a' }, { id: 'u3', lotId: 'zzz' }] }); return out[0].uses.length === 2 && out[1].uses.length === 0 && lots[0].uses.length === 0; }));
+  check('uses เก่าที่ฝังใน compareLots ไม่ถูกอ่าน (cmpNorm_ ทิ้ง)', await ev(() => cmpNorm_([{ id: 'x', productId: 'p7', draws: [], uses: [{ id: 'k', date: '2026-12-01', qty: 1, saving: 999 }] }])[0].uses.length === 0));
+
+  const lotA = { id: 'cl-a', productId: 'p4', buyDate: '2026-11-18', qtyTotal: 20, pricePerKg: 100, extra: 200, note: '', draws: [{ id: 'd1', date: '2026-11-20', qtyUsed: 10, sellableQty: 40, totalCost: 1100 }] };
+  const lotLegacy = { id: 'cl-leg', productId: 'p7', buyDate: '2026-11-01', qtyTotal: 10, pricePerKg: 90, extra: 0, note: '', draws: [{ id: 'dl', date: '2026-11-02', qtyUsed: 5, sellableQty: 50, totalCost: 450 }], uses: [{ id: 'cu-leg', date: '2026-11-03', qty: 40, buyPrice: 30, costPerUnit: 9, saving: 999 }] };
+  const useNov28 = { id: 'cu-2026-11-28-cl-a', lotId: 'cl-a', date: '2026-11-28', qty: 30, buyPrice: 30, costPerUnit: 27.5, saving: 75 };
+  const store6 = {
+    ['day:' + TODAY]: mkDay({}), compareLots: [lotA, lotLegacy], 'compareUses:2026-11': [useNov28],
+    'compareUses:2026-09': [{ id: 'cu-2026-09-01-cl-a', lotId: 'cl-a', date: '2026-09-01', qty: 1, buyPrice: 1, costPerUnit: 1, saving: 0 }],
+    'compareUses:2025-03': [{ id: 'cu-old', lotId: 'cl-a', date: '2025-03-05', qty: 2, buyPrice: 10, costPerUnit: 5, saving: 10 }],
+  };
+  const pg6 = await openApp(browser, { store: store6, date: TODAY });
+  await pg6.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
+  pg6.on('dialog', d => d.accept());
+  const e6 = (fn, arg) => pg6.evaluate(fn, arg);
+  const st6 = key => e6(k => JSON.parse(JSON.stringify(window.__store[k] === undefined ? null : window.__store[k])), key);
+  const wr6 = () => e6(() => window.__writes.filter(w => !/dayRevs/.test(w.key)).map(w => w.op + ':' + w.key));
+  const bulk6 = () => e6(() => [...new Set(window.__bulkKeys.filter(k => k.startsWith('compareUses:')))].sort());
+  await e6(() => {
+    window.__store.settings = JSON.parse(JSON.stringify(settings));
+    window.__toasts = []; const o = window.showToast; window.showToast = m => { window.__toasts.push(String(m)); return o(m); };
+    window.__bulkKeys = []; const b = window.bulkGetStorageImpl; window.__bulkOrig = b; window.bulkGetStorageImpl = async k => { window.__bulkKeys.push(...k); return b(k); };
+    window.__writes = []; cmpLotsCache_ = null;
+  });
+  const freshAvail = (iso, pid) => e6(async ([iso, pid]) => { const b = await loadCompareLots_(true); const by = await loadCompareUses_(cmpUseMonths_(b, iso)); return cmpEvaluate_(cmpAttachUses_(b, by), pid, iso, 1, 1).avail; }, [iso, pid]);
+
+  // 1) FIFO ข้ามเดือน: ใช้ไปแล้ว 30 เมื่อ 11-28 (คีย์ 2026-11) ต้องถูกนับตอนบันทึกวัน 12-03 (คีย์ 2026-12)
+  const r1 = await e6(() => cmpSaveUse_('p4', '2026-12-03', 15, 60));
+  check('ข้ามเดือน: ใช้ไปแล้ว 30 (พ.ย.) → ทำได้เหลือ 10 ใช้ 15 ได้ 10 ขาด 5 ประหยัด +325', r1 && r1.avail === 10 && r1.covered === 10 && r1.short === 5 && r1.saving === 325, r1);
+  const k1 = await bulk6();
+  check('โหลดเฉพาะเดือนที่จำเป็น: 2026-11 กับ 2026-12 (ไม่โหลด 2026-09 / 2025-03 ที่เก่ากว่ารอบเบิกแรก)', JSON.stringify(k1) === '["compareUses:2026-11","compareUses:2026-12"]', k1);
+  const w1 = await wr6();
+  check('เขียนเฉพาะ patchOps compareUses:2026-12 ครั้งเดียว (ไม่แตะ compareLots / ไม่มี set)', JSON.stringify(w1) === '["patchOps:compareUses:2026-12"]', w1);
+  check('compareUses:2026-11 (เดือนก่อน) ไม่เปลี่ยน', JSON.stringify(await st6('compareUses:2026-11')) === JSON.stringify([useNov28]));
+  const dec1 = await st6('compareUses:2026-12');
+  check('รายการที่เก็บ: id cu-2026-12-03-cl-a, lotId, qty 10 (ส่วนที่ขาดไม่บันทึก), ไม่มีฟิลด์เกิน', dec1.length === 1 && dec1[0].id === 'cu-2026-12-03-cl-a' && dec1[0].lotId === 'cl-a' && dec1[0].date === '2026-12-03' && dec1[0].qty === 10 && dec1[0].buyPrice === 60 && dec1[0].saving === 325 && Object.keys(dec1[0]).sort().join() === 'buyPrice,costPerUnit,date,id,lotId,qty,saving', dec1);
+
+  // 2) กดบันทึกซ้ำ/อีกเครื่องเขียนวันเดียวกัน = แทนที่ ไม่นับซ้ำ
+  await e6(() => { window.__store['compareUses:2026-12'].push({ id: 'cu-other-device', lotId: 'cl-a', date: '2026-12-03', qty: 7, buyPrice: 60, costPerUnit: 27.5, saving: 227.5 }); });
+  await e6(() => Promise.all([cmpSaveUse_('p4', '2026-12-03', 6, 60), cmpSaveUse_('p4', '2026-12-03', 6, 60)]));
+  const dec2 = await st6('compareUses:2026-12');
+  check('บันทึกซ้ำ (กดรัว + มีรายการอีกเครื่องของวัน/ล็อตเดียวกัน): เหลือชุดเดียว qty 6 ประหยัด 6×(60−27.5)=195', dec2.length === 1 && dec2[0].id === 'cu-2026-12-03-cl-a' && dec2[0].qty === 6 && dec2[0].saving === 195, dec2);
+  check('compareUses:2026-11 ยังไม่เปลี่ยนหลังบันทึกซ้ำ', JSON.stringify(await st6('compareUses:2026-11')) === JSON.stringify([useNov28]));
+
+  // 3) ล็อกปิดเดือนไม่ขวางตัวเทียบ (ไม่ใช่ข้อมูลบัญชี) แต่ยังล็อกวันจริง
+  await e6(() => { closedMonths_ = { '2026-12': { at: 1, dev: 'x' } }; });
+  const dayBlocked = await e6(async () => { try{ await window.storage.set('day:2026-12-03', '{}'); return false; }catch(e){ return !!e.monthLocked; } });
+  await e6(() => cmpSaveUse_('p4', '2026-12-03', 4, 60));
+  await e6(() => { closedMonths_ = {}; });
+  const dec3 = await st6('compareUses:2026-12');
+  check('เดือนที่ปิดแล้ว: เขียนวันจริงถูกล็อก แต่บันทึกใช้ของตัวเทียบยังเขียนได้ (qty 4)', dayBlocked === true && dec3.length === 1 && dec3[0].qty === 4, { dayBlocked, dec3 });
+
+  // 4) กรอกย้อนวันข้ามเดือน: เขียนลงเดือนของวันนั้น ไม่แตะเดือนอื่น; ของที่ทำได้คงเหลือวันหลังลดลง
+  await e6(() => cmpSaveUse_('p4', '2026-11-30', 5, 40));
+  const nov4 = await st6('compareUses:2026-11');
+  check('กรอกย้อน 11-30 → เขียนลง compareUses:2026-11 (ใหม่ cu-2026-11-30-cl-a ซ้อนกับของ 11-28 เดิม)', nov4.length === 2 && nov4.some(u => u.id === 'cu-2026-11-28-cl-a' && u.qty === 30) && nov4.some(u => u.id === 'cu-2026-11-30-cl-a' && u.qty === 5 && u.saving === 62.5), nov4);
+  check('กรอกย้อนแล้ว compareUses:2026-12 ไม่เปลี่ยน (ภาพนิ่งของวัน 12-03 คงเดิม)', JSON.stringify(await st6('compareUses:2026-12')) === JSON.stringify(dec3));
+  check('ทำได้คงเหลือ ณ 12-04 = 40−30−5−4 = 1 (รวมสองเดือน)', (await freshAvail('2026-12-04', 'p4')) === 1);
+
+  // 5) ลบรอบเบิก/ล็อต: ต้องเห็นบันทึกใช้ที่อยู่เดือนถัดไป
+  const d2 = await e6(() => cmpAddDraw_('cl-a', '2026-11-29', 5, 10));
+  const lw0 = await e6(() => window.__writes.filter(w => w.key === 'compareLots').length);
+  check('ลบรอบเบิก 11-29 ที่มีบันทึกใช้ 12-03 อยู่เดือนถัดไป = บล็อก ไม่เขียน compareLots', d2 && (await e6(([l, d]) => cmpDeleteDraw_(l, d), ['cl-a', d2.id])) === false && (await e6(() => window.__writes.filter(w => w.key === 'compareLots').length)) === lw0);
+  await e6(() => { window.__store.compareLots.push({ id: 'cl-b', productId: 'p6', buyDate: '2026-11-10', qtyTotal: 5, pricePerKg: 10, extra: 0, note: '', draws: [] }, { id: 'cl-c', productId: 'p6', buyDate: '2026-12-01', qtyTotal: 5, pricePerKg: 10, extra: 0, note: '', draws: [] }); window.__store['compareUses:2026-12'].push({ id: 'cu-2026-12-02-cl-b', lotId: 'cl-b', date: '2026-12-02', qty: 1, buyPrice: 5, costPerUnit: 2, saving: 3 }); });
+  check('ลบล็อตที่ไม่มีรอบเบิกแต่มีบันทึกใช้ในเดือนถัดไป = บล็อก', (await e6(() => cmpDeleteLot_('cl-b'))) === false && (await st6('compareLots')).some(l => l.id === 'cl-b'));
+  check('ลบล็อตที่ไม่มีรอบเบิก/บันทึกใช้ = ลบได้', (await e6(() => cmpDeleteLot_('cl-c'))) === true && !(await st6('compareLots')).some(l => l.id === 'cl-c'));
+  await e6(() => { window.__store['compareUses:2026-12'] = window.__store['compareUses:2026-12'].filter(u => u.id !== 'cu-2026-12-02-cl-b'); });
+
+  // 6) ออฟไลน์ = ไม่เขียน
+  const wBefore = (await wr6()).length;
+  await e6(() => { window.__forceOffline = true; });
+  check('ออฟไลน์: บันทึกใช้ไม่ได้ ไม่เขียน', (await e6(() => cmpSaveUse_('p4', '2026-12-03', 3, 60))) === null && (await wr6()).length === wBefore);
+  await e6(() => { window.__forceOffline = false; });
+
+  // 7) uses เก่าที่ฝังใน compareLots ไม่ถูกนับ (นางรม ทำได้ 50 ไม่ถูกหัก 40)
+  check('uses เก่าฝังในล็อต (นางรม) ไม่ถูกนับ: ทำได้คงเหลือ 50', (await freshAvail('2026-12-03', 'p7')) === 50);
+
+  // 8) ทุกการเขียนของกลุ่มนี้
+  const wAll = await wr6();
+  check('ทุกการเขียนเป็น patchOps ของ compareLots / compareUses:เดือน เท่านั้น (ไม่มี set / rawLots / day:*)', wAll.every(x => /^patchOps:(compareLots|compareUses:\d{4}-\d{2})$/.test(x)), [...new Set(wAll)]);
+
+  // 9) การ์ด: เปิดแท็บเดือน/ปีไปเดือนที่ยังไม่เคยโหลด → โหลดตามต้องการ; โหลดพัง = ไม่เปลี่ยนหน้า
+  await e6(async () => { cmpState_.iso = null; window.__bulkKeys = []; await switchTab('dashboard'); await renderCompareCard_(); });
+  await pg6.waitForSelector('#cmpCard .cmp-prod', { timeout: 8000 });
+  const kDay = await bulk6();
+  check('การ์ดแท็บวัน: โหลดแค่ 2026-11..2026-12 (ยังไม่แตะ 2025 / 2026-09)', JSON.stringify(kDay) === '["compareUses:2026-11","compareUses:2026-12"]', kDay);
+  await e6(() => { cmpState_.ym = '2025-04'; });
+  await pg6.click('[data-cmpview="month"]');
+  await pg6.waitForSelector('[data-cmpmonth]', { timeout: 8000 });
+  await pg6.click('[data-cmpmonth="-1"]');
+  await pg6.waitForFunction(() => /มี\.ค\./.test(document.querySelector('#cmpCard .cmp-day').textContent), null, { timeout: 8000 });
+  check('เลื่อนไป มี.ค. 2568: โหลด compareUses:2025-03 ตามต้องการ และโชว์ +฿10 นับ 1 วัน', (await bulk6()).includes('compareUses:2025-03') && /\+฿10/.test(await pg6.evaluate(() => document.querySelector('#cmpCard').textContent)) && /นับ 1 วัน/.test(await pg6.evaluate(() => document.querySelector('#cmpCard').textContent)));
+  await e6(() => { window.bulkGetStorageImpl = async () => { throw new Error('net'); }; window.__toasts = []; });
+  await pg6.click('[data-cmpmonth="-1"]');
+  await pg6.waitForFunction(() => window.__toasts.some(t => /โหลดยอดเดือนนี้ไม่สำเร็จ/.test(t)), null, { timeout: 8000 });
+  check('โหลดเดือนใหม่ไม่สำเร็จ: ไม่เปลี่ยนหน้า (ยังเป็น มี.ค.) ไม่โชว์ "—" หลอก', /มี\.ค\./.test(await pg6.evaluate(() => document.querySelector('#cmpCard .cmp-day').textContent)));
+  await e6(() => { window.bulkGetStorageImpl = (() => { const b = window.__bulkOrig; return async k => { window.__bulkKeys.push(...k); return b(k); }; })(); });
+  await pg6.click('[data-cmpview="year"]');
+  await pg6.waitForSelector('.cmp-tbl', { timeout: 8000 });
+  check('แท็บปี 2569: โหลดครบ 12 เดือน ≤ เดือนนี้ (รวม 2026-09)', (await bulk6()).includes('compareUses:2026-09') && (await bulk6()).includes('compareUses:2026-12'));
+  await pg6.click('[data-cmpyear="-1"]');
+  await pg6.waitForFunction(() => /2568/.test(document.querySelector('#cmpCard .cmp-day').textContent), null, { timeout: 8000 });
+  check('ปี 2568: โหลด 2025-01..12 และรวม +฿10', (await bulk6()).includes('compareUses:2025-12') && /\+฿10/.test((await pg6.evaluate(() => document.querySelector('#cmpCard .cmp-sumtotal').textContent))));
+  check('การเลื่อนดูเดือน/ปีไม่เขียนอะไรเพิ่ม', JSON.stringify(await wr6()) === JSON.stringify(wAll));
 
   await finish(browser);
 })();

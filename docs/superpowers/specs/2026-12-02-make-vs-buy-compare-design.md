@@ -60,8 +60,12 @@ AY ใช้ตัดสินใจจริงทุกวัน: แบ่ง
 - ล็อกปิดเดือน (`closedMonths`): ตัวเทียบไม่ใช่ข้อมูลบัญชี จึงไม่ล็อก แต่ต้องทดสอบว่าไม่ชนกับตัวห่อ storage
 
 ## ข้อมูล
-- `compareLots`: `[{id, productId, createdISO, qtyTotal, pricePerKg, extra, note, draws:[{id, date, qtyUsed, sellableQty}], uses:[{date, qty, buyPrice, costPerUnit, saving}]}]`
-  เขียนด้วย `writeRootArrayOp_` แบบ patch ทีละรายการเท่านั้น (ปุ่มกดซ้ำรัวต้องกันด้วยล็อกปุ่มระหว่างบันทึก + id ที่สร้างตอนกด)
+- `compareLots`: `[{id, productId, buyDate, qtyTotal, pricePerKg, extra, note, draws:[{id, date, qtyUsed, sellableQty, totalCost}]}]` (ล็อต+รอบเบิกเท่านั้น)
+- **(อัปเดต 2026-12-03)** `uses` แยกเป็นคีย์รายเดือน `compareUses:YYYY-MM` (ตามเดือนของ `date`) — `[{id:'cu-<วัน>-<ล็อต>', lotId, date, qty, buyPrice, costPerUnit, saving}]`
+  เหตุผล: uses โตทุกวัน (~115–150 ตัวอักษร/รายการ) คีย์เดียวจะชนเพดาน ~50,000 ตัวอักษร; คิดของเหลือ FIFO โหลดเดือนแรกที่มีรอบเบิก → เดือนของวันที่ดู (+เดือน/ปีที่เปิดในแท็บสรุป) ในคำขอ bulkGet เดียว
+  กดบันทึกซ้ำ = ลบรหัส `cu-<วัน>-<ล็อต>` (และของวันนั้นของสินค้านั้นทุกรหัส) แล้วเพิ่มใหม่ในคำขอ patchOps เดียว; สำรองผ่าน `BACKUP_PREFIXES` + `backend/BackupTrigger.gs`
+  `uses` เก่าที่ฝังใน `compareLots` (ก่อน 2026-12-03.4) ไม่ถูกอ่านอีก (ตอนย้าย AY ยืนยันว่ายังไม่มีข้อมูลจริง)
+- การเขียนล็อตเขียนด้วย `writeRootArrayOp_` แบบ patch ทีละรายการเท่านั้น (ปุ่มกดซ้ำรัวต้องกันด้วยล็อกปุ่มระหว่างบันทึก + id ที่สร้างตอนกด)
 - ราคา พี่พัฒน์/มนต์ ของเชอรี่: เก็บใน `settings` ผ่าน patch field (ใช้ร่วมทุกเครื่อง)
 - ต้องเพิ่ม `compareLots` ใน `BACKUP_EXTRA_ROOT_KEYS` และ `backend/BackupTrigger.gs`
 

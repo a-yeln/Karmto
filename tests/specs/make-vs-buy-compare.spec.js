@@ -323,5 +323,18 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   check('ไม่ล้นจอ 420px (แท็บปี)', await (async () => { await pg4.click('[data-cmpview="year"]'); await pg4.waitForSelector('.cmp-tbl'); return pg4.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1); })());
   await (await pg4.$('#cmpCard')).screenshot({ path: path.join(SHOT_DIR, 'make-vs-buy-year.png') }).catch(() => {});
 
+
+  // ===== กลุ่ม 5: ข้อมูลใน storage ที่ถูกเขียนมาแปลกๆ (repo สาธารณะ) ต้องไม่รันสคริปต์ =====
+  const evil = { id: 'cl-<b>x', productId: 'p4', buyDate: '2026-<img src=x onerror=window.__xss6=1>-01', qtyTotal: 10, pricePerKg: 100, extra: 0, note: '', draws: [{ id: 'cd-"><img src=x onerror=window.__xss7=1>', date: '2026-<img src=x onerror=window.__xss7=1>-02', qtyUsed: 5, sellableQty: 5, totalCost: 500 }], uses: [] };
+  const pg5 = await openApp(browser, { store: { ['day:' + TODAY]: mkDay({}), 'day:2026-12-02': mkDay({ purchases: [{ id: 'z', productId: 'p4', seller: '<img src=x onerror=window.__xss5=1>', qty: 10, price: 200, extra: 0, sellableQty: 10 }] }), compareLots: [evil] }, date: TODAY });
+  await pg5.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
+  await pg5.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
+  await pg5.waitForSelector('#cmpCard .cmp-card', { timeout: 8000 });
+  await pg5.click('[data-cmpdrawnew="p4"]').catch(() => {});
+  await pg5.waitForTimeout(300);
+  check('ผู้ขาย/วันที่ที่ฝังแท็ก: ไม่มี <img> โผล่ในการ์ด', await pg5.evaluate(() => !document.querySelector('#cmpCard img')));
+  check('ผู้ขาย/วันที่ที่ฝังแท็ก: สคริปต์ไม่ถูกรัน', await pg5.evaluate(() => window.__xss5 === undefined && window.__xss6 === undefined && window.__xss7 === undefined));
+  check('การ์ดยังแสดงผลได้ (ไม่ล่มทั้งการ์ด)', await pg5.evaluate(() => !!document.querySelector('#cmpCard .cmp-prod')));
+
   await finish(browser);
 })();

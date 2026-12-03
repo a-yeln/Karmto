@@ -3951,12 +3951,16 @@ async function writeExpensePaid_(iso, expenseId, paid, paidDate){
 // เขียนสถานะจ่าย/รอจ่ายของ "บิลรวมค่าซื้อของ" ตามคู่ค้า 1 ราย — ต้องแก้ 2 จุดพร้อมกันแบบ atomic: สถานะบิลรวม
 // (purchaseGroupPayment[seller]) และสถานะของทุกรายการซื้อของคู่ค้านั้นใน purchases[] (matchAll:true) ทำในคำขอ
 // patchOps เดียว ภายใต้ lock เดียวกันฝั่งเซิร์ฟเวอร์ กันไม่ให้ 2 จุดนี้ไม่ตรงกันถ้ามีคำขออื่นแทรกกลางคัน
-async function writePurchaseGroupPaid_(iso, seller, paid, paidDate){
-  const ops = [
+// ตัวสร้างคำสั่งเขียนสถานะจ่ายของบิลซื้อของ (วัน+ผู้ขาย) — ใช้ร่วมกับฟอร์มจดสต๊อก (sfBuildPlan_) เพื่อให้ผลการเขียนเหมือนหน้าปกติทุกตัวอักษร
+function purchaseGroupPaidOps_(seller, paid, paidDate){
+  return [
     {path:['purchaseGroupPayment', seller, 'paid'], value: paid},
     {path:['purchaseGroupPayment', seller, 'paidDate'], value: paid?paidDate:null},
     {arrayPath:['purchases'], matchField:'seller', matchValue: seller, matchDefault:'ไม่ระบุ', matchAll:true, set:{paid}}
   ];
+}
+async function writePurchaseGroupPaid_(iso, seller, paid, paidDate){
+  const ops = purchaseGroupPaidOps_(seller, paid, paidDate);
   const res = await window.storage.patchOps('day:'+iso, ops, false);
   const fresh = normalizeDay_(JSON.parse(res.value));
   logActivity_(`${paid?'✅ จ่ายแล้ว':'↩️ เปลี่ยนเป็นรอจ่าย'} บิลซื้อของ ${seller} — วันที่ ${formatDDMMYYYY(iso)}`);
@@ -16620,7 +16624,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-02.4';
+const APP_BUILD = '2026-12-03.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -16990,6 +16994,53 @@ function sfCell(iso, pid){
   if(!sfDraft.days[iso][pid]) sfDraft.days[iso][pid] = sfEmptyCell();
   return sfDraft.days[iso][pid];
 }
+// ---- สถานะจ่ายบิลผู้ขาย (ระดับ วัน+ผู้ขาย เหมือนหน้าปกติ: purchaseGroupPayment[ผู้ขาย] + paid ของทุกรายการผู้ขายนั้น) ----
+// เก็บในร่างเป็นอาเรย์ sfDraft.days[iso].pay = [{seller, paid, paidDate, base:{paid, paidDate, lp, ln}}]
+//  • base = สถานะในระบบตอนดึงมา (lp = จำนวนรายการที่ธงจ่ายแล้ว, ln = จำนวนรายการทั้งหมดของผู้ขายนั้น) ไว้เช็คว่ามีใครแก้ที่อื่นหลังดึงมาไหม
+//  • ไม่มี pay ของวันนั้น (ร่างเก่า) = ฟอร์มไม่รู้สถานะ ไม่แตะสถานะจ่ายเลย; paid ตรงกับ base = ไม่ได้สั่งอะไร ไม่เขียน
+const SF_BAD_KEYS = ['__proto__','constructor','prototype'];
+function sfGroupKey_(seller){ return seller || 'ไม่ระบุ'; }
+function sfOwn_(o, k){ return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+function sfValidIso_(s){
+  if(typeof s!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const t = new Date(s+'T00:00:00Z');
+  return !isNaN(t.getTime()) && t.toISOString().slice(0,10)===s;
+}
+function sfPayFromDay_(d){
+  const all = d.purchases||[];
+  const keys = [...new Set(all.filter(e=>!e.fromLot).map(e=>sfGroupKey_(e.seller)))].filter(k=>!SF_BAD_KEYS.includes(k));
+  return keys.map(key=>{
+    const g = sfOwn_(d.purchaseGroupPayment, key) ? d.purchaseGroupPayment[key] : {};
+    const mine = all.filter(e=>sfGroupKey_(e.seller)===key);
+    const base = {paid: !!g.paid, paidDate: g.paidDate||null, lp: mine.filter(e=>e.paid).length, ln: mine.length};
+    return {seller: key, paid: base.paid, paidDate: base.paidDate, base: Object.assign({}, base)};
+  });
+}
+function sfPayList_(iso){ const d = (sfDraft.days||{})[iso]; return d && Array.isArray(d.pay) ? d.pay : null; }
+function sfPayFind_(iso, key){ const l = sfPayList_(iso); return l ? (l.find(x=>x.seller===key) || null) : null; }
+function sfPayEnsure_(iso, key){ // ใช้เฉพาะตอนผู้ใช้แก้เอง (ห้ามเรียกจากตัวเรนเดอร์ — อ่านอย่างเดียวเท่านั้น)
+  const l = sfPayList_(iso); if(!l) return null;
+  let e = l.find(x=>x.seller===key);
+  if(!e){ e = {seller: key, paid: false, paidDate: null, base: {paid:false, paidDate:null, lp:0, ln:0}}; l.push(e); }
+  return e;
+}
+function sfPayIntents_(iso){
+  return (sfPayList_(iso)||[]).filter(x=>x && x.base && !!x.paid!==!!x.base.paid).map(x=>[x.seller, !!x.paid, x.paid ? (x.paidDate||null) : null]);
+}
+// ผู้ขายที่มีรายการซื้อสด (qty>0) ในฟอร์มของวันนั้น พร้อมยอดรายการในฟอร์ม
+function sfPaySellers_(iso){
+  const out = new Map();
+  PRODUCTS.forEach(p=>{
+    const c = ((sfDraft.days||{})[iso]||{})[p.id]; if(!c) return;
+    (c.fresh||[]).forEach(l=>{
+      const q = sfN(l.qty); if(q<=0) return;
+      const k = sfGroupKey_(l.seller||''); const o = out.get(k) || {key:k, amount:0, n:0};
+      o.amount += q*sfN(l.price) + sfN(l.extra); o.n++; out.set(k, o);
+    });
+  });
+  (sfPayList_(iso)||[]).forEach(x=>{ if(x && x.base && !!x.paid!==!!x.base.paid && !out.has(x.seller)) out.set(x.seller, {key:x.seller, amount:0, n:0}); });
+  return [...out.values()];
+}
 function sfDefaultSeller(pid){
   const p = PRODUCTS.find(x=>x.id===pid);
   const list = settings.purchaseSellers || [];
@@ -17047,11 +17098,13 @@ async function sfLoadCtx_(){
 async function sfImportDays_(dates){
   if(!dates.length) return;
   const dayMap = await loadDaysBulk(dates);
+  const freshMap = await sfFreshDays_(dates); // สถานะจ่ายต้องเป็นของสดจากระบบ ไม่ใช่แคช (ใช้เทียบตอนซิงค์ว่ามีใครแก้ที่อื่นไหม)
   const lots = await loadRawLots();
   const waste = await loadWasteRecords();
   dates.forEach(iso=>{
     const d = dayMap[iso] || emptyDay();
     sfDraft.days[iso] = {};
+    sfDraft.days[iso].pay = sfPayFromDay_(freshMap[iso] || emptyDay());
     PRODUCTS.forEach(p=>{
       const c = sfCell(iso, p.id);
       (d.purchases||[]).filter(e=>e.productId===p.id && !e.fromLot && !e.lotSettle).forEach(e=>{
@@ -17089,8 +17142,9 @@ function sfCompute_(){
       let inFresh = 0, freshCost = 0;
       (c.fresh||[]).forEach(l=>{
         const q = sfN(l.qty);
-        if(q<=0){ if(sfN(l.yield)>0 || sfN(l.price)>0) errs.push('ซื้อสด: ยังไม่ใส่จำนวนซื้อ'); return; }
+        if(q<=0){ if(sfN(l.yield)>0 || sfN(l.price)>0 || sfN(l.extra)!==0 || String(l.note||'').trim()) errs.push('ซื้อสด: ยังไม่ใส่จำนวนซื้อ (มีราคา/ค่าใช้จ่ายเพิ่ม/หมายเหตุแล้ว แต่ไม่มีจำนวน — รายการนี้จะไม่ถูกเขียน)'); return; }
         if(sfN(l.price)<=0) errs.push(`ซื้อสด${l.seller?' '+l.seller:''}: ยังไม่ใส่ราคา`);
+        if(l.extra!=='' && l.extra!=null && !isFinite(Number(l.extra))) errs.push(`ซื้อสด${l.seller?' '+l.seller:''}: ค่าใช้จ่ายเพิ่มไม่ใช่ตัวเลข`);
         if(p.id==='p7' && !sfHas(l.yield)) errs.push('ซื้อสด: ใส่จำนวนกระปุกที่ได้ด้วย');
         inFresh += sfHas(l.yield) ? sfN(l.yield) : q;
         freshCost += q*sfN(l.price) + sfN(l.extra);
@@ -17262,13 +17316,19 @@ function sfDayHtml_(comp){
     const openHtml = iso===sfDraft.from
       ? `<input type="number" step="any" inputmode="decimal" data-sfo="${p.id}" value="${sfHas(sfDraft.opening[p.id])?sfDraft.opening[p.id]:''}" placeholder="${sfN(sfCtx.prevLeftover[p.id])}" style="width:70px;padding:5px 6px;">`
       : `<b data-sfout="open|${k}"></b>`;
-    const freshRows = (c.fresh||[]).map((l,i)=>`<div style="display:flex;gap:4px;align-items:center;margin-top:4px;">
+    const freshRows = (c.fresh||[]).map((l,i)=>`<div class="sf-fresh" style="margin-top:4px;">
+      <div style="display:flex;gap:4px;align-items:center;">
         <select data-sff="${k}|${i}|seller" style="flex:1.4;padding:6px;">${sfSellerOptions_(l.seller)}</select>
         <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|qty" value="${sfEsc(l.qty)}" placeholder="${bu}" style="flex:1;padding:6px;">
         <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|price" value="${sfEsc(l.price)}" placeholder="ราคา/${bu}" style="flex:1;padding:6px;">
         <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|yield" value="${sfEsc(l.yield)}" placeholder="ได้${p.id==='p7'?' '+su:''}" style="flex:1;padding:6px;">
         <button class="iconbtn" data-sfdel="f|${k}|${i}" aria-label="ลบ">✕</button>
-      </div>`).join('');
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;margin-top:3px;">
+        <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|extra" value="${sfN(l.extra)!==0?sfEsc(l.extra):''}" placeholder="ค่าใช้จ่ายเพิ่ม (+/-)" aria-label="ค่าใช้จ่ายเพิ่ม" style="flex:1;min-width:0;padding:6px;">
+        <input type="text" data-sff="${k}|${i}|note" value="${sfEsc(l.note)}" placeholder="หมายเหตุ" aria-label="หมายเหตุ" maxlength="200" style="flex:1.6;min-width:0;padding:6px;">
+      </div>
+    </div>`).join('');
     const showLot = (c.lots||[]).length>0 || sfN((c.draw||{}).kg)>0 || r.rawOpen>0;
     const lotRows = (c.lots||[]).map((l,i)=>`<div style="display:flex;gap:4px;align-items:center;margin-top:4px;">
         <select data-sfl="${k}|${i}|seller" style="flex:1.4;padding:6px;">${sfSellerOptions_(l.seller)}</select>
@@ -17310,7 +17370,39 @@ function sfDayHtml_(comp){
       <div data-sfout="err|${k}" style="color:var(--danger);font-size:12px;margin-top:4px;"></div>
     </div>`;
   }).join('');
-  return nav + cards;
+  return nav + cards + `<div id="sfPayCard">${sfPayCardHtml_(iso)}</div>`;
+}
+// การ์ดจ่ายบิลผู้ขาย (วัน+ผู้ขาย) — เรนเดอร์แบบอ่านอย่างเดียว ห้ามสร้างค่าลงร่าง (sfPayEnsure_ ใช้เฉพาะตอนผู้ใช้กด)
+function sfPayCardHtml_(iso){
+  const sellers = sfPaySellers_(iso);
+  if(!sellers.length) return '';
+  const known = !!sfPayList_(iso);
+  const rows = sellers.map(s=>{
+    const e = sfPayFind_(iso, s.key);
+    const baseOf = e && e.base ? e.base : {paid:false, paidDate:null};
+    const paid = !!(e && e.paid);
+    const enc = encodeURIComponent(s.key);
+    const dateOk = paid && !baseOf.paid; // วันที่จ่ายแก้ได้เฉพาะตอนกำลังจะติ๊กจ่ายใหม่ — ของที่จ่ายแล้วในระบบแก้ที่หน้าต้นทุนซื้อ
+    const dateVal = paid ? ((e && e.paidDate) || '') : '';
+    const status = !known ? `<div class="hint" style="color:var(--danger);">ยังไม่รู้สถานะจ่ายในระบบ — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อนถึงจะติ๊กจ่ายได้</div>`
+      : (baseOf.paid ? `<div class="hint">ในระบบ: ✅ จ่ายแล้ว${baseOf.paidDate?' วันที่ '+sfEsc(formatDDMMYYYY(baseOf.paidDate)):''} — เอาติ๊กออก = ยกเลิกจ่าย (ต้องยืนยัน) · แก้วันที่จ่ายที่หน้าต้นทุนซื้อ</div>` : `<div class="hint">ในระบบ: รอจ่าย</div>`);
+    return `<div style="padding:8px 0;border-top:1px dashed var(--border);">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">
+        <b style="min-width:0;overflow-wrap:anywhere;">${sfEsc(s.key)}</b>
+        <span style="font-size:12px;color:var(--text-dim);">ยอดรายการในฟอร์ม ${money(s.amount)} (${s.n} รายการ)</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;"><input type="checkbox" data-sfpaychk="${enc}" ${paid?'checked':''} ${known?'':'disabled'} style="width:18px;height:18px;flex:none;"> จ่ายแล้ว</label>
+        <input type="date" data-sfpaydate="${enc}" value="${sfEsc(dateVal)}" ${dateOk?'':'disabled'} style="flex:1;min-width:130px;padding:6px;" aria-label="วันที่จ่าย">
+      </div>
+      ${status}
+    </div>`;
+  }).join('');
+  return `<div class="card" data-no-collapse="1" style="padding:10px 12px;">
+    <div style="font-weight:700;">💳 จ่ายบิลผู้ขาย (ซื้อสด) วันนี้</div>
+    <div class="hint">ติ๊กจ่ายเปลี่ยนสถานะ <b>ทุกรายการของผู้ขายคนนั้นในวันนี้</b> เหมือนหน้าต้นทุนซื้อ (รวมรายการนอกฟอร์ม เช่นจากล็อต) — ยังไม่เขียนจนกว่าจะกดซิงค์ ดูตัวอย่างก่อนได้</div>
+    ${rows}
+  </div>`;
 }
 const SF_GRID_FIELDS = [
   ['close','คงเหลือ (คำนวณ)'], ['fresh','ซื้อสด (จำนวน)'], ['lot','ซื้อล็อต (กก.)'], ['drawkg','เบิกล็อต (กก.)'],
@@ -17357,7 +17449,7 @@ function sfBindBody_(body){
     else if((a = el.getAttribute('data-sfg'))!==null){
       const [f,iso,pid] = a.split('|'); const c = sfCell(iso,pid);
       const lines = f==='fresh' ? c.fresh : c.lots;
-      if(!lines[0]) lines.push(f==='fresh' ? {lineId: uid('sff'), seller: sfDefaultSeller(pid), qty:'', price:'', yield:''} : {lineId: uid('sfl'), seller: sfDefaultLotSeller(), qty:'', price:''});
+      if(!lines[0]) lines.push(f==='fresh' ? {lineId: uid('sff'), seller: sfDefaultSeller(pid), qty:'', price:'', yield:'', extra:'', note:''} : {lineId: uid('sfl'), seller: sfDefaultLotSeller(), qty:'', price:''});
       lines[0].qty = el.value;
     }
     else return;
@@ -17373,6 +17465,8 @@ function sfBindBody_(body){
       sfScheduleSave_(); sfRenderStatus_();
       return;
     }
+    if(e.target.matches('input[data-sfpaychk]')){ sfOnPayChk_(e.target); return; }
+    if(e.target.matches('input[data-sfpaydate]')){ sfOnPayDate_(e.target); return; }
     if(e.target.matches('select[data-sff],select[data-sfl]')) onEdit(e.target);
   });
   body.addEventListener('click', e=>{
@@ -17381,7 +17475,7 @@ function sfBindBody_(body){
     let a;
     if((a = t.getAttribute('data-sfadd'))!==null){
       const [kind,iso,pid] = a.split('|'); const c = sfCell(iso,pid);
-      if(kind==='f') c.fresh.push({lineId: uid('sff'), seller: sfDefaultSeller(pid), qty:'', price:'', yield:''});
+      if(kind==='f') c.fresh.push({lineId: uid('sff'), seller: sfDefaultSeller(pid), qty:'', price:'', yield:'', extra:'', note:''});
       else c.lots.push({lineId: uid('sfl'), seller: sfDefaultLotSeller(), qty:'', price:''});
       sfAfterEdit_(); sfRenderBody_();
     }else if((a = t.getAttribute('data-sfdel'))!==null){
@@ -17404,11 +17498,41 @@ function sfBindBody_(body){
     }
   });
 }
+// ติ๊ก/เอาติ๊ก "จ่ายแล้ว" ของบิลผู้ขาย — แค่เติมค่าในร่าง ยังไม่เขียนลงระบบ (เขียนตอนกดซิงค์ ผ่าน purchaseGroupPaidOps_ เดียวกับหน้าปกติ)
+function sfOnPayChk_(el){
+  const key = decodeURIComponent(el.getAttribute('data-sfpaychk')); const iso = sfDay;
+  if(SF_BAD_KEYS.includes(key)){ el.checked = false; showToast('ชื่อผู้ขายนี้ใช้ติ๊กจ่ายไม่ได้'); return; }
+  const e = sfPayEnsure_(iso, key);
+  if(!e){ el.checked = false; showToast('ยังไม่รู้สถานะจ่ายในระบบ — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน'); return; }
+  if(el.checked){
+    e.paid = true;
+    if(!sfValidIso_(e.paidDate)) e.paidDate = (typeof lastUsedPayDate==='string' && sfValidIso_(lastUsedPayDate)) ? lastUsedPayDate : todayISO();
+  }else{
+    if(e.base && e.base.paid){
+      const amt = (sfPaySellers_(iso).find(x=>x.key===key)||{}).amount||0;
+      if(!confirm(`ยกเลิกการจ่ายบิล "${key}" วันที่ ${formatDDMMYYYY(iso)}?\nตอนนี้ในระบบ: ✅ จ่ายแล้ว${e.base.paidDate?' (โอนวันที่ '+formatDDMMYYYY(e.base.paidDate)+')':''} ยอดรายการในฟอร์ม ${money(amt)}\nจะเปลี่ยนเป็น: รอจ่าย — ทุกรายการของผู้ขายนี้ในวันนี้\n(ยังไม่เขียนจนกว่าจะกดซิงค์ และจะถามยืนยันอีกครั้งตอนซิงค์)`)){ el.checked = true; return; }
+    }
+    e.paid = false;
+  }
+  sfAfterEdit_();
+}
+function sfOnPayDate_(el){
+  const key = decodeURIComponent(el.getAttribute('data-sfpaydate'));
+  const e = sfPayFind_(sfDay, key);
+  if(!e || (e.base && e.base.paid)) return;
+  e.paidDate = el.value || null;
+  sfAfterEdit_();
+}
+function sfRefreshPayCard_(){
+  const el = document.getElementById('sfPayCard');
+  if(el && sfView!=='grid') el.innerHTML = sfPayCardHtml_(sfDay);
+}
 function sfAfterEdit_(){
   sfLastPlan = null;
   const pv = document.getElementById('sfPreview'); if(pv) pv.innerHTML = '';
   sfScheduleSave_();
   sfRefreshOutputs_(sfCompute_());
+  sfRefreshPayCard_();
   sfRenderStatus_();
 }
 function sfRefreshOutputs_(comp){
@@ -17445,7 +17569,12 @@ const SF_UNDO_KEY = 'stockFormLastSync';
 const SF_UNDO_LS = 'karmto_stockform_lastsync';
 function sfDaySig_(iso){
   const d = (sfDraft.days||{})[iso] || {};
-  return JSON.stringify([d, iso===sfDraft.from ? (sfDraft.opening||{}) : null]);
+  const rest = {}; Object.keys(d).forEach(k=>{ if(k!=='pay') rest[k] = d[k]; });
+  const sig = [rest, iso===sfDraft.from ? (sfDraft.opening||{}) : null];
+  // สถานะจ่ายอยู่ในลายเซ็นเฉพาะที่ผู้ใช้สั่งเปลี่ยน (paid ≠ ในระบบตอนดึงมา) — วันที่ซิงค์ไปแล้วและไม่ได้แตะการจ่ายลายเซ็นจึงเท่าเดิม
+  const intents = sfPayIntents_(iso);
+  if(intents.length) sig.push(intents);
+  return JSON.stringify(sig);
 }
 function sfIsSynced_(iso){ return !!(sfDraft.synced && sfDraft.synced[iso] && sfDraft.synced[iso] === sfDaySig_(iso)); }
 // วันที่ซิงค์ได้รอบนี้: ช่วงต่อเนื่องจากวันแรกที่ติ๊กครบแล้ว — เริ่มตั้งแต่วันแรกที่ยังไม่ซิงค์/แก้หลังซิงค์ (วันหลังจากนั้นต้องคิดของเหลือใหม่ด้วย)
@@ -17490,7 +17619,7 @@ async function sfBuildPlan_(){
   const daySet = new Set(days);
   const errors = comp.errors.filter(e=>daySet.has(e.iso));
   const pname = pid => { const p = PRODUCTS.find(x=>x.id===pid); return p ? p.emoji+p.name : pid; };
-  const base = {scope, days, errors, notes:[], perDay:[], ops:{rawLots:[], lotProductBills:[], wasteRecords:[], day:{}}, inv:{rawLots:[], lotProductBills:[], wasteRecords:[], day:{}}, newDraws:[], count:0};
+  const base = {scope, days, errors, notes:[], perDay:[], ops:{rawLots:[], lotProductBills:[], wasteRecords:[], day:{}}, inv:{rawLots:[], lotProductBills:[], wasteRecords:[], day:{}}, newDraws:[], warns:[], unpays:[], payUndo:{}, count:0};
   await loadClosedMonths_();
   days.filter(isMonthClosed_).forEach(iso=>errors.push({iso, pid:null, msg:`เดือน ${monthLabel_(iso.slice(0,7))} ปิดแล้ว — ปลดล็อกในตั้งค่าก่อนซิงค์`}));
   if(!days.length || errors.length) return base;
@@ -17515,6 +17644,26 @@ async function sfBuildPlan_(){
     const items = [];
     const old = dayMap[iso];
     let oldCost = 0, newCost = 0;
+    // 0) สถานะจ่ายบิลผู้ขาย (วัน+ผู้ขาย): ลงมือเฉพาะที่ผู้ใช้สั่งเปลี่ยน (paid ≠ base); เขียนผ่านตัวสร้างคำสั่งเดียวกับหน้าปกติ (purchaseGroupPaidOps_)
+    const payState = {}, unpayKeys = new Set();
+    const groupPaidLive = key => !!(sfOwn_(old.purchaseGroupPayment, key) && old.purchaseGroupPayment[key].paid);
+    (sfPayList_(iso)||[]).forEach(en=>{
+      if(!en || !en.base || !!en.paid === !!en.base.paid) return; // ไม่ได้สั่งเปลี่ยน = ไม่แตะ (กันย้อนสถานะที่อีกเครื่องเพิ่งติ๊ก)
+      const key = en.seller, want = !!en.paid, lab = `บิลผู้ขาย ${key} วันที่ ${formatDDMMYYYY(iso)}`;
+      if(SF_BAD_KEYS.includes(key)){ err(iso, null, `${lab}: ชื่อผู้ขายนี้ติ๊กจ่ายผ่านฟอร์มไม่ได้`); return; }
+      const g = sfOwn_(old.purchaseGroupPayment, key) ? old.purchaseGroupPayment[key] : {};
+      const mine = (old.purchases||[]).filter(e=>sfGroupKey_(e.seller)===key);
+      const live = {paid: !!g.paid, paidDate: g.paidDate||null, lp: mine.filter(e=>e.paid).length, ln: mine.length};
+      const atTarget = want ? (live.paid && live.paidDate===(en.paidDate||null) && live.lp===live.ln) : (!live.paid && live.lp===0);
+      if(atTarget) return; // ซิงค์ไปแล้ว (เช่นเขียนล้มกลางทางแล้วกดใหม่) — ไม่ทำซ้ำ
+      const b = en.base;
+      if(!(live.paid===!!b.paid && (live.paidDate||null)===(b.paidDate||null) && live.lp===b.lp && live.ln===b.ln)){
+        err(iso, null, `${lab}: สถานะจ่าย/รายการของผู้ขายนี้ในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return;
+      }
+      if(want && !sfValidIso_(en.paidDate)){ err(iso, null, `${lab}: ติ๊กจ่ายแล้วต้องใส่วันที่จ่ายที่ถูกต้อง`); return; }
+      if(!want) unpayKeys.add(key);
+      payState[key] = {en, want, live, mine, g};
+    });
     PRODUCTS.forEach(p=>{
       const c = (sfDraft.days[iso]||{})[p.id] || sfEmptyCell();
       const r = comp.res[iso][p.id];
@@ -17524,33 +17673,41 @@ async function sfBuildPlan_(){
       const sys = (old.purchases||[]).filter(e=>e.productId===p.id && !e.fromLot && !e.lotSettle);
       sys.forEach(e=>{ oldCost += purchaseCostTotal(e); });
       const formIds = new Set();
+      const lockedKey = key => groupPaidLive(key) && !unpayKeys.has(key); // บิลผู้ขายจ่ายแล้วในระบบ (และรอบนี้ไม่ได้สั่งยกเลิกจ่าย)
       (c.fresh||[]).forEach(l=>{
         const q = sfN(l.qty); if(q<=0) return;
         formIds.add(l.lineId);
-        const want = {seller: l.seller||'', qty: q, price: sfN(l.price), extra: sfN(l.extra), sellableQty: sfHas(l.yield) ? sfN(l.yield) : q, note: l.note||'', paid: !!l.paid};
+        const want = {seller: l.seller||'', qty: q, price: sfN(l.price), extra: sfN(l.extra), sellableQty: sfHas(l.yield) ? sfN(l.yield) : q, note: l.note||''}; // paid ไม่อยู่ที่นี่ — สถานะจ่ายเขียนผ่านข้อ 0 เท่านั้น
         newCost += q*want.price + want.extra;
         const e = sys.find(x=>x.id===l.lineId);
         if(e){
-          const cur = {seller: e.seller||'', qty: sfNum(e.qty), price: sfNum(e.price), extra: sfNum(e.extra), sellableQty: (e.sellableQty!=null && e.sellableQty!=='') ? sfNum(e.sellableQty) : sfNum(e.qty), note: e.note||'', paid: !!e.paid};
+          const cur = {seller: e.seller||'', qty: sfNum(e.qty), price: sfNum(e.price), extra: sfNum(e.extra), sellableQty: (e.sellableQty!=null && e.sellableQty!=='') ? sfNum(e.sellableQty) : sfNum(e.qty), note: e.note||''};
           const set = {}, back = {};
           Object.keys(want).forEach(k=>{
             const same = typeof want[k]==='number' ? sfEq(want[k], cur[k]) : want[k]===cur[k];
             if(!same){ set[k] = want[k]; back[k] = Object.prototype.hasOwnProperty.call(e,k) ? e[k] : null; }
           });
           if(Object.keys(set).length){
-            if(e.paid && (('qty' in set) || ('price' in set) || ('extra' in set))){ err(iso, p.id, `ต้นทุนซื้อสด ${e.seller||''} ${e.qty}×${e.price} จ่ายแล้ว — แก้ยอดที่หน้าต้นทุนซื้อแทน`); return; }
+            const oldKey = sfGroupKey_(e.seller);
+            if((e.paid || groupPaidLive(oldKey)) && !unpayKeys.has(oldKey) && (('qty' in set) || ('price' in set) || ('extra' in set) || ('seller' in set))){ err(iso, p.id, `ต้นทุนซื้อสด ${e.seller||''} ${e.qty}×${e.price} จ่ายแล้ว — แก้ยอด/ผู้ขายที่หน้าต้นทุนซื้อแทน (หรือเอาติ๊กจ่ายออกในฟอร์มนี้ก่อน)`); return; }
+            if(('seller' in set) && (payState[oldKey] || payState[sfGroupKey_(want.seller)])){ err(iso, p.id, `ย้ายผู้ขายของรายการ (${e.seller||'ไม่ระบุ'} → ${want.seller||'ไม่ระบุ'}) ในรอบเดียวกับที่ติ๊ก/ยกเลิกจ่ายบิลผู้ขายนั้นไม่ได้ — ซิงค์แยกรอบ (ย้ายก่อน แล้วค่อยติ๊กจ่าย) กันธงจ่ายของรายการไม่ตรงกับบิล`); return; }
+            if(('seller' in set) && lockedKey(sfGroupKey_(want.seller))){ err(iso, p.id, `บิลผู้ขาย ${want.seller||'ไม่ระบุ'} วันนี้จ่ายแล้ว — ย้ายรายการเข้าไม่ได้ (เอาติ๊ก "จ่ายแล้ว" ออก → ซิงค์ → ย้าย → ติ๊กจ่ายใหม่)`); return; }
             dy(iso, {arrayPath:['purchases'], matchField:'id', matchValue:e.id, set}, {arrayPath:['purchases'], matchField:'id', matchValue:e.id, set:back});
-            items.push(`แก้ซื้อสด ${pname(p.id)} ${e.qty}×${e.price} → ${q}×${want.price}`);
+            const lab = {seller:'ผู้ขาย', qty:'จำนวน', price:'ราคา', extra:'ค่าใช้จ่ายเพิ่ม', sellableQty:'ได้', note:'หมายเหตุ'};
+            const fv = v => (v===''||v==null) ? '-' : v;
+            items.push(`แก้ซื้อสด ${pname(p.id)} ${e.seller||''} ${e.qty}×${e.price}: ` + Object.keys(set).map(k=>`${lab[k]||k} ${fv(cur[k])} → ${fv(set[k])}`).join(', '));
           }
         }else{
-          const rec = Object.assign({id: l.lineId, productId: p.id}, want, {note: want.note || 'จากฟอร์มจดสต๊อก'});
+          if(lockedKey(sfGroupKey_(want.seller))){ err(iso, p.id, `บิลผู้ขาย ${want.seller||'ไม่ระบุ'} วันนี้จ่ายแล้ว — เพิ่มรายการใหม่เข้าไม่ได้ (เอาติ๊ก "จ่ายแล้ว" ออก → ซิงค์ → เพิ่มรายการ → ติ๊กจ่ายใหม่)`); return; }
+          const rec = Object.assign({id: l.lineId, productId: p.id}, want, {paid: false, note: want.note || 'จากฟอร์มจดสต๊อก'});
           dy(iso, {arrayPath:['purchases'], push: rec}, {arrayPath:['purchases'], remove:{matchField:'id', matchValue:rec.id}});
-          items.push(`เพิ่มซื้อสด ${pname(p.id)} ${q}×${want.price}${want.seller?' ('+want.seller+')':''}`);
+          items.push(`เพิ่มซื้อสด ${pname(p.id)} ${q}×${want.price}${want.extra?' + ค่าเพิ่ม '+want.extra:''}${want.seller?' ('+want.seller+')':''}`);
         }
       });
       sys.filter(e=>!formIds.has(e.id)).forEach(e=>{
         if(!(c.removedFresh||[]).includes(e.id)){ newCost += purchaseCostTotal(e); base.notes.push({iso, text:`${pname(p.id)} มีรายการซื้อสด ${e.qty}×${e.price}${e.seller?' ('+e.seller+')':''} ในระบบที่ฟอร์มไม่มี — ไม่ลบให้ (ถ้าเป็นของจริง กด "ดึงข้อมูลเดิมจากระบบใหม่" ให้ฟอร์มรวมด้วย)`}); return; }
-        if(e.paid){ err(iso, p.id, `ต้นทุนซื้อสด ${e.seller||''} ${e.qty}×${e.price} จ่ายแล้ว แต่ไม่มีในฟอร์ม — ลบที่หน้าต้นทุนซื้อแทน หรือใส่กลับในฟอร์ม`); return; }
+        const dk = sfGroupKey_(e.seller);
+        if((e.paid || groupPaidLive(dk)) && !unpayKeys.has(dk)){ err(iso, p.id, `ต้นทุนซื้อสด ${e.seller||''} ${e.qty}×${e.price} จ่ายแล้ว แต่ไม่มีในฟอร์ม — ลบที่หน้าต้นทุนซื้อแทน หรือใส่กลับในฟอร์ม`); return; }
         dy(iso, {arrayPath:['purchases'], remove:{matchField:'id', matchValue:e.id}}, {arrayPath:['purchases'], push: JSON.parse(JSON.stringify(e))});
         items.push(`ลบซื้อสด ${pname(p.id)} ${e.qty}×${e.price}`);
       });
@@ -17660,6 +17817,33 @@ async function sfBuildPlan_(){
         }
       }
     });
+    // 0.1) เขียนสถานะจ่ายท้ายคำสั่งของวัน (หลัง push/แก้รายการ เพื่อให้ matchAll ครอบรายการใหม่ด้วย) — op ย้อนกลับเก็บแยกเป็น payUndo พร้อมค่าที่คาดหวังไว้เช็คตอนย้อน
+    const formLines = [];
+    PRODUCTS.forEach(p=>{ ((((sfDraft.days[iso]||{})[p.id]||{}).fresh)||[]).forEach(l=>{ if(sfN(l.qty)>0) formLines.push(l); }); });
+    Object.keys(payState).forEach(key=>{
+      const st = payState[key];
+      const paidDate = st.want ? st.en.paidDate : null;
+      (P.day[iso] = P.day[iso]||[]).push(...purchaseGroupPaidOps_(key, st.want, paidDate)); base.count++;
+      const inv = [
+        {path:['purchaseGroupPayment', key, 'paid'], value: st.live.paid},
+        {path:['purchaseGroupPayment', key, 'paidDate'], value: st.live.paidDate||null}
+      ];
+      st.mine.forEach(e=>{ if(!!e.paid !== st.want) inv.push({arrayPath:['purchases'], matchField:'id', matchValue:e.id, set:{paid: !!e.paid}}); });
+      (base.payUndo[iso] = base.payUndo[iso]||[]).push({seller: key, expect: {paid: st.want, paidDate}, before: {paid: st.live.paid, paidDate: st.live.paidDate||null}, ops: inv});
+      const mineF = formLines.filter(l=>sfGroupKey_(l.seller||'')===key);
+      const formIds = new Set(formLines.map(l=>l.lineId));
+      const outside = st.mine.filter(e=>!formIds.has(e.id));
+      const amount = mineF.reduce((s2,l)=>s2+sfN(l.qty)*sfN(l.price)+sfN(l.extra),0) + outside.filter(e=>!e.fromLot).reduce((s2,e)=>s2+purchaseCostTotal(e),0) + Number(st.g.extra||0);
+      const flips = st.mine.filter(e=>!!e.paid !== st.want).length;
+      const outLot = outside.filter(e=>e.fromLot || e.lotSettle).length;
+      const detail = `ยอดบิลรวม ${money(amount)} (รวมค่าเพิ่มระดับบิล) • รายการในฟอร์ม ${mineF.length} + นอกฟอร์ม ${outside.length}${outLot?` (จากล็อต ${outLot})`:''} จะเปลี่ยนสถานะตาม`;
+      if(st.want) items.push(`✅ ติ๊กจ่ายบิล ${key} วันที่จ่าย ${formatDDMMYYYY(paidDate)} — ${detail}`);
+      else{
+        items.push(`↩️ ยกเลิกจ่ายบิล ${key} (เดิมจ่ายแล้ว${st.live.paidDate?' '+formatDDMMYYYY(st.live.paidDate):''}) → รอจ่าย — ${detail}`);
+        base.warns.push(`บิลผู้ขาย ${key} วันที่ ${formatDDMMYYYY(iso)} จะเปลี่ยนจาก "จ่ายแล้ว" เป็น "รอจ่าย" ยอด ${money(amount)} (ธงเปลี่ยนจริง ${flips} รายการ)`);
+        base.unpays.push({iso, key, amount, paidDate: st.live.paidDate||null});
+      }
+    });
     base.perDay.push({iso, items, oldCost, newCost});
   });
 
@@ -17734,7 +17918,7 @@ async function sfApplyPlan_(plan){
     const fresh = normalizeDay_(JSON.parse(res.value));
     dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
     if(iso===currentDate) dayData = fresh;
-    undo.steps.push({key:'day:'+iso, ops:I.day[iso]});
+    undo.steps.push({key:'day:'+iso, ops:I.day[iso]||[], pay:(plan.payUndo||{})[iso]||[]});
     await saveUndo();
   }
   return undo;
@@ -17750,6 +17934,13 @@ async function sfRefreshBase_(dates){
     const w = waste.filter(r=>r.productId===p.id && r.date===iso && r.reason!=='claim').reduce((s2,r)=>s2+sfNum(r.qty),0);
     sfCell(iso, p.id).base = {kg: sfR(kg), y: sfR(y), w: sfR(w)};
   }));
+}
+// ตั้งสถานะจ่ายในร่างให้เท่าของจริงในระบบ (ใช้หลังซิงค์/ย้อนกลับ) — ร่างไม่ค้างติ๊กจ่ายที่ย้อนไปแล้ว กันซิงค์รอบหน้าจ่ายซ้ำเอง
+async function sfRefreshPay_(isos){
+  const ds = (isos||[]).filter(iso=>sfDraft && sfDraft.days && sfDraft.days[iso]);
+  if(!ds.length) return;
+  const fresh = await sfFreshDays_(ds);
+  ds.forEach(iso=>{ sfDraft.days[iso].pay = sfPayFromDay_(fresh[iso] || emptyDay()); });
 }
 async function sfLoadUndo_(){
   let remote = null, local = null;
@@ -17768,9 +17959,15 @@ async function sfUndo_(){
     const lots = await loadRawLots();
     const costed = (u.newDraws||[]).filter(nd=>{ const l = lots.find(x=>x.id===nd.lotId); const d = l && (l.draws||[]).find(x=>x.id===nd.drawId); return d && (sfNum(d.costedQty)>0 || sfNum(d.claimedQty)>0); });
     if(costed.length){ showToast('ย้อนกลับไม่ได้ — รอบเบิกที่ซิงค์ไปถูกตัดต้นทุน/เคลมไปแล้ว แก้ทีละรายการที่หน้าเบิกล็อตแทน'); return; }
-    if(!confirm(`ย้อนกลับการซิงค์เมื่อ ${new Date(u.at).toLocaleString('th-TH')} (${u.days.length} วัน: ${u.days.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')})?\nทุกอย่างที่การซิงค์รอบนั้นเปลี่ยนจะกลับเป็นค่าเดิม`)) return;
+    const payLines = [];
+    (u.steps||[]).forEach(st=>{ if(String(st.key).indexOf('day:')===0) (st.pay||[]).forEach(g=>{
+      const f = x=>x.paid ? `✅ จ่ายแล้ว${x.paidDate?' '+formatDDMMYYYY(x.paidDate):''}` : 'รอจ่าย';
+      payLines.push(`• บิลผู้ขาย ${g.seller} วันที่ ${formatDDMMYYYY(st.key.slice(4))}: ${f(g.expect)} → ${f(g.before)}`);
+    }); });
+    if(!confirm(`ย้อนกลับการซิงค์เมื่อ ${new Date(u.at).toLocaleString('th-TH')} (${u.days.length} วัน: ${u.days.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')})?\nทุกอย่างที่การซิงค์รอบนั้นเปลี่ยนจะกลับเป็นค่าเดิม${payLines.length?'\n\n💳 สถานะจ่ายที่จะเปลี่ยนกลับ (ทุกรายการของผู้ขายนั้นในวันนั้น):\n'+payLines.join('\n'):''}`)) return;
     const ok = await acquireLotSettleLock_();
     if(!ok){ showToast('อีกเครื่องกำลังตัดต้นทุนล็อตอยู่ รอสักครู่แล้วลองใหม่'); return; }
+    const payWarn = [];
     try{
       const steps = u.steps.slice().reverse();
       while(steps.length){
@@ -17780,7 +17977,21 @@ async function sfUndo_(){
         else if(s.key==='wasteRecords') await writeRootArrayOp_('wasteRecords', s.ops, arr=>{wasteRecordsCache_=arr;});
         else{
           const iso = s.key.slice(4);
-          const res = await window.storage.patchOps(s.key, s.ops, false);
+          let ops = s.ops || [];
+          // สถานะจ่าย: ย้อนเฉพาะกลุ่มที่ยังเป็นค่าที่ซิงค์ไว้ (ถ้าถูกแก้หลังซิงค์ ข้าม ไม่ทับ) — เช็คกับข้อมูลสดก่อนเขียน
+          if((s.pay||[]).length){
+            const live = (await sfFreshDays_([iso]))[iso] || emptyDay();
+            const payOps = []; let blocked = false;
+            s.pay.forEach(g=>{
+              if(SF_BAD_KEYS.includes(g.seller)) return;
+              const gp = sfOwn_(live.purchaseGroupPayment, g.seller) ? live.purchaseGroupPayment[g.seller] : {};
+              const lv = {paid: !!gp.paid, paidDate: gp.paidDate||null};
+              if(lv.paid===!!g.expect.paid && (lv.paidDate||null)===(g.expect.paidDate||null)) payOps.push(...g.ops);
+              else if(!(lv.paid===!!g.before.paid && (lv.paidDate||null)===(g.before.paidDate||null))){ payWarn.push(`บิลผู้ขาย ${g.seller} วันที่ ${formatDDMMYYYY(iso)}`); blocked = true; }
+            });
+            ops = blocked ? [] : payOps.concat(ops); // สถานะจ่ายถูกแก้หลังซิงค์ = ไม่ย้อนวันนั้นเลย (ไม่แก้ยอดรายการของบิลที่จ่ายไปแล้วเงียบๆ) ให้ไปแก้ที่หน้าต้นทุนซื้อ
+          }
+          const res = await window.storage.patchOps(s.key, ops, false);
           const fresh = normalizeDay_(JSON.parse(res.value));
           dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
           if(iso===currentDate) dayData = fresh;
@@ -17795,9 +18006,10 @@ async function sfUndo_(){
     try{ await window.storage.set(SF_UNDO_KEY, JSON.stringify({})); }catch(e){}
     if(sfDraft && sfDraft.synced) u.days.forEach(iso=>{ delete sfDraft.synced[iso]; });
     if(sfDraft && sfDraft.days) await sfRefreshBase_(u.days.filter(iso=>sfDraft.days[iso]));
+    try{ await sfRefreshPay_(u.days); }catch(e){ console.error('sfRefreshPay_ failed', e); }
     sfScheduleSave_();
     logActivity_(`↩️ ย้อนกลับการซิงค์ฟอร์มจดสต๊อก ${u.days.length} วัน (${formatDDMMYYYY(u.days[0])} – ${formatDDMMYYYY(u.days[u.days.length-1])})`);
-    showToast('ย้อนกลับการซิงค์แล้ว');
+    showToast(payWarn.length ? `ย้อนกลับแล้ว ยกเว้นวันที่สถานะจ่ายถูกแก้หลังซิงค์ (ไม่ย้อนวันนั้น ไปแก้ที่หน้าต้นทุนซื้อ): ${payWarn.join(', ')}` : 'ย้อนกลับการซิงค์แล้ว');
   }catch(e){
     console.error('sfUndo_ failed', e);
     showToast('ย้อนกลับไม่ครบ (เน็ตมีปัญหา?) กดย้อนกลับอีกครั้งเพื่อทำส่วนที่เหลือต่อ');
@@ -17820,6 +18032,7 @@ function sfPlanHtml_(plan){
   return `<div style="margin-top:10px;font-size:13px;font-weight:600;">สิ่งที่จะเขียนทับ ${plan.days.length} วัน (${fmt(plan.days[0])} – ${fmt(plan.days[plan.days.length-1])})</div>
     <div class="hint">แก้เฉพาะรายการที่ต่างจากฟอร์ม ทีละรายการ — ไม่ตัดต้นทุนรอบเบิกให้เอง, ไม่แตะเคลม/ออเดอร์/บิลสาขา/รายจ่ายกิจการ, วันที่ยังไม่ครบไม่ถูกแตะ</div>
     <div class="scrollx" style="margin-top:6px;"><table class="plain"><tr><th>วันที่</th><th class="num">ซื้อสดเดิม</th><th class="num">ซื้อสดใหม่</th><th>สิ่งที่เปลี่ยน</th></tr>${rows}</table></div>
+    ${(plan.warns||[]).length?`<div style="margin-top:8px;padding:8px;border:1px solid var(--danger);border-radius:8px;font-size:12.5px;color:var(--danger-ink,var(--danger));"><b>⚠️ ยกเลิกการจ่าย (แตะเงิน)</b>${plan.warns.map(w=>`<div style="margin-top:3px;">• ${sfEsc(w)}</div>`).join('')}<div style="margin-top:4px;">จะถามยืนยันอีกครั้งตอนกดซิงค์</div></div>`:''}
     ${plan.notes.length?`<div style="margin-top:8px;font-size:12px;">${plan.notes.map(n=>`<div style="margin-top:3px;">• ${n.iso?formatDDMMYYYY(n.iso)+' ':''}${sfEsc(n.text)}</div>`).join('')}</div>`:''}
     ${waitHtml}
     <button class="btn" id="sfApplyBtn" style="margin-top:10px;">✅ ยืนยันซิงค์ ${plan.days.length} วันนี้ลงระบบ${plan.count?` (${plan.count} รายการ)`:''}</button>`;
@@ -17847,6 +18060,15 @@ async function sfSync_(){
   sfBusy = true;
   let lock = false, undo = null;
   try{
+    // ยืนยันยกเลิกการจ่ายก่อนขอกุญแจ (กุญแจมีอายุสั้น ไม่ให้คนอ่านนานจนกุญแจหมดแล้วเขียนตามแผนเก่า) — แผนที่สร้างใหม่ใต้กุญแจต้องมี sig เท่าเดิมถึงจะเขียน
+    if((previewed.unpays||[]).length){
+      const msg = `ยืนยันยกเลิกการจ่ายก่อนซิงค์?\n` + previewed.unpays.map(x=>`• บิลผู้ขาย ${x.key} วันที่ ${formatDDMMYYYY(x.iso)} ยอด ${money(x.amount)}: จ่ายแล้ว${x.paidDate?' ('+formatDDMMYYYY(x.paidDate)+')':''} → รอจ่าย`).join('\n') + `\n(ทุกรายการของผู้ขายนั้นในวันนั้นจะกลับเป็นรอจ่าย และวันที่จ่ายที่บันทึกไว้จะถูกล้าง)`;
+      if(!confirm(msg)){
+        pv.innerHTML = sfPlanHtml_(previewed);
+        const btn0 = document.getElementById('sfApplyBtn'); if(btn0) btn0.addEventListener('click', sfSync_);
+        return;
+      }
+    }
     lock = await acquireLotSettleLock_();
     if(!lock){ showToast('อีกเครื่องกำลังตัดต้นทุนล็อตอยู่ รอสักครู่แล้วกดซิงค์ใหม่'); return; }
     // ตรวจกับข้อมูลสดอีกรอบภายใต้กุญแจ — ถ้ามีใครแก้อะไรระหว่างดูตัวอย่าง ให้ดูใหม่ก่อน ไม่เขียนตามแผนเก่า
@@ -17864,6 +18086,8 @@ async function sfSync_(){
       const c = sfCell(iso, p.id), r = compAfter.res[iso][p.id];
       c.base = {kg: sfR(r.drawKg), y: sfR(r.inDraw), w: sfR(r.waste)};
     }));
+    try{ await sfRefreshPay_(plan.days); }catch(e){ console.error('sfRefreshPay_ failed', e); } // ล้มก็ไม่เป็นไร: ซิงค์รอบหน้าเทียบกับระบบแล้วถือว่าเสร็จแล้ว ไม่เขียนซ้ำ
+    plan.days.forEach(iso=>((plan.payUndo||{})[iso]||[]).forEach(g=>{ if(g.expect.paid && g.expect.paidDate) lastUsedPayDate = g.expect.paidDate; })); // จำวันที่จ่ายล่าสุดเหมือนหน้าปกติ
     sfDraft.synced = sfDraft.synced || {};
     plan.days.forEach(iso=>{ sfDraft.synced[iso] = sfDaySig_(iso); });
     sfDraft.lastSyncAt = undo.at;

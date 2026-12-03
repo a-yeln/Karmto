@@ -31,7 +31,7 @@ var BACKUP_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbxBUioYu6BXM
 
 // root key อื่นๆ นอกจาก settings/days/debts ที่ต้องสำรองด้วย — ต้องตรงกับ BACKUP_EXTRA_ROOT_KEYS ใน index.html เป๊ะๆ
 // (ถ้าแอปเพิ่ม root key ใหม่ในอนาคต ต้องมาเพิ่มในทั้งสองที่คู่กันเสมอ ไม่งั้น backup อัตโนมัติจะขาดข้อมูลส่วนใหม่ไปแบบเงียบๆ)
-var BACKUP_EXTRA_ROOT_KEYS = ['rawLots', 'lotProductBills', 'lotTransportBills', 'wasteRecords', 'activityLog', 'billingRecheckCurrent', 'billingRecheckHistory', 'supplierShortfalls', 'stockFormDraft','stockFormLastSync','closedMonths','slipPayers'];
+var BACKUP_EXTRA_ROOT_KEYS = ['rawLots', 'lotProductBills', 'lotTransportBills', 'wasteRecords', 'activityLog', 'billingRecheckCurrent', 'billingRecheckHistory', 'supplierShortfalls', 'stockFormDraft','stockFormLastSync','closedMonths','slipPayers','compareLots'];
 
 var BACKUP_FOLDER_NAME = 'Karmto Backups';
 // เจ้าของสั่งชัด: ห้ามลบข้อมูลสำรองทิ้งเด็ดขาด (ระบบระยะยาว) — จึงไม่มีโค้ดลบไฟล์เก่า แค่เตือนเมื่อพื้นที่ Drive ใกล้เต็ม

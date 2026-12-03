@@ -10449,7 +10449,7 @@ function showBackupFallbackModal(jsonStr){
 // (grep window.storage.get/set/delete('...') ทั้งไฟล์) นอกเหนือจาก settings/debts ที่มีอยู่แล้ว
 const BACKUP_EXTRA_ROOT_KEYS = ['rawLots','lotProductBills','lotTransportBills','wasteRecords','activityLog','billingRecheckCurrent','billingRecheckHistory','supplierShortfalls','stockFormDraft','stockFormLastSync','closedMonths','slipPayers','compareLots'];
 // คีย์ที่แยกเก็บทีละชิ้น (ต้อง list ตาม prefix) — ประวัติกิจกรรม, ผลรีเช็คบิล, รอบรีเช็คที่ปิดแล้ว, รูปสินค้า
-const BACKUP_PREFIXES = ['actlog:','rchkm:','rchk:','productImage:','lineInbox:','backorders:'];
+const BACKUP_PREFIXES = ['actlog:','rchkm:','rchk:','productImage:','lineInbox:','backorders:','compareUses:'];
 async function exportAllData(){
   let payload;
   try{
@@ -15544,7 +15544,9 @@ async function renderTodayCommand_(){
 
 // ---- 🧮 ตัวเทียบ "ทำเอง vs ซื้อ" (ปูจืด/นางรม/เชอรี่) ----
 // ล็อตจำลองคีย์ compareLots รูปเดียวกับ rawLots (buyDate/qtyTotal/pricePerKg/extra/draws[{id,date,qtyUsed,sellableQty,totalCost}])
-// + uses[{id,date,qty,buyPrice,costPerUnit,saving}] = ภาพนิ่งของวันที่กด "บันทึกใช้วันนี้" (ราคา ณ ตอนบันทึก ไม่เปลี่ยนตามทีหลัง)
+// + uses = ภาพนิ่งของวันที่กด "บันทึกใช้วันนี้" (ราคา ณ ตอนบันทึก ไม่เปลี่ยนตามทีหลัง) — แยกเก็บเป็นคีย์รายเดือน compareUses:YYYY-MM (ตามเดือนของ date)
+//   รายการ {id:'cu-<วัน>-<ล็อต>', lotId, date, qty, buyPrice, costPerUnit, saving}; ใน compareLots เหลือแค่ล็อต+draws (uses โตทุกวันจะทำคีย์เดียวเต็มเพดาน ~50,000 ตัวอักษร)
+//   ตอนโหลดจะประกอบ uses กลับเข้า lot.uses ในหน่วยความจำ (ฟังก์ชันคำนวณด้านล่างจึงอ่าน lot.uses เหมือนเดิม) — ห้ามเขียน lot.uses กลับ storage
 // ไม่แตะ rawLots / รายการซื้อ / costedQty / claimedQty เลย — เป็นตัวเลขลองคิด ไม่ใช่ต้นทุนจริง ส่วนนี้ (ฟังก์ชันคำนวณ) ไม่อ่านไม่เขียน storage
 // ใช้สูตรเดียวกับล็อตจริง: lotCostPerKg / lotRemainingAsOf / drawCostPerUnit_ (ต้นทุนต่อหน่วยที่ทำได้ = ดิบที่ใช้ × ต้นทุน/กก. ÷ ทำได้)
 const CMP_KEY = 'compareLots', CMP_PIDS = ['p4','p6','p7'];
@@ -15620,7 +15622,8 @@ let cmpLotsCache_ = null, cmpBusy_ = false;
 // กันข้อมูลโครงสร้างแปลกจาก storage (ล็อตที่ไม่ใช่ object / draws-uses ไม่ใช่อาเรย์) ไม่ให้ทำการ์ดล่ม — ตัดทิ้งเฉพาะตอนอ่านมาแสดง ไม่ได้เขียนกลับ
 function cmpNorm_(v){
   if(!Array.isArray(v)) return [];
-  return v.filter(l=>l && typeof l === 'object' && !Array.isArray(l)).map(l=>({...l, draws: Array.isArray(l.draws) ? l.draws.filter(d=>d && typeof d === 'object') : [], uses: Array.isArray(l.uses) ? l.uses.filter(u=>u && typeof u === 'object') : []}));
+  // uses ไม่อ่านจากคีย์ compareLots (ย้ายไป compareUses:YYYY-MM แล้ว) — ใส่อาเรย์ว่างไว้ รอ cmpAttachUses_ ประกอบเข้าทีหลัง
+  return v.filter(l=>l && typeof l === 'object' && !Array.isArray(l)).map(l=>({...l, draws: Array.isArray(l.draws) ? l.draws.filter(d=>d && typeof d === 'object') : [], uses: []}));
 }
 async function loadCompareLots_(force){
   if(cmpLotsCache_ && !force) return cmpLotsCache_;
@@ -15628,6 +15631,53 @@ async function loadCompareLots_(force){
   catch(e){ if(e && e.message && e.message.indexOf('Key not found') === 0) cmpLotsCache_ = []; else throw e; }
   return cmpLotsCache_;
 }
+// ---- ตัวเทียบ: uses รายเดือน (คีย์ compareUses:YYYY-MM ตามเดือนของวันที่ใช้) ----
+// รายการ {id, lotId, date, qty, buyPrice, costPerUnit, saving}; โหลดเฉพาะเดือนที่จำเป็น:
+// FIFO ของวัน iso ต้องรู้ของที่ใช้ไปแล้วตั้งแต่รอบเบิกแรกสุดจนถึงเดือนของ iso (ข้ามเดือนได้) + เดือน/ปีที่กำลังดูอยู่ในแท็บเดือน/ปี
+const CMP_USES_PREFIX = 'compareUses:';
+const CMP_YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+const cmpUsesKey_ = iso => CMP_USES_PREFIX + String(iso).slice(0,7);
+// เดือน fromYm..toYm (รวมปลายทั้งสอง) ไม่เกิน 120 เดือนย้อนจาก toYm (กันวันที่แปลกๆ ในข้อมูลทำให้โหลดเป็นพันคีย์)
+function cmpMonthRange_(fromYm, toYm){
+  if(!CMP_YM_RE.test(fromYm) || !CMP_YM_RE.test(toYm)) return [];
+  const idx = s => { const [y, m] = s.split('-').map(Number); return y*12 + m - 1; };
+  const a = Math.max(idx(fromYm), idx(toYm) - 119), b = idx(toYm), out = [];
+  for(let i=a; i<=b; i++) out.push(`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`);
+  return out;
+}
+function cmpFirstDrawYm_(lots){
+  let first = null;
+  (lots||[]).forEach(l=>(l.draws||[]).forEach(d=>{ const s = String(d && d.date); if(SLIP_ISO_RE.test(s) && CMP_YM_RE.test(s.slice(0,7)) && (first === null || s < first)) first = s; }));
+  return first ? first.slice(0,7) : null;
+}
+function cmpUseMonths_(lots, iso, extra){
+  const ym = String(iso).slice(0,7), first = cmpFirstDrawYm_(lots);
+  const set = new Set(first && first < ym ? cmpMonthRange_(first, ym) : [ym]);
+  (extra||[]).forEach(m=>{ if(CMP_YM_RE.test(m)) set.add(m); });
+  return [...set].filter(m=>CMP_YM_RE.test(m));
+}
+// อ่านหลายเดือนในคำขอเดียว → {ym: [uses]} ตัดรายการที่โครงสร้างผิด/วันที่ไม่ตรงเดือนของคีย์/id ซ้ำ (กันนับซ้ำ) ออกตอนอ่าน — ไม่เขียนกลับ
+async function loadCompareUses_(months){
+  const out = {}, ms = (months||[]).filter(m=>CMP_YM_RE.test(m));
+  if(!ms.length) return out;
+  const vals = await window.bulkGetStorageImpl(ms.map(m=>CMP_USES_PREFIX + m));
+  ms.forEach(m=>{
+    let a = []; try{ a = JSON.parse(vals[CMP_USES_PREFIX + m]); }catch(e){}
+    const seen = new Set();
+    out[m] = (Array.isArray(a) ? a : []).filter(u=>{
+      if(!(u && typeof u === 'object' && typeof u.id === 'string' && typeof u.lotId === 'string' && SLIP_ISO_RE.test(String(u.date)) && String(u.date).slice(0,7) === m && isFinite(Number(u.qty)) && isFinite(Number(u.saving))) || seen.has(u.id)) return false;
+      seen.add(u.id); return true;
+    });
+  });
+  return out;
+}
+// ประกอบ uses ของแต่ละเดือนเข้า lot.uses ในหน่วยความจำ (ตามรหัสล็อต) — ผลลัพธ์ใช้คำนวณ/แสดงเท่านั้น ห้ามส่งกลับไปเขียนที่ storage
+function cmpAttachUses_(lots, usesByMonth){
+  const byLot = new Map();
+  Object.values(usesByMonth || {}).forEach(arr=>arr.forEach(u=>{ if(!byLot.has(u.lotId)) byLot.set(u.lotId, []); byLot.get(u.lotId).push(u); }));
+  return (lots||[]).map(l=>({...l, uses: byLot.get(l.id) || []}));
+}
+async function cmpWriteUses_(iso, ops){ return writeRootArrayOp_(cmpUsesKey_(iso), ops, ()=>{}); }
 // เขียนได้เฉพาะตอนออนไลน์และคิวออฟไลน์ว่าง — คีย์นี้ไม่อยู่ในรายการที่คิวออฟไลน์รู้ค่าฐาน จึงไม่รับคิว (กัน patch ค้างแล้วไปชนทีหลัง)
 function cmpGuard_(){
   if(isOffline_() || readOfflineQueue_().length){ showToast('ต้องต่อเน็ตก่อน'); return false; }
@@ -15640,7 +15690,7 @@ async function cmpCreateLot_(pid, buyDate, qtyTotal, pricePerKg, extra, note){
   const q = cmpNum_(qtyTotal), pr = cmpNum_(pricePerKg), ex = (extra === '' || extra == null) ? 0 : cmpNum_(extra);
   if(!(q > 0) || !(pr >= 0) || !(ex >= 0)){ showToast('ใส่จำนวนดิบ (>0) ราคา/กก. และค่าขนส่ง เป็นตัวเลข'); return null; }
   if(!cmpGuard_()) return null;
-  const lot = {id:uid('cl-'), productId:pid, buyDate, qtyTotal:cmpR2_(q), pricePerKg:cmpR2_(pr), extra:cmpR2_(ex), note:String(note||'').trim().slice(0,60), draws:[], uses:[]};
+  const lot = {id:uid('cl-'), productId:pid, buyDate, qtyTotal:cmpR2_(q), pricePerKg:cmpR2_(pr), extra:cmpR2_(ex), note:String(note||'').trim().slice(0,60), draws:[]};
   await cmpWrite_({push:lot});
   return lot;
 }
@@ -15666,7 +15716,9 @@ async function cmpDeleteDraw_(lotId, drawId){
   const lots = await loadCompareLots_(true);
   const lot = lots.find(l=>l.id===lotId), d = lot && (lot.draws||[]).find(x=>x.id===drawId);
   if(!lot || !d){ showToast('ไม่พบรอบเบิกนี้ (อาจถูกลบไปแล้ว)'); return false; }
-  const later = cmpProductLots_(lots, lot.productId).some(l=>(l.uses||[]).some(u=>String(u.date) >= String(d.date)));
+  const ids = new Set(cmpProductLots_(lots, lot.productId).map(l=>l.id));
+  const by = await loadCompareUses_(cmpMonthRange_(String(d.date).slice(0,7), todayISO().slice(0,7)));
+  const later = Object.values(by).some(arr=>arr.some(u=>ids.has(u.lotId) && String(u.date) >= String(d.date)));
   if(later){ showToast('มีบันทึกใช้หลังวันที่เบิกรอบนี้ — ล้างบันทึกใช้ (กดบันทึกใช้ = 0) ก่อนถึงจะลบได้'); return false; }
   if(!confirm(`ลบรอบเบิกวันที่ ${cmpDate_(d.date)} (ดิบ ${d.qtyUsed} กก. → ทำได้ ${d.sellableQty}) ใช่ไหม?`)) return false;
   await cmpWrite_({matchField:'id', matchValue:lotId, nested:{field:'draws', remove:{matchField:'id', matchValue:drawId}}});
@@ -15677,12 +15729,14 @@ async function cmpDeleteLot_(lotId){
   const lots = await loadCompareLots_(true);
   const lot = lots.find(l=>l.id===lotId);
   if(!lot){ showToast('ไม่พบล็อตนี้ (อาจถูกลบไปแล้ว)'); return false; }
-  if((lot.draws||[]).length || (lot.uses||[]).length){ showToast('ล็อตนี้มีรอบเบิก/บันทึกใช้แล้ว — ลบรอบเบิกก่อนถึงจะลบล็อตได้'); return false; }
+  const byU = await loadCompareUses_(cmpMonthRange_(String(lot.buyDate).slice(0,7), todayISO().slice(0,7)));
+  const hasUses = Object.values(byU).some(arr=>arr.some(u=>u.lotId === lot.id));
+  if((lot.draws||[]).length || hasUses){ showToast('ล็อตนี้มีรอบเบิก/บันทึกใช้แล้ว — ลบรอบเบิกก่อนถึงจะลบล็อตได้'); return false; }
   if(!confirm(`ลบล็อต ${lot.qtyTotal} กก. ฿${lot.pricePerKg}/กก. (สร้าง ${cmpDate_(lot.buyDate)}) ใช่ไหม?`)) return false;
   await cmpWrite_({remove:{matchField:'id', matchValue:lotId}});
   return true;
 }
-// บันทึกใช้วันนี้: ประเมินใหม่จากข้อมูลสด (กันเครื่องอื่นเขียนก่อน) แล้วเขียนในคำขอเดียว = ลบของวัน iso เดิม (ตามรหัส) + เพิ่มของใหม่รายล็อต
+// บันทึกใช้วันนี้: ประเมินใหม่จากข้อมูลสด (กันเครื่องอื่นเขียนก่อน) แล้วเขียนลงคีย์ compareUses:<เดือนของวัน> ในคำขอเดียว = ลบของวัน iso เดิมของสินค้านี้ (ตามรหัส) + เพิ่มของใหม่รายล็อต
 // → กดซ้ำ/กดรัว = แทนที่ ไม่หักซ้ำ; ส่วนที่ของไม่พอไม่บันทึก (บันทึกเฉพาะที่ตัดได้จริง); selfQty = 0 = ล้างบันทึกของวันนั้น
 async function cmpSaveUse_(pid, iso, selfQty, buyPrice){
   if(!CMP_PIDS.includes(pid) || !SLIP_ISO_RE.test(String(iso))) return null;
@@ -15693,22 +15747,29 @@ async function cmpSaveUse_(pid, iso, selfQty, buyPrice){
   if(!cmpGuard_() || cmpBusy_) return null;
   cmpBusy_ = true;
   try{
-    const lots = await loadCompareLots_(true);
+    // อ่านสดทั้งล็อตและ uses (เดือนแรกที่มีรอบเบิก → เดือนของ iso) — FIFO ต้องเห็นของที่ใช้ไปแล้วข้ามเดือน; อ่านไม่ได้ = throw ไม่เขียน (ไม่เดา)
+    const baseLots = await loadCompareLots_(true);
+    const months = cmpUseMonths_(baseLots, iso);
+    const usesBy = await loadCompareUses_(months);
+    const lots = cmpAttachUses_(baseLots, usesBy);
     const e = cmpEvaluate_(lots, pid, iso, want, bp);
     if(want > 0 && !e.hasLot){ showToast('ยังไม่มีล็อต — สร้างล็อตก่อน'); return null; }
     if(want > 0 && !(e.covered > 0)){ showToast('ไม่มีของที่ทำได้เหลือ — เบิกรอบใหม่ก่อน'); return null; }
-    const ops = [];
-    cmpProductLots_(lots, pid).forEach(l=>(l.uses||[]).forEach(u=>{ if(u.date === iso) ops.push({matchField:'id', matchValue:l.id, nested:{field:'uses', remove:{matchField:'id', matchValue:u.id}}}); }));
+    const ops = [], removed = new Set();
+    const rm = id => { if(removed.has(id)) return; removed.add(id); ops.push({remove:{matchField:'id', matchValue:id}}); };
+    // ของวัน iso เดิมของสินค้านี้ (รหัสอะไรก็ตาม) ลบก่อน
+    const myLots = new Set(cmpProductLots_(lots, pid).map(l=>l.id));
+    (usesBy[String(iso).slice(0,7)] || []).forEach(u=>{ if(u.date === iso && myLots.has(u.lotId)) rm(u.id); });
     const byLot = {};
     e.take.forEach(t=>{ (byLot[t.lotId] = byLot[t.lotId] || []).push(t); });
     Object.entries(byLot).forEach(([lotId, ts])=>{
       const q = ts.reduce((s,t)=>s+t.qty, 0), c = ts.reduce((s,t)=>s+t.qty*t.cpu, 0);
       // รหัสตายตัวต่อ (วัน, ล็อต): 2 เครื่องกดบันทึกวันเดียวกันพร้อมกัน → ลบรหัสเดียวกันก่อนเพิ่ม จึงเหลือชุดเดียว ไม่นับซ้ำ
       const useId = 'cu-' + iso + '-' + lotId;
-      if(!ops.some(o=>o.nested && o.nested.remove && o.nested.remove.matchValue === useId)) ops.push({matchField:'id', matchValue:lotId, nested:{field:'uses', remove:{matchField:'id', matchValue:useId}}});
-      ops.push({matchField:'id', matchValue:lotId, nested:{field:'uses', push:{id:useId, date:iso, qty:cmpR2_(q), buyPrice:cmpR2_(bp), costPerUnit:Math.round(c/q*10000)/10000, saving:cmpR2_(q*bp - c)}}});
+      rm(useId);
+      ops.push({push:{id:useId, lotId, date:iso, qty:cmpR2_(q), buyPrice:cmpR2_(bp), costPerUnit:Math.round(c/q*10000)/10000, saving:cmpR2_(q*bp - c)}});
     });
-    if(ops.length) await cmpWrite_(ops);
+    if(ops.length) await cmpWriteUses_(iso, ops);
     return e;
   }finally{ cmpBusy_ = false; }
 }
@@ -15749,13 +15810,33 @@ async function cmpDefaultBuy_(pid, iso){
   cmpDefCache_[key] = {at:Date.now(), v};
   return v;
 }
+// เดือนที่แท็บเดือน/ปีกำลังดูอยู่ ต้องโหลด uses ด้วย (แท็บวันใช้เดือนของวันที่เลือกซึ่ง cmpUseMonths_ รวมให้แล้ว)
+function cmpViewMonths_(){
+  const st = cmpState_, iso = st.iso || todayISO(), now = todayISO().slice(0,7);
+  if(st.view === 'month') return [st.ym || iso.slice(0,7)];
+  if(st.view === 'year'){ const y = st.year || Number(iso.slice(0,4)); return cmpMonthRange_(`${y}-01`, `${y}-12`).filter(m=>m <= now); }
+  return [];
+}
 async function cmpLoadData_(iso){
-  const lots = await loadCompareLots_(true);
+  const baseLots = await loadCompareLots_(true);
+  const usesByMonth = await loadCompareUses_(cmpUseMonths_(baseLots, iso, cmpViewMonths_()));
+  const lots = cmpAttachUses_(baseLots, usesByMonth);
   let orders = null;
   try{ await loadBackorders_(false, iso); orders = shippedTotals_(await loadDay(iso), iso); }catch(e){}
   const defs = {};
   for(const pid of CMP_PIDS){ try{ defs[pid] = await cmpDefaultBuy_(pid, iso); }catch(e){ defs[pid] = null; } }
-  return {iso, lots, orders, defs};
+  return {iso, baseLots, usesByMonth, lots, orders, defs};
+}
+// เปลี่ยนเดือน/ปีในแท็บสรุปไปเดือนที่ยังไม่เคยโหลด → โหลด uses ของเดือนนั้นก่อนวาด; โหลดไม่สำเร็จ = ไม่เปลี่ยนหน้า (ไม่โชว์ "—" หลอก)
+async function cmpEnsureMonths_(months){
+  const D = cmpData_; if(!D) return false;
+  const need = (months||[]).filter(m=>CMP_YM_RE.test(m) && !D.usesByMonth[m]);
+  if(!need.length) return true;
+  let more;
+  try{ more = await loadCompareUses_(need); }catch(e){ showToast('โหลดยอดเดือนนี้ไม่สำเร็จ ลองใหม่'); return false; }
+  if(D !== cmpData_) return false;
+  Object.assign(D.usesByMonth, more); D.lots = cmpAttachUses_(D.baseLots, D.usesByMonth);
+  return true;
 }
 function cmpProdVals_(pid){
   const D = cmpData_, st = cmpState_;
@@ -15907,13 +15988,20 @@ function cmpWire_(el){
     cmpState_.self[pid] = cmpR2_(Math.max(0, v.order - (Number(i.value) || 0))); cmpRecalc_(pid, 'buyqty');
   }));
   el.querySelectorAll('[data-cmpprice]').forEach(i=>i.addEventListener('input', ()=>{ const pid = i.getAttribute('data-cmpprice'); cmpState_.buy[pid] = num(i.value); cmpRecalc_(pid); }));
-  el.querySelectorAll('[data-cmpview]').forEach(b=>b.addEventListener('click', ()=>{ cmpState_.view = b.getAttribute('data-cmpview'); if(cmpData_) cmpPaint_(); }));
-  el.querySelectorAll('[data-cmpmonth]').forEach(b=>b.addEventListener('click', ()=>{
-    const cur = cmpState_.ym || cmpData_.iso.slice(0,7), d = Number(b.getAttribute('data-cmpmonth')), [y, m] = cur.split('-').map(Number), t = new Date(Date.UTC(y, m-1+d, 1));
-    const nx = t.getUTCFullYear() + '-' + String(t.getUTCMonth()+1).padStart(2,'0'); if(nx > todayISO().slice(0,7)) return; cmpState_.ym = nx; cmpPaint_();
+  el.querySelectorAll('[data-cmpview]').forEach(b=>b.addEventListener('click', async ()=>{
+    const v = b.getAttribute('data-cmpview'); if(!cmpData_) return;
+    const st = cmpState_, iso = cmpData_.iso, now = todayISO().slice(0,7);
+    const ms = v === 'month' ? [st.ym || iso.slice(0,7)] : v === 'year' ? cmpMonthRange_(`${st.year || Number(iso.slice(0,4))}-01`, `${st.year || Number(iso.slice(0,4))}-12`).filter(m=>m <= now) : [];
+    if(await cmpEnsureMonths_(ms)){ cmpState_.view = v; cmpPaint_(); }
   }));
-  el.querySelectorAll('[data-cmpyear]').forEach(b=>b.addEventListener('click', ()=>{
-    const y = (cmpState_.year || Number(cmpData_.iso.slice(0,4))) + Number(b.getAttribute('data-cmpyear')); if(y > Number(todayISO().slice(0,4))) return; cmpState_.year = y; cmpPaint_();
+  el.querySelectorAll('[data-cmpmonth]').forEach(b=>b.addEventListener('click', async ()=>{
+    const cur = cmpState_.ym || cmpData_.iso.slice(0,7), d = Number(b.getAttribute('data-cmpmonth')), [y, m] = cur.split('-').map(Number), t = new Date(Date.UTC(y, m-1+d, 1));
+    const nx = t.getUTCFullYear() + '-' + String(t.getUTCMonth()+1).padStart(2,'0'); if(nx > todayISO().slice(0,7)) return;
+    if(await cmpEnsureMonths_([nx])){ cmpState_.ym = nx; cmpPaint_(); }
+  }));
+  el.querySelectorAll('[data-cmpyear]').forEach(b=>b.addEventListener('click', async ()=>{
+    const y = (cmpState_.year || Number(cmpData_.iso.slice(0,4))) + Number(b.getAttribute('data-cmpyear')); if(y > Number(todayISO().slice(0,4))) return;
+    if(await cmpEnsureMonths_(cmpMonthRange_(`${y}-01`, `${y}-12`).filter(m=>m <= todayISO().slice(0,7)))){ cmpState_.year = y; cmpPaint_(); }
   }));
   el.querySelectorAll('[data-cmpday]').forEach(b=>b.addEventListener('click', ()=>{ cmpGoDay_(addDaysISO(cmpState_.iso, Number(b.getAttribute('data-cmpday')))); }));
   const dt = el.querySelector('#cmpDate'); if(dt) dt.addEventListener('change', ()=>{ if(SLIP_ISO_RE.test(dt.value)) cmpGoDay_(dt.value); });
@@ -17092,7 +17180,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-03.3';
+const APP_BUILD = '2026-12-03.5';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

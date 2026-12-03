@@ -75,6 +75,8 @@ dayData.expenses.push(expense); await saveDay(iso, dayData);
 | `rchkm:<รอบ>:<บิล>`, `rchk:<รอบ>:<n>` | object | ✅ prefix | ทีละบิล / ก้อนละ 100 บิล (43615f7) |
 | `productImage:<pid>` | dataURL | ✅ prefix | `productImageKey_` |
 | `lineInbox:YYYY-MM-DD` | อาเรย์ | ✅ prefix | บอทเขียน; แอปแก้แค่ป้าย dismissed/matched |
+| `compareLots` | อาเรย์ | ✅ | ตัวเทียบทำเอง vs ซื้อ: ล็อตจำลอง+draws เท่านั้น (`cmpWrite_`) ไม่ปน rawLots |
+| `compareUses:YYYY-MM` | อาเรย์ | ✅ prefix | uses ของตัวเทียบรายเดือนตาม `date` (`cmpWriteUses_`, id `cu-<วัน>-<ล็อต>`); อ่านหลายเดือนด้วย `loadCompareUses_` แล้ว `cmpAttachUses_` ประกอบเข้า lot.uses ในหน่วยความจำ — ห้ามเขียนกลับ |
 | `lineOrders:YYYY-MM-DD` | อาเรย์ | ❌ | ร่างจากบอท `LINE_ORDERS_PREFIX` |
 | `dayRevs` | `{iso: ป้าย}` | ❌ | ป้ายซิงค์ สร้างใหม่ได้ |
 | `lotSettleLock` | `{dev,ts,token}` | ❌ | กุญแจชั่วคราว 20 วิ |

@@ -15647,7 +15647,7 @@ function cmpMonthRange_(fromYm, toYm){
 }
 function cmpFirstDrawYm_(lots){
   let first = null;
-  (lots||[]).forEach(l=>(l.draws||[]).forEach(d=>{ const s = String(d && d.date); if(SLIP_ISO_RE.test(s) && (first === null || s < first)) first = s; }));
+  (lots||[]).forEach(l=>(l.draws||[]).forEach(d=>{ const s = String(d && d.date); if(SLIP_ISO_RE.test(s) && CMP_YM_RE.test(s.slice(0,7)) && (first === null || s < first)) first = s; }));
   return first ? first.slice(0,7) : null;
 }
 function cmpUseMonths_(lots, iso, extra){
@@ -15665,7 +15665,7 @@ async function loadCompareUses_(months){
     let a = []; try{ a = JSON.parse(vals[CMP_USES_PREFIX + m]); }catch(e){}
     const seen = new Set();
     out[m] = (Array.isArray(a) ? a : []).filter(u=>{
-      if(!(u && typeof u === 'object' && typeof u.id === 'string' && typeof u.lotId === 'string' && SLIP_ISO_RE.test(String(u.date)) && String(u.date).slice(0,7) === m) || seen.has(u.id)) return false;
+      if(!(u && typeof u === 'object' && typeof u.id === 'string' && typeof u.lotId === 'string' && SLIP_ISO_RE.test(String(u.date)) && String(u.date).slice(0,7) === m && isFinite(Number(u.qty)) && isFinite(Number(u.saving))) || seen.has(u.id)) return false;
       seen.add(u.id); return true;
     });
   });
@@ -17180,7 +17180,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-03.4';
+const APP_BUILD = '2026-12-03.5';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

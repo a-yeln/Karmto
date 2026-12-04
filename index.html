@@ -4943,13 +4943,13 @@ async function renderMessages(){
   const mahkardLines = [`🚩ออเดอร์ม๊ะก๊าด ${dateStr}`, '', ...mahkardRows, '', `รวมทั้งหมด ${mahkardNet} กก.${Number(leftIn.p3||0)>0?` (สั่ง ${totals.p3} − เหลือจากเมื่อวาน ${leftIn.p3})`:''}`];
   const MONK_EMOJI_OVERRIDE = {p1:'✅', p2:'❎'};
   // สินค้าที่ไม่มีออเดอร์ของมนต์เลยวันนี้ (totals[id]===0) ไม่ต้องขึ้นบรรทัด "0 กิโลกรัม" ให้เลย — ตัดบรรทัดนั้นทิ้งไปเลย ไม่ใช่แค่โชว์ 0
-  const monkLines = [`🚩ออเดอร์มนต์ ${dateStr}`, '', ...MONK_IDS.filter(id=>Number(totals[id]||0)>0).map(id=>{ const p = PRODUCTS.find(x=>x.id===id); const net = Math.max(totals[id]-Number(leftIn[id]||0),0); const emoji = MONK_EMOJI_OVERRIDE[id] || p.emoji; return `${emoji}${p.name} ${net} ${p.unit}`; })];
+  const monkLines = [`🚩ออเดอร์มนต์ ${dateStr}`, '', ...MONK_IDS.filter(id=>Math.max(Number(totals[id]||0)-Number(leftIn[id]||0),0)>0).map(id=>{ const p = PRODUCTS.find(x=>x.id===id); const net = Math.max(totals[id]-Number(leftIn[id]||0),0); const emoji = MONK_EMOJI_OVERRIDE[id] || p.emoji; return `${emoji}${p.name} ${net} ${p.unit}`; })];
   // ของเหลือที่จะ "ออก" ให้พี่พัฒน์รู้ ควรมีความหมายเฉพาะสินค้าที่มีออเดอร์วันนี้จริงๆ — สินค้าที่ไม่มีออเดอร์เลยไม่ต้องบอกว่ามีของเหลือเก็บไว้ (ไม่มีอะไรจะ "ออก")
   const leftoverOutList = LEFTOVER_IDS.filter(id=>Number(leftIn[id]||0)>0 && Number(totals[id]||0)>0).map(id=>`${LEFTOVER_SHORT[id]}${leftIn[id]}`).join(' ');
   // เชอรี่ก็อยู่ในระบบ "ของเหลือ" แล้วเหมือนกัน — หักของเหลือจากเมื่อวานออกจากยอดที่แจ้งพี่พัฒน์เหมือนกับมนต์/ม๊ะก๊าด
   const phatNet = Math.max(totals.p6 - Number(leftIn.p6||0), 0);
   // ถ้าวันนี้ไม่มีออเดอร์เชอรี่เลย (totals.p6===0) ไม่ต้องขึ้นบรรทัดนี้ — ไม่มีออเดอร์จะบอกจำนวนที่ต้องส่งทำไม
-  const phatLines = [`🚩พี่พัฒน์`, '', ...(Number(totals.p6||0)>0 ? [`• เชอรี่ ${phatNet}${Number(leftIn.p6||0)>0?` (สั่ง ${totals.p6} − เหลือจากเมื่อวาน ${leftIn.p6})`:''}`] : []), `• เหลือออก ${leftoverOutList || '-'}`];
+  const phatLines = [`🚩พี่พัฒน์ ${dateStr}`, '', `ORDER ${orderCountLabel} สาขา`, '', ...(Number(totals.p6||0)>0 ? [`• เชอรี่ ${phatNet}${Number(leftIn.p6||0)>0?` (สั่ง ${totals.p6} − เหลือจากเมื่อวาน ${leftIn.p6})`:''}`] : []), `• เหลือออก ${leftoverOutList || '-'}`];
   // ข้อความแจ้งหนี้กลับมาเป็นก้อนเดียวเหมือนเดิม (ไม่แยกทีละสาขาแบบที่เคยลองแล้ว) แต่แบ่งรายชื่อภายในก้อนเดียวกันเป็น 2 ส่วน:
   // สาขาปกติ (รวมส่งบริษัท) ก่อน แล้วค่อยมีหัวข้อแยกต่อท้ายสำหรับสาขาที่ติ๊ก "แยกส่ง (ไม่รวมค่าธรรมเนียมบริษัท)" ไว้แล้วใน
   // ตั้งค่าสาขา (b.separate) เพราะยอดของสาขากลุ่มนี้ส่งแยกไปคนละที่ ไม่ได้รวมอยู่ในก้อนของบริษัท — ใช้ติ๊กเดิมที่มีอยู่แล้ว
@@ -15348,7 +15348,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-11-26.5';
+const APP_BUILD = '2026-11-28.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

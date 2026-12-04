@@ -1,5 +1,5 @@
 # claude/great-hawking-0v4x6v
-อัปเดต: 2026-12-04 · APP_BUILD = '2026-12-04.4' · PR1 merged a-yeln/Karmto#179 · PR2 merged a-yeln/Karmto#180 · PR3: กำลังเปิด
+อัปเดต: 2026-12-04 · APP_BUILD = '2026-12-04.4' · PR1 merged a-yeln/Karmto#179 · PR2 merged a-yeln/Karmto#180 · PR3 a-yeln/Karmto#184 (money-guard + security-guard ผ่าน)
 ## ทำเสร็จ
 - **ข้อ 32 PR 1 (ซื้อสดครบ)** — merged #179: ช่อง "ค่าใช้จ่ายเพิ่ม" + "หมายเหตุ" + การ์ด "💳 จ่ายบิลผู้ขาย" ติ๊กจ่าย (วัน+ผู้ขาย) ผ่าน `purchaseGroupPaidOps_`
 - **ข้อ 32 PR 2 (เบิกล็อตหลายรอบ)** — merged #180: แถวแยกต่อรอบ + เลือกล็อต + หมายเหตุรอบเบิก, รอบใหม่ `costedQty: 0` เสมอ

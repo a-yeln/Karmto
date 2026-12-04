@@ -19069,7 +19069,7 @@ async function sfLoadUndo_(){
   const pick = (remote && local) ? (String(local.at||'') > String(remote.at||'') ? local : remote) : (remote || local);
   return pick && pick.steps && pick.steps.length ? pick : null;
 }
-function sfUndoDays_(u){ return Array.isArray(u && u.days) ? u.days : (Array.isArray(u && u.sfDays) ? u.sfDays : []); }
+function sfUndoDays_(u){ const a = Array.isArray(u && u.days) ? u.days : (Array.isArray(u && u.sfDays) ? u.sfDays : []); return a.filter(sfValidIso_); } // กรองวันแปลก (เช่น __proto__) จากบันทึกใน storage
 // ก่อนย้อนรอบที่แตะค่าขนส่ง: บิลขนส่งต้องยังเป็นค่าหลังซิงค์ทุกช่อง และล็อตที่ซิงค์เปลี่ยนค่าขนส่งต้องไม่มีรอบเบิกใหม่จากที่อื่น
 // (ย้อน extra แล้วต้นทุนรอบนั้นจะผิด) — ไม่ผ่านข้อใด = ไม่ย้อนเลยทั้งรอบ ให้ไปแก้ที่หน้าล็อต
 async function sfUndoTransCheck_(u){

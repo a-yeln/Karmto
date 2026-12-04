@@ -7517,6 +7517,10 @@ async function setUnitPrice_(code, pid, raw, input){
     if(input && input.isConnected) input.disabled = false;
   }
 }
+// มูลค่าออเดอร์เต็มของสาขา (ยังไม่หักไม่มีสินค้า/ส่งขาด/ส่วนลด) ที่ราคาขายจริงของสาขานั้น (รวมราคาพิเศษ) — ใช้หายอดที่ "ตัดจากบิล" ให้ฐานราคาเดียวกับยอดบิล
+function fullOrderAmount_(d, code, row, iso){
+  return PRODUCTS.reduce((s,p)=> s + Number(row[p.id]||0) * sellPriceFor_(d, code, p.id, iso), 0) + (row.custom||[]).reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0), 0);
+}
 function renderNoStockCard_(){
   const wrap = document.getElementById('noStockCard');
   if(!wrap) return;
@@ -7525,7 +7529,7 @@ function renderNoStockCard_(){
   if(!prods.length){ wrap.innerHTML = ''; return; }
   const summary = noStockSummaryText_(dayData);
   let cut = 0;
-  Object.entries(orders).forEach(([code,row])=>{ if(orderRowHasOrder_(row)) cut += branchBillAmount(row, currentDate) - branchBillAmount(row, currentDate, dayData, code) - unitDiscountTotal_(dayData, code, row, currentDate); }); // ส่วนลดต่อหน่วยไม่ใช่ยอดที่ "ตัด" เพราะไม่มีสินค้า/ส่งขาด
+  Object.entries(orders).forEach(([code,row])=>{ if(orderRowHasOrder_(row)) cut += fullOrderAmount_(dayData, code, row, currentDate) - branchBillAmount(row, currentDate, dayData, code) - unitDiscountTotal_(dayData, code, row, currentDate); }); // ส่วนลดต่อหน่วยไม่ใช่ยอดที่ "ตัด" เพราะไม่มีสินค้า/ส่งขาด
   const nsOn = prods.filter(p=>dayData.noStock && dayData.noStock.all && dayData.noStock.all[p.id]).length;
   wrap.innerHTML = `<div class="card dash-wide-card nostock-card" style="margin-bottom:16px;">
     <div class="ns-head">

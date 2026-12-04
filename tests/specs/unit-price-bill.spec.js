@@ -72,6 +72,20 @@ const seed = paid => ({
   const pl = await page.evaluate(async () => { const r = await computePLBreakdown_('2026-11'); return { p3: r.prod.p3.rev, b: (r.branches.find(x => x.code === '13S') || {}).rev }; });
   check('P&L แยกสินค้า/สาขา: รายได้ 13S = ยอดบิลหลังราคาพิเศษ+ส่วนลด และ p3 รวม = 5×ราคาปกติ + 3×ราคาปกติ', pl.b === 5 * P3 && pl.p3 === 8 * P3, pl);
 
+  // การ์ด "ไม่มีสินค้าวันนี้": ยอด "หักจากบิลรวม" ต้องมาจากสาขาที่ส่งขาดจริงเท่านั้น — ราคาพิเศษ/ส่วนลดของ 13S ห้ามเพี้ยนเป็นยอดตัด
+  const cutTxt = async (shortQty, disc) => page.evaluate(({ shortQty, disc }) => {
+    const sv = { s: dayData.shortQty, d: dayData.unitDiscount };
+    dayData.shortQty = shortQty; dayData.unitDiscount = disc;
+    renderNoStockCard_();
+    const t = (document.querySelector('[data-nostocksum]') || {}).textContent || '';
+    const m = t.match(/หักจากบิลรวม\s*(-?)฿([\d,]+)/);
+    dayData.shortQty = sv.s; dayData.unitDiscount = sv.d; renderNoStockCard_();
+    return m ? (m[1] ? -1 : 1) * Number(m[2].replace(/,/g, '')) : null;
+  }, { shortQty, disc });
+  check('การ์ดไม่มีสินค้า: 21 ส่งขาด 1 กก. + 13S มีราคาพิเศษ+ส่วนลด → ตัดจากบิล = 1 × ราคาปกติ (13S ไม่ถูกนับ)', (await cutTxt({ '21': { p3: 1 } }, { '13S': { p3: 10 } })) === P3, await cutTxt({ '21': { p3: 1 } }, { '13S': { p3: 10 } }));
+  check('การ์ดไม่มีสินค้า: 13S มีแค่ราคาพิเศษ (ไม่มีส่วนลด) → ตัดจากบิลไม่ติดลบ/เพี้ยน', (await cutTxt({ '21': { p3: 1 } }, {})) === P3);
+  check('การ์ดไม่มีสินค้า: 13S ส่งขาด 2 กก. ที่ราคาพิเศษ → ตัด = 2 × ราคาพิเศษ', (await cutTxt({ '13S': { p3: 2 } }, {})) === 2 * SP, await cutTxt({ '13S': { p3: 2 } }, {}));
+
   // ค่าไม่ถูกต้อง ปฏิเสธ ไม่เขียน
   for (const [lbl, v] of [['ติดลบ', '-1'], ['ไม่ใช่ตัวเลข', 'abc'], ['ทศนิยม 3 ตำแหน่ง', '280.005'], ['เกิน 2 เท่าของราคาปกติ', String(P3 * 2 + 1)]]) {
     await page.evaluate(() => { window.__writes = []; });

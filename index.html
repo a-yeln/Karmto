@@ -179,43 +179,78 @@ h1,h2,h3{font-family:'IBM Plex Sans Thai','IBM Plex Sans',sans-serif;font-weight
 .daterow{display:flex;align-items:center;gap:8px;margin:12px 0 0;position:relative;}
 .daterow button{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none;}
 .daterow input[type=date]{flex:1;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:14px;}
-.cal-popup{position:absolute;top:calc(100% + 6px);right:0;width:270px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,0.4);}
-.dwh-calwrap{position:relative;}
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-.cal-head .cal-monthlabel{font-size:14px;font-weight:600;color:var(--text);}
-.cal-head button{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:6px;width:28px;height:28px;font-size:14px;cursor:pointer;flex:none;}
-.cal-switchrow{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:8px;font-size:11.5px;color:var(--text-dim);}
+/* ปฏิทินหัวจอ (แบบร่าง AY 04/12): กระเบื้องมุมมน, แตะ = เลือก, แตะซ้ำ/เปิดวันนั้น = ไป, ยืนยันครบที่แถบล่าง */
+.cal-popup{position:absolute;top:calc(100% + 6px);right:0;width:348px;box-sizing:border-box;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:14px 14px 12px;box-shadow:0 18px 44px rgba(20,40,70,.28);max-height:calc(100vh - 110px);overflow-y:auto;overscroll-behavior:contain;animation:calPopIn .24s cubic-bezier(.3,1.35,.5,1);transform-origin:top right;}
+@keyframes calPopIn{from{opacity:0;transform:translateY(-8px) scale(.95);}to{opacity:1;transform:none;}}
+.cal-switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 2px;margin-bottom:4px;font-size:14px;font-weight:700;color:var(--text);}
 .cal-switch{position:relative;width:34px;height:19px;flex:none;}
-.cal-switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;}
+.cal-switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:1;}
 .cal-switch .track{position:absolute;inset:0;background:var(--surface-3);border:1px solid var(--border);border-radius:999px;transition:background .15s;}
 .cal-switch .knob{position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--text-dim);transition:transform .15s,background .15s;}
 .cal-switch input:checked + .track{background:var(--accent-soft);border-color:var(--accent);}
 .cal-switch input:checked + .track + .knob{transform:translateX(15px);background:var(--accent);}
-.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px;}
-.cal-weekdays span{text-align:center;font-size:10.5px;color:var(--text-faint);}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
-.cal-day{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:12.5px;color:var(--text);cursor:pointer;background:transparent;border:1px solid transparent;}
-.cal-day:hover{background:var(--surface-2);}
-.cal-day.cal-other{color:var(--text-faint);opacity:.4;}
-.cal-day.cal-today{border-color:var(--accent);}
-.cal-day.cal-selected{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;}
-.cal-day.cal-range-start,.cal-day.cal-range-end{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.cal-popup .cal-switch{width:48px;height:28px;}
+.cal-popup .cal-switch .track{border-width:1.5px;}
+.cal-popup .cal-switch .knob{top:3px;left:3px;width:22px;height:22px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.28);transition:transform .22s cubic-bezier(.3,1.4,.5,1),background .15s;}
+.cal-popup .cal-switch input:checked + .track{background:var(--accent);border-color:var(--accent);}
+.cal-popup .cal-switch input:checked + .track + .knob{transform:translateX(20px);background:#fff;}
+.cal-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;margin-top:6px;padding:9px 2px 4px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-dim);}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.cal-legend .lg-row{flex-basis:100%;}
+.cal-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;}
+.cal-legend .lg-buy{background:var(--danger);}
+.cal-legend .lg-sell{background:var(--success);}
+.cal-legend .lg-exp{background:#F2B705;}
+.cal-legend .lg-all{font-weight:900;color:var(--text-dim);}
+.cal-legend .lg-done{width:13px;height:13px;border-radius:4px;background:var(--success-soft);border:1.5px solid var(--success);box-sizing:border-box;}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 8px;}
+.cal-head .cal-monthlabel{font-size:16px;font-weight:800;color:var(--text);}
+#calPopup .cal-head button{background:var(--surface-3);border:1px solid var(--border);color:var(--text);border-radius:12px;width:38px;height:38px;font-size:19px;font-weight:700;cursor:pointer;flex:none;font-family:inherit;}
+#calPopup .cal-head button:hover{background:var(--surface-3);color:var(--text);}
+#calPopup .cal-head button:active{transform:scale(.9);}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px;}
+.cal-weekdays span{text-align:center;font-size:12px;font-weight:700;color:var(--text-faint);}
+.cal-weekdays span:first-child{color:var(--danger-ink,var(--danger));}
+.cal-weekdays span:last-child{color:var(--accent);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.cal-day{position:relative;aspect-ratio:1/1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:13px;font-size:15.5px;font-weight:800;color:var(--text);cursor:pointer;background:transparent;border:1.5px solid transparent;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .12s,background .18s,box-shadow .18s;}
+@media (hover:hover){.cal-day:not(.cal-other):not(.cal-selected):not(.cal-done):not(.cal-range-start):not(.cal-range-end):hover{background:var(--surface-3);}}
+.cal-day:not(.cal-other):active{transform:scale(.9);}
+.cal-day.cal-other{color:var(--text-faint);opacity:.45;font-weight:600;cursor:default;}
+.cal-day.cal-today{border-color:var(--accent);border-width:2px;background:var(--surface);}
+.cal-day.cal-done{background:var(--success-soft);border-color:color-mix(in srgb,var(--success) 60%,transparent);color:var(--success-ink);}
+.cal-day.cal-done.cal-today{border-color:var(--accent);}
+.cal-day.cal-selected,.cal-day.cal-range-start,.cal-day.cal-range-end{background:var(--accent);border-color:var(--accent);color:var(--accent-text,#fff);box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 38%,transparent);animation:calPick .28s cubic-bezier(.3,1.5,.5,1);}
+@keyframes calPick{from{transform:scale(.82);}to{transform:none;}}
 .cal-day.cal-in-range{background:var(--accent-soft);border-color:transparent;}
-.cal-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:2px;display:flex;gap:2px;}
-.cal-dots span{width:3.5px;height:3.5px;border-radius:50%;display:block;}
+.cal-num{line-height:1;}
+.cal-mark{height:8px;display:flex;align-items:center;justify-content:center;gap:2.5px;font-size:11px;font-weight:900;line-height:1;color:var(--text-dim);}
+.cal-dots span{width:4.5px;height:4.5px;border-radius:50%;display:block;}
 .cal-dots .dot-buy{background:var(--danger);}
 .cal-dots .dot-sell{background:var(--success);}
 .cal-dots .dot-exp{background:#F2B705;}
+.cal-day.cal-done .cal-mark{color:var(--success-ink);}
+.cal-day.cal-selected .cal-mark,.cal-day.cal-range-start .cal-mark,.cal-day.cal-range-end .cal-mark{color:inherit;}
+.cal-day.cal-selected .cal-dots span{box-shadow:0 0 0 1.2px rgba(255,255,255,.85);}
+.cal-foot{margin-top:12px;padding:11px;border-radius:18px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid var(--border-soft,var(--border));display:flex;flex-direction:column;gap:10px;}
+.cal-foot-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.cal-foot-date{font-size:17px;font-weight:800;color:var(--text);margin-right:4px;}
+.cal-chip{display:inline-flex;align-items:center;gap:3px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--success-soft);color:var(--success-ink);}
+.cal-chip.no{background:var(--surface-3);color:var(--text-faint);}
+.cal-foot-btns{display:flex;gap:8px;}
+#calPopup .cal-foot-btns button{flex:1;width:auto;height:auto;min-height:46px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text);transition:transform .12s;}
+#calPopup .cal-foot-btns .cal-open:hover{background:var(--surface);color:var(--text);}
+#calPopup .cal-foot-btns button:active{transform:scale(.95);}
+#calPopup .cal-foot-btns .cal-confirm{background:var(--success);border-color:var(--success);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--success) 60%,#000);}
+#calPopup .cal-foot-btns .cal-confirm.is-done{background:var(--success-soft);border-color:var(--success);color:var(--success-ink);box-shadow:none;}
+#calPopup .cal-foot-btns button:disabled{opacity:.5;cursor:default;box-shadow:none;transform:none;}
+html[data-theme=neon] #calPopup .cal-foot-btns .cal-confirm:not(.is-done){color:#0B0A1A;}
+.cal-rangehint{text-align:center;font-size:13.5px;font-weight:700;color:var(--text-dim);padding:4px 0;}
+@media (max-width:560px){.cal-popup{position:fixed;left:0;right:0;margin:0 auto;top:96px;width:min(360px,calc(100vw - 20px));}}
+.dwh-calwrap{position:relative;}
 .dwh-wd{flex:none;min-width:26px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;text-align:center;}
 .dwh-wd:empty{display:none;}
 .dwh-wd.sun{background:var(--danger-soft);color:#C2475D;}
-.cal-day .cal-tick{position:absolute;right:1px;bottom:1px;width:16px;height:16px;min-width:0;min-height:0;box-sizing:border-box;padding:0;border-radius:50%;border:1.6px solid color-mix(in srgb,var(--text-faint) 80%,transparent);background:var(--surface);color:transparent;font-size:10px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;font-family:inherit;}
-.cal-day .cal-tick::after{content:"";position:absolute;inset:-7px;}
-.cal-day .cal-tick:active{transform:scale(.88);}
-.cal-day.cal-done{background:linear-gradient(160deg,color-mix(in srgb,var(--success) 26%,var(--surface)),color-mix(in srgb,var(--success) 48%,var(--surface)));border-color:var(--success);color:var(--success-ink);font-weight:800;}
-.cal-day.cal-done .cal-tick{background:var(--success);border-color:var(--success);color:#fff;}
-.cal-day.cal-done.cal-selected{box-shadow:0 0 0 2px var(--accent);}
-@media (max-width:560px){.cal-popup{position:fixed;left:50%;right:auto;top:96px;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));box-sizing:border-box;}}
 .dcf-card{position:relative;width:100%;max-width:340px;border-radius:30px;overflow:hidden;background:var(--paper,var(--surface));border:2px solid var(--success);box-shadow:0 24px 60px rgba(20,60,50,.38);animation:dcfIn .32s cubic-bezier(.3,1.4,.5,1);}
 @keyframes dcfIn{from{opacity:0;transform:translateY(18px) scale(.92);}to{opacity:1;transform:none;}}
 .dcf-hero{padding:22px 18px 16px;text-align:center;background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.55),transparent 55%),linear-gradient(150deg,#7EE3C9,#5AB8F2 60%,#7C6CF0);color:#0d3b36;}
@@ -234,7 +269,6 @@ h1,h2,h3{font-family:'IBM Plex Sans Thai','IBM Plex Sans',sans-serif;font-weight
 .dcf-actions button.go{background:var(--success);border-color:var(--success);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--success) 60%,#000);}
 .dcf-actions button.undo{background:var(--danger-soft);border-color:var(--danger);color:var(--danger-ink);}
 .dcf-actions button:disabled{opacity:.6;}
-.cal-day .cal-num{position:relative;z-index:1;}
 .calicon{display:inline-flex;flex-direction:column;width:22px;height:23px;border-radius:5px;border:1.5px solid var(--danger);background:#fff;overflow:hidden;vertical-align:middle;}
 .calicon b{background:var(--danger);color:#fff;font-size:7px;line-height:8px;font-weight:700;letter-spacing:.4px;text-align:center;}
 .calicon i{font-style:normal;font-size:11px;font-weight:700;line-height:13px;text-align:center;color:var(--text);}
@@ -817,8 +851,7 @@ table.plain td{border-bottom:1px dashed var(--field-bd);}
 .dwh-addexp-btn{border-radius:var(--pill);padding:10px 16px;box-shadow:0 3px 0 rgba(200,110,40,.45);}
 .dwh-sticky-wrap{border-bottom:2px solid var(--b-sky);}
 .dwh-titles h2{font-size:20px;}
-.cal-popup{background:var(--paper);border:2px solid var(--b-sky);border-radius:22px;box-shadow:var(--candy-shadow);}
-.cal-day{border-radius:var(--r-sm);}
+.cal-popup{background:var(--paper);border:2px solid var(--b-sky);border-radius:24px;box-shadow:var(--candy-shadow);}
 .cal-switch .track{border-width:2px;}
 
 /* หน้าต่างป๊อปอัป/ทูสต์ */
@@ -2468,6 +2501,10 @@ td .dateic{white-space:nowrap;}
                   <span>เลือกช่วงวันที่</span>
                   <label class="cal-switch"><input type="checkbox" id="calRangeToggle"><span class="track"></span><span class="knob"></span></label>
                 </div>
+                <div class="cal-legend" id="calLegend">
+                  <span><i class="lg-buy"></i>ซื้อ</span><span><i class="lg-sell"></i>ขาย</span><span><i class="lg-exp"></i>รายจ่าย</span><span><b class="lg-all">✓</b>มีครบ 3 อย่าง</span>
+                  <span class="lg-row"><i class="lg-done"></i>คุณยืนยันครบแล้ว</span>
+                </div>
                 <div class="cal-head">
                   <button id="calPrevMonth" aria-label="เดือนก่อนหน้า">‹</button>
                   <span class="cal-monthlabel" id="calMonthLabel"></span>
@@ -2475,6 +2512,7 @@ td .dateic{white-space:nowrap;}
                 </div>
                 <div class="cal-weekdays"><span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span></div>
                 <div class="cal-grid" id="calGrid"></div>
+                <div class="cal-foot" id="calFoot"></div>
               </div>
             </div>
           </div>
@@ -17205,6 +17243,7 @@ async function openCalPopup(){
   const popup = document.getElementById('calPopup');
   const [y,m] = currentDate.split('-').map(Number);
   calViewYear = y; calViewMonth = m-1;
+  calPickIso_ = currentDate; // เปิดมาเลือกวันที่ดูอยู่ไว้ก่อน — แตะวันอื่น = เลือก (แถบล่างเปลี่ยน) ยังไม่ไป
   document.getElementById('calDotsToggle').checked = !!settings.calendarDotsEnabled;
   document.getElementById('calRangeToggle').checked = calRangeMode;
   popup.style.display = '';
@@ -17223,6 +17262,8 @@ function calOutsideClickHandler(e){
 // ---- ติ๊กยืนยัน "วันนี้กรอกครบแล้ว" บนปฏิทิน (AY กดเอง ระบบไม่ตัดสินให้) ----
 // เก็บที่ day.dayConfirmed = {at, by} ด้วย patchField/deleteKey ฟิลด์เดียว (ซิงก์ข้ามเครื่อง) — ไม่แตะยอด/ต้นทุน/บิล/สต๊อก/ล็อต
 let calDayMap_ = {};
+let calPickIso_ = null; // วันที่เลือกในปฏิทิน (แตะครั้งแรก = เลือก, แตะซ้ำ/ปุ่ม "เปิดวันนั้น" = ไปวันนั้น)
+const calFootLoading_ = new Set();
 let dayConfirmBusy_ = false;
 function closeDayConfirm_(){ const ov = document.getElementById('dayConfirmOverlay'); if(ov) ov.style.display = 'none'; }
 function openDayConfirm_(iso, d){
@@ -17278,6 +17319,57 @@ async function setDayConfirmed_(iso, on){
   calDayMap_[iso] = fresh;
   logActivity_(`${on ? '✅ ยืนยันกรอกครบ' : '↩️ ยกเลิกยืนยันกรอกครบ'} — วันที่ ${formatDDMMYYYY(iso)}`);
 }
+async function goCalDay_(iso){
+  closeCalPopup();
+  await loadForDate(iso);
+}
+// แถบล่างปฏิทิน: วันที่เลือก + ชิป ซื้อ/ขาย/รายจ่าย + ปุ่ม "เปิดวันนั้น" / "✅ ยืนยันครบ" (ยืนยันผ่านการ์ดเดิม openDayConfirm_ → setDayConfirmed_)
+function calFootDay_(iso){
+  if(calDayMap_[iso]) return calDayMap_[iso];
+  if(iso === currentDate && dayData) return dayData;
+  return dayCache_[iso] || null;
+}
+function renderCalFoot_(){
+  const foot = document.getElementById('calFoot');
+  if(!foot) return;
+  if(calRangeMode){
+    foot.innerHTML = `<div class="cal-rangehint">${calRangeStart && !calRangeEnd ? `เริ่ม ${escapeHtml(formatDDMMYYYY(calRangeStart))} — แตะวันจบ` : 'แตะวันเริ่ม แล้วแตะวันจบ'}</div>`;
+    return;
+  }
+  const iso = calPickIso_ || currentDate;
+  const d = calFootDay_(iso);
+  const m = Number(iso.slice(5,7)), dd = Number(iso.slice(8,10));
+  const conf = d && d.dayConfirmed && typeof d.dayConfirmed === 'object' ? d.dayConfirmed : null;
+  let chips, canConfirm = false;
+  if(d){
+    const hasBuy = (d.purchases||[]).length>0, hasSell = Object.values(d.orders||{}).some(row=>orderRowHasOrder_(row)), hasExp = (d.expenses||[]).length>0;
+    const chip = (ok, label) => `<span class="cal-chip${ok?'':' no'}">${ok?'✓':'–'} ${label}</span>`;
+    chips = chip(hasBuy,'ซื้อ') + chip(hasSell,'ขาย') + chip(hasExp,'รายจ่าย');
+    canConfirm = !!conf || hasBuy || hasSell || hasExp; // วันที่ไม่มีข้อมูลเลย ไม่มีอะไรให้ยืนยัน
+  } else {
+    chips = '<span class="cal-chip no">กำลังโหลด…</span>';
+    if(!calFootLoading_.has(iso)){
+      calFootLoading_.add(iso);
+      loadDaysBulk([iso]).then(map=>{
+        if(map && map[iso]) calDayMap_[iso] = map[iso];
+        if(calPickIso_ === iso && document.getElementById('calPopup').style.display !== 'none') renderCalFoot_();
+      }).catch(()=>{
+        const el = foot.querySelector('.cal-chip'); if(el && calPickIso_ === iso) el.textContent = 'โหลดไม่สำเร็จ';
+      }).finally(()=>calFootLoading_.delete(iso));
+    }
+  }
+  foot.innerHTML = `
+    <div class="cal-foot-top"><span class="cal-foot-date num">${dd} ${CMP_MONTHS_[m-1]}</span>${chips}</div>
+    <div class="cal-foot-btns">
+      <button type="button" class="cal-open" data-calfoot="open">เปิดวันนั้น</button>
+      <button type="button" class="cal-confirm${conf?' is-done':''}" data-calfoot="confirm"${canConfirm?'':' disabled'}>${conf ? '✅ ยืนยันแล้ว' : '✅ ยืนยันครบ'}</button>
+    </div>`;
+  foot.querySelectorAll('[data-calfoot]').forEach(b=>b.addEventListener('click', async e=>{
+    e.stopPropagation(); // แถบล่างวาดใหม่ระหว่างคลิก — กันไม่ให้ calOutsideClickHandler เข้าใจผิดว่ากดนอกปฏิทิน
+    if(b.getAttribute('data-calfoot') === 'open'){ await goCalDay_(iso); return; }
+    openDayConfirm_(iso, calFootDay_(iso)); // ถามยืนยันก่อนบันทึก/ยกเลิกเสมอ
+  }));
+}
 async function renderCalPopup(){
   document.getElementById('calMonthLabel').textContent = `${THAI_MONTHS[calViewMonth]} ${calViewYear+543}`;
   const grid = document.getElementById('calGrid');
@@ -17292,31 +17384,31 @@ async function renderCalPopup(){
   const today = todayISO();
   const renderYear = calViewYear, renderMonth = calViewMonth; // เก็บไว้เช็คตอนจุดซื้อ-ขายโหลดเสร็จช้า เผื่อผู้ใช้กดเปลี่ยนเดือนไปแล้วระหว่างรอ
   const buildGridHtml = (dotMap) => cells.map(c=>{
-    if(c.other) return `<div class="cal-day cal-other">${c.day}</div>`;
+    if(c.other) return `<div class="cal-day cal-other"><span class="cal-num">${c.day}</span><span class="cal-mark"></span></div>`;
     const iso = `${renderYear}-${calPad(renderMonth+1)}-${calPad(c.day)}`;
-    const isToday = iso===today, isSelected = !calRangeMode && iso===currentDate;
+    const isToday = iso===today, isSelected = !calRangeMode && iso===calPickIso_;
     const isRangeStart = calRangeMode && iso===calRangeStart;
     const isRangeEnd = calRangeMode && iso===calRangeEnd;
     const isInRange = calRangeMode && calRangeStart && calRangeEnd && iso>calRangeStart && iso<calRangeEnd;
     const dots = dotMap[iso];
-    // ติ๊กมุมล่างขวา = AY ยืนยันเองว่า "วันนั้นกรอกครบจริง" (ระบบไม่เดาเอง) · ยืนยันแล้ว = พื้นหลังเต็มช่อง
-    const tick = (dots && !calRangeMode) ? `<button type="button" class="cal-tick" data-calconfirm="${iso}" aria-label="${dots.confirmed?'ยืนยันครบแล้ว — แตะเพื่อดู/ยกเลิก':'ยืนยันว่ากรอกครบแล้ว'}">✓</button>` : '';
-    const dotsHtml = dots ? `<div class="cal-dots">${dots.hasBuy?'<span class="dot-buy"></span>':''}${dots.hasSell?'<span class="dot-sell"></span>':''}${dots.hasExpense?'<span class="dot-exp"></span>':''}</div>${tick}` : '';
+    // ใต้เลข: มีครบ 3 อย่าง (ซื้อ/ขาย/รายจ่าย) = ✓ · ไม่ครบ = จุดสีของที่มี · AY ยืนยันครบเอง = พื้นเขียว (ยืนยันที่แถบล่าง ไม่มีปุ่มในช่องวันแล้ว)
+    const all3 = dots && dots.hasBuy && dots.hasSell && dots.hasExpense;
+    const dotsHtml = all3 ? '<span class="cal-mark cal-all" aria-label="มีครบ 3 อย่าง">✓</span>'
+      : (dots && (dots.hasBuy||dots.hasSell||dots.hasExpense)) ? `<span class="cal-mark cal-dots">${dots.hasBuy?'<span class="dot-buy"></span>':''}${dots.hasSell?'<span class="dot-sell"></span>':''}${dots.hasExpense?'<span class="dot-exp"></span>':''}</span>`
+      : '<span class="cal-mark"></span>';
     const cls = [isToday&&'cal-today', dots&&dots.confirmed&&'cal-done', isSelected&&'cal-selected', isRangeStart&&'cal-range-start', isRangeEnd&&'cal-range-end', isInRange&&'cal-in-range'].filter(Boolean).join(' ');
-    return `<div class="cal-day ${cls}" data-caliso="${iso}"><span class="cal-num">${c.day}</span>${dotsHtml}</div>`;
+    return `<div class="cal-day ${cls}" data-caliso="${iso}" role="button"><span class="cal-num">${c.day}</span>${dotsHtml}</div>`;
   }).join('');
   const bindCellClicks = () => {
-    grid.querySelectorAll('[data-calconfirm]').forEach(b=>b.addEventListener('click', e=>{
-      e.stopPropagation(); // ไม่ให้เลือกวันที่/ปิดปฏิทิน แค่เปิดการ์ดยืนยัน
-      const iso = b.getAttribute('data-calconfirm');
-      openDayConfirm_(iso, calDayMap_[iso]);
-    }));
     grid.querySelectorAll('[data-caliso]').forEach(el=>el.addEventListener('click', async (e)=>{
     e.stopPropagation(); // กันไม่ให้ event ไปเข้า calOutsideClickHandler ที่ document — ตอนโหมดช่วงวันที่ re-render กริดใหม่ทันที เซลล์เดิมที่คลิกจะหลุดจาก DOM ก่อน event bubble ไปถึง document ทำให้ contains() เช็คพลาดและ popup ปิดเอง
     const iso = el.getAttribute('data-caliso');
     if(!calRangeMode){
-      closeCalPopup();
-      await loadForDate(iso);
+      // แตะครั้งแรก = เลือก (แถบล่างโชว์วันนั้น) · แตะวันเดิมซ้ำ = ไปวันนั้น — กันจิ้มพลาดแล้วเด้งไปวันอื่นทันที
+      if(iso === calPickIso_){ await goCalDay_(iso); return; }
+      calPickIso_ = iso;
+      grid.querySelectorAll('[data-caliso]').forEach(c=>c.classList.toggle('cal-selected', c.getAttribute('data-caliso')===iso));
+      renderCalFoot_();
       return;
     }
     if(!calRangeStart || calRangeEnd){
@@ -17341,8 +17433,10 @@ async function renderCalPopup(){
   // เรนเดอร์กริดวันที่ให้ขึ้นทันที ไม่ต้องรอโหลดจุดซื้อ-ขายก่อน — เดิมรอ loadDaysBulk (เรียกเซิร์ฟเวอร์ Apps Script) เสร็จ
   // ก่อนค่อยเซ็ต innerHTML ทีเดียว ถ้าเซิร์ฟเวอร์ช้า (ที่เจอบ่อย) ปฏิทินทั้งอันจะค้างว่างเปล่าหลายวินาที ดูเหมือนกดปฏิทิน
   // ไม่ติด/โหลดช้ามาก ทั้งที่จริงๆ แค่รอจุดซื้อ-ขายอยู่เบื้องหลัง — ตอนนี้กริดขึ้นทันที ส่วนจุดค่อยแทรกเข้ามาทีหลังเมื่อโหลดเสร็จ
+  document.getElementById('calLegend').style.display = settings.calendarDotsEnabled ? '' : 'none';
   grid.innerHTML = buildGridHtml({});
   bindCellClicks();
+  renderCalFoot_();
 
   if(settings.calendarDotsEnabled){
     const isoList = [];
@@ -17365,6 +17459,7 @@ async function renderCalPopup(){
       });
       grid.innerHTML = buildGridHtml(dotMap);
       bindCellClicks();
+      renderCalFoot_();
     }catch(e){ /* จุดซื้อ-ขายโหลดไม่สำเร็จก็แค่ไม่โชว์จุด ปฏิทินหลัก (เลือกวันได้ปกติ) ไม่ได้รับผลกระทบ */ }
   }
 }
@@ -17391,7 +17486,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-04.5';
+const APP_BUILD = '2026-12-04.6';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

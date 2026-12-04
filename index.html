@@ -17588,13 +17588,15 @@ function sfMigrateDraws_(lots){
       const lk = live.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0), ly = live.reduce((s,x)=>s+sfNum(x.d.sellableQty),0);
       const fk = sfN(dr.kg);
       const fy = fk>0 ? (sfHas(dr.yield) ? sfN(dr.yield) : (p.id==='p7' ? 0 : fk)) : 0; // สูตรเดิมของ sfCompute_
+      // ฟอร์มเคยเห็นรอบในระบบจริง = มี c.base และเท่ายอดในระบบตอนนี้ — ไม่งั้นไม่ยึด/ไม่ลบรอบในระบบ (ปล่อยให้แผนฟ้อง "รอบที่ฟอร์มไม่มี")
+      const seen = !!c.base && sfEq(c.base.kg, lk) && sfEq(c.base.y, ly);
       if(sfEq(fk, lk) && sfEq(fy, ly)){
         c.draws = live.map(x=>sfNewDrawRow_({own:[x.d.id], lotId: x.lot.id, kg: x.d.qtyUsed, yield: x.d.sellableQty, note: x.d.note||''}));
       }else if(fk>0 || sfHas(dr.yield)){
-        c.draws = [sfNewDrawRow_({own: live.map(x=>x.d.id), kg: dr.kg, yield: dr.yield})]; // พฤติกรรมเดิม: แทนที่รอบทั้งวัน
+        c.draws = [sfNewDrawRow_({own: seen ? live.map(x=>x.d.id) : [], kg: dr.kg, yield: dr.yield})]; // พฤติกรรมเดิม: แทนที่รอบทั้งวัน
       }else{
         c.draws = [];
-        if(live.length) c.removedDraws = (c.removedDraws||[]).concat([{rowId: uid('sfr'), own: live.map(x=>x.d.id)}]); // เดิม: ฟอร์มว่าง = ลบรอบที่ยังไม่ตัด
+        if(seen && live.length) c.removedDraws = (c.removedDraws||[]).concat([{rowId: uid('sfr'), own: live.map(x=>x.d.id)}]); // เดิม: ฟอร์มว่าง = ลบรอบที่ยังไม่ตัด
       }
       sfDrawMirror_(p.id, c);
       changed = true;
@@ -17804,6 +17806,7 @@ function sfCompute_(){
             return;
           }
           if(p.id==='p7' && !sfHas(row.yield)) errs.push(`${lab}: ใส่จำนวนกระปุกที่ได้ด้วย`);
+          if(sfHas(row.yield) && sfN(row.yield)<0){ errs.push(`${lab}: "ได้" ติดลบไม่ได้`); return; }
           drawKg += kg; inDraw += sfRowYield_(p.id, row);
         });
         drawKg = sfR(drawKg); inDraw = sfR(inDraw);
@@ -18456,20 +18459,22 @@ async function sfBuildPlan_(){
         const fmtLot = l => `ล็อต ${formatDDMMYYYY(l.buyDate).slice(0,5)}${l.seller?' '+l.seller:''}`;
         const liveDay = sfLiveDraws_(lots, iso, p.id);
         const removed = Array.isArray(c.removedDraws) ? c.removedDraws : [];
-        const owner = new Map(); let dup = false, badId = false;
+        const owner = new Map(); let dup = false, badId = false; const vanished = [];
         const claim = (list, who) => list.forEach(x=>{ if(owner.has(x.d) && owner.get(x.d)!==who) dup = true; owner.set(x.d, who); });
         const rowInfo = c.draws.map((row, i)=>{
           if(!SF_ROW_RE.test(String(row.rowId||''))){ badId = true; return null; }
           const owned = sfRowOwned_(liveDay, iso, p.id, row); claim(owned, 'r'+i);
           const kg = Math.max(0, sfN(row.kg)), y = sfRowYield_(p.id, row), lotId = String(row.lotId||''), note = String(row.note||'').trim().slice(0,200);
           const sk = sfR(owned.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0)), sy = sfR(owned.reduce((s,x)=>s+sfNum(x.d.sellableQty),0));
-          const at = kg<=0 ? !owned.length
-            : (owned.length>0 && sfEq(sk, kg) && sfEq(sy, y) && (!lotId || owned.every(x=>x.lot.id===lotId)) && (!note || owned.every(x=>(x.d.note||'')===note)));
-          return {row, i, owned, kg, y, lotId, note, at, sk};
+          const lotOk = !lotId || owned.every(x=>x.lot.id===lotId), noteOk = !note || owned.every(x=>String(x.d.note||'').trim()===note);
+          const at = kg<=0 ? !owned.length : (owned.length>0 && sfEq(sk, kg) && sfEq(sy, y) && lotOk && noteOk);
+          if(!at && kg>0 && !owned.length && Array.isArray(row.own) && row.own.length) vanished.push(i+1); // รอบที่แถวนี้เคยเป็นเจ้าของหายจากระบบ — ไม่สร้างกลับเอง
+          return {row, i, owned, kg, y, lotId, note, at, sk, sy, lotOk, noteOk};
         });
         const remInfo = removed.map((rm, j)=>{ const owned = sfRowOwned_(liveDay, iso, p.id, {rowId: rm && rm.rowId, own: rm && rm.own}); claim(owned, 'x'+j); return {owned}; });
         if(badId){ err(iso, p.id, 'รหัสแถวรอบเบิกในร่างผิดรูปแบบ — กด "ดึงข้อมูลเดิมจากระบบใหม่"'); return; }
         if(dup){ err(iso, p.id, 'รอบเบิกเดียวกันถูกจับคู่กับหลายแถวในฟอร์ม — กด "ดึงข้อมูลเดิมจากระบบใหม่"'); return; }
+        if(vanished.length){ err(iso, p.id, `รอบเบิกของแถวที่ ${vanished.join(', ')} หายจากระบบ (ถูกลบที่อื่น?) — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน ระบบไม่สร้างกลับให้เอง`); return; }
         const orphan = liveDay.filter(x=>!owner.has(x.d));
         if(orphan.length){ err(iso, p.id, `มีรอบเบิกในระบบที่ฟอร์มไม่มี (${orphan.map(x=>`${sfR(sfNum(x.d.qtyUsed))} กก. ${fmtLot(x.lot)}`).join(', ')}) — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันของเหลือ/ต้นทุนเพี้ยน`); return; }
         const todo = rowInfo.filter(x=>!x.at);
@@ -18526,7 +18531,8 @@ async function sfBuildPlan_(){
             base.newDraws.push({lotId: pt.lot.id, drawId: draw.id});
           });
           const where = x.lotId ? fmtLot(parts[0].lot) : `ล็อตเก่าสุดก่อน: ${parts.map(pt=>`${fmtLot(pt.lot)} ${pt.kg} กก.`).join(' + ')}`;
-          items.push(`${x.owned.length ? `แก้รอบเบิก ${pname(p.id)} ${lab} ${x.sk} → ${x.kg} กก.` : `เบิกล็อต ${pname(p.id)} ${lab} ${x.kg} กก.`} → ได้ ${x.y} ${su} (${where}) (ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เอง)`);
+          const why = x.owned.length ? [!sfEq(x.sy, x.y) ? `ได้ ${x.sy} → ${x.y}` : null, !x.lotOk ? 'เปลี่ยนล็อต' : null, !x.noteOk ? 'แก้หมายเหตุ' : null].filter(Boolean) : [];
+          items.push(`${x.owned.length ? `แก้รอบเบิก ${pname(p.id)} ${lab} ${x.sk} → ${x.kg} กก.${why.length?' ('+why.join(', ')+')':''}` : `เบิกล็อต ${pname(p.id)} ${lab} ${x.kg} กก.`} → ได้ ${x.y} ${su} (${where}) (ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เอง)`);
         });
       })();
 

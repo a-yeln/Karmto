@@ -216,6 +216,30 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     }
   }
 
+  // ───────── 4b) จุดที่ money-guard แนะนำ: ร่างเก่าที่ไม่เคยเห็นรอบในระบบ / รอบของแถวหายจากระบบ / หมายเหตุมีช่องว่าง ─────────
+  {
+    const empty = () => ({ fresh: [], lots: [], draw: { kg: '', yield: '' }, sent: '', waste: '', claim: '' }); // ไม่มี base = ไม่เคยดึงข้อมูลมา
+    const dayObj = { p1: empty(), p2: empty(), p3: empty(), p4: Object.assign(empty(), { sent: '0' }), p5: empty(), p6: empty(), p7: empty() };
+    const la = LA(); la.draws = [{ id: 'old1', date: d1, qtyUsed: 2, sellableQty: 2, note: 'หมายเหตุ ', totalCost: 400, costedQty: 0 }];
+    const store = { ['day:' + d1]: day(), rawLots: [la], lotProductBills: bills(), stockFormDraft: { from: d1, to: d1, opening: {}, days: { [d1]: dayObj }, done: { [d1]: true }, savedAt: '2026-10-10T00:00:00Z' } };
+    const page = await start(store, d1, d1, { keepDraft: true });
+    const m = await page.evaluate(d => ({ rows: sfCell(d, 'p4').draws.length, rem: (sfCell(d, 'p4').removedDraws || []).length }), d1);
+    check('Legacy blank cell that never saw the system draws does not queue them for deletion', m.rows === 0 && m.rem === 0, m);
+    const w0 = (await dataWrites(page)).length;
+    const r = await clickSync(page);
+    check('…and the plan reports the unseen draw instead of deleting it', !r.apply && r.text.includes('ที่ฟอร์มไม่มี') && (await dataWrites(page)).length === w0, r.text.slice(0, 200));
+    // ดึงข้อมูลใหม่ → แถวหมายเหตุ "หมายเหตุ " (มีช่องว่างท้าย) ต้องไม่ถูกเขียนใหม่
+    await page.evaluate(async d => { await sfImportDays_([d]); sfDraft.done = { [d]: true }; sfAfterEdit_(); }, d1);
+    const r2 = await clickSync(page);
+    check('Note with trailing space is not treated as a change', !/แก้รอบเบิก|ลบรอบเบิก/.test(r2.text), r2.text.slice(0, 300));
+    // รอบของแถวถูกลบที่อื่น และ base ถูกรีเฟรช → ห้ามสร้างกลับเอง
+    await page.evaluate(d => { window.__store.rawLots[0].draws = []; sfCell(d, 'p4').base = { kg: 0, y: 0, w: 0 }; sfCell(d, 'p4').draws[0].kg = 2.5; sfCell(d, 'p4').draws[0].yield = 2.5; sfAfterEdit_(); }, d1);
+    const w1 = (await dataWrites(page)).length;
+    const r3 = await clickSync(page);
+    check('A row whose draw vanished elsewhere → error, not re-created', !r3.apply && r3.text.includes('หายจากระบบ') && (await dataWrites(page)).length === w1, r3.text.slice(0, 200));
+    await page.close();
+  }
+
   // ───────── 5) เขียนล้มกลางทาง (rawLots ผ่าน, วันล้ม) → กดใหม่ไม่ซ้ำ ─────────
   {
     const page = await start({ ['day:' + d1]: day(), rawLots: [LA(), LB()], lotProductBills: bills() }, d1, d1);

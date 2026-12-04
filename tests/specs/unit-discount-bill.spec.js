@@ -28,8 +28,14 @@ const seed = paid => ({
   await page.waitForSelector('#receipt-21 [data-nsshort="p3"]', { timeout: 5000 });
   check('สาขาปกติ (21) ไม่มีช่องส่วนลด', (await page.locator('#receipt-21 [data-nsdisc]').count()) === 0);
   await page.click('[data-viewbill="13S"]');
+  await page.waitForSelector('#receipt-13S [data-discopen="13S"]', { timeout: 5000 });
+  check('สาขาแยกส่ง (13S) ยังไม่มีส่วนลด: เห็นปุ่ม ➕ ส่วนลดพิเศษ แต่ยังไม่มีช่องกรอก', (await page.locator('#receipt-13S [data-nsdisc]').count()) === 0 && (await page.locator('#receipt-13S [data-discopen]').count()) === 1);
+  check('สาขาปกติ (21) ไม่มีปุ่มส่วนลดพิเศษ', (await page.locator('#receipt-21 [data-discopen]').count()) === 0);
+  await page.evaluate(() => { window.__writes = []; });
+  await page.click('#receipt-13S [data-discopen="13S"]');
   await page.waitForSelector('#receipt-13S [data-nsdisc="p3"]', { timeout: 5000 });
-  check('สาขาแยกส่ง (13S) มีช่องส่วนลดกุ้งตัดปาก', (await page.locator('#receipt-13S [data-nsdisc="p3"]').count()) === 1);
+  check('กดปุ่มแล้วช่องกรอกโผล่ + ปุ่มหาย', (await page.locator('#receipt-13S [data-nsdisc="p3"]').count()) === 1 && (await page.locator('#receipt-13S [data-discopen]').count()) === 0);
+  check('กดเปิดช่องไม่เขียนข้อมูลอะไร', (await page.evaluate(() => window.__writes.length)) === 0);
 
   // ใส่ส่วนลด 10 ฿/กก. ผ่านช่องในบิล
   await page.evaluate(() => { window.__writes = []; });

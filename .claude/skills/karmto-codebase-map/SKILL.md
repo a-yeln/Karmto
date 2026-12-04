@@ -39,3 +39,8 @@ OCR รูปออเดอร์ (Tesseract): `getOcrWorker_` L3785, `parseOrd
 ## สำรอง / ธีม / อัปเดต
 `BACKUP_EXTRA_ROOT_KEYS` L8127, `BACKUP_PREFIXES` L8129, `exportAllData` L8130, `importAllData` L8175
 `applyTheme_` L13467, `switchTab` L13299, `APP_BUILD` L13645, `checkForAppUpdate_` L13653
+
+## ส่วนลด / ใบบิล (ณ 2026-12-04, grep ยืนยันก่อนใช้)
+`emptyDay` L3422, `normalizeDay_` L3615 (เติม billDiscount/itemNote), `unitPriceOf_`/`sellPriceFor_` L4236-4241, `unitDiscountAmountFor_` L4249, `billDiscountOf_` L4259, `itemNoteOf_` L4274,
+`billGrossAfterUnit_`/`billDiscountAmountFor_` L4278-4285, `branchBillAmount` L4325, แผง `unitDiscountBarHtml_` L7454, `setUnitDiscount_`/`setUnitPrice_`/`setItemNote_`/`setBillDiscount_` L7496-7650,
+`renderNoStockCard_` L7711, `receiptItemText_` L8087, `computeReceiptData` L8096, `buildReceiptCardHTML` L8153, `toggleReceipt` L8202, `toggleBranchDetailReceipt` L8322, `computePLBreakdown_` L9234

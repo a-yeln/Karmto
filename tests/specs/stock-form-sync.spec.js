@@ -39,7 +39,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   // วันแรก: แก้ซื้อสดกุ้ง 4→6, เบิกล็อต p4 3 กก. ได้ 3 — ติ๊กครบเฉพาะวันแรก (วันที่สองยังกรอกไม่ครบ)
   await page.evaluate(d => {
     sfCell(d, 'p1').fresh[0].qty = 6;
-    sfCell(d, 'p4').draw = { kg: 3, yield: 3 };
+    sfCell(d, 'p4').draws = [sfNewDrawRow_({ kg: 3, yield: 3 })];
     sfDraft.done = { [d]: true };
     sfDraft.days['2026-10-11'].p1.fresh.push({ lineId: 'zz', seller: 'มนต์', qty: 9, price: 1, yield: '' });
     sfRenderBody_();
@@ -80,10 +80,10 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Re-sync with no edits writes nothing (no duplicates)', !r2.apply && r2.text.includes('ซิงค์ไปหมดแล้ว'), r2.text.slice(0, 120));
 
   // รอบเบิกที่ตัดต้นทุนไปแล้ว → เปลี่ยนเลขในฟอร์ม ระบบต้องไม่แก้ให้เอง
-  await page.evaluate(d => { window.__store.rawLots[0].draws[0].costedQty = 3; sfCell(d, 'p4').draw = { kg: 4, yield: 4 }; sfRenderBody_(); }, d1);
+  await page.evaluate(d => { window.__store.rawLots[0].draws[0].costedQty = 3; sfCell(d, 'p4').draws[0].kg = 4; sfCell(d, 'p4').draws[0].yield = 4; sfRenderBody_(); }, d1);
   const r3 = await clickSync();
   check('A costed draw is never rewritten by the sync', !r3.apply && r3.text.includes('ตัดต้นทุนหรือมีเคลมไปแล้ว'), r3.text.slice(0, 160));
-  await page.evaluate(d => { window.__store.rawLots[0].draws[0].costedQty = 0; sfCell(d, 'p4').draw = { kg: 3, yield: 3 }; sfRenderBody_(); }, d1);
+  await page.evaluate(d => { window.__store.rawLots[0].draws[0].costedQty = 0; sfCell(d, 'p4').draws[0].kg = 3; sfCell(d, 'p4').draws[0].yield = 3; sfRenderBody_(); }, d1);
 
   // ย้อนกลับการซิงค์ล่าสุด
   await page.evaluate(() => { window.confirm = () => true; });

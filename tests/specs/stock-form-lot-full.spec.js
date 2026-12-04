@@ -241,5 +241,75 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     await page.close();
   }
 
+  // ───────── 7) ซิงค์ล้มกลางทาง: กดซิงค์ใหม่ = ทำต่อ, ย้อนกลับได้, ไม่มีบิลค้าง ─────────
+  const failOn = (page, pred) => page.evaluate(src => { const orig = window.__origP || window.storage.patchOps.bind(window.storage); window.__origP = orig; const f = new Function('k', 'o', src); window.storage.patchOps = async (k, o, r) => { if (f(k, o)) throw new Error('boom'); return orig(k, o, r); }; }, pred);
+  const unfail = page => page.evaluate(() => { if (window.__origP) window.storage.patchOps = window.__origP; });
+  {
+    // ก) ล็อตใหม่ + ค่าขนส่งติ๊กจ่าย: บิลเขียนแล้ว แต่ rawLots ล้ม
+    const page = await start({ ['day:' + d1]: day(), rawLots: [], lotProductBills: [], lotTransportBills: [] }, d1, d1);
+    await page.evaluate(d => { sfCell(d, 'p4').lots.push({ lineId: 'sfl7', seller: 'ตลาดซี', qty: 10, price: 100, trans: 300, transPayee: 'คนขับ', transPaid: true, transPaidDate: d }); sfAfterEdit_(); }, d1);
+    await tickDone(page, d1);
+    await clickSync(page);
+    await failOn(page, "return k === 'rawLots';");
+    await apply(page);
+    const mid = { tb: await store(page, 'lotTransportBills'), lots: await store(page, 'rawLots') };
+    const uMid = await page.evaluate(() => JSON.parse(localStorage.getItem(SF_UNDO_LS) || 'null'));
+    check('Half-written A: undo record marked partial with the bill step', uMid && uMid.partial === true && uMid.steps.length === 1 && uMid.steps[0].key === 'lotTransportBills', uMid);
+    check('Half-written A: transport bill written (paid), lot not', mid.tb.length === 1 && mid.tb[0].paid === true && mid.lots.length === 0, mid);
+    await unfail(page);
+    const n = (await dataWrites(page)).length;
+    const r = await clickSync(page);
+    check('Retry A continues (no stale/"already exists" error)', r.apply && !r.text.includes('ถูกแก้ที่อื่น') && !r.text.includes('ไม่ตรงกับฟอร์ม'), r.text.slice(0, 300));
+    await apply(page);
+    const ws = (await dataWrites(page)).slice(n);
+    const tb = await store(page, 'lotTransportBills'), lot = (await store(page, 'rawLots'))[0];
+    const uEnd = await page.evaluate(() => JSON.parse(localStorage.getItem(SF_UNDO_LS) || 'null'));
+    check('Retry A: undo record chained (old bill step first) and no longer partial', uEnd && !uEnd.partial && uEnd.steps[0].key === 'lotTransportBills' && uEnd.steps.some(x => x.key === 'rawLots'), uEnd && uEnd.steps.map(x => x.key));
+    check('Retry A: lot created with extra 300, no second transport bill/no transport write', tb.length === 1 && lot && lot.extra === 300 && !ws.some(w => w.key === 'lotTransportBills'), { tb, lot, ws: ws.map(w => w.key) });
+    await undo(page);
+    check('Undo after retry removes lot and bill', (await store(page, 'rawLots')).length === 0 && (await store(page, 'lotTransportBills')).length === 0);
+    await page.close();
+  }
+  for (const mode of ['retry', 'undo']) {
+    // ข) ล็อตเดิมล้างค่าขนส่งเป็น 0: rawLots (extra 0) เขียนแล้ว แต่ขั้นลบบิลล้ม
+    const page = await start({ ['day:' + d1]: day(), rawLots: [LA()], lotProductBills: [pbill()], lotTransportBills: [tbill()] }, d1, d1);
+    await tickDone(page, d1);
+    await setLine(page, d1, 0, { trans: '' });
+    await clickSync(page);
+    await failOn(page, "return k === 'lotTransportBills';");
+    await apply(page);
+    const mid = { tb: await store(page, 'lotTransportBills'), extra: (await store(page, 'rawLots'))[0].extra };
+    check(`Half-written B (${mode}): extra 0 written, bill still there`, mid.tb.length === 1 && mid.extra === 0, mid);
+    await unfail(page);
+    if (mode === 'retry') {
+      const r = await clickSync(page);
+      check('Retry B continues: only removes the bill', r.apply && !r.text.includes('ถูกแก้ที่อื่น') && r.text.includes('ลบ'), r.text.slice(0, 300));
+      await apply(page);
+      check('Retry B: bill removed, extra 0', (await store(page, 'lotTransportBills')).length === 0 && (await store(page, 'rawLots'))[0].extra === 0);
+    } else {
+      const n = (await dataWrites(page)).length;
+      await undo(page);
+      const t = await page.evaluate(() => window.__toasts.slice(-1)[0] || '');
+      check('Undo after half-written B is NOT refused; extra back to 100, bill untouched', !t.includes('ย้อนกลับไม่ได้') && (await store(page, 'rawLots'))[0].extra === 100 && (await store(page, 'lotTransportBills')).length === 1 && (await dataWrites(page)).length > n, t);
+    }
+    await page.close();
+  }
+  {
+    // ค) ลบล็อตเดิม (บิลหน้าล็อต billId ≠ id) แล้วขั้นลบบิลล้ม → ซิงค์ใหม่ลบบิลค้างให้
+    const page = await start({ ['day:' + d1]: day(), rawLots: [LA({ billId: 'bill9' })], lotProductBills: [pbill({ billId: 'bill9' })], lotTransportBills: [tbill({ billId: 'bill9' })] }, d1, d1);
+    await tickDone(page, d1);
+    await page.click(`[data-sfdel="l|${d1}|p4|0"]`);
+    await clickSync(page);
+    await failOn(page, "return k === 'lotTransportBills';");
+    await apply(page);
+    check('Half-written C: lot removed, transport bill left', (await store(page, 'rawLots')).length === 0 && (await store(page, 'lotTransportBills')).length === 1);
+    await unfail(page);
+    const r = await clickSync(page);
+    check('Retry C removes the orphan transport bill', r.apply && r.text.includes('ลบบิลค่าขนส่งค้าง'), r.text.slice(0, 300));
+    await apply(page);
+    check('Retry C: no orphan bill left', (await store(page, 'lotTransportBills')).length === 0);
+    await page.close();
+  }
+
   await finish(browser);
 })();

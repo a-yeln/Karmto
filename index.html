@@ -17865,7 +17865,7 @@ function sfApplyLiveTrans_(line, lots, tbills, lot){
   line.trans = t.bill ? t.bill.amount : '';
   line.transPayee = t.base.payee; line.transPaid = t.base.paid; line.transPaidDate = t.base.paidDate || '';
 }
-const SF_NOTE_MAX = 500;
+const SF_NOTE_MAX = 200;
 const SF_LINE_SYS_KEYS = ['transBase','noteBase','transShared','multiLot'];
 const SF_LOT_FIELDS = ['seller','qty','price','trans','transPayee','sellerNote','note'];
 function sfNoteVal_(v){ return String(v==null ? '' : v).trim().slice(0, SF_NOTE_MAX); }
@@ -17874,6 +17874,7 @@ async function sfImportDays_(dates){
   if(!dates.length) return;
   const dayMap = await loadDaysBulk(dates);
   const freshMap = await sfFreshDays_(dates); // สถานะจ่ายต้องเป็นของสดจากระบบ ไม่ใช่แคช (ใช้เทียบตอนซิงค์ว่ามีใครแก้ที่อื่นไหม)
+  rawLotsCache_ = null; lotTransportBillsCache_ = null; // ค่าตั้งต้น (transBase) ต้องมาจากของสด ไม่ใช่แคช
   const lots = await loadRawLots();
   const tbills = await loadLotTransportBills();
   const waste = await loadWasteRecords();
@@ -18347,6 +18348,7 @@ function sfBindBody_(body){
     }
     if(e.target.matches('input[data-sfltpay]')){
       const [iso,pid,i] = e.target.getAttribute('data-sfltpay').split('|'); const l = (sfCell(iso,pid).lots||[])[Number(i)]; if(!l) return;
+      if(!e.target.checked && l.transBase && l.transBase.paid && !confirm(`เอาติ๊ก "จ่ายค่าขนส่งแล้ว" ออก? บิลค่าขนส่ง ${money(sfN(l.transBase.amount))} ในระบบจ่ายแล้ว${l.transBase.paidDate?' ('+formatDDMMYYYY(l.transBase.paidDate)+')':''} → ตอนซิงค์จะเปลี่ยนเป็นรอจ่าย และล้างวันที่จ่าย`)){ e.target.checked = true; return; }
       l.transPaid = !!e.target.checked;
       if(l.transPaid && !sfValidIso_(l.transPaidDate)) l.transPaidDate = (typeof lastUsedPayDate==='string' && sfValidIso_(lastUsedPayDate)) ? lastUsedPayDate : todayISO();
       if(!l.transPaid && !(l.transBase && l.transBase.paid)) l.transPaidDate = '';
@@ -18389,6 +18391,7 @@ function sfBindBody_(body){
       const inSys = kind!=='f' && !!line && ((sfCtx && sfCtx.lots) || []).some(x=>x.id===rid);
       if(line && (line.lotId || inSys) && !confirm('ลบล็อตนี้ออก? (ตอนกดซิงค์ ล็อตนี้ บิลสินค้าล็อต และบิลค่าขนส่งที่ยังไม่จ่ายของมันจะถูกลบออกจากระบบด้วย)')) return;
       if(line){ const k2 = kind==='f' ? 'removedFresh' : 'removedLots'; c[k2] = (c[k2]||[]).concat([rid]); }
+      if(inSys){ const sl = sfCtx.lots.find(x=>x.id===rid); const bid = sl && (sl.billId||sl.id); if(bid && bid!==rid) c.removedBillIds = (c.removedBillIds||[]).concat([bid]); }
       arr.splice(Number(i),1);
       sfAfterEdit_(); sfRenderBody_();
     }else if((a = t.getAttribute('data-sfshowlot'))!==null){
@@ -18555,6 +18558,7 @@ async function sfBuildPlan_(){
   const tbills = JSON.parse(JSON.stringify(await loadLotTransportBills()));
   const tPre = (op, inv) => { P.transPre.push(op); I.transPre.unshift(inv); base.count++; };
   const tPost = (op, inv) => { P.transPost.push(op); I.transPost.unshift(inv); base.count++; };
+  const tRemoved = new Set(); // บิลขนส่งที่รอบนี้จะลบแล้ว (กันลบซ้ำ)
   const plab = pid => { const p = PRODUCTS.find(x=>x.id===pid); return p ? `${p.emoji}${p.name}` : ''; };
   const perKg = (q, price, extra) => q>0 ? sfR((q*sfNum(price) + sfNum(extra))/q) : 0;
   // หมายเหตุผู้ขาย/ล็อต: ร่างเติมค่าเดิมไว้ (noteBase) — เขียนเฉพาะช่องที่ผู้ใช้แก้ ไม่มี noteBase (ร่างเก่า) = ไม่แตะ
@@ -18593,22 +18597,29 @@ async function sfBuildPlan_(){
     const lb = live[0] || null;
     const lv = {amount: lb ? sfNum(lb.amount) : 0, payee: lb ? (lb.payee||'') : '', paid: !!(lb && lb.paid), paidDate: (lb && lb.paidDate) || null, extra: sfNum(lot.extra)};
     const extraT = amtCh ? want.amount : sfNum(b0.extra);
-    const at = sfEq(lv.extra, extraT) && (want.amount>0 ? (!!lb && sfEq(lv.amount, want.amount) && lv.payee===want.payee && lv.paid===want.paid && (!want.paid || lv.paidDate===want.paidDate)) : !lb);
-    if(at) return true; // ซิงค์ไปแล้ว (เช่นเขียนล้มกลางทางแล้วกดใหม่)
-    if(isNew){ if(lb){ err(iso, p.id, `${lab}: มีบิลค่าขนส่งของล็อตนี้ในระบบอยู่แล้ว — กด "ดึงข้อมูลเดิมจากระบบใหม่"`); return false; } }
-    else if(!(sfEq(lv.amount, b0.amount) && lv.payee===(b0.payee||'') && lv.paid===!!b0.paid && (lv.paidDate||null)===(b0.paidDate||null) && sfEq(lv.extra, b0.extra) && (lb ? lb.id : null)===(b0.billId||null))){
-      err(iso, p.id, `${lab}: ค่าขนส่ง/บิลขนส่งในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return false;
+    // แยก 2 ส่วน (บิลขนส่ง / extra ของล็อต) — ซิงค์ที่ล้มกลางทางอาจเขียนไปแล้วส่วนเดียว: แต่ละส่วนต้อง "ถึงเป้าแล้ว" หรือ "ยังเท่าค่าตอนดึงมา"
+    // ถ้าเป็นอย่างอื่น = ถูกแก้ที่อื่น • เขียนเฉพาะส่วนที่ยังไม่ถึงเป้า (กดซิงค์ใหม่ = ทำต่อจากที่ค้าง ไม่ซ้ำ)
+    const billAt = want.amount>0 ? (!!lb && sfEq(lv.amount, want.amount) && lv.payee===want.payee && lv.paid===want.paid && (!want.paid || lv.paidDate===want.paidDate)) : !lb;
+    const billBase = isNew ? !lb : (sfEq(lv.amount, b0.amount) && lv.payee===(b0.payee||'') && lv.paid===!!b0.paid && (lv.paidDate||null)===(b0.paidDate||null) && (lb ? lb.id : null)===(b0.billId||null));
+    const extraAt = sfEq(lv.extra, extraT), extraBase = sfEq(lv.extra, b0.extra);
+    if(billAt && extraAt) return true; // ซิงค์ไปแล้ว
+    if(!(billAt || billBase) || !(extraAt || extraBase)){
+      err(iso, p.id, isNew ? `${lab}: มีบิลค่าขนส่งของล็อตนี้ในระบบที่ไม่ตรงกับฟอร์ม — กด "↩️ ย้อนกลับการซิงค์ล่าสุด" หรือแก้ที่หน้าล็อต` : `${lab}: ค่าขนส่ง/บิลขนส่งในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return false;
     }
-    if((amtCh || payeeCh) && lv.paid){ err(iso, p.id, `${lab}: บิลค่าขนส่งจ่ายแล้ว — แก้ยอด/ผู้รับที่หน้าล็อต (ถ้าจะยกเลิกจ่าย เอาติ๊กออกแล้วซิงค์ก่อน)`); return false; }
-    if(amtCh && (lot.draws||[]).length){ err(iso, p.id, `${lab}: ล็อตนี้ถูกเบิกไปแล้ว — เปลี่ยนค่าขนส่งที่หน้าล็อตแทน (ต้นทุน/กก. เปลี่ยน กระทบต้นทุนรอบเบิกที่บันทึกไว้)`); return false; }
+    const billOps = !billAt, extraOps = !extraAt;
+    if(billOps && lv.paid && (!sfEq(lv.amount, want.amount) || lv.payee!==want.payee)){ err(iso, p.id, `${lab}: บิลค่าขนส่งจ่ายแล้ว — แก้ยอด/ผู้รับที่หน้าล็อต (ถ้าจะยกเลิกจ่าย เอาติ๊กออกแล้วซิงค์ก่อน)`); return false; }
+    if(extraOps && (lot.draws||[]).length){ err(iso, p.id, `${lab}: ล็อตนี้ถูกเบิกไปแล้ว — เปลี่ยนค่าขนส่งที่หน้าล็อตแทน (ต้นทุน/กก. เปลี่ยน กระทบต้นทุนรอบเบิกที่บันทึกไว้)`); return false; }
+    if(billOps && !lb && want.amount>0 && !isNew && lv.extra>0 && !b0.billId && extraBase){ err(iso, p.id, `${lab}: ล็อตนี้มีค่าขนส่งในต้นทุนแต่ยังไม่มีบิลขนส่ง — เปิดหน้าล็อตให้ระบบสร้างบิลก่อน แล้วกด "ดึงข้อมูลเดิมจากระบบใหม่"`); return false; }
     if(want.paid && !sfValidIso_(want.paidDate)){ err(iso, p.id, `${lab}: ติ๊กจ่ายแล้วต้องใส่วันที่จ่ายที่ถูกต้อง`); return false; }
-    if(amtCh){
-      if(!sfEq(lv.extra, want.amount)){ set.extra = want.amount; back.extra = lv.extra; }
+    if(extraOps){
+      set.extra = want.amount; back.extra = lv.extra;
       const q = 'qtyTotal' in set ? set.qtyTotal : sfNum(lot.qtyTotal), pr = 'pricePerKg' in set ? set.pricePerKg : lot.pricePerKg;
-      out.push(`🚚 ${lab}: ค่าขนส่งในต้นทุนล็อต ${money(lv.extra)} → ${money(want.amount)} • บิลขนส่ง ${lb ? money(lv.amount) : 'ไม่มี'} → ${want.amount>0 ? money(want.amount) : 'ลบ'}${want.amount>0 && want.payee ? ' จ่ายให้ '+want.payee : ''} • ต้นทุน/กก. ${money(perKg(q, pr, lv.extra))} → ${money(perKg(q, pr, want.amount))}`);
-      if(!isNew) base.lotExtra.push({lotId: lot.id, drawIds: (lot.draws||[]).map(d=>d.id)});
-    }else if(payeeCh) out.push(`🚚 ${lab}: ผู้รับเงินค่าขนส่ง ${lv.payee||'-'} → ${want.payee||'-'}`);
-    if(isNew) base.lotExtra.push({lotId: lot.id, drawIds: []});
+      out.push(`🚚 ${lab}: ค่าขนส่งในต้นทุนล็อต ${money(lv.extra)} → ${money(want.amount)} • ต้นทุน/กก. ${money(perKg(q, pr, lv.extra))} → ${money(perKg(q, pr, want.amount))}`);
+      base.lotExtra.push({lotId: lot.id, drawIds: (lot.draws||[]).map(d=>d.id)});
+    }
+    if(!billOps) return true;
+    if(!sfEq(lv.amount, want.amount) || !lb || !want.amount) out.push(`🚚 ${lab}: บิลขนส่ง ${lb ? money(lv.amount) : 'ไม่มี'} → ${want.amount>0 ? money(want.amount) : 'ลบ'}${want.amount>0 && want.payee ? ' จ่ายให้ '+want.payee : ''}`);
+    else if(lv.payee!==want.payee) out.push(`🚚 ${lab}: ผู้รับเงินค่าขนส่ง ${lv.payee||'-'} → ${want.payee||'-'}`);
     let tid = lb ? lb.id : null;
     if(want.amount>0){
       if(lb){
@@ -18637,10 +18648,11 @@ async function sfBuildPlan_(){
           base.transPayText.push(`• บิลค่าขนส่ง ${lab}: รอจ่าย → ✅ จ่ายแล้ว${lv.paidDate?' '+formatDDMMYYYY(lv.paidDate):''}`);
         }
       }
-      base.transAfter[tid] = {exists:true, amount: want.amount, payee: want.payee, paid: want.paid, paidDate: want.paid ? want.paidDate : null};
+      base.transAfter[tid] = {phase:'pre', exists:true, amount: want.amount, payee: want.payee, paid: want.paid, paidDate: want.paid ? want.paidDate : null};
     }else if(lb){
       tPost({remove:{matchField:'id', matchValue:lb.id}}, {push: JSON.parse(JSON.stringify(lb))});
-      base.transAfter[lb.id] = {exists:false};
+      tRemoved.add(lb.id);
+      base.transAfter[lb.id] = {phase:'post', exists:false};
     }
     return true;
   };
@@ -18774,10 +18786,22 @@ async function sfBuildPlan_(){
         items.push(`ลบล็อต ${pname(p.id)} ${lot.qtyTotal} กก.`);
         if(lastInBill) tl.forEach(x=>{
           tPost({remove:{matchField:'id', matchValue:x.id}}, {push: JSON.parse(JSON.stringify(x))});
-          base.transAfter[x.id] = {exists:false};
+          tRemoved.add(x.id);
+          base.transAfter[x.id] = {phase:'post', exists:false};
           items.push(`ลบบิลค่าขนส่งของล็อตนี้ ${money(sfNum(x.amount))}`);
         });
         else if(sfNum(lot.extra)>0) base.notes.push({iso, text:`${pname(p.id)} ล็อตที่ลบมีส่วนค่าขนส่ง ${money(sfNum(lot.extra))} ในบิลขนส่งรวมหลายล็อต — บิลขนส่งไม่ถูกแก้ ไปแก้ยอดที่หน้าล็อต`});
+      });
+      // บิลขนส่งค้างของล็อตที่ฟอร์มลบไปแล้ว (เช่นซิงค์ล้มหลังลบล็อตแต่ก่อนลบบิล) — ไม่เหลือล็อตในบิลนั้นแล้ว: ยังไม่จ่าย = ลบให้, จ่ายแล้ว = แจ้งเฉยๆ
+      new Set([...(c.removedLots||[]), ...(c.removedBillIds||[])].map(String)).forEach(bid=>{
+        if(lots.some(l=>String(l.billId||l.id)===bid)) return;
+        tbills.filter(x=>String(x.billId)===bid && !tRemoved.has(x.id)).forEach(x=>{
+          if(x.paid){ base.notes.push({iso, text:`${pname(p.id)} มีบิลค่าขนส่ง ${money(sfNum(x.amount))} (จ่ายแล้ว) ของล็อตที่ลบไปแล้ว — ไม่ลบให้ ไปดูที่หน้าล็อต`}); return; }
+          tPost({remove:{matchField:'id', matchValue:x.id}}, {push: JSON.parse(JSON.stringify(x))});
+          tRemoved.add(x.id);
+          base.transAfter[x.id] = {phase:'post', exists:false};
+          items.push(`ลบบิลค่าขนส่งค้าง ${money(sfNum(x.amount))} (ล็อตถูกลบไปแล้ว)`);
+        });
       });
       // 3) รอบเบิกวันนี้ — จับคู่ทีละแถว (แถวเป็นเจ้าของรอบเบิกผ่าน own หรือรหัส sfd-<วัน>-<สินค้า>-<rowId>-):
       //    แถวที่ถึงเป้าแล้วไม่แตะ • แก้/ลบได้เฉพาะรอบที่ยังไม่ตัดต้นทุน/ไม่มีเคลม • รอบใหม่ costedQty: 0 เสมอ (AY กด "✅ ตัด" เอง)
@@ -18968,23 +18992,29 @@ async function sfBuildPlan_(){
 }
 
 // เขียนลงระบบ: rawLots → บิลล็อต → ของเสีย → ทีละวัน (บันทึกตัวย้อนกลับของแต่ละขั้นทันทีที่สำเร็จ)
-async function sfApplyPlan_(plan){
+async function sfApplyPlan_(plan, prev){
   const P = plan.ops, I = plan.inv;
-  const hasTrans = !!((P.transPre||[]).length || (P.transPost||[]).length);
+  // prev = บันทึกย้อนกลับของซิงค์รอบก่อนที่ล้มกลางทาง (partial) — รอบนี้ทำต่อจากที่ค้าง จึงต่อขั้นของรอบก่อนไว้ข้างหน้า
+  // ย้อนกลับทีเดียวได้ครบทั้งสองรอบ (ย้อนจากขั้นหลังสุดไปหน้า) ไม่ทิ้งของที่รอบที่ล้มเขียนไปแล้ว
+  const pv = (prev && prev.partial && Array.isArray(prev.steps)) ? prev : null;
+  const hasTrans = !!((P.transPre||[]).length || (P.transPost||[]).length) || !!(pv && pv.v===2);
   // รอบที่มีขั้นบิลค่าขนส่ง เก็บรายการวันไว้ชื่อ sfDays (ไม่มี days) — แอปเวอร์ชันเก่าที่ยังเปิดค้างจะหยุดก่อนเขียนอะไร
   // (เวอร์ชันเก่าไม่รู้จักขั้น lotTransportBills แล้วจะยิงเป็นคีย์วัน) โค้ดใหม่อ่านได้ทั้งสองแบบผ่าน sfUndoDays_
-  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, newDraws: plan.newDraws, steps: []};
-  if(hasTrans){ undo.v = 2; undo.sfDays = plan.days; undo.transAfter = plan.transAfter || {}; undo.lotExtra = plan.lotExtra || []; undo.transPayText = plan.transPayText || []; }
-  else undo.days = plan.days;
+  const days = pv ? Array.from(new Set(sfUndoDays_(pv).concat(plan.days))).sort() : plan.days;
+  const nd = (pv && pv.newDraws || []).concat((plan.newDraws||[]).filter(x=>!(pv && pv.newDraws || []).some(y=>y.drawId===x.drawId)));
+  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, newDraws: nd, steps: pv ? pv.steps.slice() : [], partial: true};
+  if(pv && pv.undoStarted) undo.undoStarted = true;
+  if(hasTrans){ undo.v = 2; undo.sfDays = days; undo.transAfter = Object.assign({}, pv && pv.transAfter || {}, plan.transAfter || {}); undo.lotExtra = (pv && pv.lotExtra || []).concat(plan.lotExtra || []); undo.transPayText = (pv && pv.transPayText || []).concat(plan.transPayText || []); }
+  else undo.days = days;
   const saveUndo = async ()=>{
     try{ localStorage.setItem(SF_UNDO_LS, JSON.stringify(undo)); }catch(e){}
     try{ await window.storage.set(SF_UNDO_KEY, JSON.stringify(undo)); }catch(e){}
   };
   const tw = ops => writeRootArrayOp_('lotTransportBills', ops, arr=>{lotTransportBillsCache_=arr;});
-  if((P.transPre||[]).length){ await tw(P.transPre); undo.steps.push({key:'lotTransportBills', ops:I.transPre}); await saveUndo(); }
+  if((P.transPre||[]).length){ await tw(P.transPre); undo.steps.push({key:'lotTransportBills', phase:'pre', ops:I.transPre}); await saveUndo(); }
   if(P.rawLots.length){ await writeRootArrayOp_('rawLots', P.rawLots, arr=>{rawLotsCache_=arr;}); undo.steps.push({key:'rawLots', ops:I.rawLots}); await saveUndo(); }
   if(P.lotProductBills.length){ await writeRootArrayOp_('lotProductBills', P.lotProductBills, arr=>{lotProductBillsCache_=arr;}); undo.steps.push({key:'lotProductBills', ops:I.lotProductBills}); await saveUndo(); }
-  if((P.transPost||[]).length){ await tw(P.transPost); undo.steps.push({key:'lotTransportBills', ops:I.transPost}); await saveUndo(); }
+  if((P.transPost||[]).length){ await tw(P.transPost); undo.steps.push({key:'lotTransportBills', phase:'post', ops:I.transPost}); await saveUndo(); }
   if(P.wasteRecords.length){ await writeRootArrayOp_('wasteRecords', P.wasteRecords, arr=>{wasteRecordsCache_=arr;}); undo.steps.push({key:'wasteRecords', ops:I.wasteRecords}); await saveUndo(); }
   for(const iso of Object.keys(P.day)){
     const res = await window.storage.patchOps('day:'+iso, P.day[iso], false);
@@ -18994,6 +19024,7 @@ async function sfApplyPlan_(plan){
     undo.steps.push({key:'day:'+iso, ops:I.day[iso]||[], pay:(plan.payUndo||{})[iso]||[]});
     await saveUndo();
   }
+  delete undo.partial; await saveUndo(); // เขียนครบแล้ว — รอบหน้าเริ่มบันทึกย้อนกลับใหม่ ไม่ต่อกับรอบนี้
   return undo;
 }
 // ยอดอ้างอิง "ในระบบตอนนี้" ของรอบเบิก/ของเสียต่อวัน (ใช้หลังย้อนกลับ ให้ซิงค์ใหม่ได้โดยไม่ฟ้องว่าถูกแก้ที่อื่น)
@@ -19026,18 +19057,22 @@ function sfUndoDays_(u){ return Array.isArray(u && u.days) ? u.days : (Array.isA
 // ก่อนย้อนรอบที่แตะค่าขนส่ง: บิลขนส่งต้องยังเป็นค่าหลังซิงค์ทุกช่อง และล็อตที่ซิงค์เปลี่ยนค่าขนส่งต้องไม่มีรอบเบิกใหม่จากที่อื่น
 // (ย้อน extra แล้วต้นทุนรอบนั้นจะผิด) — ไม่ผ่านข้อใด = ไม่ย้อนเลยทั้งรอบ ให้ไปแก้ที่หน้าล็อต
 async function sfUndoTransCheck_(u){
-  if(!u || u.v!==2 || u.undoStarted) return [];
+  if(!u || u.v!==2) return [];
+  // เช็คเฉพาะขั้นที่ซิงค์เขียนสำเร็จและยังไม่ถูกย้อน (อยู่ใน u.steps) — ซิงค์ที่ล้มกลางทาง/ย้อนค้างครึ่งทางก็ยังย้อนต่อได้ และไม่ทับของที่ถูกแก้ทีหลัง
+  const phases = new Set((u.steps||[]).filter(s=>s.key==='lotTransportBills').map(s=>s.phase||'pre'));
+  const lotsPending = (u.steps||[]).some(s=>s.key==='rawLots');
   const bad = [];
   lotTransportBillsCache_ = null; rawLotsCache_ = null;
   const tb = await loadLotTransportBills(); const lots = await loadRawLots();
   Object.keys(u.transAfter||{}).forEach(id=>{
     const a = u.transAfter[id]; const b = tb.find(x=>x.id===id);
+    if(!phases.has(a.phase || (a.exists ? 'pre' : 'post'))) return;
     if(a.exists){
       if(!b || !sfEq(b.amount, a.amount) || (b.payee||'')!==(a.payee||'') || !!b.paid!==!!a.paid || (b.paidDate||null)!==(a.paidDate||null)) bad.push(`บิลค่าขนส่ง${b?' '+money(sfNum(b.amount)):''} ถูกแก้/ติ๊กจ่ายหลังซิงค์`);
     }else if(b) bad.push(`บิลค่าขนส่ง ${money(sfNum(b.amount))} ที่ซิงค์ลบไปถูกสร้างกลับมา`);
   });
   const nd = new Set((u.newDraws||[]).map(x=>x.drawId));
-  (u.lotExtra||[]).forEach(x=>{
+  if(lotsPending) (u.lotExtra||[]).forEach(x=>{
     const lot = lots.find(l=>l.id===x.lotId); if(!lot) return;
     if((lot.draws||[]).some(d=>!(x.drawIds||[]).includes(d.id) && !nd.has(d.id))) bad.push(`ล็อต ${formatDDMMYYYY(lot.buyDate).slice(0,5)} ${lot.seller||''} ที่ซิงค์เปลี่ยนค่าขนส่งมีรอบเบิกใหม่หลังซิงค์`);
   });
@@ -19065,6 +19100,8 @@ async function sfUndo_(){
     const costed = (u.newDraws||[]).filter(nd=>{ const l = lots.find(x=>x.id===nd.lotId); const d = l && (l.draws||[]).find(x=>x.id===nd.drawId); return d && (sfNum(d.costedQty)>0 || sfNum(d.claimedQty)>0); });
     if(costed.length){ showToast('ย้อนกลับไม่ได้ — รอบเบิกที่ซิงค์ไปถูกตัดต้นทุน/เคลมไปแล้ว แก้ทีละรายการที่หน้าเบิกล็อตแทน'); return; }
     const uDays = sfUndoDays_(u);
+    const SF_UNDO_ROOT = ['rawLots','lotTransportBills','lotProductBills','wasteRecords'];
+    if((u.steps||[]).some(st=>!SF_UNDO_ROOT.includes(st.key) && !/^day:\d{4}-\d{2}-\d{2}$/.test(String(st.key)))){ showToast('ย้อนกลับไม่ได้ — บันทึกย้อนกลับมีขั้นที่ไม่รู้จัก (อาจมาจากแอปเวอร์ชันอื่น) รีโหลดแอปแล้วลองใหม่'); return; }
     const tBad = await sfUndoTransCheck_(u);
     if(tBad.length){ showToast(`ย้อนกลับไม่ได้ — ${tBad.join(' • ')} (แก้ทีละรายการที่หน้าล็อตแทน)`); return; }
     const payLines = [];
@@ -19194,7 +19231,8 @@ async function sfSync_(){
       return;
     }
     pv.innerHTML = '<div class="loading">กำลังซิงค์…</div>';
-    undo = await sfApplyPlan_(plan);
+    const prevU = await sfLoadUndo_(); // ซิงค์รอบก่อนล้มกลางทาง (partial) → ต่อบันทึกย้อนกลับ
+    undo = await sfApplyPlan_(plan, prevU && prevU.partial ? prevU : null);
     const compAfter = sfCompute_();
     plan.days.forEach(iso=>PRODUCTS.forEach(p=>{
       const c = sfCell(iso, p.id), r = compAfter.res[iso][p.id];

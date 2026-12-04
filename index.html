@@ -18060,7 +18060,7 @@ async function renderStockForm_(){
   document.getElementById('sfUndoBtn').addEventListener('click', sfUndo_);
   document.getElementById('sfCloseBtn').addEventListener('click', sfClosePeriod_);
   sfRenderStatus_();
-  sfLoadUndo_().then(u=>{ const b = document.getElementById('sfUndoBtn'); if(b && u && u.from===sfDraft.from) b.style.display = ''; }).catch(()=>{});
+  sfLoadUndo_().then(u=>{ const b = document.getElementById('sfUndoBtn'); if(b && u && (u.from===sfDraft.from || u.partial)) b.style.display = ''; }).catch(()=>{});
 }
 async function sfChangeRange_(){
   const from = document.getElementById('sfFrom').value, to = document.getElementById('sfTo').value;
@@ -18439,6 +18439,10 @@ function sfAfterEdit_(){
   sfLastPlan = null;
   const pv = document.getElementById('sfPreview'); if(pv) pv.innerHTML = '';
   sfScheduleSave_();
+  if(!sfCtx){ // ข้อมูลอ้างอิงถูกล้าง (เช่น หลังซิงค์ล้ม) — โหลดใหม่ก่อนคำนวณ ไม่ให้ช่องที่พิมพ์พัง
+    sfLoadCtx_().then(()=>{ if(sfCtx){ sfRefreshOutputs_(sfCompute_()); sfRefreshPayCard_(); sfRenderStatus_(); } }).catch(e=>console.error('sfLoadCtx_ failed', e));
+    return;
+  }
   sfRefreshOutputs_(sfCompute_());
   sfRefreshPayCard_();
   sfRenderStatus_();
@@ -18536,6 +18540,14 @@ async function sfBuildPlan_(){
   const base = {scope, days, errors, notes:[], perDay:[], ops:{rawLots:[], lotProductBills:[], transPre:[], transPost:[], wasteRecords:[], day:{}}, inv:{rawLots:[], lotProductBills:[], transPre:[], transPost:[], wasteRecords:[], day:{}}, newDraws:[], warns:[], unpays:[], payUndo:{}, transUnpays:[], transAfter:{}, lotExtra:[], transPayText:[], count:0};
   await loadClosedMonths_();
   days.filter(isMonthClosed_).forEach(iso=>errors.push({iso, pid:null, msg:`เดือน ${monthLabel_(iso.slice(0,7))} ปิดแล้ว — ปลดล็อกในตั้งค่าก่อนซิงค์`}));
+  // ซิงค์รอบก่อนล้มกลางทาง (partial): ต่อบันทึกย้อนกลับได้เฉพาะเมื่อเป็นการลองใหม่จริง (งวดเดิม + ครอบทุกวันของรอบนั้น)
+  // ไม่งั้นบล็อก — กันต่อบันทึกเก่าที่ไม่เกี่ยว แล้วย้อนกลับไปทับของที่แก้ทีหลังที่หน้าล็อต/บิล
+  const prevU = await sfLoadUndo_().catch(()=>null);
+  if(prevU && prevU.partial){
+    const pd = sfUndoDays_(prevU);
+    if(prevU.from===sfDraft.from && pd.every(iso=>daySet.has(iso))) base.prevUndo = prevU;
+    else errors.push({iso:null, pid:null, msg:`ซิงค์รอบก่อน (วันที่ ${pd.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')}) ค้างครึ่งทาง — ซิงค์วันเดิมให้ครบ (ติ๊กครบวันเหล่านั้นในงวดเดิม) หรือกด "↩️ ย้อนกลับการซิงค์ล่าสุด" ก่อน`});
+  }
   if(!days.length || errors.length) return base;
 
   const dayMap = await sfFreshDays_(days);
@@ -19001,20 +19013,24 @@ async function sfApplyPlan_(plan, prev){
   // รอบที่มีขั้นบิลค่าขนส่ง เก็บรายการวันไว้ชื่อ sfDays (ไม่มี days) — แอปเวอร์ชันเก่าที่ยังเปิดค้างจะหยุดก่อนเขียนอะไร
   // (เวอร์ชันเก่าไม่รู้จักขั้น lotTransportBills แล้วจะยิงเป็นคีย์วัน) โค้ดใหม่อ่านได้ทั้งสองแบบผ่าน sfUndoDays_
   const days = pv ? Array.from(new Set(sfUndoDays_(pv).concat(plan.days))).sort() : plan.days;
-  const nd = (pv && pv.newDraws || []).concat((plan.newDraws||[]).filter(x=>!(pv && pv.newDraws || []).some(y=>y.drawId===x.drawId)));
-  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, newDraws: nd, steps: pv ? pv.steps.slice() : [], partial: true};
-  if(pv && pv.undoStarted) undo.undoStarted = true;
-  if(hasTrans){ undo.v = 2; undo.sfDays = days; undo.transAfter = Object.assign({}, pv && pv.transAfter || {}, plan.transAfter || {}); undo.lotExtra = (pv && pv.lotExtra || []).concat(plan.lotExtra || []); undo.transPayText = (pv && pv.transPayText || []).concat(plan.transPayText || []); }
+  // ข้อมูลเช็คของรอบนี้ (newDraws/transAfter/lotExtra/ข้อความจ่าย) ใส่ลงบันทึกเฉพาะหลังขั้นที่เกี่ยวเขียนสำเร็จ — ขั้นที่ยังไม่เขียนไม่ทำให้ย้อนกลับถูกปฏิเสธแบบหลอก
+  // ไม่คัด undoStarted ของรอบก่อนมา (ไม่งั้นหน้ายืนยันย้อนกลับซ่อนสถานะจ่ายของรอบนี้) — ถ้ารอบก่อนเริ่มย้อนไปแล้ว ทิ้งแค่ข้อความจ่ายของรอบก่อน
+  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, newDraws: (pv && pv.newDraws || []).slice(), steps: pv ? pv.steps.slice() : [], partial: true};
+  if(hasTrans){ undo.v = 2; undo.sfDays = days; undo.transAfter = Object.assign({}, pv && pv.transAfter || {}); undo.lotExtra = (pv && pv.lotExtra || []).slice(); undo.transPayText = (pv && !pv.undoStarted && pv.transPayText || []).slice(); }
   else undo.days = days;
+  const addTrans = phase => Object.keys(plan.transAfter||{}).forEach(id=>{ const a = plan.transAfter[id]; if((a.phase || (a.exists ? 'pre' : 'post'))===phase) undo.transAfter[id] = a; });
   const saveUndo = async ()=>{
     try{ localStorage.setItem(SF_UNDO_LS, JSON.stringify(undo)); }catch(e){}
     try{ await window.storage.set(SF_UNDO_KEY, JSON.stringify(undo)); }catch(e){}
   };
   const tw = ops => writeRootArrayOp_('lotTransportBills', ops, arr=>{lotTransportBillsCache_=arr;});
-  if((P.transPre||[]).length){ await tw(P.transPre); undo.steps.push({key:'lotTransportBills', phase:'pre', ops:I.transPre}); await saveUndo(); }
-  if(P.rawLots.length){ await writeRootArrayOp_('rawLots', P.rawLots, arr=>{rawLotsCache_=arr;}); undo.steps.push({key:'rawLots', ops:I.rawLots}); await saveUndo(); }
+  if((P.transPre||[]).length){ await tw(P.transPre); undo.steps.push({key:'lotTransportBills', phase:'pre', ops:I.transPre}); addTrans('pre'); if(hasTrans) undo.transPayText = undo.transPayText.concat(plan.transPayText||[]); await saveUndo(); }
+  if(P.rawLots.length){ await writeRootArrayOp_('rawLots', P.rawLots, arr=>{rawLotsCache_=arr;}); undo.steps.push({key:'rawLots', ops:I.rawLots});
+    (plan.newDraws||[]).forEach(x=>{ if(!undo.newDraws.some(y=>y.drawId===x.drawId)) undo.newDraws.push(x); });
+    if(hasTrans) undo.lotExtra = undo.lotExtra.concat(plan.lotExtra||[]);
+    await saveUndo(); }
   if(P.lotProductBills.length){ await writeRootArrayOp_('lotProductBills', P.lotProductBills, arr=>{lotProductBillsCache_=arr;}); undo.steps.push({key:'lotProductBills', ops:I.lotProductBills}); await saveUndo(); }
-  if((P.transPost||[]).length){ await tw(P.transPost); undo.steps.push({key:'lotTransportBills', phase:'post', ops:I.transPost}); await saveUndo(); }
+  if((P.transPost||[]).length){ await tw(P.transPost); undo.steps.push({key:'lotTransportBills', phase:'post', ops:I.transPost}); addTrans('post'); await saveUndo(); }
   if(P.wasteRecords.length){ await writeRootArrayOp_('wasteRecords', P.wasteRecords, arr=>{wasteRecordsCache_=arr;}); undo.steps.push({key:'wasteRecords', ops:I.wasteRecords}); await saveUndo(); }
   for(const iso of Object.keys(P.day)){
     const res = await window.storage.patchOps('day:'+iso, P.day[iso], false);
@@ -19231,8 +19247,7 @@ async function sfSync_(){
       return;
     }
     pv.innerHTML = '<div class="loading">กำลังซิงค์…</div>';
-    const prevU = await sfLoadUndo_(); // ซิงค์รอบก่อนล้มกลางทาง (partial) → ต่อบันทึกย้อนกลับ
-    undo = await sfApplyPlan_(plan, prevU && prevU.partial ? prevU : null);
+    undo = await sfApplyPlan_(plan, plan.prevUndo || null); // ซิงค์รอบก่อนล้มกลางทาง (ผ่านเงื่อนไขใน sfBuildPlan_ ใต้กุญแจแล้ว) → ต่อบันทึกย้อนกลับ
     const compAfter = sfCompute_();
     plan.days.forEach(iso=>PRODUCTS.forEach(p=>{
       const c = sfCell(iso, p.id), r = compAfter.res[iso][p.id];

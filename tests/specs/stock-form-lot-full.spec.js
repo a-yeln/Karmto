@@ -270,6 +270,29 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     check('Undo after retry removes lot and bill', (await store(page, 'rawLots')).length === 0 && (await store(page, 'lotTransportBills')).length === 0);
     await page.close();
   }
+  {
+    // ก2) ซิงค์ล้มกลางทางแล้วไปซิงค์วันอื่น (ไม่ครอบวันที่ค้าง) = บล็อก ไม่ต่อบันทึกเก่าที่ไม่เกี่ยว; ปุ่มย้อนกลับยังใช้ได้
+    const page = await start({ ['day:' + d1]: day(), ['day:' + d2]: day(), rawLots: [], lotProductBills: [], lotTransportBills: [] }, d1, d2);
+    await page.evaluate(d => { sfCell(d, 'p4').lots.push({ lineId: 'sfl8', seller: 'ตลาดซี', qty: 10, price: 100, trans: 300, transPayee: 'คนขับ' }); sfAfterEdit_(); }, d1);
+    await tickDone(page, d1);
+    await clickSync(page);
+    await failOn(page, "return k === 'rawLots';");
+    await apply(page);
+    await unfail(page);
+    await page.evaluate(async d => { document.getElementById('sfFrom').value = d; document.getElementById('sfTo').value = d; await sfChangeRange_(); }, d2);
+    await page.waitForTimeout(500);
+    await page.evaluate(d => { sfCell(d, 'p4').lots.push({ lineId: 'sfl9', seller: 'ตลาดบี', qty: 5, price: 80 }); sfAfterEdit_(); }, d2);
+    await tickDone(page, d2);
+    const n = (await dataWrites(page)).length;
+    const r = await clickSync(page);
+    check('Other-day sync after a half-written sync is blocked (no apply, mentions ค้างครึ่งทาง)', !r.apply && r.text.includes('ค้างครึ่งทาง') && (await dataWrites(page)).length === n, r.text.slice(0, 300));
+    await page.evaluate(() => renderStockForm_());
+    await page.waitForTimeout(300);
+    check('Undo button visible for the half-written record', await page.evaluate(() => { const b = document.getElementById('sfUndoBtn'); return !!b && b.style.display !== 'none'; }));
+    await undo(page);
+    check('Undo removes the half-written transport bill', (await store(page, 'lotTransportBills')).length === 0);
+    await page.close();
+  }
   for (const mode of ['retry', 'undo']) {
     // ข) ล็อตเดิมล้างค่าขนส่งเป็น 0: rawLots (extra 0) เขียนแล้ว แต่ขั้นลบบิลล้ม
     const page = await start({ ['day:' + d1]: day(), rawLots: [LA()], lotProductBills: [pbill()], lotTransportBills: [tbill()] }, d1, d1);

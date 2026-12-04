@@ -1833,6 +1833,22 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .r-bo td{font-size:12px;color:#8a5a00;background:#fff7e6;}
 .r-cmp td{color:#1f6b3a;}
 .disc-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--danger-ink,#9a3412);border:1px solid currentColor;border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:middle;}
+.disc-panel{flex-direction:column;align-items:stretch;gap:8px;padding:8px 10px;border:1.5px dashed var(--border);border-radius:12px;min-width:0;}
+.disc-prod{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;}
+.disc-pn{flex:1 1 100%;font-size:13px;font-weight:600;min-width:0;}
+.disc-pn small{color:var(--text-dim);font-weight:400;}
+.disc-bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;}
+.disc-seg{display:inline-flex;border:1.5px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface-2);}
+.disc-seg button{min-width:48px;min-height:44px;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:700;color:var(--text-dim);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease;}
+.disc-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text,#fff);}
+.disc-bill .short-in input{width:92px;min-height:36px;}
+.short-in.note-in{flex:1 1 100%;min-width:0;border-radius:14px;}
+.short-in.note-in input{width:auto;flex:1 1 auto;min-width:0;}
+.item-note{font-size:.8em;font-weight:400;color:#93897C;}
+.disc-hint{font-size:12px;color:var(--text-dim);min-width:0;overflow-wrap:anywhere;}
+.receipt .discline{margin:3px 2px;}
+.receipt .discdim{opacity:.55;}
+.receipt s.discdim{text-decoration:line-through;}
 .cmp-tag{display:inline-block;font-size:10.5px;font-weight:700;color:#1f6b3a;border:1px solid #1f6b3a;border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:middle;}
 .bo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:13.5px;}
 .bo-row small{display:block;color:var(--text-dim);font-size:11.5px;}
@@ -3441,7 +3457,7 @@ function numP(pid, n){
   if(pid==='p7') return Number(n).toLocaleString('th-TH', {maximumFractionDigits:2});
   return Math.round(Number(n)).toLocaleString('th-TH');
 }
-function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billingPaid:{}, billExtra:{}, billNote:{}, billNoteShowOnBill:{}, billClaimNotes:{}, noStock:{all:{}, branch:{}}, shortQty:{}, unitDiscount:{}, unitPrice:{}, expenses:[], personalIncome:[], personalExpense:[], purchases:[], purchaseGroupPayment:{}, messageOverrides:{}, feeNote:'', dashNote:''}; }
+function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billingPaid:{}, billExtra:{}, billNote:{}, billNoteShowOnBill:{}, billClaimNotes:{}, noStock:{all:{}, branch:{}}, shortQty:{}, unitDiscount:{}, unitPrice:{}, billDiscount:{}, itemNote:{}, expenses:[], personalIncome:[], personalExpense:[], purchases:[], purchaseGroupPayment:{}, messageOverrides:{}, feeNote:'', dashNote:''}; }
 function branchDisplayName(b){ if(b.label) return b.label; return b.code==='00' ? b.area : `สาขา ${b.code} ${b.area}`; }
 // ชื่อสาขาในแถวบิล: ตัดคำว่า "สาขา" และเลขสาขาออก (เลขอยู่ในกรอบเข้มข้างหน้าแล้ว) — แสดงผลอย่างเดียว
 function billRowBranchName_(code){ const n = String(branchName(code)).replace(/^สาขา\s*/,''); return n.replace(new RegExp('^'+String(code).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),'') || n; }
@@ -3641,6 +3657,8 @@ function normalizeDay_(d){
   d.noStock = (d.noStock && typeof d.noStock==='object') ? d.noStock : {}; d.noStock.all = d.noStock.all || {}; d.noStock.branch = d.noStock.branch || {}; d.shortQty = (d.shortQty && typeof d.shortQty==='object') ? d.shortQty : {}; // ป้าย "ไม่มีสินค้า" (ดู isNoStock_)
   d.unitDiscount = (d.unitDiscount && typeof d.unitDiscount==='object') ? d.unitDiscount : {}; // ส่วนลดต่อหน่วย {code:{pid:บาท/หน่วย}} (ดู unitDiscountOf_) — วันเก่าไม่มีฟิลด์นี้ = ไม่มีส่วนลด
   d.unitPrice = (d.unitPrice && typeof d.unitPrice==='object') ? d.unitPrice : {}; // ราคาขายพิเศษต่อหน่วยของสาขานั้นในวันนั้น {code:{pid:บาท/หน่วย}} (ดู unitPriceOf_)
+  d.billDiscount = (d.billDiscount && typeof d.billDiscount==='object') ? d.billDiscount : {}; // ส่วนลดทั้งบิลของสาขานั้นในวันนั้น {code:{type:'baht'|'pct', value}} (ดู billDiscountOf_) — วันเก่าไม่มีฟิลด์นี้ = ไม่มีส่วนลด
+  d.itemNote = (d.itemNote && typeof d.itemNote==='object') ? d.itemNote : {}; // รายละเอียดต่อสินค้าในบิล {code:{pid:ข้อความสั้น}} (ดู itemNoteOf_) — วันเก่าไม่มีฟิลด์นี้ = ไม่มีรายละเอียด
   d.billNoteShowOnBill = d.billNoteShowOnBill || {}; // ติ๊กเลือกได้ว่า billNote ของสาขานั้นจะโชว์ในบิลที่พิมพ์/คัดลอกด้วยหรือไม่ (ค่าเริ่มต้น false เหมือนพฤติกรรมเดิมของ billNote ก่อนมีช่องนี้)
   d.personalIncome = d.personalIncome || []; d.personalExpense = d.personalExpense || [];
   d.purchases = d.purchases || [];
@@ -4242,17 +4260,18 @@ function billRow_(d, code, row){
   PRODUCTS.forEach(p=>{ if(out[p.id]!=null) out[p.id] = deliveredQty_(d, code, row, p.id); });
   return out;
 }
-// ---- ส่วนลดต่อหน่วย (d.unitDiscount[code][pid] = บาท/หน่วย) — โชว์เป็นบรรทัด "ส่วนลด" ในบิล ----
-// ตั้งได้เฉพาะสินค้าใน UNIT_DISCOUNT_PIDS_ (ตอนนี้กุ้งตัดปาก p3) และเฉพาะสาขาแยกส่ง (ช่องในบิล + setUnitDiscount_ เช็ค isFeeExempt)
-// แต่ "ตัวคิดเงิน" ไม่เช็คสาขา: ถ้าภายหลังมีคนเอาติ๊ก "แยกส่ง" ออก ยอดบิลที่เคยออกไปต้องไม่เปลี่ยนเงียบๆ
-// ยอดส่วนลด = ส่วนลด/หน่วย × จำนวนที่ส่งจริง (deliveredQty_) ปัดบาทเต็ม และไม่เกินมูลค่าบรรทัดนั้น (ราคาขายตามวัน)
-// ทุกจุดที่คิดยอดบิลผ่าน branchBillAmount(row, iso, d, code) ได้ส่วนลดอัตโนมัติ; ใบบิล (computeReceiptData) และ P&L แยกสินค้า/สาขา ใช้ฟังก์ชันเดียวกันนี้
+// ---- ส่วนลด (ทุกสินค้า ทุกสาขา — ซ่อนหลังปุ่ม "➕ ส่วนลด" ในบิลสาขา) ----
+// (1) ส่วนลดต่อหน่วย d.unitDiscount[code][pid] = บาท/หน่วย  (2) ราคาขายพิเศษ d.unitPrice[code][pid] = บาท/หน่วย (แทนราคากลางของสาขา+วันนั้น)
+// (3) ส่วนลดทั้งบิล d.billDiscount[code] = {type:'baht'|'pct', value} (% ใช้กับทั้งบิลเท่านั้น)
+// "ตัวคิดเงิน" ไม่เช็คสินค้า/สาขา: ค่าที่ตั้งไว้แล้วต้องไม่เปลี่ยนเงียบๆ (เช่น ติ๊กแยกส่งออกทีหลัง) — ตัวตั้งค่า (setUnitDiscount_/setUnitPrice_/setBillDiscount_) เป็นด่านเดียวที่เช็ค
+// ยอดส่วนลดต่อหน่วย = ส่วนลด/หน่วย × จำนวนที่ส่งจริง (deliveredQty_) ปัดบาทเต็ม และไม่เกินมูลค่าบรรทัดนั้น (ราคาขายตามวัน)
+// ยอดส่วนลดทั้งบิล (billDiscountAmountFor_) คิดจากฐาน "หลังส่วนลดต่อหน่วย ก่อน billExtra" ปัดบาทเต็ม ไม่เกินฐาน (ไม่ติดลบ) — ฟังก์ชันเดียวใช้ทุกจุด ห้ามคิดซ้ำที่ใบบิล
+// ทุกจุดที่คิดยอดบิลผ่าน branchBillAmount(row, iso, d, code) ได้ส่วนลดอัตโนมัติ; ใบบิล (computeReceiptData) และ P&L แยกสินค้า/สาขา ใช้ฟังก์ชันชุดเดียวกันนี้
 // ไม่เกี่ยวกับ Brand fee (computeFeeTotals นับจำนวนสินค้า ไม่ใช่เงิน) และไม่แตะต้นทุนซื้อ/สต๊อก/จำนวนรายเดือน
-const UNIT_DISCOUNT_PIDS_ = ['p3'];
-// ราคาขายพิเศษต่อหน่วย (d.unitPrice[code][pid]) — เฉพาะสินค้าในรายการเดียวกับส่วนลด (กุ้งตัดปาก) ใช้แทนราคากลางของสาขานั้นในวันนั้นเท่านั้น
+// (ตัวประมาณกำไรตอนซื้อ/เตือนกำไรหด ใช้ priceOnDate ราคากลางเหมือนเดิม — ไม่สะท้อนราคาพิเศษ/ส่วนลด เพราะไม่ใช่ยอดบิล)
+// ราคาขายพิเศษต่อหน่วย (d.unitPrice[code][pid]) ใช้แทนราคากลางของสาขานั้นในวันนั้นเท่านั้น
 // ไม่แตะ settings.priceHistory (ราคากลางของทุกสาขา) — ไม่ตั้ง = ใช้ priceOnDate ตามเดิม
 function unitPriceOf_(d, code, pid){
-  if(!UNIT_DISCOUNT_PIDS_.includes(pid)) return 0;
   const v = Number(((d && d.unitPrice && d.unitPrice[code]) || {})[pid]);
   return (isFinite(v) && v > 0) ? v : 0;
 }
@@ -4266,14 +4285,48 @@ function unitDiscountOf_(d, code, pid){
   return (isFinite(v) && v > 0) ? v : 0;
 }
 function unitDiscountAmountFor_(d, code, row, pid, iso){
-  if(!UNIT_DISCOUNT_PIDS_.includes(pid)) return 0;
   const u = unitDiscountOf_(d, code, pid); if(!u) return 0;
   const q = deliveredQty_(d, code, row, pid); if(!(q > 0)) return 0;
   const r = Math.min(Math.round(q*u), Math.round(q*sellPriceFor_(d, code, pid, iso)));
   return (isFinite(r) && r > 0) ? r : 0; // ราคาขายเสีย (ติดลบ/ไม่ใช่ตัวเลข) → ไม่หักส่วนลด ไม่ให้ยอดบิลเพี้ยนเพิ่ม
 }
 function unitDiscountTotal_(d, code, row, iso){
-  return UNIT_DISCOUNT_PIDS_.reduce((s,pid)=>s + unitDiscountAmountFor_(d, code, row, pid, iso), 0);
+  return PRODUCTS.reduce((s,p)=>s + unitDiscountAmountFor_(d, code, row, p.id, iso), 0);
+}
+// ส่วนลดทั้งบิลที่ตั้งไว้ {type, value} — ค่าเสีย (type ไม่รู้จัก/ติดลบ/NaN/ว่าง/ศูนย์/% เกิน 100) = ไม่มีส่วนลด (null)
+function billDiscountOf_(d, code){
+  const o = d && d.billDiscount && d.billDiscount[code];
+  if(!o || typeof o!=='object') return null;
+  const type = o.type; const v = Number(o.value);
+  if(type!=='baht' && type!=='pct') return null;
+  if(!isFinite(v) || !(v > 0)) return null;
+  if(type==='pct' && v > 100) return null;
+  return {type, value: v};
+}
+// รายละเอียดต่อสินค้า (d.itemNote[code][pid]) — ข้อความสั้นต่อท้ายชื่อสินค้าในใบบิลเป็นวงเล็บเล็ก เช่น "(ไซส์รอง)" — ไม่กระทบยอดเงินใดๆ
+const ITEM_NOTE_MAX_ = 40;
+function cleanItemNote_(raw){
+  if(typeof raw!=='string') return '';
+  return raw.replace(/\s+/g,' ').trim().slice(0, ITEM_NOTE_MAX_).trim();
+}
+function itemNoteOf_(d, code, pid){
+  return cleanItemNote_(((d && d.itemNote && d.itemNote[code]) || {})[pid]);
+}
+// ยอดบิลหลังส่วนลดต่อหน่วย ก่อนส่วนลดทั้งบิล/billExtra (ไม่ปัดรวม — เหมือนสูตรเดิมของ branchBillAmount ที่ไม่มีส่วนลด)
+function billGrossAfterUnit_(d, code, row0, iso){
+  const row = billRow_(d, code, row0);
+  return PRODUCTS.reduce((s,p)=> s + Number(row[p.id]||0) * sellPriceFor_(d, code, p.id, iso), 0)
+    + (row.custom||[]).reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0), 0)
+    - unitDiscountTotal_(d, code, row0, iso);
+}
+// ยอดส่วนลดทั้งบิลเป็นบาทเต็ม: ฿ = min(ค่าที่ตั้ง, ฐาน); % = ปัด(ฐาน × % / 100); ไม่ติดลบ ไม่เกินฐาน (ออเดอร์ถูกแก้ให้เล็กลง = ถูกจำกัดตามฐาน ไม่ติดลบ)
+function billDiscountAmountFor_(d, code, row0, iso){
+  const bd = billDiscountOf_(d, code); if(!bd) return 0;
+  const gross = billGrossAfterUnit_(d, code, row0, iso);
+  if(!isFinite(gross) || !(gross > 0)) return 0;
+  const want = bd.type==='pct' ? Math.round(gross * bd.value / 100) : Math.round(bd.value);
+  if(!isFinite(want) || !(want > 0)) return 0;
+  return Math.min(want, gross);
 }
 // รายการที่ส่งขาดบางส่วน (ไม่รวมไม่มีสินค้าทั้งรายการ) [{p, short}]
 function shortItems_(d, code, row){
@@ -4307,7 +4360,7 @@ function branchCountLabel(orders){
 function computeFee(totals){ const kg = Math.round(KG_FEE_IDS.reduce((s,id)=>s+totals[id],0)*100)/100; const oyster = totals.p7; return {kg, oyster, kgAmt:kg*5, oysterAmt:oyster*3, total:kg*5+oyster*3}; }
 // รวมยอดสินค้าอื่นๆ (นอกแคตตาล็อก) เข้ายอดบิลของสาขาด้วยเสมอ ไม่ว่าจะเป็นสาขาปกติหรือสาขา "แยกส่ง" — เพราะ "แยกส่ง" มีผลแค่กับ
 // Brand Fee เท่านั้น (ดู isFeeExempt/computeFeeTotals) ไม่เกี่ยวกับยอดบิล/รายได้ที่เรียกเก็บจากสาขาซึ่งนับทุกสาขาอยู่แล้ว
-function branchBillAmount(row, iso, d, code){ const row0 = row; if(d && code!=null) row = billRow_(d, code, row); return PRODUCTS.reduce((s,p)=> s + Number(row[p.id]||0) * ((d && code!=null) ? sellPriceFor_(d, code, p.id, iso) : priceOnDate(p.id, iso)), 0) + (row.custom||[]).reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0), 0) - ((d && code!=null) ? unitDiscountTotal_(d, code, row0, iso) : 0); }
+function branchBillAmount(row, iso, d, code){ if(d && code!=null) return billGrossAfterUnit_(d, code, row, iso) - billDiscountAmountFor_(d, code, row, iso); return PRODUCTS.reduce((s,p)=> s + Number(row[p.id]||0) * priceOnDate(p.id, iso), 0) + (row.custom||[]).reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0), 0); }
 
 let statsRenderSeq_ = 0;
 // "รอจ่าย" ต้องรวมทุกอย่างที่ต้องจ่ายวันนี้ให้ตรงกับการ์ด "สรุปบิลวันนี้" (ผู้ขายวันนี้/บิลสินค้าล็อต/ค่าขนส่งล็อต/รายจ่ายกิจการ)
@@ -7428,29 +7481,59 @@ async function setShortQty_(code, pid, raw, input){
     if(input && input.isConnected) input.disabled = false;
   }
 }
-// ช่อง "ส่วนลดต่อหน่วย" ในบิล — โชว์เฉพาะสาขาแยกส่งที่มีสินค้าในรายการ UNIT_DISCOUNT_PIDS_ ส่งจริง > 0
-function unitDiscountBarHtml_(code, open){
-  const exempt = isFeeExempt(code);
+// บอกชนิด/ค่าส่วนลดทั้งบิลเป็นข้อความสั้น (ใช้ในบันทึกกิจกรรม/ป้ายบอก) เช่น "฿50" "5%" "ไม่มี"
+function billDiscountLabel_(bd){
+  if(!bd) return 'ไม่มี';
+  return bd.type==='pct' ? `${bd.value}%` : `฿${bd.value}`;
+}
+// แผง "➕ ส่วนลด" ในบิลสาขา (ทุกสาขาที่มีออเดอร์ ทุกสินค้า) — ซ่อนหลังปุ่มเดียวจนกว่าจะกดเปิด (มีค่าค้างอยู่ = โชว์ช่องเลย)
+// ต่อสินค้าที่ส่งจริง > 0: "ราคาขายพิเศษ" + "ลด ฿/หน่วย"; ทั้งบิล: สลับ ฿ | % + ช่องตัวเลข; หมายเหตุใช้ช่อง "หมายเหตุบิล" เดิม (ไม่มีช่องหมายเหตุของตัวเอง)
+// typeOverride = ชนิดที่ผู้ใช้เพิ่งสลับ (ยังไม่บันทึก — ช่องตัวเลขว่างจนกว่าจะกรอกใหม่ ห้ามตีความค่าเดิมเป็นหน่วยใหม่)
+function unitDiscountBarHtml_(code, open, typeOverride){
   const row = dayData.orders[code] || {};
-  // สาขาปกติโชว์ช่องเฉพาะเมื่อมีราคาพิเศษ/ส่วนลดค้างอยู่ (เช่น เอาติ๊กแยกส่งออกทีหลัง) เพื่อให้เห็น/ลด/ยกเลิกได้ ไม่ซ่อนเงียบ
-  const prods = PRODUCTS.filter(p=>UNIT_DISCOUNT_PIDS_.includes(p.id) && deliveredQty_(dayData, code, row, p.id) > 0 && (exempt || unitDiscountOf_(dayData, code, p.id) > 0 || unitPriceOf_(dayData, code, p.id) > 0));
-  if(!prods.length) return '';
-  // ราคา/ส่วนลดพิเศษเป็นกรณีพิเศษ ไม่ใช่ทุกบิลแยกส่ง → ซ่อนช่องไว้หลังปุ่ม จนกว่าจะกดเปิด (หรือมีค่าค้างอยู่แล้ว = โชว์ช่องเลย)
-  if(!open && !prods.some(p=>unitDiscountOf_(dayData, code, p.id) > 0 || unitPriceOf_(dayData, code, p.id) > 0)){
-    return `<div class="nostock-bar" data-discbar="${escapeHtml(code)}"><button type="button" class="nostock-chip" data-discopen="${escapeHtml(code)}">➕ ราคา/ส่วนลดพิเศษ (${prods.map(p=>escapeHtml(p.name)).join(', ')})</button></div>`;
+  if(!orderRowHasOrder_(row)) return '';
+  const e = escapeHtml(code);
+  const prods = PRODUCTS.filter(p=>deliveredQty_(dayData, code, row, p.id) > 0);
+  const bd = billDiscountOf_(dayData, code);
+  const hasVal = !!bd || prods.some(p=>unitDiscountOf_(dayData, code, p.id) > 0 || unitPriceOf_(dayData, code, p.id) > 0 || !!itemNoteOf_(dayData, code, p.id));
+  if(!open && !hasVal){
+    return `<div class="nostock-bar" data-discbar="${e}"><button type="button" class="nostock-chip" data-discopen="${e}">➕ ส่วนลด / รายละเอียด</button></div>`;
   }
-  return `<div class="nostock-bar" data-discbar="${escapeHtml(code)}"><span class="nostock-lbl">🏷️ ราคา/ส่วนลดพิเศษ (สาขาแยกส่ง) — ราคาปกติ ${prods.map(p=>escapeHtml(money(priceOnDate(p.id, currentDate)))+'/'+escapeHtml(p.unit)).join(', ')}:</span>${prods.map(p=>{
+  const type = typeOverride || (bd ? bd.type : 'baht');
+  const same = !!bd && bd.type===type;
+  const amt = bd ? billDiscountAmountFor_(dayData, code, row, currentDate) : 0;
+  let hint = '';
+  if(bd && !same) hint = `ยังไม่บันทึก — ใส่ค่าใหม่เพื่อแทนส่วนลดทั้งบิลเดิม (${billDiscountLabel_(bd)})`;
+  else if(bd){
+    hint = `บันทึกไว้: ลดทั้งบิล ${billDiscountLabel_(bd)} = -${money(amt)}`;
+    if(bd.type==='baht' && amt < Math.round(bd.value)) hint += ` ⚠️ ถูกจำกัดเหลือ ${money(amt)} ตามยอดบิลปัจจุบัน (ตั้งไว้ ฿${bd.value})`;
+  }
+  const prodRows = prods.map(p=>{
     const u = unitDiscountOf_(dayData, code, p.id);
     const sp = unitPriceOf_(dayData, code, p.id);
-    return `<label class="short-in${sp?' on':''}">${p.emoji} ${escapeHtml(p.name)} ราคาขายพิเศษ ฿/${p.unit} <input type="number" inputmode="decimal" min="0" step="0.01" data-nsprice="${p.id}" value="${sp||''}" placeholder="ปกติ" aria-label="${escapeHtml('ราคาขายพิเศษต่อ'+p.unit+' '+p.name)}"></label>`
-      + `<label class="short-in${u?' on':''}">ลด ฿/${p.unit} <input type="number" inputmode="decimal" min="0" step="0.01" data-nsdisc="${p.id}" value="${u||''}" placeholder="0" aria-label="${escapeHtml('ส่วนลดต่อ'+p.unit+' '+p.name)}"></label>`;
-  }).join('')}</div>`;
+    const nt = itemNoteOf_(dayData, code, p.id);
+    return `<div class="disc-prod" data-discprod="${p.id}"><div class="disc-pn">${p.emoji} ${escapeHtml(p.name)} <small>ปกติ ${escapeHtml(money(priceOnDate(p.id, currentDate)))}/${escapeHtml(p.unit)}</small></div>`
+      + `<label class="short-in${sp?' on':''}">ราคาขายพิเศษ ฿/${escapeHtml(p.unit)} <input type="number" inputmode="decimal" min="0" step="0.01" data-nsprice="${p.id}" value="${sp||''}" placeholder="ปกติ" aria-label="${escapeHtml('ราคาขายพิเศษต่อ'+p.unit+' '+p.name)}"></label>`
+      + `<label class="short-in${u?' on':''}">ลด ฿/${escapeHtml(p.unit)} <input type="number" inputmode="decimal" min="0" step="0.01" data-nsdisc="${p.id}" value="${u||''}" placeholder="0" aria-label="${escapeHtml('ส่วนลดต่อ'+p.unit+' '+p.name)}"></label>`
+      + `<label class="short-in note-in${nt?' on':''}">รายละเอียด <input type="text" maxlength="${ITEM_NOTE_MAX_}" data-nsnote="${p.id}" value="${escapeHtml(nt)}" placeholder="เช่น ไซส์รอง" aria-label="${escapeHtml('รายละเอียดสินค้า '+p.name+' ที่จะขึ้นต่อท้ายชื่อในบิล')}"></label></div>`;
+  }).join('');
+  const isPct = type==='pct';
+  return `<div class="nostock-bar disc-panel" data-discbar="${e}">
+    <span class="nostock-lbl">🏷️ ส่วนลด / รายละเอียด (เฉพาะบิลนี้ ไม่แตะราคากลาง)</span>
+    ${prodRows}
+    <div class="disc-bill"><span class="nostock-lbl">ลดทั้งบิล</span>
+      <span class="disc-seg" role="group" aria-label="ชนิดส่วนลดทั้งบิล"><button type="button" data-bdtype="baht" aria-pressed="${!isPct}">฿</button><button type="button" data-bdtype="pct" aria-pressed="${isPct}">%</button></span>
+      <label class="short-in${same?' on':''}"><input type="number" inputmode="decimal" min="0" ${isPct?'max="100" ':''}step="${isPct?'0.01':'1'}" data-bdval="${e}" data-bdcur="${type}" value="${same?bd.value:''}" placeholder="0" aria-label="${isPct?'ส่วนลดทั้งบิลเป็นเปอร์เซ็นต์':'ส่วนลดทั้งบิลเป็นบาท'}"> <span>${isPct?'%':'บาท'}</span></label>
+    </div>
+    ${hint ? `<div class="disc-hint" data-bdhint>${escapeHtml(hint)}</div>` : ''}
+    <div class="disc-hint">หมายเหตุ: ใช้ช่อง "หมายเหตุบิล" ด้านบน (ติ๊ก "ลงในบิล" ถ้าจะให้ขึ้นในใบบิล)</div>
+  </div>`;
 }
-// บันทึกส่วนลดต่อหน่วยของสาขาแยกส่ง — ด่านเดียวกับ setShortQty_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสดก่อนเขียน; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
+// บันทึกส่วนลดต่อหน่วย (ทุกสินค้า ทุกสาขา) — ด่านเดียวกับ setShortQty_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสดก่อนเขียน; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
 // เขียนทีละช่องด้วย writeDayFieldPath_(['unitDiscount', code, pid]) — ไม่แตะออเดอร์/ราคาขาย/ส่งขาด/billExtra
 async function setUnitDiscount_(code, pid, raw, input){
   const p = PRODUCTS.find(x=>x.id===pid);
-  if(!p || code==null || !UNIT_DISCOUNT_PIDS_.includes(pid)) return false;
+  if(!p || code==null) return false;
   const str = String(raw==null?'':raw).trim();
   const n = str==='' ? 0 : Number(str);
   if(!isFinite(n) || n < 0 || Math.abs(Math.round(n*100) - n*100) > 1e-6){ showToast('ใส่ส่วนลดเป็นตัวเลข 0 ขึ้นไป (ทศนิยมไม่เกิน 2 ตำแหน่ง)'); return false; }
@@ -7469,8 +7552,6 @@ async function setUnitDiscount_(code, pid, raw, input){
     if(n > price){ showToast(`ส่วนลดเกินราคาขาย (${price}) ไม่ได้`); return false; }
     const prev = unitDiscountOf_(fresh, code, pid);
     if(prev === n) return true;
-    // ตั้งเพิ่ม/ตั้งใหม่ได้เฉพาะสาขาแยกส่ง; สาขาที่ไม่ใช่ (เช่น เอาติ๊กแยกส่งออกทีหลัง) ลด/ยกเลิกส่วนลดที่ค้างอยู่ได้อย่างเดียว
-    if(!isFeeExempt(code) && n > prev){ showToast('ส่วนลดต่อหน่วยตั้งได้เฉพาะสาขาแยกส่ง (สาขานี้ลดหรือยกเลิกส่วนลดเดิมได้อย่างเดียว)'); return false; }
     if(fresh.billingPaid[code]){
       dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
       if(iso===currentDate){ dayData = fresh; renderBillingList(); }
@@ -7500,11 +7581,11 @@ async function setUnitDiscount_(code, pid, raw, input){
     if(input && input.isConnected) input.disabled = false;
   }
 }
-// บันทึกราคาขายพิเศษต่อหน่วยของสาขาแยกส่ง (วันนั้น สาขานั้น) — ด่านเดียวกับ setUnitDiscount_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสด; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
+// บันทึกราคาขายพิเศษต่อหน่วย (ทุกสินค้า ทุกสาขา วันนั้น) — ด่านเดียวกับ setUnitDiscount_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสด; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
 // เขียนทีละช่องด้วย writeDayFieldPath_(['unitPrice', code, pid]) — ไม่แตะราคากลาง (settings.priceHistory)/ออเดอร์/ส่วนลด; ว่าง/0 = กลับไปใช้ราคากลาง
 async function setUnitPrice_(code, pid, raw, input){
   const p = PRODUCTS.find(x=>x.id===pid);
-  if(!p || code==null || !UNIT_DISCOUNT_PIDS_.includes(pid)) return false;
+  if(!p || code==null) return false;
   const str = String(raw==null?'':raw).trim();
   const n = str==='' ? 0 : Number(str);
   if(!isFinite(n) || n < 0 || Math.abs(Math.round(n*100) - n*100) > 1e-6){ showToast('ใส่ราคาเป็นตัวเลข (ทศนิยมไม่เกิน 2 ตำแหน่ง) หรือเว้นว่างเพื่อใช้ราคาปกติ'); return false; }
@@ -7522,8 +7603,6 @@ async function setUnitPrice_(code, pid, raw, input){
     if(!(deliveredQty_(fresh, code, fresh.orders[code]||{}, pid) > 0)){ showToast(`สาขานี้ไม่มี${p.name}ที่ส่งจริง`); return false; }
     const prev = unitPriceOf_(fresh, code, pid);
     if(prev === n) return true;
-    // ตั้งราคาได้เฉพาะสาขาแยกส่ง; สาขาที่ไม่ใช่ (เช่น เอาติ๊กแยกส่งออกทีหลัง) ยกเลิกราคาพิเศษที่ค้างอยู่ได้อย่างเดียว
-    if(!isFeeExempt(code) && n > 0){ showToast('ราคาพิเศษตั้งได้เฉพาะสาขาแยกส่ง (สาขานี้ยกเลิกราคาเดิมได้อย่างเดียว)'); return false; }
     if(n > base*2){ showToast(`ราคา ${n} สูงเกิน 2 เท่าของราคาปกติ (${base}) — เช็คตัวเลขอีกที`); return false; }
     const disc = unitDiscountOf_(fresh, code, pid);
     const eff = n > 0 ? n : base;
@@ -7557,6 +7636,112 @@ async function setUnitPrice_(code, pid, raw, input){
     if(input && input.isConnected) input.disabled = false;
   }
 }
+// บันทึกรายละเอียดต่อสินค้า (ข้อความสั้น ≤40 ตัว ขึ้นเป็นวงเล็บต่อท้ายชื่อสินค้าในใบบิล) — ด่านเดียวกับ setUnitDiscount_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสด; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
+// เขียนช่องเดียวด้วย writeDayFieldPath_(['itemNote', code, pid]) — ไม่กระทบยอดเงินใดๆ; ว่าง = ลบรายละเอียด
+async function setItemNote_(code, pid, raw, input){
+  const p = PRODUCTS.find(x=>x.id===pid);
+  if(!p || code==null) return false;
+  const text = cleanItemNote_(String(raw==null?'':raw));
+  if(noStockBusy_) return false;
+  if(isOffline_() || readOfflineQueue_().length){ showToast('ต้องต่อเน็ตก่อน'); return false; }
+  const iso = currentDate;
+  if(isMonthClosed_(iso)){ showToast('เดือนนี้ปิดแล้ว แก้ไม่ได้'); return false; }
+  noStockBusy_ = true;
+  if(input) input.disabled = true;
+  try{
+    let fresh;
+    try{ const r = await window.storage.get('day:'+iso); fresh = normalizeDay_(JSON.parse(r.value)); }
+    catch(e){ showToast('เช็คข้อมูลล่าสุดไม่ได้ ยังไม่ได้เปลี่ยน'); return false; }
+    if(text && !(Number((fresh.orders[code]||{})[pid]||0) > 0)){ showToast(`สาขา ${code} ไม่ได้สั่ง${p.name} ยังไม่ได้ตั้งรายละเอียด`); return false; }
+    const prev = itemNoteOf_(fresh, code, pid);
+    if(prev === text) return true;
+    if(fresh.billingPaid[code]){
+      dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
+      if(iso===currentDate){ dayData = fresh; renderBillingList(); }
+      showToast(`บิลสาขา ${code} ติ๊กจ่ายแล้ว — ยกเลิกติ๊กจ่ายก่อน แล้วค่อยแก้รายละเอียดสินค้า`);
+      return false;
+    }
+    const path = ['itemNote', code, pid];
+    let saved;
+    try{ saved = await writeDayFieldPath_(iso, path, text); }
+    catch(e){ showToast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); return false; }
+    if(saved.billingPaid[code]){
+      let back = saved;
+      try{ back = await writeDayFieldPath_(iso, path, prev); }catch(e){}
+      if(iso===currentDate){ dayData = back; renderBillingList(); }
+      showToast(`บิลสาขา ${code} เพิ่งถูกติ๊กจ่าย — ยังไม่ได้เปลี่ยนรายละเอียดสินค้า`);
+      return false;
+    }
+    if(iso===currentDate) dayData = saved;
+    logActivity_(`รายละเอียดสินค้า ${p.name} "${prev}" → "${text}" สาขา ${code} — บิลวันที่ ${formatDDMMYYYY(iso)}`);
+    showToast(text ? `บันทึกรายละเอียด ${p.name} (${text}) สาขา ${code}` : `ลบรายละเอียด ${p.name} สาขา ${code}`);
+    renderBillingList();
+    return true;
+  }finally{
+    noStockBusy_ = false;
+    if(input && input.isConnected) input.disabled = false;
+  }
+}
+// บันทึกส่วนลดทั้งบิล (฿ หรือ %) — ด่านเดียวกับ setUnitDiscount_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสด; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
+// เขียนช่องเดียวด้วย writeDayFieldPath_(['billDiscount', code], {type,value}) — ไม่แตะออเดอร์/ราคา/ส่วนลดต่อหน่วย/billExtra; ค่า 0/ว่าง = ยกเลิก
+// ค่าที่ไม่ถูกต้อง/เกินฐาน = ปฏิเสธพร้อมข้อความ (ไม่ปัดเงียบ): ฿ ต้องเป็นจำนวนเต็ม ≤ ยอดบิลหลังส่วนลดต่อหน่วย (ก่อน billExtra), % ≤ 100
+async function setBillDiscount_(code, type, raw, input){
+  if(code==null || (type!=='baht' && type!=='pct')) return false;
+  const str = String(raw==null?'':raw).trim();
+  const n = str==='' ? 0 : Number(str);
+  if(!isFinite(n) || n < 0 || Math.abs(Math.round(n*100) - n*100) > 1e-6){ showToast('ใส่ส่วนลดทั้งบิลเป็นตัวเลข 0 ขึ้นไป (ทศนิยมไม่เกิน 2 ตำแหน่ง)'); return false; }
+  if(type==='pct' && n > 100){ showToast('ส่วนลดเป็น % ต้องไม่เกิน 100'); return false; }
+  if(type==='baht' && n !== Math.round(n)){ showToast('ส่วนลดทั้งบิลเป็นบาท ใส่เป็นจำนวนเต็ม (ยังไม่ได้บันทึก)'); return false; }
+  if(noStockBusy_) return false;
+  if(isOffline_() || readOfflineQueue_().length){ showToast('ต้องต่อเน็ตก่อน'); return false; }
+  const iso = currentDate;
+  if(isMonthClosed_(iso)){ showToast('เดือนนี้ปิดแล้ว แก้ไม่ได้'); return false; }
+  noStockBusy_ = true;
+  if(input) input.disabled = true;
+  try{
+    let fresh;
+    try{ const r = await window.storage.get('day:'+iso); fresh = normalizeDay_(JSON.parse(r.value)); }
+    catch(e){ showToast('เช็คข้อมูลล่าสุดไม่ได้ ยังไม่ได้เปลี่ยน'); return false; }
+    const row = fresh.orders[code];
+    const prevBd = billDiscountOf_(fresh, code);
+    if(n > 0){
+      if(!orderRowHasOrder_(row)){ showToast(`สาขา ${code} ไม่มีออเดอร์วันนี้ ยังไม่ได้ตั้งส่วนลด`); return false; }
+      const gross = billGrossAfterUnit_(fresh, code, row, iso);
+      if(type==='baht' && n > gross){ showToast(`ส่วนลด ฿${n} เกินยอดบิล (${money(gross)}) — ยังไม่ได้บันทึก ใส่ไม่เกินยอดบิล`); return false; }
+    }
+    const newBd = n > 0 ? {type, value:n} : null;
+    if((!prevBd && !newBd) || (prevBd && newBd && prevBd.type===newBd.type && prevBd.value===newBd.value)) return true;
+    if(fresh.billingPaid[code]){
+      dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
+      if(iso===currentDate){ dayData = fresh; renderBillingList(); }
+      showToast(`บิลสาขา ${code} ติ๊กจ่ายแล้ว — ยกเลิกติ๊กจ่ายก่อน แล้วค่อยใส่ส่วนลด`);
+      return false;
+    }
+    const path = ['billDiscount', code];
+    const prevRaw = (fresh.billDiscount||{})[code];
+    let saved;
+    try{ saved = await writeDayFieldPath_(iso, path, {type, value:n}); }
+    catch(e){ showToast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); return false; }
+    if(saved.billingPaid[code]){
+      let back = saved;
+      try{ back = await writeDayFieldPath_(iso, path, prevRaw!==undefined ? prevRaw : {type, value:0}); }catch(e){}
+      if(iso===currentDate){ dayData = back; renderBillingList(); }
+      showToast(`บิลสาขา ${code} เพิ่งถูกติ๊กจ่าย — ยังไม่ได้เปลี่ยนส่วนลด`);
+      return false;
+    }
+    if(iso===currentDate) dayData = saved;
+    const amt = billDiscountAmountFor_(saved, code, saved.orders[code]||{}, iso);
+    logActivity_(`ส่วนลดทั้งบิล ${billDiscountLabel_(prevBd)} → ${billDiscountLabel_(newBd)} สาขา ${code} — บิลวันที่ ${formatDDMMYYYY(iso)}`);
+    showToast(newBd ? `บันทึกส่วนลดทั้งบิล ${billDiscountLabel_(newBd)} = ${money(amt)} (สาขา ${code}) — เดิม ${billDiscountLabel_(prevBd)}` : `ยกเลิกส่วนลดทั้งบิล (สาขา ${code}) — เดิม ${billDiscountLabel_(prevBd)}`);
+    slipMatchCands_ = null;
+    renderBillingList(); renderStats();
+    try{ await renderOutstanding(); await renderBillingSummaryTiles(); }catch(e){}
+    return true;
+  }finally{
+    noStockBusy_ = false;
+    if(input && input.isConnected) input.disabled = false;
+  }
+}
 // มูลค่าออเดอร์เต็มของสาขา (ยังไม่หักไม่มีสินค้า/ส่งขาด/ส่วนลด) ที่ราคาขายจริงของสาขานั้น (รวมราคาพิเศษ) — ใช้หายอดที่ "ตัดจากบิล" ให้ฐานราคาเดียวกับยอดบิล
 function fullOrderAmount_(d, code, row, iso){
   return PRODUCTS.reduce((s,p)=> s + Number(row[p.id]||0) * sellPriceFor_(d, code, p.id, iso), 0) + (row.custom||[]).reduce((s,it)=>s+Number(it.qty||0)*Number(it.price||0), 0);
@@ -7569,7 +7754,7 @@ function renderNoStockCard_(){
   if(!prods.length){ wrap.innerHTML = ''; return; }
   const summary = noStockSummaryText_(dayData);
   let cut = 0;
-  Object.entries(orders).forEach(([code,row])=>{ if(orderRowHasOrder_(row)) cut += fullOrderAmount_(dayData, code, row, currentDate) - branchBillAmount(row, currentDate, dayData, code) - unitDiscountTotal_(dayData, code, row, currentDate); }); // ส่วนลดต่อหน่วยไม่ใช่ยอดที่ "ตัด" เพราะไม่มีสินค้า/ส่งขาด
+  Object.entries(orders).forEach(([code,row])=>{ if(orderRowHasOrder_(row)) cut += fullOrderAmount_(dayData, code, row, currentDate) - (branchBillAmount(row, currentDate, dayData, code) + billDiscountAmountFor_(dayData, code, row, currentDate) + unitDiscountTotal_(dayData, code, row, currentDate)); }); // ส่วนลดต่อหน่วย/ทั้งบิลไม่ใช่ยอดที่ "ตัด" เพราะไม่มีสินค้า/ส่งขาด (ยอดบิลหลังลด + ส่วนลดทั้งสอง = ยอดก่อนลดของที่ส่งจริง)
   const nsOn = prods.filter(p=>dayData.noStock && dayData.noStock.all && dayData.noStock.all[p.id]).length;
   wrap.innerHTML = `<div class="card dash-wide-card nostock-card" style="margin-bottom:16px;">
     <div class="ns-head">
@@ -7920,6 +8105,32 @@ async function renderBackorderCard_(){
     });
   }
 }
+// ข้อความ/HTML ของบรรทัดส่วนลดใต้ตาราง (ใช้ร่วมกันทั้งการ์ดบิลและตัวคัดลอก 2 จุด)
+function receiptDiscLabel_(dl){
+  if(dl.kind==='unit') return `ส่วนลด ${dl.p.name} ${dl.perUnit} บาท/${dl.p.unit} × ${dl.qty}`;
+  return dl.capped ? 'ส่วนลด (จำกัดตามยอดบิล)' : (dl.type==='pct' ? `ส่วนลด ${dl.value}%` : 'ส่วนลด');
+}
+function receiptDiscHtml_(discLines){
+  if(!discLines || !discLines.length) return '';
+  return discLines.map(dl=> dl.kind==='unit'
+    ? `<div class="totline discline r-disc" data-discline="${dl.p.id}"><span>${escapeHtml(receiptDiscLabel_(dl))}</span><span class="num discdim" title="หักในราคาสินค้าด้านบนแล้ว">(-${dl.amount.toLocaleString('th-TH')})</span></div>`
+    : `<div class="totline discline r-disc" data-billdisc="1"><span>${escapeHtml(receiptDiscLabel_(dl))}</span><span class="num">-${dl.amount.toLocaleString('th-TH')}</span></div>`).join('');
+}
+function receiptDiscText_(discLines){
+  return (discLines||[]).map(dl=> dl.kind==='unit'
+    ? `ส่วนลด ${dl.p.name} ${dl.perUnit} บาท/${dl.p.unit} x ${dl.qty} (-${dl.amount.toLocaleString('th-TH')})`
+    : `${receiptDiscLabel_(dl)} -${dl.amount.toLocaleString('th-TH')}`);
+}
+// ข้อความคัดลอก LINE ของแถวสินค้า/ชดเชย/อื่นๆ (ใช้ร่วมกัน 2 จุด)
+function receiptItemText_(it){
+  const unit = it.p ? (it.p.id==='p7'?'กระปุก':it.p.unit) : '';
+  if(it.comp) return `${it.qty} ${unit}  ${it.p.name}  — ชดเชยค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)} = 0`;
+  if(it.custom) return `${it.qty}  ${it.name}  ${it.price} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}`;
+  if(it.shortLine) return `${it.qty} ${unit}  ${it.p.name}  — ส่งขาด = 0`;
+  if(it.noStock) return `${it.qty} ${unit}  ${it.p.name}  — ไม่มีสินค้า = 0`;
+  const pr = it.discUnit ? `${it.price}→${it.netPrice}` : `${it.price}`;
+  return `${it.qty} ${unit}  ${it.p.name}${it.note ? ' ('+it.note+')' : ''}  ${pr} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` + (it.bo ? `\n   ↳ ได้รับ ${it.bo.recv} · ค้างส่ง ${it.bo.qty} — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}` : '');
+}
 function computeReceiptData(code, iso, d){
   iso = iso || currentDate; d = d || dayData;
   const row = d.orders[code];
@@ -7927,19 +8138,27 @@ function computeReceiptData(code, iso, d){
   // ปัดยอดเงินแต่ละรายการเป็นบาทเต็มตั้งแต่ตรงนี้ (ไม่ใช่ปัดทีหลังตอนแสดงผล) แล้วค่อยรวมเป็นผลรวมย่อย — กันบิลจริง
   // โชว์ทศนิยมสตางค์แปลกๆ (เช่น 113.333) ตอนนี้จำนวนสั่งอนุญาตทศนิยม 1 ตำแหน่งแล้ว ผลคูณ จำนวน×ราคา จึงไม่ลงตัวเป็น
   // บาทเต็มเสมอไปอีกต่อไป — ปัดทีละรายการก่อนรวม ทำให้ยอดรวมย่อยตรงกับผลรวมของแต่ละบรรทัดที่โชว์บนบิลเป๊ะๆ เสมอ
+  const discLines = []; // บรรทัดส่วนลดใต้ตาราง: kind 'unit' (แสดงอย่างเดียว — หักในแถวสินค้าแล้ว) / 'bill' (ลดทั้งบิล หักจริงจากผลรวมย่อย)
   const items = PRODUCTS.filter(p=>Number(row[p.id]||0)>0).map(p=>{
     const qty = Number(row[p.id]); const price = sellPriceFor_(d, code, p.id, iso);
     if(isNoStock_(d, code, p.id)) return [{p, qty, price, amount:0, noStock:true}]; // สั่งแต่ไม่มีสินค้า: โชว์ขีดฆ่า ยอด 0
     const sent = deliveredQty_(d, code, row, p.id);
     if(sent <= 0) return [{p, qty, price, amount:0, noStock:true}]; // ส่งขาดทั้งหมด = เหมือนไม่มีสินค้า
-    const out = [{p, qty: sent, price, amount: Math.round(sent*price)}];
+    // ส่วนลดต่อหน่วย: แถวสินค้าเดียว amount = ยอดหลังหักส่วนลด (ยอดเดียวกับที่ branchBillAmount หัก — unitDiscountAmountFor_) ราคาเดิมไว้ขีดฆ่าในคอลัมน์ราคา
+    // (สินค้าไม่มีส่วนลด: รูปแถว {p,qty,price,amount} เหมือนเดิมทุกประการ)
+    const dsc = unitDiscountAmountFor_(d, code, row, p.id, iso);
+    const line = {p, qty: sent, price, amount: Math.round(sent*price) - dsc};
+    const nt = itemNoteOf_(d, code, p.id); if(nt) line.note = nt; // รายละเอียดต่อสินค้า (ไม่มี = ไม่เพิ่มคีย์ รูปแถวเดิม)
+    if(dsc > 0){
+      const u = unitDiscountOf_(d, code, p.id);
+      line.discUnit = u; line.discAmt = dsc; line.netPrice = Math.max(0, Math.round((price - u)*100)/100);
+      discLines.push({kind:'unit', p, qty: sent, perUnit: u, amount: dsc});
+    }
+    const out = [line];
     if(sent < qty) out.push({p, qty: Math.round((qty-sent)*10)/10, price, amount:0, shortLine:true}); // บรรทัดส่งขาด ฿0
     // ค้างส่ง (บิลเต็ม): ยอดไม่เปลี่ยน แค่บอกว่าได้รับเท่าไร ค้างเท่าไร
     const boQ = backorderQtyOf_(iso, code, p.id);
     if(boQ > 0) out[0].bo = {qty: boQ, recv: Math.max(0, Math.round((sent-boQ)*10)/10), sent: backordersFrom_(iso, code).some(b=>b.pid===p.id && b.status==='sent')};
-    // ส่วนลดต่อหน่วย (สาขาแยกส่ง): บรรทัดติดลบต่อท้ายสินค้านั้น — ยอดเดียวกับที่ branchBillAmount หัก (unitDiscountAmountFor_)
-    const dsc = unitDiscountAmountFor_(d, code, row, p.id, iso);
-    if(dsc > 0) out.push({p, qty: sent, perUnit: unitDiscountOf_(d, code, p.id), amount: -dsc, discount:true});
     return out;
   }).flat();
   // ส่งชดเชยของที่ค้างจากวันก่อน: บรรทัด ฿0 (ยอดไม่เพิ่ม)
@@ -7949,7 +8168,13 @@ function computeReceiptData(code, iso, d){
     const qty = Number(it.qty||0); const price = Number(it.price||0); const amount = Math.round(qty*price);
     items.push({custom:true, name:it.name, qty, price, amount});
   });
-  const subtotal = items.reduce((s,it)=>s+it.amount,0);
+  // ส่วนลดทั้งบิล: ยอดจาก billDiscountAmountFor_ ตัวเดียวกับ branchBillAmount (ห้ามคิดซ้ำที่นี่) — ผลรวมย่อย = Σ แถว (สุทธิ) + อื่นๆ − ส่วนลดทั้งบิล
+  const billDiscAmt = billDiscountAmountFor_(d, code, row, iso);
+  if(billDiscAmt > 0){
+    const bdo = billDiscountOf_(d, code);
+    discLines.push({kind:'bill', type: bdo.type, value: bdo.value, amount: billDiscAmt, capped: bdo.type==='baht' && billDiscAmt < Math.round(bdo.value)});
+  }
+  const subtotal = items.reduce((s,it)=>s+it.amount,0) - billDiscAmt;
   const extra = Number(d.billExtra[code]||0);
   const total = subtotal + extra;
   const bi = settings.billInfo;
@@ -7961,11 +8186,11 @@ function computeReceiptData(code, iso, d){
   const billNoteText = (d.billNote && d.billNote[code]) || '';
   const showBillNoteOnBill = !!(d.billNoteShowOnBill && d.billNoteShowOnBill[code]);
   const printedNotes = (showBillNoteOnBill && billNoteText) ? [...claimNotes, billNoteText] : claimNotes;
-  return {row, billNo, items, subtotal, extra, total, bi, b, buyer, claimNotes: printedNotes};
+  return {row, billNo, items, discLines, billDiscAmt, subtotal, extra, total, bi, b, buyer, claimNotes: printedNotes};
 }
 function buildReceiptCardHTML(code, iso, d, cardId){
   iso = iso || currentDate; d = d || dayData;
-  const {billNo, items, subtotal, extra, total, bi, buyer, claimNotes} = computeReceiptData(code, iso, d);
+  const {billNo, items, discLines, subtotal, extra, total, bi, buyer, claimNotes} = computeReceiptData(code, iso, d);
   const hasBuyerInfo = !!(buyer.name || buyer.addr || buyer.tax);
   return `
     <div class="scrollx"><div class="receipt" style="margin-top:10px;" id="${cardId || ('receiptcard-'+code)}">
@@ -7989,9 +8214,7 @@ function buildReceiptCardHTML(code, iso, d, cardId){
       </div>` : ''}
       <table>
         <tr><th>จำนวน</th><th>รายการ</th><th class="num">ราคา</th><th class="num">จำนวนเงิน</th></tr>
-        ${items.map(it=>it.discount
-          ? `<tr class="r-disc" data-discline="${it.p.id}"><td>${it.qty} ${it.p.unit}</td><td>ส่วนลด ${escapeHtml(it.p.name)} <span class="disc-tag">ลด ${it.perUnit}/${it.p.unit}</span></td><td class="num num">-${it.perUnit}</td><td class="num num">-${Math.abs(it.amount).toLocaleString('th-TH')}</td></tr>`
-          : it.comp
+        ${items.map(it=>it.comp
           ? `<tr class="r-cmp" data-cmpline="${it.p.id}"><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${escapeHtml(it.p.name)} <span class="cmp-tag">ชดเชย</span><br><small>ค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)}</small></td><td class="num num">-</td><td class="num num">0</td></tr>`
           : it.custom
           ? `<tr><td>${it.qty}</td><td>${escapeHtml(it.name)}</td><td class="num num">${it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
@@ -7999,10 +8222,11 @@ function buildReceiptCardHTML(code, iso, d, cardId){
           ? `<tr class="r-nostock" data-shortline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ส่งขาด</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
           : it.noStock
           ? `<tr class="r-nostock" data-nostockline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ไม่มีสินค้า</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
-          : `<tr><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.name}</td><td class="num num">${it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
+          : `<tr><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.name}${it.note ? ` <small class="item-note">(${escapeHtml(it.note)})</small>` : ''}</td><td class="num num">${it.discUnit ? `<s class="discdim">${it.price}</s> ${it.netPrice}` : it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
             + (it.bo ? `<tr class="r-bo" data-boline="${it.p.id}"><td colspan="4">↳ ได้รับ ${it.bo.recv} · <b>ค้างส่ง ${it.bo.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</b> — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}</td></tr>` : '')
         ).join('')}
       </table>
+      ${receiptDiscHtml_(discLines)}
       <div class="totline"><span>ผลรวมย่อย</span><span class="num">${subtotal.toLocaleString('th-TH')}</span></div>
       <div class="totline"><span>ค่าใช้จ่ายเพิ่มเติม / เคลม (+/-)</span><span class="num"><input type="number" step="1" data-extra="${code}" value="${extra||''}" placeholder="0" style="width:80px;background:#fff;border:1px solid #ccc;border-radius:5px;padding:3px 6px;color:var(--text);text-align:right;font-size:12.5px;"></span></div>
       <div class="grand"><span>รวมเงินทั้งหมด</span><span class="num" id="grandtotal-${code}">${money(total)}</span></div>
@@ -8029,7 +8253,7 @@ async function toggleReceipt(code){
     ${noStockBranchChipsHtml_(code)}
     ${unitDiscountBarHtml_(code)}
     ${backorderBranchBarHtml_(code)}`;
-  const {items, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code);
+  const {items, discLines, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code);
   holder.querySelector(`[data-savebillimg="${code}"]`).addEventListener('click', ()=>saveReceiptAsImage(code));
   holder.querySelectorAll('[data-nsbo]').forEach(inp=>inp.addEventListener('change', async ()=>{
     const ok = await setBackorderQty_(code, inp.getAttribute('data-nsbo'), inp.value, inp);
@@ -8042,23 +8266,44 @@ async function toggleReceipt(code){
     else inp.value = shortQtyOf_(dayData, code, inp.getAttribute('data-nsshort')) || '';
   }));
   const wireDisc_ = ()=>{
-    holder.querySelectorAll('[data-nsprice]').forEach(inp=>inp.addEventListener('change', async ()=>{
+    const bar0 = holder.querySelector('[data-discbar]');
+    if(!bar0) return;
+    bar0.querySelectorAll('[data-nsprice]').forEach(inp=>inp.addEventListener('change', async ()=>{
       const ok = await setUnitPrice_(code, inp.getAttribute('data-nsprice'), inp.value, inp);
       if(ok){ holder.innerHTML=''; toggleReceipt(code); }
       else inp.value = unitPriceOf_(dayData, code, inp.getAttribute('data-nsprice')) || '';
     }));
-    holder.querySelectorAll('[data-nsdisc]').forEach(inp=>inp.addEventListener('change', async ()=>{
+    bar0.querySelectorAll('[data-nsdisc]').forEach(inp=>inp.addEventListener('change', async ()=>{
       const ok = await setUnitDiscount_(code, inp.getAttribute('data-nsdisc'), inp.value, inp);
       if(ok){ holder.innerHTML=''; toggleReceipt(code); }
       else inp.value = unitDiscountOf_(dayData, code, inp.getAttribute('data-nsdisc')) || '';
     }));
-    const openBtn = holder.querySelector('[data-discopen]');
-    if(openBtn) openBtn.addEventListener('click', ()=>{
-      const bar = openBtn.closest('[data-discbar]');
-      if(!bar) return;
-      bar.outerHTML = unitDiscountBarHtml_(code, true); // แค่เปิดช่อง ไม่เขียนข้อมูล
+    bar0.querySelectorAll('[data-nsnote]').forEach(inp=>inp.addEventListener('change', async ()=>{
+      const ok = await setItemNote_(code, inp.getAttribute('data-nsnote'), inp.value, inp);
+      if(ok){ holder.innerHTML=''; toggleReceipt(code); }
+      else inp.value = itemNoteOf_(dayData, code, inp.getAttribute('data-nsnote'));
+    }));
+    // ลดทั้งบิล: สลับ ฿ ↔ % = วาดแผงใหม่ด้วยช่องว่าง ไม่เขียนข้อมูล (ไม่ตีความค่าเดิมเป็นหน่วยใหม่)
+    bar0.querySelectorAll('[data-bdtype]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const t = btn.getAttribute('data-bdtype');
+      const cur = bar0.querySelector('[data-bdval]');
+      if(cur && cur.getAttribute('data-bdcur')===t) return;
+      bar0.outerHTML = unitDiscountBarHtml_(code, true, t);
       wireDisc_();
-      const f = holder.querySelector('[data-nsdisc]'); if(f) f.focus();
+      const f = holder.querySelector('[data-bdval]'); if(f) f.focus();
+    }));
+    const bv = bar0.querySelector('[data-bdval]');
+    if(bv) bv.addEventListener('change', async ()=>{
+      const t = bv.getAttribute('data-bdcur');
+      const ok = await setBillDiscount_(code, t, bv.value, bv);
+      if(ok){ holder.innerHTML=''; toggleReceipt(code); }
+      else{ const b2 = holder.querySelector('[data-discbar]'); if(b2){ b2.outerHTML = unitDiscountBarHtml_(code, true); wireDisc_(); } }
+    });
+    const openBtn = bar0.querySelector('[data-discopen]');
+    if(openBtn) openBtn.addEventListener('click', ()=>{
+      bar0.outerHTML = unitDiscountBarHtml_(code, true); // แค่เปิดช่อง ไม่เขียนข้อมูล
+      wireDisc_();
+      const f = holder.querySelector('[data-nsprice],[data-nsdisc],[data-nsnote],[data-bdval]'); if(f) f.focus();
     });
   };
   wireDisc_();
@@ -8102,7 +8347,7 @@ async function toggleReceipt(code){
       `บิลเงินสด #${billNo}${isFeeExempt(code)?' (ส่งแยกบิล)':''}`, ...(buyer.name ? [`นาม ${buyer.name}`] : []),
       ...(buyer.addr ? [`ที่อยู่จัดส่ง ${splitAddrLines_(buyer.addr).join('\n')}`] : []), ...(buyer.tax ? [`เลขประจำตัวผู้เสียภาษี ${buyer.tax}`] : []),
       `วันที่ ${formatDDMMYYYY(currentDate)}`, '',
-      ...items.map(it=>it.discount ? `ส่วนลด ${it.p.name}  ${it.perUnit} บาท/${it.p.unit} x ${it.qty} = -${Math.abs(it.amount).toLocaleString('th-TH')}` : it.comp ?`${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  — ชดเชยค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)} = 0` : it.custom ? `${it.qty}  ${it.name}  ${it.price} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` : it.shortLine ? `${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  — ส่งขาด = 0` : it.noStock ? `${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  — ไม่มีสินค้า = 0` : `${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  ${it.price} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` + (it.bo ? `\n   ↳ ได้รับ ${it.bo.recv} · ค้างส่ง ${it.bo.qty} — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}` : '')),
+      ...items.map(receiptItemText_), ...receiptDiscText_(discLines),
       '', `ผลรวมย่อย ${subtotal.toLocaleString('th-TH')}`, `ค่าใช้จ่ายเพิ่มเติม/เคลม ${curExtra}`, `รวมเงินทั้งหมด ${money(curTotal)}`, `(${bahtText(curTotal)})`, '',
       ...(claimNotes.length ? [...claimNotes.map(n=>`📌 ${n}`), ''] : []),
       `🦀${bi.sellerName} ขอขอบคุณที่ให้เราดูแลออเดอร์คุณ🦀`, `№ ${billNo} • ${formatDDMMYYYY(currentDate)}`
@@ -8125,7 +8370,7 @@ async function toggleBranchDetailReceipt(iso, code){
       <button class="btn secondary" data-bdsavebillimg="1" style="width:auto;">🖼️ บันทึกเป็นรูปภาพ</button>
       <button class="btn secondary" data-bdcopybill="1" style="width:auto;">คัดลอกข้อความบิล</button>
     </div>`;
-  const {items, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code, iso, d);
+  const {items, discLines, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code, iso, d);
   holder.querySelector('[data-bdsavebillimg]').addEventListener('click', async ()=>{
     const node = document.getElementById(cardId);
     if(!node){ showToast('ไม่พบบิล'); return; }
@@ -8162,7 +8407,7 @@ async function toggleBranchDetailReceipt(iso, code){
       `บิลเงินสด #${billNo}${isFeeExempt(code)?' (ส่งแยกบิล)':''}`, ...(buyer.name ? [`นาม ${buyer.name}`] : []),
       ...(buyer.addr ? [`ที่อยู่จัดส่ง ${splitAddrLines_(buyer.addr).join('\n')}`] : []), ...(buyer.tax ? [`เลขประจำตัวผู้เสียภาษี ${buyer.tax}`] : []),
       `วันที่ ${formatDDMMYYYY(iso)}`, '',
-      ...items.map(it=>it.discount ? `ส่วนลด ${it.p.name}  ${it.perUnit} บาท/${it.p.unit} x ${it.qty} = -${Math.abs(it.amount).toLocaleString('th-TH')}` : it.comp ?`${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  — ชดเชยค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)} = 0` : it.custom ? `${it.qty}  ${it.name}  ${it.price} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` : it.shortLine ? `${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  — ส่งขาด = 0` : it.noStock ? `${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  — ไม่มีสินค้า = 0` : `${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}  ${it.p.name}  ${it.price} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` + (it.bo ? `\n   ↳ ได้รับ ${it.bo.recv} · ค้างส่ง ${it.bo.qty} — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}` : '')),
+      ...items.map(receiptItemText_), ...receiptDiscText_(discLines),
       '', `ผลรวมย่อย ${subtotal.toLocaleString('th-TH')}`, `ค่าใช้จ่ายเพิ่มเติม/เคลม ${curExtra}`, `รวมเงินทั้งหมด ${money(curTotal)}`, `(${bahtText(curTotal)})`, '',
       ...(claimNotes.length ? [...claimNotes.map(n=>`📌 ${n}`), ''] : []),
       `🦀${bi.sellerName} ขอขอบคุณที่ให้เราดูแลออเดอร์คุณ🦀`, `№ ${billNo} • ${formatDDMMYYYY(iso)}`
@@ -9031,14 +9276,28 @@ async function computePLBreakdown_(monthVal){
   const map = await loadDaysBulk(isos);
   const prod = {}; PRODUCTS.forEach(p=>prod[p.id] = {qty:0, rev:0, cost:0});
   const br = {};
+  let customGross = 0, customDisc = 0; // ยอด "อื่นๆ" รวม + ส่วนลดทั้งบิลที่ตกกับ "อื่นๆ" (ไม่เข้า prod)
   isos.forEach(iso=>{
     const d = map[iso]; if(!d) return;
     Object.entries(d.orders||{}).forEach(([code,row])=>{
       if(!hasNonEmptyOrder_(row)) return;
       const b = br[code] = br[code] || {rev:0, qty:{}, custom:0};
-      const brow_ = billRow_(d, code, row); PRODUCTS.forEach(p=>{ const q = Number(brow_[p.id]||0); if(!q) return; const v = q*sellPriceFor_(d, code, p.id, iso) - unitDiscountAmountFor_(d, code, row, p.id, iso); prod[p.id].qty += q; prod[p.id].rev += v; b.qty[p.id] = (b.qty[p.id]||0)+q; b.rev += v; });
+      // ยอดสาขา = ยอดบิลจริง (branchBillAmount ส่ง d+code: หักส่วนลดต่อหน่วย/ทั้งบิลแล้ว) + billExtra — ตัวเดียวกับทุกหน้า
+      b.rev += branchBillAmount(row, iso, d, code) + Number((d.billExtra||{})[code]||0);
+      // รายได้แยกสินค้า: ราคาขายจริง × จำนวนส่ง − ส่วนลดต่อหน่วย; ส่วนลดทั้งบิลแบ่งตามสัดส่วนรายได้ (สินค้า + อื่นๆ) ปัดเศษให้สินค้าตัวสุดท้ายรับส่วนที่เหลือ → ผลรวม = ส่วนลดเป๊ะ
+      const brow_ = billRow_(d, code, row); const pv = {};
+      PRODUCTS.forEach(p=>{ const q = Number(brow_[p.id]||0); if(!q) return; const v = q*sellPriceFor_(d, code, p.id, iso) - unitDiscountAmountFor_(d, code, row, p.id, iso); pv[p.id] = v; prod[p.id].qty += q; prod[p.id].rev += v; b.qty[p.id] = (b.qty[p.id]||0)+q; });
       const cu = (row.custom||[]).reduce((s2,it)=>s2+Number(it.qty||0)*Number(it.price||0),0);
-      b.rev += cu + Number((d.billExtra||{})[code]||0); b.custom += cu;
+      b.custom += cu; customGross += cu;
+      const bdAmt = billDiscountAmountFor_(d, code, row, iso);
+      const pids = Object.keys(pv).filter(pid=>pv[pid] > 0);
+      const base = pids.reduce((s2,pid)=>s2+pv[pid],0) + (cu > 0 ? cu : 0);
+      if(bdAmt > 0 && base > 0){
+        let left = bdAmt;
+        const cShare = cu > 0 ? (pids.length ? Math.round(bdAmt*cu/base) : bdAmt) : 0; // ส่วนที่ตกกับ "อื่นๆ" ไม่เข้ารายได้สินค้า
+        left -= cShare; customDisc += cShare;
+        pids.forEach((pid, i)=>{ const sh = (i === pids.length-1) ? left : Math.round(bdAmt*pv[pid]/base); prod[pid].rev -= sh; left -= (i === pids.length-1) ? left : sh; });
+      }
     });
     (d.purchases||[]).forEach(e=>{ if(prod[e.productId]) prod[e.productId].cost += purchaseCostTotal(e); });
   });
@@ -9047,7 +9306,7 @@ async function computePLBreakdown_(monthVal){
     const cost = PRODUCTS.reduce((s2,p)=>s2+(b.qty[p.id]||0)*unitCost[p.id],0);
     return {code, rev:b.rev, gross:b.rev-cost};
   }).sort((a,b)=>b.rev-a.rev);
-  return {prod, branches};
+  return {prod, branches, custom:{gross:customGross, disc:customDisc}};
 }
 let plBreakdownSeq_ = 0;
 async function renderPLBreakdown_(monthVal){
@@ -17486,7 +17745,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-04.6';
+const APP_BUILD = '2026-12-04.7';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

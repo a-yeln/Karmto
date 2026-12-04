@@ -4033,9 +4033,11 @@ async function writePurchaseGroupPaid_(iso, seller, paid, paidDate){
 // paidAmount} หรือแค่ {paid, paidDate} ถ้าจุดที่เรียกไม่มีช่อง "จ่ายจริง" ให้แก้ — ผู้เรียกกำหนดเองว่าจะแตะฟิลด์ไหนบ้าง)
 // อัปเดตแคชในเครื่อง (lotTransportBillsCache_/lotProductBillsCache_) ให้ตรงกับของจริงบนเซิร์ฟเวอร์เหมือนที่
 // saveLotTransportBills()/saveLotProductBills() ทำ
+// ตัวสร้างคำสั่งเขียนสถานะจ่ายของบิลล็อต 1 บิล — ใช้ร่วมกับฟอร์มจดสต๊อก (sfBuildPlan_) ให้ผลการเขียนเหมือนหน้าปกติทุกตัวอักษร
+function lotBillPaidOp_(billId, fields){ return {arrayPath:[], matchField:'id', matchValue:billId, set:fields}; }
 async function writeLotBillPaid_(which, billId, fields){
   const key = which==='transport' ? 'lotTransportBills' : 'lotProductBills';
-  const ops = [{arrayPath:[], matchField:'id', matchValue:billId, set:fields}];
+  const ops = [lotBillPaidOp_(billId, fields)];
   const res = await window.storage.patchOps(key, ops, true);
   let bills;
   try{ bills = JSON.parse(res.value); }catch(e){ bills = []; }
@@ -17293,7 +17295,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-04.3';
+const APP_BUILD = '2026-12-04.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -17837,14 +17839,43 @@ async function sfLoadCtx_(){
   });
   const claims = {};
   (await loadWasteRecords()).filter(r=>r.reason==='claim' && r.date>=from && r.date<=to).forEach(r=>{ const m = (claims[r.date] = claims[r.date]||{}); m[r.productId] = sfR((m[r.productId]||0) + Number(r.qty||0)); });
-  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}};
+  let tbills = [];
+  try{ tbills = await loadLotTransportBills(); }catch(e){ tbills = null; } // null = ยังไม่รู้บิลขนส่ง (ช่องค่าขนส่งในฟอร์มปิดไว้)
+  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, tbills, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}};
 }
+// ค่าขนส่ง/หมายเหตุของล็อต 1 ล็อตจากระบบ — บิลล็อตที่มีหลายล็อต หรือมีบิลขนส่งหลายใบ = shared (ฟอร์มแสดงอย่างเดียว ไม่แตะ)
+// ค่าขนส่งผูกกับล็อต: ยอดบิลขนส่งของล็อตเดี่ยว = lot.extra (เฉลี่ยเข้าต้นทุน/กก. ตามจำนวนกก.ของล็อตนั้น)
+function sfLotLiveTrans_(lots, tbills, lot){
+  const bid = lot.billId || lot.id;
+  const multiLot = lots.filter(x=>(x.billId||x.id)===bid).length>1;
+  const tb = (tbills||[]).filter(b=>b.billId===bid);
+  const b = tb.length===1 ? tb[0] : null;
+  return {bid, multiLot, shared: multiLot || tb.length>1, bill: b,
+    base: {amount: b ? sfNum(b.amount) : 0, payee: b ? (b.payee||'') : '', paid: !!(b && b.paid), paidDate: (b && b.paidDate) || null, extra: sfNum(lot.extra), billId: b ? b.id : null}};
+}
+// เติมค่าขนส่ง/หมายเหตุจากระบบลงแถวล็อตในร่าง (ตอนดึงข้อมูล/หลังซิงค์) — transBase/noteBase = ค่าในระบบตอนนี้ ใช้แยก "สิ่งที่ผู้ใช้สั่งเปลี่ยน"
+function sfApplyLiveTrans_(line, lots, tbills, lot){
+  const t = sfLotLiveTrans_(lots, tbills, lot);
+  line.multiLot = t.multiLot;
+  line.noteBase = {sellerNote: lot.sellerNote||'', note: lot.note||''};
+  line.sellerNote = lot.sellerNote||''; line.note = lot.note||'';
+  if(t.shared){ line.transShared = true; delete line.transBase; line.trans = ''; line.transPayee = ''; line.transPaid = false; line.transPaidDate = ''; return; }
+  delete line.transShared;
+  line.transBase = t.base;
+  line.trans = t.bill ? t.bill.amount : '';
+  line.transPayee = t.base.payee; line.transPaid = t.base.paid; line.transPaidDate = t.base.paidDate || '';
+}
+const SF_NOTE_MAX = 500;
+const SF_LINE_SYS_KEYS = ['transBase','noteBase','transShared','multiLot'];
+const SF_LOT_FIELDS = ['seller','qty','price','trans','transPayee','sellerNote','note'];
+function sfNoteVal_(v){ return String(v==null ? '' : v).trim().slice(0, SF_NOTE_MAX); }
 // ดึงข้อมูลที่บันทึกในระบบตอนนี้มาใส่ฟอร์ม (เฉพาะวันที่ระบุ) เป็นจุดเริ่มต้นให้แก้ต่อ
 async function sfImportDays_(dates){
   if(!dates.length) return;
   const dayMap = await loadDaysBulk(dates);
   const freshMap = await sfFreshDays_(dates); // สถานะจ่ายต้องเป็นของสดจากระบบ ไม่ใช่แคช (ใช้เทียบตอนซิงค์ว่ามีใครแก้ที่อื่นไหม)
   const lots = await loadRawLots();
+  const tbills = await loadLotTransportBills();
   const waste = await loadWasteRecords();
   dates.forEach(iso=>{
     const d = dayMap[iso] || emptyDay();
@@ -17856,7 +17887,9 @@ async function sfImportDays_(dates){
         c.fresh.push({lineId: e.id, seller: e.seller||'', qty: e.qty, price: e.price, yield: (e.sellableQty!=null && e.sellableQty!=='') ? e.sellableQty : '', extra: e.extra||0, note: e.note||'', paid: !!e.paid});
       });
       lots.filter(l=>l.productId===p.id && l.buyDate===iso).forEach(l=>{
-        c.lots.push({lineId: l.id, lotId: l.id, seller: l.seller||'', qty: l.qtyTotal, price: l.pricePerKg});
+        const line = {lineId: l.id, lotId: l.id, seller: l.seller||'', qty: l.qtyTotal, price: l.pricePerKg};
+        sfApplyLiveTrans_(line, lots, tbills, l);
+        c.lots.push(line);
       });
       // รอบเบิกในระบบทุกรอบ = 1 แถว (ไม่รวมยอด) — แถวเป็นเจ้าของรอบนั้นผ่าน own
       const liveD = sfLiveDraws_(lots, iso, p.id);
@@ -17899,7 +17932,12 @@ function sfCompute_(){
       let rawIn = 0;
       (c.lots||[]).forEach(l=>{
         const q = sfN(l.qty);
-        if(q<=0){ if(sfN(l.price)>0) errs.push('ซื้อล็อต: ยังไม่ใส่จำนวนกก.'); return; }
+        const lab = `ซื้อล็อต${l.seller?' '+l.seller:''}`;
+        if(l.trans!=='' && l.trans!=null && !isFinite(Number(l.trans))) errs.push(`${lab}: ค่าขนส่งไม่ใช่ตัวเลข`);
+        else if(sfN(l.trans)<0) errs.push(`${lab}: ค่าขนส่งติดลบไม่ได้`);
+        if(l.transPaid && !(sfN(l.trans)>0)) errs.push(`${lab}: ติ๊กจ่ายค่าขนส่งแล้วต้องมียอดค่าขนส่ง`);
+        else if(l.transPaid && !sfValidIso_(l.transPaidDate)) errs.push(`${lab}: ติ๊กจ่ายค่าขนส่งแล้วต้องใส่วันที่จ่ายที่ถูกต้อง`);
+        if(q<=0){ if(sfN(l.price)>0 || sfN(l.trans)>0) errs.push('ซื้อล็อต: ยังไม่ใส่จำนวนกก.'); return; }
         if(sfN(l.price)<=0) errs.push(`ซื้อล็อต${l.seller?' '+l.seller:''}: ยังไม่ใส่ราคา/กก.`);
         rawIn += q;
       });
@@ -18048,6 +18086,52 @@ function sfRenderBody_(){
   if(gf) gf.addEventListener('change', ()=>{ sfGridField = gf.value; sfRenderBody_(); });
   sfRefreshOutputs_(comp);
 }
+// บรรทัดค่าขนส่ง/หมายเหตุของแถวล็อต — อ่านค่าจากร่าง/ระบบเท่านั้น ไม่เขียนอะไรลงร่าง
+function sfLotExtraHtml_(k, i, l){
+  const lotId = l.lotId || ('sfl-'+l.lineId);
+  const sysLot = ((sfCtx && sfCtx.lots) || []).find(x=>x.id===lotId) || null;
+  const drawn = !!(sysLot && (sysLot.draws||[]).length);
+  const tb = l.transBase;
+  const known = !!tb || (!sysLot && !!(sfCtx && sfCtx.tbills));
+  const noteKnown = !sysLot || !!l.noteBase;
+  const q = sfN(l.qty);
+  const hint = t => `<div style="font-size:11px;color:var(--text-faint);margin-top:2px;">${t}</div>`;
+  let trans, extraEff;
+  if(l.transShared || (sysLot && !tb)){
+    const bid = sysLot ? (sysLot.billId||sysLot.id) : '';
+    const tl = ((sfCtx && sfCtx.tbills) || []).filter(x=>x.billId===bid);
+    extraEff = sysLot ? sfN(sysLot.extra) : 0;
+    trans = `<div style="font-size:12px;color:var(--text-dim);margin-top:3px;">🚚 ค่าขนส่ง ${tl.length ? money(sfR(tl.reduce((s2,x)=>s2+sfN(x.amount),0))) : '-'}${extraEff ? ` (ในต้นทุนล็อตนี้ ${money(extraEff)})` : ''}</div>`
+      + hint(l.transShared ? 'บิลนี้ซื้อหลายล็อตพร้อมกันจากหน้าซื้อล็อต — แก้ค่าขนส่งที่หน้าล็อต' : 'กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน ถึงจะแก้ค่าขนส่ง/หมายเหตุในฟอร์มได้');
+  }else if(!known){
+    extraEff = 0;
+    trans = hint('ยังโหลดบิลค่าขนส่งไม่ได้ (เน็ตมีปัญหา?) — เปิดหน้านี้ใหม่ก่อนกรอกค่าขนส่ง');
+  }else{
+    const paidSys = !!(tb && tb.paid);
+    const lockAmt = paidSys || drawn;
+    extraEff = lockAmt && tb ? sfN(tb.extra) : sfN(l.trans);
+    const dateOk = !!l.transPaid && !paidSys;
+    trans = `<div style="display:flex;gap:4px;align-items:center;margin-top:3px;flex-wrap:wrap;">
+        <span style="flex:none;font-size:12px;">🚚</span>
+        <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|trans" value="${sfEsc(l.trans)}" ${lockAmt?'disabled':''} placeholder="ค่าขนส่ง" aria-label="ค่าขนส่งล็อตนี้" style="flex:1;min-width:70px;padding:6px;">
+        <select data-sfl="${k}|${i}|transPayee" ${paidSys?'disabled':''} aria-label="จ่ายค่าขนส่งให้ใคร" style="flex:1.3;min-width:90px;padding:6px;">${sfSellerOptions_(l.transPayee||'')}</select>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:3px;flex-wrap:wrap;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;"><input type="checkbox" data-sfltpay="${k}|${i}" ${l.transPaid?'checked':''} style="width:18px;height:18px;flex:none;"> จ่ายค่าขนส่งแล้ว</label>
+        <input type="date" data-sfltdate="${k}|${i}" value="${sfEsc(l.transPaid ? (l.transPaidDate||'') : '')}" ${dateOk?'':'disabled'} aria-label="วันที่จ่ายค่าขนส่ง" style="flex:1;min-width:130px;padding:6px;">
+      </div>`
+      + (paidSys ? hint(`ในระบบ: ✅ จ่ายค่าขนส่งแล้ว${tb.paidDate?' '+sfEsc(formatDDMMYYYY(tb.paidDate)):''} — เอาติ๊กออก = ยกเลิกจ่าย (ต้องยืนยัน) · แก้ยอด/ผู้รับที่หน้าล็อต`) : '')
+      + (!paidSys && drawn ? hint('ล็อตนี้ถูกเบิกแล้ว — เปลี่ยนยอดค่าขนส่งที่หน้าล็อต (กระทบต้นทุนรอบเบิก)') : '')
+      + (tb && !sfEq(tb.extra, tb.amount) ? hint(`ค่าขนส่งในต้นทุนล็อต ${money(sfN(tb.extra))} ≠ บิลขนส่ง ${money(sfN(tb.amount))} (แก้บิลที่หน้าล็อตแบบไม่ปรับต้นทุน) — ถ้าแก้ยอดในฟอร์ม ต้นทุนล็อตจะเท่ากับยอดใหม่`) : '');
+  }
+  const per = q>0 ? hint(`ต้นทุน/กก. รวมค่าขนส่ง ≈ ${money(sfR((q*sfN(l.price) + extraEff)/q))}`) : '';
+  const snOff = !noteKnown || l.multiLot;
+  const notes = `<div style="display:flex;gap:4px;align-items:center;margin-top:3px;">
+      <input type="text" data-sfl="${k}|${i}|sellerNote" value="${sfEsc(noteKnown ? (l.sellerNote||'') : (sysLot.sellerNote||''))}" ${snOff?'disabled':''} placeholder="หมายเหตุผู้ขาย" title="${l.multiLot?'บิลหลายล็อต — แก้หมายเหตุผู้ขายที่หน้าล็อต':'หมายเหตุผู้ขาย'}" aria-label="หมายเหตุผู้ขาย" maxlength="${SF_NOTE_MAX}" style="flex:1;min-width:0;padding:6px;">
+      <input type="text" data-sfl="${k}|${i}|note" value="${sfEsc(noteKnown ? (l.note||'') : (sysLot.note||''))}" ${noteKnown?'':'disabled'} placeholder="หมายเหตุล็อต" aria-label="หมายเหตุล็อต" maxlength="${SF_NOTE_MAX}" style="flex:1.3;min-width:0;padding:6px;">
+    </div>`;
+  return trans + per + notes;
+}
 function sfSellerOptions_(cur){
   const list = [...(settings.purchaseSellers||[])];
   if(cur && !list.includes(cur)) list.unshift(cur);
@@ -18112,14 +18196,17 @@ function sfDayHtml_(comp){
         ${locked ? '<div style="font-size:11px;color:var(--text-faint);margin-top:2px;">🔒 รอบนี้ตัดต้นทุน/เคลมแล้ว — แก้ที่หน้าเบิกล็อต</div>' : ''}
       </div>`;
     }).join('');
-    const lotRows = (c.lots||[]).map((l,i)=>`<div style="display:flex;gap:4px;align-items:center;margin-top:4px;">
+    const lotRows = (c.lots||[]).map((l,i)=>`<div class="sf-lot" style="margin-top:4px;">
+      <div style="display:flex;gap:4px;align-items:center;">
         <select data-sfl="${k}|${i}|seller" style="flex:1.4;padding:6px;">${sfSellerOptions_(l.seller)}</select>
         <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|qty" value="${sfEsc(l.qty)}" placeholder="กก." style="flex:1;padding:6px;">
         <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|price" value="${sfEsc(l.price)}" placeholder="ราคา/กก." style="flex:1;padding:6px;">
         <button class="iconbtn" data-sfdel="l|${k}|${i}" aria-label="ลบ">✕</button>
-      </div>`).join('');
+      </div>
+      ${sfLotExtraHtml_(k, i, l)}
+    </div>`).join('');
     const lotHtml = showLot ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--border);">
-        <div style="font-size:12px;color:var(--text-dim);">📦 ซื้อล็อต <span style="font-size:11px;color:var(--text-faint);">(ผู้ขาย / กก. / ราคา/กก.)</span></div>
+        <div style="font-size:12px;color:var(--text-dim);">📦 ซื้อล็อต <span style="font-size:11px;color:var(--text-faint);">(ผู้ขาย / กก. / ราคา/กก. • 🚚 ค่าขนส่งล็อตนี้ / จ่ายให้ใคร — เข้าต้นทุน/กก.)</span></div>
         ${lotRows}
         <button class="btn small secondary" data-sfadd="l|${k}" style="margin-top:4px;">+ ซื้อล็อต</button>
         <div style="font-size:12px;color:var(--text-dim);margin-top:8px;">🔪 เบิกล็อต <span style="font-size:11px;color:var(--text-faint);">(ล็อต / กก. / ได้ — แยกแถวต่อรอบ, ไม่เลือกล็อต = ตัดล็อตเก่าสุดก่อน)</span></div>
@@ -18225,7 +18312,7 @@ function sfBindBody_(body){
     let a;
     if((a = el.getAttribute('data-sfo'))!==null){ sfDraft.opening[a] = el.value; }
     else if((a = el.getAttribute('data-sff'))!==null){ const [iso,pid,i,fld] = a.split('|'); const l = sfCell(iso,pid).fresh[Number(i)]; if(l) l[fld] = el.value; }
-    else if((a = el.getAttribute('data-sfl'))!==null){ const [iso,pid,i,fld] = a.split('|'); const l = sfCell(iso,pid).lots[Number(i)]; if(l) l[fld] = el.value; }
+    else if((a = el.getAttribute('data-sfl'))!==null){ const [iso,pid,i,fld] = a.split('|'); if(!SF_LOT_FIELDS.includes(fld)) return; const l = sfCell(iso,pid).lots[Number(i)]; if(l) l[fld] = el.value; }
     else if((a = el.getAttribute('data-sfdr'))!==null){
       const [iso,pid,i,fld] = a.split('|');
       if(!['lotId','kg','yield','note'].includes(fld)) return;
@@ -18258,6 +18345,17 @@ function sfBindBody_(body){
       sfScheduleSave_(); sfRenderStatus_();
       return;
     }
+    if(e.target.matches('input[data-sfltpay]')){
+      const [iso,pid,i] = e.target.getAttribute('data-sfltpay').split('|'); const l = (sfCell(iso,pid).lots||[])[Number(i)]; if(!l) return;
+      l.transPaid = !!e.target.checked;
+      if(l.transPaid && !sfValidIso_(l.transPaidDate)) l.transPaidDate = (typeof lastUsedPayDate==='string' && sfValidIso_(lastUsedPayDate)) ? lastUsedPayDate : todayISO();
+      if(!l.transPaid && !(l.transBase && l.transBase.paid)) l.transPaidDate = '';
+      sfAfterEdit_(); sfRenderBody_(); return;
+    }
+    if(e.target.matches('input[data-sfltdate]')){
+      const [iso,pid,i] = e.target.getAttribute('data-sfltdate').split('|'); const l = (sfCell(iso,pid).lots||[])[Number(i)]; if(!l || !l.transPaid) return;
+      l.transPaidDate = e.target.value; sfAfterEdit_(); return;
+    }
     if(e.target.matches('input[data-sfpaychk]')){ sfOnPayChk_(e.target); return; }
     if(e.target.matches('input[data-sfpaydate]')){ sfOnPayDate_(e.target); return; }
     if(e.target.matches('select[data-sff],select[data-sfl],select[data-sfdr]')) onEdit(e.target);
@@ -18286,8 +18384,11 @@ function sfBindBody_(body){
       }
       const arr = kind==='f' ? c.fresh : c.lots;
       const line = arr[Number(i)];
-      if(line && line.lotId && !confirm('ลบล็อตนี้ออก? (ตอนกดซิงค์ ล็อตนี้และบิลสินค้าล็อตที่ยังไม่จ่ายของมันจะถูกลบออกจากระบบด้วย)')) return;
-      if(line){ const k2 = kind==='f' ? 'removedFresh' : 'removedLots'; c[k2] = (c[k2]||[]).concat([line.lotId || line.lineId]); }
+      // ล็อตที่ฟอร์มสร้างมีรหัส sfl-<lineId> (แถวไม่มี lotId) — ต้องจดรหัสนั้น ไม่งั้นซิงค์หาล็อตที่จะลบไม่เจอ
+      const rid = line ? (kind==='f' ? (line.lotId || line.lineId) : (line.lotId || ('sfl-'+line.lineId))) : null;
+      const inSys = kind!=='f' && !!line && ((sfCtx && sfCtx.lots) || []).some(x=>x.id===rid);
+      if(line && (line.lotId || inSys) && !confirm('ลบล็อตนี้ออก? (ตอนกดซิงค์ ล็อตนี้ บิลสินค้าล็อต และบิลค่าขนส่งที่ยังไม่จ่ายของมันจะถูกลบออกจากระบบด้วย)')) return;
+      if(line){ const k2 = kind==='f' ? 'removedFresh' : 'removedLots'; c[k2] = (c[k2]||[]).concat([rid]); }
       arr.splice(Number(i),1);
       sfAfterEdit_(); sfRenderBody_();
     }else if((a = t.getAttribute('data-sfshowlot'))!==null){
@@ -18379,8 +18480,10 @@ function sfDaySig_(iso){
   const intents = sfPayIntents_(iso);
   if(intents.length) sig.push(intents);
   // c.draw เป็นยอดรวมที่คำนวณจาก c.draws (เก็บคู่ไว้ให้แอปเวอร์ชันเก่า) — ไม่นับในลายเซ็นเมื่อมี c.draws
+  // แถวล็อต: transBase/noteBase/transShared/multiLot เป็นค่าที่ระบบเติมเองจากของจริง (ไม่ใช่สิ่งที่ผู้ใช้กรอก) — ไม่นับในลายเซ็น
   return JSON.stringify(sig, function(k, v){
     if(v && typeof v==='object' && !Array.isArray(v) && Array.isArray(v.draws) && sfOwn_(v, 'draw')){ const o = {}; Object.keys(v).forEach(kk=>{ if(kk!=='draw') o[kk] = v[kk]; }); return o; }
+    if(v && typeof v==='object' && !Array.isArray(v) && typeof v.lineId==='string' && SF_LINE_SYS_KEYS.some(kk=>sfOwn_(v, kk))){ const o = {}; Object.keys(v).forEach(kk=>{ if(!SF_LINE_SYS_KEYS.includes(kk)) o[kk] = v[kk]; }); return o; }
     return v;
   });
 }
@@ -18427,7 +18530,7 @@ async function sfBuildPlan_(){
   const daySet = new Set(days);
   const errors = comp.errors.filter(e=>daySet.has(e.iso));
   const pname = pid => { const p = PRODUCTS.find(x=>x.id===pid); return p ? p.emoji+p.name : pid; };
-  const base = {scope, days, errors, notes:[], perDay:[], ops:{rawLots:[], lotProductBills:[], wasteRecords:[], day:{}}, inv:{rawLots:[], lotProductBills:[], wasteRecords:[], day:{}}, newDraws:[], warns:[], unpays:[], payUndo:{}, count:0};
+  const base = {scope, days, errors, notes:[], perDay:[], ops:{rawLots:[], lotProductBills:[], transPre:[], transPost:[], wasteRecords:[], day:{}}, inv:{rawLots:[], lotProductBills:[], transPre:[], transPost:[], wasteRecords:[], day:{}}, newDraws:[], warns:[], unpays:[], payUndo:{}, transUnpays:[], transAfter:{}, lotExtra:[], transPayText:[], count:0};
   await loadClosedMonths_();
   days.filter(isMonthClosed_).forEach(iso=>errors.push({iso, pid:null, msg:`เดือน ${monthLabel_(iso.slice(0,7))} ปิดแล้ว — ปลดล็อกในตั้งค่าก่อนซิงค์`}));
   if(!days.length || errors.length) return base;
@@ -18447,6 +18550,100 @@ async function sfBuildPlan_(){
   const wr = (op, inv) => { P.wasteRecords.push(op); I.wasteRecords.unshift(inv); base.count++; };
   const dy = (iso, op, inv) => { (P.day[iso] = P.day[iso]||[]).push(op); (I.day[iso] = I.day[iso]||[]).unshift(inv); base.count++; };
   const lotHeader = l => { const o = {...l}; delete o.draws; return o; };
+  // บิลค่าขนส่งล็อต: push/แก้ยอด/ติ๊กจ่าย เขียน "ก่อน" rawLots, ลบบิล เขียน "หลัง" rawLots — ไม่มีช่วงที่ล็อตมีค่าขนส่งใน extra แต่ไม่มีบิล
+  // (ensureLotBillRecords จะสร้างบิลขนส่งซ้ำให้เองถ้าเจอช่วงนั้น) ย้อนกลับกลับลำดับเองอัตโนมัติ
+  const tbills = JSON.parse(JSON.stringify(await loadLotTransportBills()));
+  const tPre = (op, inv) => { P.transPre.push(op); I.transPre.unshift(inv); base.count++; };
+  const tPost = (op, inv) => { P.transPost.push(op); I.transPost.unshift(inv); base.count++; };
+  const plab = pid => { const p = PRODUCTS.find(x=>x.id===pid); return p ? `${p.emoji}${p.name}` : ''; };
+  const perKg = (q, price, extra) => q>0 ? sfR((q*sfNum(price) + sfNum(extra))/q) : 0;
+  // หมายเหตุผู้ขาย/ล็อต: ร่างเติมค่าเดิมไว้ (noteBase) — เขียนเฉพาะช่องที่ผู้ใช้แก้ ไม่มี noteBase (ร่างเก่า) = ไม่แตะ
+  const sfLotNotes = (iso, p, l, lot, set, back, out) => {
+    if(!l.noteBase) return true;
+    const bid = lot.billId||lot.id;
+    for(const f of ['sellerNote','note']){
+      if(f==='sellerNote' && (l.multiLot || billRows(bid).length>1)) continue; // บิลหลายล็อต: หมายเหตุผู้ขายแก้ที่หน้าล็อต (กันล็อตในบิลเดียวกันไม่ตรงกัน)
+      const want = sfNoteVal_(l[f]);
+      if(want === sfNoteVal_(l.noteBase[f])) continue;
+      const live = lot[f]||'';
+      if(sfNoteVal_(live) === want) continue;
+      if(live !== (l.noteBase[f]||'')){ err(iso, p.id, `${f==='note'?'หมายเหตุล็อต':'หมายเหตุผู้ขาย'} ${pname(p.id)} ในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน`); return false; }
+      set[f] = want; back[f] = live;
+      out.push(`📝 ${f==='note'?'หมายเหตุล็อต':'หมายเหตุผู้ขาย'} ${pname(p.id)}: "${live}" → "${want}"`);
+      if(f==='sellerNote'){
+        const b = bills.find(x=>x.billId===bid);
+        if(b && (b.sellerNote||'') !== want){ P.lotProductBills.push({matchField:'id', matchValue:b.id, set:{sellerNote: want}}); I.lotProductBills.unshift({matchField:'id', matchValue:b.id, set:{sellerNote: b.sellerNote||''}}); base.count++; b.sellerNote = want; }
+      }
+    }
+    return true;
+  };
+  // ค่าขนส่งต่อล็อต (ผูกกับล็อตเสมอ): ยอด = lot.extra (เฉลี่ยเข้าต้นทุน/กก. ตาม กก.ของล็อต) + บิลขนส่ง 1 ใบไว้ติ๊กจ่าย
+  // ลงมือเฉพาะที่ผู้ใช้สั่งเปลี่ยน (ยอด/ผู้รับ/สถานะจ่าย ≠ transBase) • ถึงเป้าแล้ว = ไม่ทำซ้ำ • ระบบถูกแก้ที่อื่น/จ่ายแล้ว/ล็อตถูกเบิกแล้ว = error
+  const sfLotTrans = (iso, p, l, lot, isNew, set, back, out) => {
+    if(l.transShared) return true;
+    if(!isNew && !l.transBase) return true; // ร่างเก่า/ยังไม่รู้ค่าในระบบ — ไม่แตะค่าขนส่งเลย
+    const bid = lot.billId||lot.id;
+    const b0 = isNew ? {amount:0, payee:'', paid:false, paidDate:null, extra:0, billId:null} : l.transBase;
+    const want = {amount: sfR(sfN(l.trans)), payee: l.transPayee||'', paid: !!l.transPaid, paidDate: l.transPaid ? (l.transPaidDate||null) : null};
+    const amtCh = !sfEq(want.amount, b0.amount), payeeCh = want.amount>0 && want.payee !== (b0.payee||''), paidCh = want.paid !== !!b0.paid;
+    if(!amtCh && !payeeCh && !paidCh) return true;
+    const lab = `ค่าขนส่งล็อต ${pname(p.id)}${lot.seller?' ('+lot.seller+')':''}`;
+    const live = tbills.filter(x=>x.billId===bid);
+    if(live.length>1 || billRows(bid).filter(x=>x!==lot).length>0){ err(iso, p.id, `${lab}: บิลนี้รวมหลายล็อต/มีบิลขนส่งหลายใบ — แก้ค่าขนส่งที่หน้าล็อต`); return false; }
+    const lb = live[0] || null;
+    const lv = {amount: lb ? sfNum(lb.amount) : 0, payee: lb ? (lb.payee||'') : '', paid: !!(lb && lb.paid), paidDate: (lb && lb.paidDate) || null, extra: sfNum(lot.extra)};
+    const extraT = amtCh ? want.amount : sfNum(b0.extra);
+    const at = sfEq(lv.extra, extraT) && (want.amount>0 ? (!!lb && sfEq(lv.amount, want.amount) && lv.payee===want.payee && lv.paid===want.paid && (!want.paid || lv.paidDate===want.paidDate)) : !lb);
+    if(at) return true; // ซิงค์ไปแล้ว (เช่นเขียนล้มกลางทางแล้วกดใหม่)
+    if(isNew){ if(lb){ err(iso, p.id, `${lab}: มีบิลค่าขนส่งของล็อตนี้ในระบบอยู่แล้ว — กด "ดึงข้อมูลเดิมจากระบบใหม่"`); return false; } }
+    else if(!(sfEq(lv.amount, b0.amount) && lv.payee===(b0.payee||'') && lv.paid===!!b0.paid && (lv.paidDate||null)===(b0.paidDate||null) && sfEq(lv.extra, b0.extra) && (lb ? lb.id : null)===(b0.billId||null))){
+      err(iso, p.id, `${lab}: ค่าขนส่ง/บิลขนส่งในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return false;
+    }
+    if((amtCh || payeeCh) && lv.paid){ err(iso, p.id, `${lab}: บิลค่าขนส่งจ่ายแล้ว — แก้ยอด/ผู้รับที่หน้าล็อต (ถ้าจะยกเลิกจ่าย เอาติ๊กออกแล้วซิงค์ก่อน)`); return false; }
+    if(amtCh && (lot.draws||[]).length){ err(iso, p.id, `${lab}: ล็อตนี้ถูกเบิกไปแล้ว — เปลี่ยนค่าขนส่งที่หน้าล็อตแทน (ต้นทุน/กก. เปลี่ยน กระทบต้นทุนรอบเบิกที่บันทึกไว้)`); return false; }
+    if(want.paid && !sfValidIso_(want.paidDate)){ err(iso, p.id, `${lab}: ติ๊กจ่ายแล้วต้องใส่วันที่จ่ายที่ถูกต้อง`); return false; }
+    if(amtCh){
+      if(!sfEq(lv.extra, want.amount)){ set.extra = want.amount; back.extra = lv.extra; }
+      const q = 'qtyTotal' in set ? set.qtyTotal : sfNum(lot.qtyTotal), pr = 'pricePerKg' in set ? set.pricePerKg : lot.pricePerKg;
+      out.push(`🚚 ${lab}: ค่าขนส่งในต้นทุนล็อต ${money(lv.extra)} → ${money(want.amount)} • บิลขนส่ง ${lb ? money(lv.amount) : 'ไม่มี'} → ${want.amount>0 ? money(want.amount) : 'ลบ'}${want.amount>0 && want.payee ? ' จ่ายให้ '+want.payee : ''} • ต้นทุน/กก. ${money(perKg(q, pr, lv.extra))} → ${money(perKg(q, pr, want.amount))}`);
+      if(!isNew) base.lotExtra.push({lotId: lot.id, drawIds: (lot.draws||[]).map(d=>d.id)});
+    }else if(payeeCh) out.push(`🚚 ${lab}: ผู้รับเงินค่าขนส่ง ${lv.payee||'-'} → ${want.payee||'-'}`);
+    if(isNew) base.lotExtra.push({lotId: lot.id, drawIds: []});
+    let tid = lb ? lb.id : null;
+    if(want.amount>0){
+      if(lb){
+        const s2 = {}, k2 = {};
+        if(!sfEq(lb.amount, want.amount)){ s2.amount = want.amount; k2.amount = lb.amount; }
+        if((lb.payee||'') !== want.payee){ s2.payee = want.payee; k2.payee = lb.payee||''; }
+        if(Object.keys(s2).length) tPre({matchField:'id', matchValue:lb.id, set:s2}, {matchField:'id', matchValue:lb.id, set:k2});
+      }else{
+        tid = 'ltsf-'+bid;
+        if(tbills.some(x=>x.id===tid)){ err(iso, p.id, `${lab}: รหัสบิลขนส่ง ${tid} ซ้ำในระบบ — กด "ดึงข้อมูลเดิมจากระบบใหม่"`); return false; }
+        const nb = {id: tid, billId: bid, payee: want.payee, amount: want.amount, buyDate: lot.buyDate||iso, productLabel: plab(p.id), paid:false, paidDate:null};
+        tPre({push: nb}, {remove:{matchField:'id', matchValue:tid}});
+        tbills.push(JSON.parse(JSON.stringify(nb)));
+      }
+      if(want.paid !== lv.paid){
+        const pa = lb && lb.paidAmount!=null ? lb.paidAmount : null;
+        if(want.paid){
+          tPre(lotBillPaidOp_(tid, {paid:true, paidDate: want.paidDate, paidAmount: want.amount}), lotBillPaidOp_(tid, {paid:false, paidDate:null, paidAmount: pa}));
+          out.push(`✅ ติ๊กจ่ายค่าขนส่ง ${lab} ${money(want.amount)} วันที่จ่าย ${formatDDMMYYYY(want.paidDate)}`);
+          base.transPayText.push(`• บิลค่าขนส่ง ${lab}: ✅ จ่ายแล้ว ${formatDDMMYYYY(want.paidDate)} → รอจ่าย`);
+        }else{
+          tPre(lotBillPaidOp_(tid, {paid:false, paidDate:null, paidAmount:null}), lotBillPaidOp_(tid, {paid:true, paidDate: lv.paidDate, paidAmount: pa}));
+          out.push(`↩️ ยกเลิกจ่ายค่าขนส่ง ${lab} (เดิมจ่ายแล้ว${lv.paidDate?' '+formatDDMMYYYY(lv.paidDate):''}) → รอจ่าย`);
+          base.warns.push(`บิลค่าขนส่ง ${lab} จะเปลี่ยนจาก "จ่ายแล้ว" เป็น "รอจ่าย" ยอด ${money(lv.amount)}`);
+          base.transUnpays.push({iso, label: lab, amount: lv.amount, paidDate: lv.paidDate});
+          base.transPayText.push(`• บิลค่าขนส่ง ${lab}: รอจ่าย → ✅ จ่ายแล้ว${lv.paidDate?' '+formatDDMMYYYY(lv.paidDate):''}`);
+        }
+      }
+      base.transAfter[tid] = {exists:true, amount: want.amount, payee: want.payee, paid: want.paid, paidDate: want.paid ? want.paidDate : null};
+    }else if(lb){
+      tPost({remove:{matchField:'id', matchValue:lb.id}}, {push: JSON.parse(JSON.stringify(lb))});
+      base.transAfter[lb.id] = {exists:false};
+    }
+    return true;
+  };
 
   days.forEach(iso=>{
     const items = [];
@@ -18520,34 +18717,46 @@ async function sfBuildPlan_(){
         items.push(`ลบซื้อสด ${pname(p.id)} ${e.qty}×${e.price}`);
       });
 
-      // 2) ล็อตที่ซื้อวันนี้
+      // 2) ล็อตที่ซื้อวันนี้ (+ ค่าขนส่งต่อล็อต / หมายเหตุ — ลงมือเฉพาะที่ผู้ใช้สั่งเปลี่ยนเทียบกับค่าในระบบตอนดึงมา)
       const formLotIds = new Set();
       (c.lots||[]).forEach(l=>{
         const q = sfN(l.qty); if(q<=0) return;
         const id = l.lotId || ('sfl-'+l.lineId);
         formLotIds.add(id);
         const lot = lotOf(id);
+        const tItems = [];
         if(lot){
           const set = {}, back = {};
           if(!sfEq(lot.qtyTotal, q)){ set.qtyTotal = q; back.qtyTotal = lot.qtyTotal; }
           if(!sfEq(lot.pricePerKg, l.price)){ set.pricePerKg = sfN(l.price); back.pricePerKg = lot.pricePerKg; }
           if((lot.seller||'') !== (l.seller||'')){ set.seller = l.seller||''; back.seller = lot.seller||''; }
-          if(!Object.keys(set).length) return;
+          const core = Object.keys(set).length>0;
           const drawn = (lot.draws||[]).reduce((s,d)=>s+sfNum(d.qtyUsed),0);
           if('qtyTotal' in set && q < drawn-0.001){ err(iso, p.id, `ล็อต ${lot.seller||''} ถูกเบิกไปแล้ว ${sfR(drawn)} กก. ลดเหลือ ${q} กก. ไม่ได้`); return; }
           if('pricePerKg' in set && (lot.draws||[]).length){ err(iso, p.id, `ล็อต ${lot.seller||''} ถูกเบิกไปแล้ว — เปลี่ยนราคา/กก. ที่หน้าล็อตแทน (กระทบต้นทุนรอบเบิก)`); return; }
+          if('qtyTotal' in set && sfNum(lot.extra)>0 && (lot.draws||[]).length){ err(iso, p.id, `ล็อต ${lot.seller||''} มีค่าขนส่ง/ค่าเพิ่มในต้นทุนและถูกเบิกไปแล้ว — เปลี่ยนจำนวนกก. ที่หน้าล็อตแทน (ต้นทุน/กก. เปลี่ยน กระทบต้นทุนรอบเบิก)`); return; }
+          if(!sfLotNotes(iso, p, l, lot, set, back, tItems)) return;
+          if(!sfLotTrans(iso, p, l, lot, false, set, back, tItems)) return;
           const bid = lot.billId||lot.id; const b = bills.find(x=>x.billId===bid);
-          Object.assign(lot, set);
-          if(b && b.paid && !sfEq(b.amount, billAmount(bid))){ Object.assign(lot, back); err(iso, p.id, `บิลล็อต ${b.seller||''} จ่ายแล้ว ยอดจะเปลี่ยน — แก้ที่หน้าล็อตแทน`); return; }
-          rl({matchField:'id', matchValue:id, set}, {matchField:'id', matchValue:id, set:back});
-          touchedBills.add(bid);
-          items.push(`แก้ล็อต ${pname(p.id)} ${back.qtyTotal!=null?back.qtyTotal:lot.qtyTotal} → ${lot.qtyTotal} กก. × ${lot.pricePerKg}`);
+          if(Object.keys(set).length){
+            const before = {...lot};
+            Object.assign(lot, set);
+            if(b && b.paid && !sfEq(b.amount, billAmount(bid))){ Object.assign(lot, before); err(iso, p.id, `บิลล็อต ${b.seller||''} จ่ายแล้ว ยอดจะเปลี่ยน — แก้ที่หน้าล็อตแทน`); return; }
+            rl({matchField:'id', matchValue:id, set}, {matchField:'id', matchValue:id, set:back});
+            touchedBills.add(bid);
+            if(core) items.push(`แก้ล็อต ${pname(p.id)} ${back.qtyTotal!=null?back.qtyTotal:lot.qtyTotal} → ${lot.qtyTotal} กก. × ${lot.pricePerKg}`);
+          }
+          items.push(...tItems);
         }else{
-          const nl = {id, productId:p.id, seller:l.seller||'', sellerNote:'', buyDate:iso, qtyTotal:q, pricePerKg:sfN(l.price), extra:0, note:'จากฟอร์มจดสต๊อก', draws:[], billId:id};
+          const nl = {id, productId:p.id, seller:l.seller||'', sellerNote: sfNoteVal_(l.sellerNote), buyDate:iso, qtyTotal:q, pricePerKg:sfN(l.price), extra:0, note: sfNoteVal_(l.note) || 'จากฟอร์มจดสต๊อก', draws:[], billId:id};
+          const set = {}, back = {};
+          if(!sfLotTrans(iso, p, l, nl, true, set, back, tItems)) return;
+          if('extra' in set) nl.extra = set.extra;
           lots.push(nl);
           rl({push: JSON.parse(JSON.stringify(nl))}, {remove:{matchField:'id', matchValue:id}});
           touchedBills.add(id);
-          items.push(`เพิ่มล็อต ${pname(p.id)} ${q} กก. × ${sfN(l.price)}`);
+          items.push(`เพิ่มล็อต ${pname(p.id)} ${q} กก. × ${sfN(l.price)}${nl.extra?` + ค่าขนส่ง ${money(nl.extra)} (ต้นทุน/กก. ${money(sfR(lotCostPerKg(nl)))})`:''}`);
+          items.push(...tItems);
         }
       });
       lots.filter(l=>l.productId===p.id && l.buyDate===iso && !formLotIds.has(l.id)).forEach(lot=>{
@@ -18555,12 +18764,21 @@ async function sfBuildPlan_(){
         if((lot.draws||[]).length){ err(iso, p.id, `ล็อต ${lot.qtyTotal} กก. ${lot.seller||''} ไม่มีในฟอร์มแต่ถูกเบิกไปแล้ว — ลบไม่ได้ ใส่กลับในฟอร์ม`); return; }
         const bid = lot.billId||lot.id; const b = bills.find(x=>x.billId===bid);
         if(b && b.paid){ err(iso, p.id, `ล็อต ${lot.qtyTotal} กก. ${lot.seller||''} บิลจ่ายแล้ว — ลบที่หน้าล็อตแทน`); return; }
+        // บิลค่าขนส่งของล็อตนี้: ลบตามเมื่อบิลล็อตไม่เหลือล็อตแล้ว (เหมือนหน้าล็อต) — จ่ายแล้ว = ไม่ลบ ให้ไปลบที่หน้าล็อต
+        const lastInBill = billRows(bid).filter(x=>x!==lot).length===0;
+        const tl = tbills.filter(x=>x.billId===bid);
+        if(lastInBill && tl.some(x=>x.paid)){ err(iso, p.id, `ล็อต ${lot.qtyTotal} กก. ${lot.seller||''} บิลค่าขนส่งจ่ายแล้ว — ลบที่หน้าล็อตแทน`); return; }
         lots.splice(lots.indexOf(lot), 1);
         rl({remove:{matchField:'id', matchValue:lot.id}}, {push: JSON.parse(JSON.stringify(lot))});
         touchedBills.add(bid);
         items.push(`ลบล็อต ${pname(p.id)} ${lot.qtyTotal} กก.`);
+        if(lastInBill) tl.forEach(x=>{
+          tPost({remove:{matchField:'id', matchValue:x.id}}, {push: JSON.parse(JSON.stringify(x))});
+          base.transAfter[x.id] = {exists:false};
+          items.push(`ลบบิลค่าขนส่งของล็อตนี้ ${money(sfNum(x.amount))}`);
+        });
+        else if(sfNum(lot.extra)>0) base.notes.push({iso, text:`${pname(p.id)} ล็อตที่ลบมีส่วนค่าขนส่ง ${money(sfNum(lot.extra))} ในบิลขนส่งรวมหลายล็อต — บิลขนส่งไม่ถูกแก้ ไปแก้ยอดที่หน้าล็อต`});
       });
-
       // 3) รอบเบิกวันนี้ — จับคู่ทีละแถว (แถวเป็นเจ้าของรอบเบิกผ่าน own หรือรหัส sfd-<วัน>-<สินค้า>-<rowId>-):
       //    แถวที่ถึงเป้าแล้วไม่แตะ • แก้/ลบได้เฉพาะรอบที่ยังไม่ตัดต้นทุน/ไม่มีเคลม • รอบใหม่ costedQty: 0 เสมอ (AY กด "✅ ตัด" เอง)
       (()=>{
@@ -18738,7 +18956,7 @@ async function sfBuildPlan_(){
       I.lotProductBills.unshift({matchField:'id', matchValue:b.id, set:{amount:b.amount, productLabel:b.productLabel||''}});
       base.count++;
     }else{
-      const nb = {id:'lp'+bid, billId:bid, seller:rows[0].seller||'', sellerNote:'', buyDate:rows[0].buyDate, amount, productLabel:label, paid:false, paidDate:null};
+      const nb = {id:'lp'+bid, billId:bid, seller:rows[0].seller||'', sellerNote:rows[0].sellerNote||'', buyDate:rows[0].buyDate, amount, productLabel:label, paid:false, paidDate:null};
       P.lotProductBills.push({push:nb}); I.lotProductBills.unshift({remove:{matchField:'id', matchValue:nb.id}}); base.count++;
     }
   });
@@ -18751,14 +18969,22 @@ async function sfBuildPlan_(){
 
 // เขียนลงระบบ: rawLots → บิลล็อต → ของเสีย → ทีละวัน (บันทึกตัวย้อนกลับของแต่ละขั้นทันทีที่สำเร็จ)
 async function sfApplyPlan_(plan){
-  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, days: plan.days, newDraws: plan.newDraws, steps: []};
+  const P = plan.ops, I = plan.inv;
+  const hasTrans = !!((P.transPre||[]).length || (P.transPost||[]).length);
+  // รอบที่มีขั้นบิลค่าขนส่ง เก็บรายการวันไว้ชื่อ sfDays (ไม่มี days) — แอปเวอร์ชันเก่าที่ยังเปิดค้างจะหยุดก่อนเขียนอะไร
+  // (เวอร์ชันเก่าไม่รู้จักขั้น lotTransportBills แล้วจะยิงเป็นคีย์วัน) โค้ดใหม่อ่านได้ทั้งสองแบบผ่าน sfUndoDays_
+  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, newDraws: plan.newDraws, steps: []};
+  if(hasTrans){ undo.v = 2; undo.sfDays = plan.days; undo.transAfter = plan.transAfter || {}; undo.lotExtra = plan.lotExtra || []; undo.transPayText = plan.transPayText || []; }
+  else undo.days = plan.days;
   const saveUndo = async ()=>{
     try{ localStorage.setItem(SF_UNDO_LS, JSON.stringify(undo)); }catch(e){}
     try{ await window.storage.set(SF_UNDO_KEY, JSON.stringify(undo)); }catch(e){}
   };
-  const P = plan.ops, I = plan.inv;
+  const tw = ops => writeRootArrayOp_('lotTransportBills', ops, arr=>{lotTransportBillsCache_=arr;});
+  if((P.transPre||[]).length){ await tw(P.transPre); undo.steps.push({key:'lotTransportBills', ops:I.transPre}); await saveUndo(); }
   if(P.rawLots.length){ await writeRootArrayOp_('rawLots', P.rawLots, arr=>{rawLotsCache_=arr;}); undo.steps.push({key:'rawLots', ops:I.rawLots}); await saveUndo(); }
   if(P.lotProductBills.length){ await writeRootArrayOp_('lotProductBills', P.lotProductBills, arr=>{lotProductBillsCache_=arr;}); undo.steps.push({key:'lotProductBills', ops:I.lotProductBills}); await saveUndo(); }
+  if((P.transPost||[]).length){ await tw(P.transPost); undo.steps.push({key:'lotTransportBills', ops:I.transPost}); await saveUndo(); }
   if(P.wasteRecords.length){ await writeRootArrayOp_('wasteRecords', P.wasteRecords, arr=>{wasteRecordsCache_=arr;}); undo.steps.push({key:'wasteRecords', ops:I.wasteRecords}); await saveUndo(); }
   for(const iso of Object.keys(P.day)){
     const res = await window.storage.patchOps('day:'+iso, P.day[iso], false);
@@ -18796,6 +19022,38 @@ async function sfLoadUndo_(){
   const pick = (remote && local) ? (String(local.at||'') > String(remote.at||'') ? local : remote) : (remote || local);
   return pick && pick.steps && pick.steps.length ? pick : null;
 }
+function sfUndoDays_(u){ return Array.isArray(u && u.days) ? u.days : (Array.isArray(u && u.sfDays) ? u.sfDays : []); }
+// ก่อนย้อนรอบที่แตะค่าขนส่ง: บิลขนส่งต้องยังเป็นค่าหลังซิงค์ทุกช่อง และล็อตที่ซิงค์เปลี่ยนค่าขนส่งต้องไม่มีรอบเบิกใหม่จากที่อื่น
+// (ย้อน extra แล้วต้นทุนรอบนั้นจะผิด) — ไม่ผ่านข้อใด = ไม่ย้อนเลยทั้งรอบ ให้ไปแก้ที่หน้าล็อต
+async function sfUndoTransCheck_(u){
+  if(!u || u.v!==2 || u.undoStarted) return [];
+  const bad = [];
+  lotTransportBillsCache_ = null; rawLotsCache_ = null;
+  const tb = await loadLotTransportBills(); const lots = await loadRawLots();
+  Object.keys(u.transAfter||{}).forEach(id=>{
+    const a = u.transAfter[id]; const b = tb.find(x=>x.id===id);
+    if(a.exists){
+      if(!b || !sfEq(b.amount, a.amount) || (b.payee||'')!==(a.payee||'') || !!b.paid!==!!a.paid || (b.paidDate||null)!==(a.paidDate||null)) bad.push(`บิลค่าขนส่ง${b?' '+money(sfNum(b.amount)):''} ถูกแก้/ติ๊กจ่ายหลังซิงค์`);
+    }else if(b) bad.push(`บิลค่าขนส่ง ${money(sfNum(b.amount))} ที่ซิงค์ลบไปถูกสร้างกลับมา`);
+  });
+  const nd = new Set((u.newDraws||[]).map(x=>x.drawId));
+  (u.lotExtra||[]).forEach(x=>{
+    const lot = lots.find(l=>l.id===x.lotId); if(!lot) return;
+    if((lot.draws||[]).some(d=>!(x.drawIds||[]).includes(d.id) && !nd.has(d.id))) bad.push(`ล็อต ${formatDDMMYYYY(lot.buyDate).slice(0,5)} ${lot.seller||''} ที่ซิงค์เปลี่ยนค่าขนส่งมีรอบเบิกใหม่หลังซิงค์`);
+  });
+  return bad;
+}
+// ตั้งค่าขนส่ง/หมายเหตุในแถวล็อตของร่างให้เท่าของจริงในระบบ (หลังซิงค์/ย้อนกลับ เฉพาะวันที่ระบุ) — ร่างไม่ค้างค่าที่ย้อนไปแล้ว
+async function sfRefreshTrans_(isos){
+  const ds = (isos||[]).filter(iso=>sfDraft && sfDraft.days && sfDraft.days[iso]);
+  if(!ds.length) return;
+  lotTransportBillsCache_ = null; rawLotsCache_ = null;
+  const tb = await loadLotTransportBills(); const lots = await loadRawLots();
+  ds.forEach(iso=>PRODUCTS.forEach(p=>{
+    const c = (sfDraft.days[iso]||{})[p.id]; if(!c || !Array.isArray(c.lots)) return;
+    c.lots.forEach(l=>{ const lot = lots.find(x=>x.id===(l.lotId || ('sfl-'+l.lineId))); if(lot) sfApplyLiveTrans_(l, lots, tb, lot); });
+  }));
+}
 async function sfUndo_(){
   if(sfBusy) return;
   const u = await sfLoadUndo_();
@@ -18806,20 +19064,27 @@ async function sfUndo_(){
     const lots = await loadRawLots();
     const costed = (u.newDraws||[]).filter(nd=>{ const l = lots.find(x=>x.id===nd.lotId); const d = l && (l.draws||[]).find(x=>x.id===nd.drawId); return d && (sfNum(d.costedQty)>0 || sfNum(d.claimedQty)>0); });
     if(costed.length){ showToast('ย้อนกลับไม่ได้ — รอบเบิกที่ซิงค์ไปถูกตัดต้นทุน/เคลมไปแล้ว แก้ทีละรายการที่หน้าเบิกล็อตแทน'); return; }
+    const uDays = sfUndoDays_(u);
+    const tBad = await sfUndoTransCheck_(u);
+    if(tBad.length){ showToast(`ย้อนกลับไม่ได้ — ${tBad.join(' • ')} (แก้ทีละรายการที่หน้าล็อตแทน)`); return; }
     const payLines = [];
     (u.steps||[]).forEach(st=>{ if(String(st.key).indexOf('day:')===0) (st.pay||[]).forEach(g=>{
       const f = x=>x.paid ? `✅ จ่ายแล้ว${x.paidDate?' '+formatDDMMYYYY(x.paidDate):''}` : 'รอจ่าย';
       payLines.push(`• บิลผู้ขาย ${g.seller} วันที่ ${formatDDMMYYYY(st.key.slice(4))}: ${f(g.expect)} → ${f(g.before)}`);
     }); });
-    if(!confirm(`ย้อนกลับการซิงค์เมื่อ ${new Date(u.at).toLocaleString('th-TH')} (${u.days.length} วัน: ${u.days.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')})?\nทุกอย่างที่การซิงค์รอบนั้นเปลี่ยนจะกลับเป็นค่าเดิม${payLines.length?'\n\n💳 สถานะจ่ายที่จะเปลี่ยนกลับ (ทุกรายการของผู้ขายนั้นในวันนั้น):\n'+payLines.join('\n'):''}`)) return;
+    const tLines = u.undoStarted ? [] : (u.transPayText||[]);
+    if(!confirm(`ย้อนกลับการซิงค์เมื่อ ${new Date(u.at).toLocaleString('th-TH')} (${uDays.length} วัน: ${uDays.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')})?\nทุกอย่างที่การซิงค์รอบนั้นเปลี่ยนจะกลับเป็นค่าเดิม${payLines.length?'\n\n💳 สถานะจ่ายที่จะเปลี่ยนกลับ (ทุกรายการของผู้ขายนั้นในวันนั้น):\n'+payLines.join('\n'):''}${tLines.length?'\n\n🚚 สถานะจ่ายค่าขนส่งล็อตที่จะเปลี่ยนกลับ:\n'+tLines.join('\n'):''}`)) return;
     const ok = await acquireLotSettleLock_();
     if(!ok){ showToast('อีกเครื่องกำลังตัดต้นทุนล็อตอยู่ รอสักครู่แล้วลองใหม่'); return; }
     const payWarn = [];
     try{
+      const tBad2 = await sfUndoTransCheck_(u); // เช็คซ้ำใต้กุญแจกับข้อมูลสด — ถ้ามีคนแก้ระหว่างรอยืนยัน ไม่ย้อนเลยทั้งรอบ
+      if(tBad2.length){ showToast(`ย้อนกลับไม่ได้ — ${tBad2.join(' • ')} (แก้ทีละรายการที่หน้าล็อตแทน)`); return; }
       const steps = u.steps.slice().reverse();
       while(steps.length){
         const s = steps[0];
         if(s.key==='rawLots') await writeRootArrayOp_('rawLots', s.ops, arr=>{rawLotsCache_=arr;});
+        else if(s.key==='lotTransportBills') await writeRootArrayOp_('lotTransportBills', s.ops, arr=>{lotTransportBillsCache_=arr;});
         else if(s.key==='lotProductBills') await writeRootArrayOp_('lotProductBills', s.ops, arr=>{lotProductBillsCache_=arr;});
         else if(s.key==='wasteRecords') await writeRootArrayOp_('wasteRecords', s.ops, arr=>{wasteRecordsCache_=arr;});
         else{
@@ -18845,17 +19110,19 @@ async function sfUndo_(){
         }
         steps.shift();
         u.steps = steps.slice().reverse();
+        u.undoStarted = true; // ย้อนไปบางขั้นแล้ว — รอบต่อไปเป็นการทำต่อของเราเอง ไม่เทียบสถานะหลังซิงค์ซ้ำ
         try{ localStorage.setItem(SF_UNDO_LS, JSON.stringify(u)); }catch(e){}
         try{ await window.storage.set(SF_UNDO_KEY, JSON.stringify(u)); }catch(e){}
       }
     }finally{ await releaseLotSettleLock_(); }
     try{ localStorage.removeItem(SF_UNDO_LS); }catch(e){}
     try{ await window.storage.set(SF_UNDO_KEY, JSON.stringify({})); }catch(e){}
-    if(sfDraft && sfDraft.synced) u.days.forEach(iso=>{ delete sfDraft.synced[iso]; });
-    if(sfDraft && sfDraft.days) await sfRefreshBase_(u.days.filter(iso=>sfDraft.days[iso]));
-    try{ await sfRefreshPay_(u.days); }catch(e){ console.error('sfRefreshPay_ failed', e); }
+    if(sfDraft && sfDraft.synced) uDays.forEach(iso=>{ delete sfDraft.synced[iso]; });
+    if(sfDraft && sfDraft.days) await sfRefreshBase_(uDays.filter(iso=>sfDraft.days[iso]));
+    try{ await sfRefreshPay_(uDays); }catch(e){ console.error('sfRefreshPay_ failed', e); }
+    try{ await sfRefreshTrans_(uDays); }catch(e){ console.error('sfRefreshTrans_ failed', e); }
     sfScheduleSave_();
-    logActivity_(`↩️ ย้อนกลับการซิงค์ฟอร์มจดสต๊อก ${u.days.length} วัน (${formatDDMMYYYY(u.days[0])} – ${formatDDMMYYYY(u.days[u.days.length-1])})`);
+    logActivity_(`↩️ ย้อนกลับการซิงค์ฟอร์มจดสต๊อก ${uDays.length} วัน (${formatDDMMYYYY(uDays[0])} – ${formatDDMMYYYY(uDays[uDays.length-1])})`);
     showToast(payWarn.length ? `ย้อนกลับแล้ว ยกเว้นวันที่สถานะจ่ายถูกแก้หลังซิงค์ (ไม่ย้อนวันนั้น ไปแก้ที่หน้าต้นทุนซื้อ): ${payWarn.join(', ')}` : 'ย้อนกลับการซิงค์แล้ว');
   }catch(e){
     console.error('sfUndo_ failed', e);
@@ -18908,8 +19175,8 @@ async function sfSync_(){
   let lock = false, undo = null;
   try{
     // ยืนยันยกเลิกการจ่ายก่อนขอกุญแจ (กุญแจมีอายุสั้น ไม่ให้คนอ่านนานจนกุญแจหมดแล้วเขียนตามแผนเก่า) — แผนที่สร้างใหม่ใต้กุญแจต้องมี sig เท่าเดิมถึงจะเขียน
-    if((previewed.unpays||[]).length){
-      const msg = `ยืนยันยกเลิกการจ่ายก่อนซิงค์?\n` + previewed.unpays.map(x=>`• บิลผู้ขาย ${x.key} วันที่ ${formatDDMMYYYY(x.iso)} ยอด ${money(x.amount)}: จ่ายแล้ว${x.paidDate?' ('+formatDDMMYYYY(x.paidDate)+')':''} → รอจ่าย`).join('\n') + `\n(ทุกรายการของผู้ขายนั้นในวันนั้นจะกลับเป็นรอจ่าย และวันที่จ่ายที่บันทึกไว้จะถูกล้าง)`;
+    if((previewed.unpays||[]).length || (previewed.transUnpays||[]).length){
+      const msg = `ยืนยันยกเลิกการจ่ายก่อนซิงค์?\n` + (previewed.unpays||[]).map(x=>`• บิลผู้ขาย ${x.key} วันที่ ${formatDDMMYYYY(x.iso)} ยอด ${money(x.amount)}: จ่ายแล้ว${x.paidDate?' ('+formatDDMMYYYY(x.paidDate)+')':''} → รอจ่าย`).concat((previewed.transUnpays||[]).map(x=>`• บิล${x.label} วันที่ ${formatDDMMYYYY(x.iso)} ยอด ${money(x.amount)}: จ่ายแล้ว${x.paidDate?' ('+formatDDMMYYYY(x.paidDate)+')':''} → รอจ่าย`)).join('\n') + `\n(บิลผู้ขาย: ทุกรายการของผู้ขายนั้นในวันนั้นจะกลับเป็นรอจ่าย • วันที่จ่ายที่บันทึกไว้จะถูกล้าง)`;
       if(!confirm(msg)){
         pv.innerHTML = sfPlanHtml_(previewed);
         const btn0 = document.getElementById('sfApplyBtn'); if(btn0) btn0.addEventListener('click', sfSync_);
@@ -18934,6 +19201,8 @@ async function sfSync_(){
       c.base = {kg: sfR(r.drawKg), y: sfR(r.inDraw), w: sfR(r.waste)};
     }));
     try{ await sfRefreshPay_(plan.days); }catch(e){ console.error('sfRefreshPay_ failed', e); } // ล้มก็ไม่เป็นไร: ซิงค์รอบหน้าเทียบกับระบบแล้วถือว่าเสร็จแล้ว ไม่เขียนซ้ำ
+    try{ await sfRefreshTrans_(plan.days); }catch(e){ console.error('sfRefreshTrans_ failed', e); } // ต้องก่อนประทับลายเซ็น — ล้มก็ไม่เป็นไร: รอบหน้าเช็ค "ถึงเป้าแล้ว" ก่อน ไม่เขียนซ้ำ
+    Object.values(plan.transAfter||{}).forEach(a=>{ if(a.exists && a.paid && a.paidDate) lastUsedPayDate = a.paidDate; });
     plan.days.forEach(iso=>((plan.payUndo||{})[iso]||[]).forEach(g=>{ if(g.expect.paid && g.expect.paidDate) lastUsedPayDate = g.expect.paidDate; })); // จำวันที่จ่ายล่าสุดเหมือนหน้าปกติ
     sfDraft.synced = sfDraft.synced || {};
     plan.days.forEach(iso=>{ sfDraft.synced[iso] = sfDaySig_(iso); });

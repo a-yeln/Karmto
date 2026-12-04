@@ -182,7 +182,8 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   check('มีป้าย "ไม่กระทบต้นทุน/บิล/สต๊อกจริง"', ((await T('#cmpCard')) || '').includes('ไม่กระทบต้นทุน/บิล/สต๊อกจริง'));
   check('ออเดอร์นางรมวันนี้ 160 กระปุก', ((await T('.cmp-prod[data-pid="p7"] .cmp-order')) || '').includes('160'));
   check('ราคาซื้อนางรมเติมจากรายการซื้อล่าสุด = 25 (5×100÷20) ไม่ใช่รายการเบิกล็อต', (await V('[data-cmpprice="p7"]')) === '25');
-  check('ราคาซื้อปูจืดเติม = 200 (ล่าสุดวันที่ 12-02 ไม่ใช่ 150 ของ 12-01 และไม่ใช่ ฿1 ของรายการเบิกล็อตวันนี้)', (await V('[data-cmpprice="p4"]')) === '200');
+  check('ราคาซื้อปูจืดเติม = 175 (เฉลี่ยถ่วงจำนวน 12-02 @200 + 12-01 @150, ไม่นับ ฿1 ของรายการเบิกล็อตวันนี้)', (await V('[data-cmpprice="p4"]')) === '175', await V('[data-cmpprice="p4"]'));
+  check('ปูจืดบอกที่มา "เฉลี่ย 2 ครั้งล่าสุด" + ช่วง 150–200', /เฉลี่ย 2 ครั้งล่าสุด/.test((await T('.cmp-prod[data-pid="p4"]')) || '') && /150.?–.?200/.test((await T('.cmp-prod[data-pid="p4"]')) || ''), await T('.cmp-prod[data-pid="p4"]'));
   check('นางรมมีล็อต: ดิบเหลือ 20 กก. / ทำได้คงเหลือ 80', (await T('.cmp-prod[data-pid="p7"] .cmp-lotline')).includes('20') && (await T('.cmp-prod[data-pid="p7"] .cmp-lotline')).includes('80'), await T('.cmp-prod[data-pid="p7"] .cmp-lotline'));
   check('เชอรี่ไม่มีล็อต: บอก "ยังไม่มีล็อต" และไม่มีตัวเลขเปรียบเทียบ', ((await T('.cmp-prod[data-pid="p6"] .cmp-result')) || '').includes('ยังไม่มีล็อต') && !/ทำเอง(ได้เพิ่ม|แพง)/.test(await T('.cmp-prod[data-pid="p6"] .cmp-result')), await T('.cmp-prod[data-pid="p6"] .cmp-result'));
 

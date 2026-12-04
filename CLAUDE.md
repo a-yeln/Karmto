@@ -100,6 +100,7 @@
 ส่งขาดบางส่วน (`day.shortQty` = {code:{pid:n}}; `deliveredQty_`/`billRow_` = สั่ง−ขาด; ช่องในบิลที่เปิด → `setShortQty_`; ใบบิลมีบรรทัด "ส่งขาด" ฿0) • หมวดรายจ่าย "ค่าส่ง/ลาล่า" •
 ค้างส่ง (บิลเต็ม) + ส่งชดเชย: คีย์รายเดือน `backorders:YYYY-MM` (เดือนของ fromIso, สำรองผ่าน BACKUP_PREFIXES); บิล/fee ไม่เปลี่ยน;
 `shippedTotals_(d, iso)` = จำนวนออกจากร้านจริง (หัก noStock/shortQty/ค้างส่ง + บวกส่งชดเชย) ใช้กับสต๊อก/ของเหลือ/ล็อต/ซื้อ; `computeTotals` ใช้กับสั่งของ/ใบจัด/คาดการณ์เท่านั้น
+ส่วนลดต่อหน่วย ฿/กก. (`day.unitDiscount[code][pid]`, `unitDiscountAmountFor_`/`unitDiscountTotal_`, `setUnitDiscount_`, `unitDiscountBarHtml_`): เฉพาะกุ้งตัดปาก p3 ในสาขาแยกส่ง — บิลโชว์บรรทัด "ส่วนลด" ติดลบ, `branchBillAmount` (ส่ง d+code) หักให้ทุกจุด, P&L แยกสินค้า/สาขาหักด้วย; ไม่กระทบ Brand fee/สต๊อก/ต้นทุน/จำนวนรายเดือน; บิลจ่ายแล้ว/เดือนปิดบล็อก
 
 ## ค้างฝั่งเจ้าของ
 - ตั้ง `KARMTO_KEY` ใน Apps Script ตามขั้นตอนหัวไฟล์ `backend/AuthGuard.gs` (ยังไม่ตั้ง = ระบบใช้ได้เหมือนเดิม = **repo นี้สาธารณะ ใครมีลิงก์ `/exec` ก็อ่าน/เขียนข้อมูลได้** ด่วนที่สุด)

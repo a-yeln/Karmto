@@ -18461,7 +18461,7 @@ async function sfBuildPlan_(){
         const rowInfo = c.draws.map((row, i)=>{
           if(!SF_ROW_RE.test(String(row.rowId||''))){ badId = true; return null; }
           const owned = sfRowOwned_(liveDay, iso, p.id, row); claim(owned, 'r'+i);
-          const kg = Math.max(0, sfN(row.kg)), y = sfRowYield_(p.id, row), lotId = String(row.lotId||''), note = String(row.note||'').trim();
+          const kg = Math.max(0, sfN(row.kg)), y = sfRowYield_(p.id, row), lotId = String(row.lotId||''), note = String(row.note||'').trim().slice(0,200);
           const sk = sfR(owned.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0)), sy = sfR(owned.reduce((s,x)=>s+sfNum(x.d.sellableQty),0));
           const at = kg<=0 ? !owned.length
             : (owned.length>0 && sfEq(sk, kg) && sfEq(sy, y) && (!lotId || owned.every(x=>x.lot.id===lotId)) && (!note || owned.every(x=>(x.d.note||'')===note)));

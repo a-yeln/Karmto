@@ -59,7 +59,7 @@ dayData.expenses.push(expense); await saveDay(iso, dayData);
 
 ## 3. รายการคีย์
 **`day:YYYY-MM-DD`** (สำรอง) — ฟิลด์ตาม `emptyDay` / `normalizeDay_`: `orders`, `leftoverOut`, `leftoverSince`, `billingPaid`,
-`billExtra`, `billNote`, `billNoteShowOnBill`, `billClaimNotes`, `noStock{all,branch}`, `shortQty`, `unitDiscount{code:{pid:฿/หน่วย}}`, `expenses[]`, `personalIncome[]`, `personalExpense[]`,
+`billExtra`, `billNote`, `billNoteShowOnBill`, `billClaimNotes`, `noStock{all,branch}`, `shortQty`, `unitDiscount{code:{pid:฿/หน่วย}}`, `unitPrice{code:{pid:฿/หน่วย}}` (ราคาขายพิเศษของสาขานั้นวันนั้น ใช้แทนราคากลาง), `expenses[]`, `personalIncome[]`, `personalExpense[]`,
 `purchases[]`, `purchaseGroupPayment`, `messageOverrides`, `feeNote`, `dashNote` — ฟิลด์ใหม่ต้องเติมค่าเริ่มต้นใน `normalizeDay_` (วันเก่าไม่มีฟิลด์นี้)
 
 | คีย์ | รูป | สำรอง | หมายเหตุ |

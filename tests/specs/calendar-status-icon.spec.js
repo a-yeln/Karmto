@@ -1,6 +1,6 @@
 const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
-// ปฏิทิน: จุดเหลือง = มีรายจ่ายกิจการ, จุดเล็กลง, ✅ กลางช่อง = ต้นทุนซื้อตรงออเดอร์ + ลงรายจ่ายแล้ว,
+// ปฏิทิน: จุดแดง/เขียว/เหลือง = ซื้อ/ขาย/รายจ่าย, มีครบ 3 อย่าง = ✓ ใต้เลข,
 // ไอคอนปฏิทินบนปุ่มแสดงเดือนย่อ 3 ตัวอักษร + เลขวันที่จริงวันนี้, รายการล่าสุดขึ้นวันที่
 (async () => {
   const browser = await launch();
@@ -15,23 +15,23 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const page = await openApp(browser, { store, date: '2026-10-12', viewport: { width: 1280, height: 900 } });
   await page.evaluate(() => { settings.calendarDotsEnabled = true; });
   await page.click('#calBtn');
-  await page.waitForSelector('[data-caliso="2026-10-10"] .cal-dots', { timeout: 5000 });
+  await page.waitForSelector('[data-caliso="2026-10-13"] .cal-dots', { timeout: 5000 });
   await page.waitForTimeout(300);
   const cell = iso => page.evaluate(iso => {
     const el = document.querySelector(`[data-caliso="${iso}"]`);
     const dot = el.querySelector('.cal-dots span');
     return {
-      buy: !!el.querySelector('.dot-buy'), sell: !!el.querySelector('.dot-sell'), exp: !!el.querySelector('.dot-exp'),
-      tick: !!el.querySelector('.cal-tick'), done: el.classList.contains('cal-done'), autoCheck: !!el.querySelector('.cal-check'), dotW: dot ? dot.getBoundingClientRect().width : null,
+      buy: !!el.querySelector('.dot-buy'), sell: !!el.querySelector('.dot-sell'), exp: !!el.querySelector('.dot-exp'), all3: !!el.querySelector('.cal-all'),
+      tick: !!el.querySelector('.cal-tick, button'), done: el.classList.contains('cal-done'), dotW: dot ? dot.getBoundingClientRect().width : null,
     };
   }, iso);
   const c10 = await cell('2026-10-10'), c11 = await cell('2026-10-11'), c12 = await cell('2026-10-12'), c13 = await cell('2026-10-13');
-  // เจ้าของสั่ง 30/11: ไม่ใช้ ✅ อัตโนมัติจากเงื่อนไขอีกต่อไป — ติ๊กมุมช่องให้ AY กดยืนยันเอง (ดู calendar-day-confirm.spec.js)
-  check('Balanced purchase + orders + expense: all three dots, tick button, NO automatic ✅/background', c10.buy && c10.sell && c10.exp && c10.tick && !c10.autoCheck && !c10.done, c10);
-  check('Purchase short of orders: still just dots + tick (system does not judge completeness)', c11.buy && c11.sell && c11.exp && c11.tick && !c11.autoCheck && !c11.done, c11);
-  check('Expense only: yellow dot + tick', c12.exp && !c12.buy && !c12.sell && c12.tick && !c12.done, c12);
-  check('Balanced but no business expense: no yellow dot, no automatic background', c13.buy && c13.sell && !c13.exp && !c13.autoCheck && !c13.done, c13);
-  check('Dots are smaller than before (was 5px)', c10.dotW > 0 && c10.dotW < 5, c10.dotW);
+  // แบบร่าง AY 04/12: มีครบ 3 อย่าง (ซื้อ/ขาย/รายจ่าย) = ✓ ใต้เลข · ไม่ครบ = จุดสี · ไม่มีปุ่มติ๊กในช่องวันแล้ว · ระบบไม่ตัดสินความครบให้ (พื้นเขียวเฉพาะ AY ยืนยันเอง)
+  check('Buy + sell + expense present: ✓ under the number instead of dots, no button inside cell, no auto background', c10.all3 && !c10.buy && !c10.tick && !c10.done, c10);
+  check('Presence only (purchase short of orders still counts as 3 kinds): ✓, not judged', c11.all3 && !c11.tick && !c11.done, c11);
+  check('Expense only: yellow dot only', c12.exp && !c12.buy && !c12.sell && !c12.all3 && !c12.tick && !c12.done, c12);
+  check('Buy + sell without expense: red + green dots, no ✓', c13.buy && c13.sell && !c13.exp && !c13.all3 && !c13.done, c13);
+  check('Dots are small (< 5px)', c13.dotW > 0 && c13.dotW < 5, c13.dotW);
 
   const icon = await page.evaluate(() => ({ mon: document.getElementById('calIconMon').textContent, day: document.getElementById('calIconDay').textContent, iso: todayISO() }));
   const [iy, m, d] = icon.iso.split('-').map(Number);

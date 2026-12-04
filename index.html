@@ -15989,18 +15989,27 @@ const CMP_MONTHS_ = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.
 const cmpFmt_ = n => (Math.round(Number(n)*100)/100).toLocaleString('th-TH');
 // ราคาซื้อสดเริ่มต้นต่อหน่วยขาย ณ วัน iso: เชอรี่ = ราคาที่ฝาก (พี่พัฒน์/มนต์ ตามสวิตช์);
 // ปูจืด/นางรม = รายการซื้อล่าสุดที่ไม่ใช่เบิกล็อต ภายใน 30 วันถึง iso (ผู้ขาย "มนต์" ก่อน ไม่มีเลยค่อยใช้ผู้ขายอื่น) — ไม่เจอ = null (ให้พิมพ์เอง ไม่เดา)
+const CMP_AVG_N = 5;
 async function cmpDefaultBuy_(pid, iso){
   if(pid === 'p6'){ const c = cmpP6Conf_(), m = c.mode === 'monk' ? 'monk' : 'phat'; return {price:c[m], iso:null, src: m === 'monk' ? 'มนต์' : 'พี่พัฒน์'}; }
   const key = pid + '|' + iso, hit = cmpDefCache_[key];
   if(hit && Date.now() - hit.at < 60000) return hit.v;
   const isos = []; for(let i=0; i<=30; i++) isos.push(addDaysISO(iso, -i));
   const map = await loadDaysBulk(isos);
+  // ค่าเฉลี่ยถ่วงตามจำนวน จากการซื้อสด CMP_AVG_N ครั้งล่าสุดใน 30 วัน (ค่าใช้จ่ายเพิ่มแต่ละบิลไม่แน่นอน — ครั้งเดียวทำให้ตัวเลขเหวี่ยง)
+  // = (เงินรวมทุกบิล รวมค่าใช้จ่ายเพิ่ม) ÷ จำนวนที่ขายได้รวม; บิลเล็กที่ค่าใช้จ่ายเพิ่มสูงจึงไม่ดึงค่าเกินจริง — ตัวเลขลองคิด ไม่แตะต้นทุนจริง
   const pick = (onlyMonk)=>{
+    const got = [];
     for(const d of isos){
       const ents = ((map[d]||{}).purchases||[]).filter(e=>e.productId===pid && !e.fromLot && !e.lotSettle && Number(e.price) > 0 && purchaseSellableQty(e) > 0 && (!onlyMonk || String(e.seller||'').includes('มนต์')));
-      if(ents.length){ const e = ents[ents.length-1]; return {price:cmpR2_(purchaseCostPerUnit(e)), iso:d, src: onlyMonk ? 'มนต์' : (e.seller || 'ซื้อสด')}; }
+      for(let k = ents.length - 1; k >= 0 && got.length < CMP_AVG_N; k--) got.push({e:ents[k], d});
+      if(got.length >= CMP_AVG_N) break;
     }
-    return null;
+    if(!got.length) return null;
+    let cost = 0, qty = 0, lo = Infinity, hi = -Infinity;
+    got.forEach(({e})=>{ const q = purchaseSellableQty(e), c = purchaseCostTotal(e), u = c / q; cost += c; qty += q; if(u < lo) lo = u; if(u > hi) hi = u; });
+    if(!(qty > 0) || !isFinite(cost)) return null;
+    return {price:cmpR2_(cost / qty), iso:got[0].d, n:got.length, lo:cmpR2_(lo), hi:cmpR2_(hi), src: onlyMonk ? 'มนต์' : (got[0].e.seller || 'ซื้อสด')};
   };
   const v = pick(true) || pick(false);
   cmpDefCache_[key] = {at:Date.now(), v};
@@ -16072,7 +16081,7 @@ function cmpProdHtml_(pid){
   const avgCpu = L.avail > 0 ? L.layers.reduce((s,l)=>s+l.remain*l.cpu, 0) / L.avail : null;
   const lotLine = lots.length ? `ดิบเหลือ <b>${cmpFmt_(L.rawRemaining)}</b> กก. • ทำได้คงเหลือ <b>${cmpFmt_(L.avail)}</b> ${u}${avgCpu != null ? ` • ต้นทุนเฉลี่ย ฿${cmpFmt_(avgCpu)}/${u}` : ''}` : 'ยังไม่มีล็อตจำลองของสินค้านี้';
   const def = D.defs[pid];
-  const priceHint = v.typed ? 'พิมพ์เอง' : v.saved ? 'ราคาที่บันทึกไว้' : def ? (pid === 'p6' ? `ราคาที่ฝาก${escapeHtml(def.src)}` : `จากราคาซื้อ${escapeHtml(def.src)} ${formatDDMMYYYY(def.iso).slice(0,5)}`) : 'ไม่พบราคาซื้อล่าสุด — พิมพ์เอง';
+  const priceHint = v.typed ? 'พิมพ์เอง' : v.saved ? 'ราคาที่บันทึกไว้' : def ? (pid === 'p6' ? `ราคาที่ฝาก${escapeHtml(def.src)}` : (def.n > 1 ? `เฉลี่ย ${def.n} ครั้งล่าสุดจาก${escapeHtml(def.src)}${def.hi > def.lo ? ` · ${cmpFmt_(def.lo)}–${cmpFmt_(def.hi)}` : ''}` : `จากราคาซื้อ${escapeHtml(def.src)} ${formatDDMMYYYY(def.iso).slice(0,5)}`)) : 'ไม่พบราคาซื้อล่าสุด — พิมพ์เอง';
   const buyQty = v.order != null ? cmpR2_(Math.max(0, v.order - (Number(v.self)||0))) : '';
   let p6 = '';
   if(pid === 'p6'){

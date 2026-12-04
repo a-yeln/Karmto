@@ -292,6 +292,5 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     await page.close();
   }
 
-  await browser.close();
-  finish();
+  await finish(browser);
 })();

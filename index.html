@@ -4216,7 +4216,8 @@ function unitDiscountAmountFor_(d, code, row, pid, iso){
   if(!UNIT_DISCOUNT_PIDS_.includes(pid)) return 0;
   const u = unitDiscountOf_(d, code, pid); if(!u) return 0;
   const q = deliveredQty_(d, code, row, pid); if(!(q > 0)) return 0;
-  return Math.min(Math.round(q*u), Math.round(q*priceOnDate(pid, iso)));
+  const r = Math.min(Math.round(q*u), Math.round(q*priceOnDate(pid, iso)));
+  return (isFinite(r) && r > 0) ? r : 0; // ราคาขายเสีย (ติดลบ/ไม่ใช่ตัวเลข) → ไม่หักส่วนลด ไม่ให้ยอดบิลเพี้ยนเพิ่ม
 }
 function unitDiscountTotal_(d, code, row, iso){
   return UNIT_DISCOUNT_PIDS_.reduce((s,pid)=>s + unitDiscountAmountFor_(d, code, row, pid, iso), 0);
@@ -7376,9 +7377,10 @@ async function setShortQty_(code, pid, raw, input){
 }
 // ช่อง "ส่วนลดต่อหน่วย" ในบิล — โชว์เฉพาะสาขาแยกส่งที่มีสินค้าในรายการ UNIT_DISCOUNT_PIDS_ ส่งจริง > 0
 function unitDiscountBarHtml_(code){
-  if(!isFeeExempt(code)) return '';
+  const exempt = isFeeExempt(code);
   const row = dayData.orders[code] || {};
-  const prods = PRODUCTS.filter(p=>UNIT_DISCOUNT_PIDS_.includes(p.id) && deliveredQty_(dayData, code, row, p.id) > 0);
+  // สาขาปกติโชว์ช่องเฉพาะเมื่อมีส่วนลดค้างอยู่ (เช่น เอาติ๊กแยกส่งออกทีหลัง) เพื่อให้เห็น/ลด/ยกเลิกได้ ไม่ซ่อนเงียบ
+  const prods = PRODUCTS.filter(p=>UNIT_DISCOUNT_PIDS_.includes(p.id) && deliveredQty_(dayData, code, row, p.id) > 0 && (exempt || unitDiscountOf_(dayData, code, p.id) > 0));
   if(!prods.length) return '';
   return `<div class="nostock-bar" data-discbar="${escapeHtml(code)}"><span class="nostock-lbl">🏷️ ส่วนลดต่อหน่วย (สาขาแยกส่ง):</span>${prods.map(p=>{
     const u = unitDiscountOf_(dayData, code, p.id);
@@ -7397,7 +7399,6 @@ async function setUnitDiscount_(code, pid, raw, input){
   if(isOffline_() || readOfflineQueue_().length){ showToast('ต้องต่อเน็ตก่อน'); return false; }
   const iso = currentDate;
   if(isMonthClosed_(iso)){ showToast('เดือนนี้ปิดแล้ว แก้ไม่ได้'); return false; }
-  if(!isFeeExempt(code)){ showToast('ส่วนลดต่อหน่วยตั้งได้เฉพาะสาขาแยกส่ง'); return false; }
   noStockBusy_ = true;
   if(input) input.disabled = true;
   try{
@@ -7409,6 +7410,8 @@ async function setUnitDiscount_(code, pid, raw, input){
     if(n > price){ showToast(`ส่วนลดเกินราคาขาย (${price}) ไม่ได้`); return false; }
     const prev = unitDiscountOf_(fresh, code, pid);
     if(prev === n) return true;
+    // ตั้งเพิ่ม/ตั้งใหม่ได้เฉพาะสาขาแยกส่ง; สาขาที่ไม่ใช่ (เช่น เอาติ๊กแยกส่งออกทีหลัง) ลด/ยกเลิกส่วนลดที่ค้างอยู่ได้อย่างเดียว
+    if(!isFeeExempt(code) && n > prev){ showToast('ส่วนลดต่อหน่วยตั้งได้เฉพาะสาขาแยกส่ง (สาขานี้ลดหรือยกเลิกส่วนลดเดิมได้อย่างเดียว)'); return false; }
     if(fresh.billingPaid[code]){
       dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
       if(iso===currentDate){ dayData = fresh; renderBillingList(); }

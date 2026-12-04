@@ -103,6 +103,21 @@ const seed = paid => ({
   await page.evaluate(() => setUnitDiscount_('13S', 'p3', '', null));
   check('ใส่ว่าง = ยกเลิกส่วนลด → ยอดเต็ม', (await amt('13S')) === 5 * P3);
 
+  // ราคาขายเสีย (ติดลบ/NaN) → ไม่หักส่วนลด ไม่ติดลบ/NaN
+  const bad = await page.evaluate(iso => { const d = { orders: { X: { p3: 5 } }, unitDiscount: { X: { p3: 10 } }, shortQty: {}, noStock: { all: {}, branch: {} } }; const h = settings.priceHistory.p3; settings.priceHistory.p3 = [{ date: '2000-01-01', price: -50 }]; const a = unitDiscountAmountFor_(d, 'X', { p3: 5 }, 'p3', iso); settings.priceHistory.p3 = [{ date: '2000-01-01', price: NaN }]; const b = unitDiscountAmountFor_(d, 'X', { p3: 5 }, 'p3', iso); settings.priceHistory.p3 = h; return [a, b]; }, TODAY);
+  check('ราคาขายเสีย (ติดลบ/NaN) → ส่วนลด 0 ไม่เพี้ยน', bad[0] === 0 && bad[1] === 0, bad);
+
+  // ส่วนลดค้างในสาขาที่ไม่ใช่แยกส่งแล้ว (เอาติ๊กแยกส่งออกทีหลัง): ยอดไม่เปลี่ยนเงียบ + เห็นช่อง + ลด/ยกเลิกได้ ตั้งเพิ่มไม่ได้
+  await page.evaluate(async () => { dayData = await writeDayFieldPath_(currentDate, ['unitDiscount', '21', 'p3'], 10); });
+  check('สาขาปกติที่มีส่วนลดค้าง: ยอดบิลยังหักตามเดิม (ไม่เปลี่ยนเงียบ)', (await amt('21')) === 3 * P3 - 30);
+  await page.evaluate(() => { document.getElementById('receipt-21').innerHTML = ''; toggleReceipt('21'); });
+  await page.waitForSelector('#receipt-21 [data-nsdisc="p3"]', { timeout: 5000 });
+  check('สาขาปกติที่มีส่วนลดค้าง: ช่องส่วนลดโผล่ให้เห็น', (await page.locator('#receipt-21 [data-nsdisc="p3"]').count()) === 1);
+  await page.evaluate(() => { window.__writes = []; });
+  check('สาขาปกติ: ตั้งเพิ่ม (10→20) ถูกปฏิเสธ ไม่เขียน', (await page.evaluate(() => setUnitDiscount_('21', 'p3', '20', null))) === false && (await page.evaluate(() => window.__writes.filter(x => x.key === 'day:2026-11-16' && x.op !== 'get').length)) === 0);
+  check('สาขาปกติ: ลดลง (10→4) ได้', (await page.evaluate(() => setUnitDiscount_('21', 'p3', '4', null))) === true && (await amt('21')) === 3 * P3 - 12);
+  check('สาขาปกติ: ยกเลิก (→0) ได้', (await page.evaluate(() => setUnitDiscount_('21', 'p3', '', null))) === true && (await amt('21')) === 3 * P3);
+
   // เดือนปิด → บล็อก
   await page.evaluate(() => { closedMonths_ = { '2026-11': true }; window.__writes = []; window.__toasts = []; });
   const okM = await page.evaluate(() => setUnitDiscount_('13S', 'p3', '10', null));

@@ -17184,7 +17184,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-03.6';
+const APP_BUILD = '2026-12-04.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -17548,7 +17548,63 @@ function sfHas(v){ return !(v===''||v===null||v===undefined||isNaN(Number(v))); 
 function sfR(n){ return Math.round(n*100)/100; }
 function sfEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch])); }
 function sfDates(from, to){ const out=[]; let d=from, g=0; while(d<=to && g<200){ out.push(d); d=addDaysISO(d,1); g++; } return out; }
-function sfEmptyCell(){ return {fresh:[], lots:[], draw:{kg:'', yield:''}, sent:'', waste:'', claim:''}; }
+function sfEmptyCell(){ return {fresh:[], lots:[], draws:[], sent:'', waste:'', claim:''}; }
+// ---- รอบเบิกล็อตหลายรอบต่อวัน: c.draws = [{rowId, own:[drawId], lotId, kg, yield, note}] + c.removedDraws = [{rowId, own}] ----
+//  • แถวเป็นเจ้าของรอบเบิกในระบบ (วันนั้น/สินค้านั้น) ที่ id อยู่ใน own หรือขึ้นต้นด้วย sfd-<วัน>-<สินค้า>-<rowId>- (รอบที่ฟอร์มสร้างให้แถวนี้)
+//  • c.draw = ยอดรวม (เก็บคู่ไว้ให้แอปเวอร์ชันเก่าที่ยังเปิดค้างเห็นยอดเท่าระบบแล้วไม่ทำอะไร) — โค้ดนี้ไม่อ่าน c.draw ถ้ามี c.draws
+const SF_ROW_RE = /^sfr\d+-[a-z0-9]+$/;
+function sfNewDrawRow_(o){ return Object.assign({rowId: uid('sfr'), own: [], lotId: '', kg: '', yield: '', note: ''}, o||{}); }
+function sfRowYield_(pid, row){ const kg = sfN(row.kg); if(kg<=0) return 0; return sfHas(row.yield) ? sfN(row.yield) : (pid==='p7' ? 0 : kg); }
+function sfDrawPrefix_(iso, pid, rowId){ return `sfd-${iso}-${pid}-${rowId}-`; }
+function sfRowOwned_(liveDay, iso, pid, row){
+  const own = Array.isArray(row.own) ? row.own : [];
+  const pre = SF_ROW_RE.test(String(row.rowId||'')) ? sfDrawPrefix_(iso, pid, row.rowId) : null;
+  return liveDay.filter(x=>own.includes(x.d.id) || (pre && String(x.d.id).indexOf(pre)===0));
+}
+function sfDrawLocked_(d){ return d.costedQty===undefined || Number(d.costedQty||0)>0 || Number(d.claimedQty||0)>0; }
+function sfLiveDraws_(lots, iso, pid){
+  const out = [];
+  (lots||[]).filter(l=>l.productId===pid).forEach(l=>(l.draws||[]).forEach(d=>{ if(d.date===iso) out.push({lot:l, d}); }));
+  return out;
+}
+function sfDrawMirror_(pid, c){
+  if(!Array.isArray(c.draws)) return;
+  const kg = sfR(c.draws.reduce((s,r)=>s+Math.max(0,sfN(r.kg)),0));
+  const y = sfR(c.draws.reduce((s,r)=>s+sfRowYield_(pid, r),0));
+  c.draw = {kg: kg>0 ? kg : '', yield: kg>0 ? y : ''};
+}
+// ย้ายร่างเก่า (draw:{kg,yield} ช่องเดียว) เป็นแถว — เรียกตอนเปิดหน้าเท่านั้น (ไม่ใช่ตอนดูตัวอย่าง/ซิงค์)
+function sfMigrateDraws_(lots){
+  if(!sfDraft || !sfDraft.days) return false;
+  let changed = false;
+  Object.keys(sfDraft.days).forEach(iso=>{
+    const day = sfDraft.days[iso]; if(!day || typeof day!=='object') return;
+    if(!PRODUCTS.some(p=>day[p.id] && !Array.isArray(day[p.id].draws))) return;
+    const wasSynced = sfIsSynced_(iso); // จำก่อนแตะเซลล์ใดๆ (ลายเซ็นคิดจากทั้งวัน)
+    PRODUCTS.forEach(p=>{
+      const c = day[p.id]; if(!c || Array.isArray(c.draws)) return;
+      const dr = c.draw || {};
+      const live = sfLiveDraws_(lots, iso, p.id);
+      const lk = live.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0), ly = live.reduce((s,x)=>s+sfNum(x.d.sellableQty),0);
+      const fk = sfN(dr.kg);
+      const fy = fk>0 ? (sfHas(dr.yield) ? sfN(dr.yield) : (p.id==='p7' ? 0 : fk)) : 0; // สูตรเดิมของ sfCompute_
+      // ฟอร์มเคยเห็นรอบในระบบจริง = มี c.base และเท่ายอดในระบบตอนนี้ — ไม่งั้นไม่ยึด/ไม่ลบรอบในระบบ (ปล่อยให้แผนฟ้อง "รอบที่ฟอร์มไม่มี")
+      const seen = !!c.base && sfEq(c.base.kg, lk) && sfEq(c.base.y, ly);
+      if(sfEq(fk, lk) && sfEq(fy, ly)){
+        c.draws = live.map(x=>sfNewDrawRow_({own:[x.d.id], lotId: x.lot.id, kg: x.d.qtyUsed, yield: x.d.sellableQty, note: x.d.note||''}));
+      }else if(fk>0 || sfHas(dr.yield)){
+        c.draws = [sfNewDrawRow_({own: seen ? live.map(x=>x.d.id) : [], kg: dr.kg, yield: dr.yield})]; // พฤติกรรมเดิม: แทนที่รอบทั้งวัน
+      }else{
+        c.draws = [];
+        if(seen && live.length) c.removedDraws = (c.removedDraws||[]).concat([{rowId: uid('sfr'), own: live.map(x=>x.d.id)}]); // เดิม: ฟอร์มว่าง = ลบรอบที่ยังไม่ตัด
+      }
+      sfDrawMirror_(p.id, c);
+      changed = true;
+    });
+    if(wasSynced) sfDraft.synced[iso] = sfDaySig_(iso);
+  });
+  return changed;
+}
 function sfCell(iso, pid){
   sfDraft.days[iso] = sfDraft.days[iso] || {};
   if(!sfDraft.days[iso][pid]) sfDraft.days[iso][pid] = sfEmptyCell();
@@ -17608,6 +17664,25 @@ function sfDefaultSeller(pid){
   return list.find(s=>s.includes(key)) || list[0] || '';
 }
 function sfDefaultLotSeller(){ return settings.lastLotSeller || (settings.purchaseSellers||[])[0] || ''; }
+// ตัวเลือกล็อตของแถวเบิก: ล็อตในระบบที่ซื้อ ≤ วันนั้น + ล็อตใหม่ในร่าง (ยังไม่ซิงค์ รหัส sfl-<lineId> ตรงกับที่ sfBuildPlan_ สร้าง)
+function sfLotOptions_(iso, pid, sel){
+  const opts = [{v:'', t:'ล็อตเก่าสุดก่อน (อัตโนมัติ)'}];
+  ((sfCtx && sfCtx.lots) || []).filter(l=>l.productId===pid && String(l.buyDate||'')<=iso)
+    .sort((a,b)=>String(a.buyDate||'').localeCompare(String(b.buyDate||'')) || String(a.id).localeCompare(String(b.id)))
+    .forEach(l=>{
+      const left = sfR(sfNum(l.qtyTotal) - (l.draws||[]).reduce((s,d)=>s+sfNum(d.qtyUsed),0));
+      if(left<=0.0001 && l.id!==sel) return;
+      opts.push({v:l.id, t:`${formatDDMMYYYY(l.buyDate).slice(0,5)} ${l.seller||''} ${sfR(sfNum(l.qtyTotal))}กก. เหลือ ${left}`});
+    });
+  sfDates(sfDraft.from, iso).forEach(d=>{
+    (((sfDraft.days[d]||{})[pid]||{}).lots||[]).forEach(l=>{
+      if(l.lotId || sfN(l.qty)<=0) return;
+      opts.push({v:'sfl-'+l.lineId, t:`${formatDDMMYYYY(d).slice(0,5)} ${l.seller||''} ${sfN(l.qty)}กก. (ใหม่ในฟอร์ม)`});
+    });
+  });
+  if(sel && !opts.some(o=>o.v===sel)) opts.push({v:sel, t:'⚠️ ล็อตที่เลือกไม่มีแล้ว'});
+  return opts.map(o=>`<option value="${sfEsc(o.v)}" ${o.v===sel?'selected':''}>${sfEsc(o.t)}</option>`).join('');
+}
 
 // ---------- ร่าง (บันทึกอัตโนมัติ ทั้งในเครื่องและบนเซิร์ฟเวอร์ ปิดแอปแล้วกลับมากรอกต่อได้) ----------
 async function sfLoadDraft_(){
@@ -17620,6 +17695,7 @@ async function sfLoadDraft_(){
 function sfSetSaveState_(t){ const el = document.getElementById('sfSaveState'); if(el) el.textContent = t; }
 function sfScheduleSave_(){
   if(!sfDraft) return;
+  Object.keys(sfDraft.days||{}).forEach(iso=>{ const day = sfDraft.days[iso]; if(day && typeof day==='object') PRODUCTS.forEach(p=>{ if(day[p.id]) sfDrawMirror_(p.id, day[p.id]); }); });
   sfDraft.savedAt = new Date().toISOString();
   try{ localStorage.setItem(SF_LS_KEY, JSON.stringify(sfDraft)); }catch(e){}
   sfSetSaveState_('กำลังบันทึกร่าง…');
@@ -17652,7 +17728,7 @@ async function sfLoadCtx_(){
   });
   const claims = {};
   (await loadWasteRecords()).filter(r=>r.reason==='claim' && r.date>=from && r.date<=to).forEach(r=>{ const m = (claims[r.date] = claims[r.date]||{}); m[r.productId] = sfR((m[r.productId]||0) + Number(r.qty||0)); });
-  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}};
+  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}};
 }
 // ดึงข้อมูลที่บันทึกในระบบตอนนี้มาใส่ฟอร์ม (เฉพาะวันที่ระบุ) เป็นจุดเริ่มต้นให้แก้ต่อ
 async function sfImportDays_(dates){
@@ -17673,9 +17749,11 @@ async function sfImportDays_(dates){
       lots.filter(l=>l.productId===p.id && l.buyDate===iso).forEach(l=>{
         c.lots.push({lineId: l.id, lotId: l.id, seller: l.seller||'', qty: l.qtyTotal, price: l.pricePerKg});
       });
-      let kg = 0, y = 0;
-      lots.filter(l=>l.productId===p.id).forEach(l=>(l.draws||[]).filter(dr=>dr.date===iso).forEach(dr=>{ kg += Number(dr.qtyUsed||0); y += Number(dr.sellableQty||0); }));
-      c.draw = {kg: kg ? sfR(kg) : '', yield: y ? sfR(y) : ''};
+      // รอบเบิกในระบบทุกรอบ = 1 แถว (ไม่รวมยอด) — แถวเป็นเจ้าของรอบนั้นผ่าน own
+      const liveD = sfLiveDraws_(lots, iso, p.id);
+      const kg = liveD.reduce((s,x)=>s+Number(x.d.qtyUsed||0),0), y = liveD.reduce((s,x)=>s+Number(x.d.sellableQty||0),0);
+      c.draws = liveD.map(x=>sfNewDrawRow_({own:[x.d.id], lotId: x.lot.id, kg: x.d.qtyUsed, yield: x.d.sellableQty, note: x.d.note||''}));
+      sfDrawMirror_(p.id, c);
       // เคลม (ส่งชดเชยให้สาขา) กับของเสีย หักออกจากของเหลือเหมือนกันในระบบ — แยกช่องกันให้เห็นชัดว่าตัวไหนเป็นตัวไหน
       const w = waste.filter(r=>r.productId===p.id && r.date===iso && r.reason!=='claim').reduce((s,r)=>s+Number(r.qty||0), 0);
       const cl = waste.filter(r=>r.productId===p.id && r.date===iso && r.reason==='claim').reduce((s,r)=>s+Number(r.qty||0), 0);
@@ -17716,11 +17794,27 @@ function sfCompute_(){
         if(sfN(l.price)<=0) errs.push(`ซื้อล็อต${l.seller?' '+l.seller:''}: ยังไม่ใส่ราคา/กก.`);
         rawIn += q;
       });
-      const dr = c.draw || {};
-      const drawKg = sfN(dr.kg);
-      const inDraw = drawKg>0 ? (sfHas(dr.yield) ? sfN(dr.yield) : (p.id==='p7' ? 0 : drawKg)) : 0;
-      if(drawKg>0 && p.id==='p7' && !sfHas(dr.yield)) errs.push('เบิกล็อต: ใส่จำนวนกระปุกที่ได้ด้วย');
-      if(drawKg<=0 && sfN(dr.yield)>0) errs.push('เบิกล็อต: ใส่จำนวนกก.ที่เบิกด้วย');
+      let drawKg = 0, inDraw = 0;
+      if(Array.isArray(c.draws)){
+        c.draws.forEach((row, i)=>{
+          const lab = `เบิกล็อต รอบที่ ${i+1}`;
+          const kg = sfN(row.kg);
+          if(sfHas(row.kg) && kg<0){ errs.push(`${lab}: กก.ติดลบไม่ได้`); return; }
+          if(row.kg!=='' && row.kg!=null && !isFinite(Number(row.kg))){ errs.push(`${lab}: กก.ไม่ใช่ตัวเลข`); return; }
+          if(kg<=0){
+            if(sfN(row.yield)>0 || String(row.note||'').trim() || row.lotId) errs.push(`${lab}: ยังไม่ใส่กก.ที่เบิก (ถ้าจะลบรอบนี้ กด ✕)`);
+            return;
+          }
+          if(p.id==='p7' && !sfHas(row.yield)) errs.push(`${lab}: ใส่จำนวนกระปุกที่ได้ด้วย`);
+          if(sfHas(row.yield) && sfN(row.yield)<0){ errs.push(`${lab}: "ได้" ติดลบไม่ได้`); return; }
+          drawKg += kg; inDraw += sfRowYield_(p.id, row);
+        });
+        drawKg = sfR(drawKg); inDraw = sfR(inDraw);
+      }else{ // ร่างโครงเก่าที่ยังไม่ย้าย (ปกติย้ายตอนเปิดหน้าแล้ว)
+        const dr = c.draw || {};
+        drawKg = sfN(dr.kg);
+        inDraw = drawKg>0 ? (sfHas(dr.yield) ? sfN(dr.yield) : (p.id==='p7' ? 0 : drawKg)) : 0;
+      }
       const sentFromOrders = sfN((sfCtx.orderTotals[iso]||{})[p.id]);
       const sent = sfHas(c.sent) ? sfN(c.sent) : sentFromOrders;
       const waste = sfN(c.waste);
@@ -17775,6 +17869,7 @@ async function renderStockForm_(){
     try{ await sfLoadCtx_(); }
     catch(e){ root.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ (เน็ตมีปัญหา?) ลองสลับแท็บใหม่อีกครั้ง</div>'; return; }
   }
+  if(sfMigrateDraws_(sfCtx.lots)) sfScheduleSave_(); // ร่างเก่า (เบิกช่องเดียว) → แถวต่อรอบ
   const dates = sfDates(sfDraft.from, sfDraft.to);
   if(!sfDay || sfDay<sfDraft.from || sfDay>sfDraft.to) sfDay = sfDraft.from;
   root.innerHTML = `<div class="card">
@@ -17889,7 +17984,25 @@ function sfDayHtml_(comp){
         <input type="text" data-sff="${k}|${i}|note" value="${sfEsc(l.note)}" placeholder="หมายเหตุ" aria-label="หมายเหตุ" maxlength="200" style="flex:1.6;min-width:0;padding:6px;">
       </div>
     </div>`).join('');
-    const showLot = (c.lots||[]).length>0 || sfN((c.draw||{}).kg)>0 || r.rawOpen>0;
+    const showLot = (c.lots||[]).length>0 || (c.draws||[]).length>0 || r.rawOpen>0;
+    const liveD = sfLiveDraws_(sfCtx.lots, iso, p.id);
+    const drawRows = (c.draws||[]).map((row,i)=>{
+      const owned = sfRowOwned_(liveD, iso, p.id, row);
+      const locked = owned.some(x=>sfDrawLocked_(x.d));
+      const dis = locked ? 'disabled' : '';
+      return `<div class="sf-draw" style="margin-top:4px;">
+        <div style="display:flex;gap:4px;align-items:center;">
+          <select data-sfdr="${k}|${i}|lotId" ${dis} style="flex:1;min-width:0;padding:6px;" aria-label="เลือกล็อต">${sfLotOptions_(iso, p.id, row.lotId||'')}</select>
+          ${locked ? '<span style="flex:none;width:30px;text-align:center;">🔒</span>' : `<button class="iconbtn" data-sfdel="d|${k}|${i}" aria-label="ลบรอบเบิก">✕</button>`}
+        </div>
+        <div style="display:flex;gap:4px;align-items:center;margin-top:3px;">
+          <input type="number" step="any" inputmode="decimal" data-sfdr="${k}|${i}|kg" value="${sfEsc(row.kg)}" ${dis} placeholder="กก." aria-label="กก.ที่เบิก" style="flex:1;min-width:0;padding:6px;">
+          <input type="number" step="any" inputmode="decimal" data-sfdr="${k}|${i}|yield" value="${sfEsc(row.yield)}" ${dis} placeholder="ได้ ${su}" aria-label="ได้" style="flex:1;min-width:0;padding:6px;">
+          <input type="text" data-sfdr="${k}|${i}|note" value="${sfEsc(row.note)}" ${dis} placeholder="หมายเหตุ" title="หมายเหตุรอบเบิก (ว่าง = ไม่เปลี่ยน)" aria-label="หมายเหตุรอบเบิก" maxlength="200" style="flex:1.6;min-width:0;padding:6px;">
+        </div>
+        ${locked ? '<div style="font-size:11px;color:var(--text-faint);margin-top:2px;">🔒 รอบนี้ตัดต้นทุน/เคลมแล้ว — แก้ที่หน้าเบิกล็อต</div>' : ''}
+      </div>`;
+    }).join('');
     const lotRows = (c.lots||[]).map((l,i)=>`<div style="display:flex;gap:4px;align-items:center;margin-top:4px;">
         <select data-sfl="${k}|${i}|seller" style="flex:1.4;padding:6px;">${sfSellerOptions_(l.seller)}</select>
         <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|qty" value="${sfEsc(l.qty)}" placeholder="กก." style="flex:1;padding:6px;">
@@ -17900,12 +18013,9 @@ function sfDayHtml_(comp){
         <div style="font-size:12px;color:var(--text-dim);">📦 ซื้อล็อต <span style="font-size:11px;color:var(--text-faint);">(ผู้ขาย / กก. / ราคา/กก.)</span></div>
         ${lotRows}
         <button class="btn small secondary" data-sfadd="l|${k}" style="margin-top:4px;">+ ซื้อล็อต</button>
-        <div style="display:flex;gap:4px;align-items:center;margin-top:6px;font-size:12px;color:var(--text-dim);">
-          <span style="flex:none;">เบิกล็อต</span>
-          <input type="number" step="any" inputmode="decimal" data-sfd="${k}|kg" value="${sfEsc((c.draw||{}).kg)}" placeholder="กก." style="flex:1;padding:6px;">
-          <span style="flex:none;">ได้</span>
-          <input type="number" step="any" inputmode="decimal" data-sfd="${k}|yield" value="${sfEsc((c.draw||{}).yield)}" placeholder="${su}" style="flex:1;padding:6px;">
-        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:8px;">🔪 เบิกล็อต <span style="font-size:11px;color:var(--text-faint);">(ล็อต / กก. / ได้ — แยกแถวต่อรอบ, ไม่เลือกล็อต = ตัดล็อตเก่าสุดก่อน)</span></div>
+        ${drawRows}
+        <button class="btn small secondary" data-sfadd="d|${k}" style="margin-top:4px;">+ เพิ่มรอบเบิก</button>
         <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">วัตถุดิบล็อตคงเหลือ <b data-sfout="raw|${k}"></b> กก.</div>
       </div>` : `<button class="btn small secondary" data-sfshowlot="${k}" style="margin-top:6px;">+ ซื้อ/เบิกล็อต</button>`;
     return `<div class="card" data-no-collapse="1" data-sfcard="${k}" style="padding:10px 12px;">
@@ -17985,8 +18095,12 @@ function sfGridHtml_(comp){
         if(lines.length>1) inner = `<span title="มีหลายรายการ — แก้ในมุมมองทีละวัน">${sfR(lines.reduce((s,l)=>s+sfN(l.qty),0))}*</span>`;
         else inner = `<input type="number" step="any" inputmode="decimal" data-sfg="${f}|${k}" value="${sfEsc(lines[0]?lines[0].qty:'')}" style="width:54px;padding:4px;">`;
       }
-      else if(f==='drawkg') inner = `<input type="number" step="any" inputmode="decimal" data-sfd="${k}|kg" value="${sfEsc(c.draw.kg)}" style="width:54px;padding:4px;">`;
-      else if(f==='drawyield') inner = `<input type="number" step="any" inputmode="decimal" data-sfd="${k}|yield" value="${sfEsc(c.draw.yield)}" style="width:54px;padding:4px;">`;
+      else if(f==='drawkg' || f==='drawyield'){
+        const rows = c.draws||[]; const fld = f==='drawkg' ? 'kg' : 'yield';
+        const lockedRow = rows.length===1 && sfRowOwned_(sfLiveDraws_(sfCtx.lots, iso, p.id), iso, p.id, rows[0]).some(x=>sfDrawLocked_(x.d));
+        if(rows.length>1 || lockedRow) inner = `<span title="มีหลายรอบ/รอบที่ล็อก — แก้ในมุมมองทีละวัน">${fld==='kg' ? r.drawKg : r.inDraw}*</span>`;
+        else inner = `<input type="number" step="any" inputmode="decimal" data-sfdg="${fld}|${k}" value="${sfEsc(rows[0] ? rows[0][fld] : '')}" style="width:54px;padding:4px;">`;
+      }
       else if(f==='sent') inner = `<input type="number" step="any" inputmode="decimal" data-sfs="${k}" value="${sfEsc(c.sent)}" placeholder="${r.sentFromOrders}" style="width:54px;padding:4px;">`;
       else if(f==='claim') inner = `<span class="sf-claim">${r.claim}</span>`;
       else inner = `<input type="number" step="any" inputmode="decimal" data-sfw="${k}" value="${sfEsc(c.waste)}" style="width:54px;padding:4px;">`;
@@ -18003,7 +18117,17 @@ function sfBindBody_(body){
     if((a = el.getAttribute('data-sfo'))!==null){ sfDraft.opening[a] = el.value; }
     else if((a = el.getAttribute('data-sff'))!==null){ const [iso,pid,i,fld] = a.split('|'); const l = sfCell(iso,pid).fresh[Number(i)]; if(l) l[fld] = el.value; }
     else if((a = el.getAttribute('data-sfl'))!==null){ const [iso,pid,i,fld] = a.split('|'); const l = sfCell(iso,pid).lots[Number(i)]; if(l) l[fld] = el.value; }
-    else if((a = el.getAttribute('data-sfd'))!==null){ const [iso,pid,fld] = a.split('|'); sfCell(iso,pid).draw[fld] = el.value; }
+    else if((a = el.getAttribute('data-sfdr'))!==null){
+      const [iso,pid,i,fld] = a.split('|');
+      if(!['lotId','kg','yield','note'].includes(fld)) return;
+      const row = (sfCell(iso,pid).draws||[])[Number(i)]; if(row) row[fld] = el.value;
+    }
+    else if((a = el.getAttribute('data-sfdg'))!==null){
+      const [fld,iso,pid] = a.split('|'); if(fld!=='kg' && fld!=='yield') return;
+      const c = sfCell(iso,pid); if(!Array.isArray(c.draws)) c.draws = [];
+      if(!c.draws[0]) c.draws.push(sfNewDrawRow_());
+      c.draws[0][fld] = el.value;
+    }
     else if((a = el.getAttribute('data-sfs'))!==null){ const [iso,pid] = a.split('|'); sfCell(iso,pid).sent = el.value; }
     else if((a = el.getAttribute('data-sfw'))!==null){ const [iso,pid] = a.split('|'); sfCell(iso,pid).waste = el.value; }
     else if((a = el.getAttribute('data-sfg'))!==null){
@@ -18027,7 +18151,7 @@ function sfBindBody_(body){
     }
     if(e.target.matches('input[data-sfpaychk]')){ sfOnPayChk_(e.target); return; }
     if(e.target.matches('input[data-sfpaydate]')){ sfOnPayDate_(e.target); return; }
-    if(e.target.matches('select[data-sff],select[data-sfl]')) onEdit(e.target);
+    if(e.target.matches('select[data-sff],select[data-sfl],select[data-sfdr]')) onEdit(e.target);
   });
   body.addEventListener('click', e=>{
     const t = e.target.closest('[data-sfadd],[data-sfdel],[data-sfnav],[data-sfgoto],[data-sfshowlot]');
@@ -18036,10 +18160,21 @@ function sfBindBody_(body){
     if((a = t.getAttribute('data-sfadd'))!==null){
       const [kind,iso,pid] = a.split('|'); const c = sfCell(iso,pid);
       if(kind==='f') c.fresh.push({lineId: uid('sff'), seller: sfDefaultSeller(pid), qty:'', price:'', yield:'', extra:'', note:''});
+      else if(kind==='d'){ if(!Array.isArray(c.draws)) c.draws = []; c.draws.push(sfNewDrawRow_()); }
       else c.lots.push({lineId: uid('sfl'), seller: sfDefaultLotSeller(), qty:'', price:''});
       sfAfterEdit_(); sfRenderBody_();
     }else if((a = t.getAttribute('data-sfdel'))!==null){
       const [kind,iso,pid,i] = a.split('|'); const c = sfCell(iso,pid);
+      if(kind==='d'){
+        const row = (c.draws||[])[Number(i)]; if(!row) return;
+        const owned = sfRowOwned_(sfLiveDraws_(sfCtx.lots, iso, pid), iso, pid, row);
+        if(owned.some(x=>sfDrawLocked_(x.d))){ showToast('รอบนี้ตัดต้นทุน/เคลมแล้ว — ลบที่หน้าเบิกล็อต'); return; }
+        if(owned.length && !confirm(`ลบรอบเบิกนี้ (${sfR(owned.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0))} กก.)? ตอนกดซิงค์ รอบเบิกนี้ (ยังไม่ตัดต้นทุน) จะถูกลบออกจากระบบ`)) return;
+        c.removedDraws = (c.removedDraws||[]).concat([{rowId: row.rowId, own: Array.isArray(row.own) ? row.own.slice() : []}]);
+        c.draws.splice(Number(i),1);
+        sfAfterEdit_(); sfRenderBody_();
+        return;
+      }
       const arr = kind==='f' ? c.fresh : c.lots;
       const line = arr[Number(i)];
       if(line && line.lotId && !confirm('ลบล็อตนี้ออก? (ตอนกดซิงค์ ล็อตนี้และบิลสินค้าล็อตที่ยังไม่จ่ายของมันจะถูกลบออกจากระบบด้วย)')) return;
@@ -18134,7 +18269,11 @@ function sfDaySig_(iso){
   // สถานะจ่ายอยู่ในลายเซ็นเฉพาะที่ผู้ใช้สั่งเปลี่ยน (paid ≠ ในระบบตอนดึงมา) — วันที่ซิงค์ไปแล้วและไม่ได้แตะการจ่ายลายเซ็นจึงเท่าเดิม
   const intents = sfPayIntents_(iso);
   if(intents.length) sig.push(intents);
-  return JSON.stringify(sig);
+  // c.draw เป็นยอดรวมที่คำนวณจาก c.draws (เก็บคู่ไว้ให้แอปเวอร์ชันเก่า) — ไม่นับในลายเซ็นเมื่อมี c.draws
+  return JSON.stringify(sig, function(k, v){
+    if(v && typeof v==='object' && !Array.isArray(v) && Array.isArray(v.draws) && sfOwn_(v, 'draw')){ const o = {}; Object.keys(v).forEach(kk=>{ if(kk!=='draw') o[kk] = v[kk]; }); return o; }
+    return v;
+  });
 }
 function sfIsSynced_(iso){ return !!(sfDraft.synced && sfDraft.synced[iso] && sfDraft.synced[iso] === sfDaySig_(iso)); }
 // วันที่ซิงค์ได้รอบนี้: ช่วงต่อเนื่องจากวันแรกที่ติ๊กครบแล้ว — เริ่มตั้งแต่วันแรกที่ยังไม่ซิงค์/แก้หลังซิงค์ (วันหลังจากนั้นต้องคิดของเหลือใหม่ด้วย)
@@ -18313,50 +18452,89 @@ async function sfBuildPlan_(){
         items.push(`ลบล็อต ${pname(p.id)} ${lot.qtyTotal} กก.`);
       });
 
-      // 3) รอบเบิกวันนี้ — ยอดตรงกันแล้วไม่แตะ; ต่างกันแก้ได้เฉพาะรอบเบิกที่ยังไม่ตัดต้นทุน/ไม่มีเคลม
-      const sysDraws = [];
-      lots.filter(l=>l.productId===p.id).forEach(l=>(l.draws||[]).forEach(d=>{ if(d.date===iso) sysDraws.push({lot:l, d}); }));
-      const sysKg = sysDraws.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0), sysY = sysDraws.reduce((s,x)=>s+sfNum(x.d.sellableQty),0);
-      if(!(sfEq(sysKg, r.drawKg) && sfEq(sysY, r.inDraw))){
-        if(c.base && !(sfEq(c.base.kg, sysKg) && sfEq(c.base.y, sysY))){ err(iso, p.id, `รอบเบิกวันนี้ในระบบถูกแก้ที่อื่นหลังดึงมา (${c.base.kg} → ${sfR(sysKg)} กก.) — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); }
-        else{
-        const locked = sysDraws.filter(x=>x.d.costedQty===undefined || sfNum(x.d.costedQty)>0 || sfNum(x.d.claimedQty)>0);
-        if(locked.length){
-          err(iso, p.id, `รอบเบิกวันนี้ (${sfR(sysKg)} กก.) ตัดต้นทุนหรือมีเคลมไปแล้ว — ระบบไม่แก้ให้เอง แก้ที่หน้าเบิกล็อต แล้วกด "ดึงข้อมูลเดิมจากระบบใหม่"`);
-        }else{
-          sysDraws.forEach(x=>{
-            x.lot.draws = x.lot.draws.filter(d=>d!==x.d);
-            rl({matchField:'id', matchValue:x.lot.id, nested:{field:'draws', remove:{matchField:'id', matchValue:x.d.id}}},
-               {matchField:'id', matchValue:x.lot.id, nested:{field:'draws', push: JSON.parse(JSON.stringify(x.d))}});
-          });
-          if(sysDraws.length) items.push(`ลบรอบเบิกเดิม ${pname(p.id)} ${sfR(sysKg)} กก. (ยังไม่ได้ตัดต้นทุน)`);
-          if(r.drawKg>0){
+      // 3) รอบเบิกวันนี้ — จับคู่ทีละแถว (แถวเป็นเจ้าของรอบเบิกผ่าน own หรือรหัส sfd-<วัน>-<สินค้า>-<rowId>-):
+      //    แถวที่ถึงเป้าแล้วไม่แตะ • แก้/ลบได้เฉพาะรอบที่ยังไม่ตัดต้นทุน/ไม่มีเคลม • รอบใหม่ costedQty: 0 เสมอ (AY กด "✅ ตัด" เอง)
+      (()=>{
+        if(!Array.isArray(c.draws)){ err(iso, p.id, 'ร่างรอบเบิกเป็นแบบเก่า — ปิดแล้วเปิดหน้าฟอร์มจดสต๊อกใหม่ก่อนซิงค์'); return; }
+        const fmtLot = l => `ล็อต ${formatDDMMYYYY(l.buyDate).slice(0,5)}${l.seller?' '+l.seller:''}`;
+        const liveDay = sfLiveDraws_(lots, iso, p.id);
+        const removed = Array.isArray(c.removedDraws) ? c.removedDraws : [];
+        const owner = new Map(); let dup = false, badId = false; const vanished = [];
+        const claim = (list, who) => list.forEach(x=>{ if(owner.has(x.d) && owner.get(x.d)!==who) dup = true; owner.set(x.d, who); });
+        const rowInfo = c.draws.map((row, i)=>{
+          if(!SF_ROW_RE.test(String(row.rowId||''))){ badId = true; return null; }
+          const owned = sfRowOwned_(liveDay, iso, p.id, row); claim(owned, 'r'+i);
+          const kg = Math.max(0, sfN(row.kg)), y = sfRowYield_(p.id, row), lotId = String(row.lotId||''), note = String(row.note||'').trim().slice(0,200);
+          const sk = sfR(owned.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0)), sy = sfR(owned.reduce((s,x)=>s+sfNum(x.d.sellableQty),0));
+          const lotOk = !lotId || owned.every(x=>x.lot.id===lotId), noteOk = !note || owned.every(x=>String(x.d.note||'').trim()===note);
+          const at = kg<=0 ? !owned.length : (owned.length>0 && sfEq(sk, kg) && sfEq(sy, y) && lotOk && noteOk);
+          if(!at && kg>0 && !owned.length && Array.isArray(row.own) && row.own.length) vanished.push(i+1); // รอบที่แถวนี้เคยเป็นเจ้าของหายจากระบบ — ไม่สร้างกลับเอง
+          return {row, i, owned, kg, y, lotId, note, at, sk, sy, lotOk, noteOk};
+        });
+        const remInfo = removed.map((rm, j)=>{ const owned = sfRowOwned_(liveDay, iso, p.id, {rowId: rm && rm.rowId, own: rm && rm.own}); claim(owned, 'x'+j); return {owned}; });
+        if(badId){ err(iso, p.id, 'รหัสแถวรอบเบิกในร่างผิดรูปแบบ — กด "ดึงข้อมูลเดิมจากระบบใหม่"'); return; }
+        if(dup){ err(iso, p.id, 'รอบเบิกเดียวกันถูกจับคู่กับหลายแถวในฟอร์ม — กด "ดึงข้อมูลเดิมจากระบบใหม่"'); return; }
+        if(vanished.length){ err(iso, p.id, `รอบเบิกของแถวที่ ${vanished.join(', ')} หายจากระบบ (ถูกลบที่อื่น?) — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน ระบบไม่สร้างกลับให้เอง`); return; }
+        const orphan = liveDay.filter(x=>!owner.has(x.d));
+        if(orphan.length){ err(iso, p.id, `มีรอบเบิกในระบบที่ฟอร์มไม่มี (${orphan.map(x=>`${sfR(sfNum(x.d.qtyUsed))} กก. ${fmtLot(x.lot)}`).join(', ')}) — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันของเหลือ/ต้นทุนเพี้ยน`); return; }
+        const todo = rowInfo.filter(x=>!x.at);
+        const remTodo = remInfo.filter(x=>x.owned.length);
+        if(!todo.length && !remTodo.length) return; // ถึงเป้าแล้วทุกแถว (ซิงค์ซ้ำ/เขียนล้มกลางทางแล้วกดใหม่ ไม่ซ้ำ)
+        const sysKg = liveDay.reduce((s,x)=>s+sfNum(x.d.qtyUsed),0), sysY = liveDay.reduce((s,x)=>s+sfNum(x.d.sellableQty),0);
+        if(c.base && !(sfEq(c.base.kg, sysKg) && sfEq(c.base.y, sysY))){ err(iso, p.id, `รอบเบิกวันนี้ในระบบถูกแก้ที่อื่นหลังดึงมา (${c.base.kg} → ${sfR(sysKg)} กก.) — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return; }
+        const toRemove = todo.flatMap(x=>x.owned).concat(remTodo.flatMap(x=>x.owned));
+        const lockedL = toRemove.filter(x=>sfDrawLocked_(x.d));
+        if(lockedL.length){ err(iso, p.id, `รอบเบิกวันนี้ (${lockedL.map(x=>`${sfR(sfNum(x.d.qtyUsed))} กก. ${fmtLot(x.lot)}`).join(', ')}) ตัดต้นทุนหรือมีเคลมไปแล้ว — ระบบไม่แก้ให้เอง แก้ที่หน้าเบิกล็อต แล้วกด "ดึงข้อมูลเดิมจากระบบใหม่"`); return; }
+        const idCount = id => lots.reduce((s,l)=>s+(l.draws||[]).filter(d=>d.id===id).length, 0);
+        const ambiguous = toRemove.filter(x=>idCount(x.d.id)>1);
+        if(ambiguous.length){ err(iso, p.id, `รหัสรอบเบิกซ้ำในระบบ (${ambiguous.map(x=>x.d.id).join(', ')}) — ลบ/แก้ที่หน้าเบิกล็อตแทน`); return; }
+        // ลบก่อนสร้าง (ใช้รหัสล็อตจริงที่รอบนั้นอยู่) — ลบ X แล้วเพิ่ม X ใหม่ได้ ตัวย้อนกลับเรียงย้อนลำดับถูก
+        toRemove.forEach(x=>{
+          x.lot.draws = (x.lot.draws||[]).filter(d=>d!==x.d);
+          rl({matchField:'id', matchValue:x.lot.id, nested:{field:'draws', remove:{matchField:'id', matchValue:x.d.id}}},
+             {matchField:'id', matchValue:x.lot.id, nested:{field:'draws', push: JSON.parse(JSON.stringify(x.d))}});
+        });
+        remTodo.forEach(x=>items.push(`ลบรอบเบิก ${pname(p.id)} ${sfR(x.owned.reduce((s,o)=>s+sfNum(o.d.qtyUsed),0))} กก. (ยังไม่ได้ตัดต้นทุน)`));
+        todo.forEach(x=>{
+          const lab = `รอบที่ ${x.i+1}`;
+          if(x.kg<=0){ items.push(`ลบรอบเบิก ${pname(p.id)} ${lab} ${x.sk} กก. (ยังไม่ได้ตัดต้นทุน)`); return; }
+          let parts;
+          if(x.lotId){
+            const lot = lotOf(x.lotId);
+            if(!lot || lot.productId!==p.id){ err(iso, p.id, `เบิกล็อต ${lab}: ล็อตที่เลือกไม่มีในระบบแล้ว — เลือกล็อตใหม่`); return; }
+            if(String(lot.buyDate||'')>iso){ err(iso, p.id, `เบิกล็อต ${lab}: ${fmtLot(lot)} ซื้อหลังวันเบิก — เลือกล็อตอื่น`); return; }
+            const avail = sfR(sfNum(lot.qtyTotal) - (lot.draws||[]).reduce((s,d)=>s+sfNum(d.qtyUsed),0));
+            if(x.kg > avail+0.001){ err(iso, p.id, `เบิกล็อต ${lab}: ${fmtLot(lot)} เหลือ ${avail} กก. ไม่พอเบิก ${x.kg} กก.`); return; }
+            parts = [{lot, kg: x.kg}];
+          }else{
             const pool = lots.filter(l=>l.productId===p.id && String(l.buyDate||'')<=iso)
               .map(l=>({l, avail: sfNum(l.qtyTotal) - (l.draws||[]).reduce((s,d)=>s+sfNum(d.qtyUsed),0)}))
-              .filter(x=>x.avail>0.0001)
+              .filter(o=>o.avail>0.0001)
               .sort((a,b)=>String(a.l.buyDate||'').localeCompare(String(b.l.buyDate||'')) || String(a.l.id).localeCompare(String(b.l.id)));
-            let need = r.drawKg; const parts = [];
-            for(const x of pool){ if(need<=0.0001) break; const take = sfR(Math.min(x.avail, need)); if(take<=0) continue; parts.push({lot:x.l, kg:take}); need = sfR(need-take); }
-            if(need>0.0001){ err(iso, p.id, `วัตถุดิบล็อตไม่พอเบิก ${r.drawKg} กก. (ขาด ${need} กก.)`); }
-            else{
-              const prec = Number.isInteger(r.inDraw) ? 1 : 100;
-              let cumKg = 0, prevCumY = 0;
-              parts.forEach(pt=>{
-                cumKg += pt.kg;
-                const cumY = Math.round(r.inDraw*cumKg/r.drawKg*prec)/prec;
-                const y = sfR(cumY - prevCumY); prevCumY = cumY;
-                const draw = {id: `sfd-${iso}-${p.id}-${pt.lot.id}`, date: iso, qtyUsed: pt.kg, sellableQty: y, note: 'จากฟอร์มจดสต๊อก', totalCost: Math.round(pt.kg*lotCostPerKg(pt.lot)*100)/100, costedQty: 0};
-                pt.lot.draws = (pt.lot.draws||[]).concat([draw]);
-                rl({matchField:'id', matchValue:pt.lot.id, nested:{field:'draws', push: draw}},
-                   {matchField:'id', matchValue:pt.lot.id, nested:{field:'draws', remove:{matchField:'id', matchValue:draw.id}}});
-                base.newDraws.push({lotId: pt.lot.id, drawId: draw.id});
-              });
-              items.push(`เบิกล็อต ${pname(p.id)} ${r.drawKg} กก. → ได้ ${r.inDraw} ${su} (ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เอง)`);
-            }
+            let need = x.kg; parts = [];
+            for(const o of pool){ if(need<=0.0001) break; const take = sfR(Math.min(o.avail, need)); if(take<=0) continue; parts.push({lot:o.l, kg:take}); need = sfR(need-take); }
+            if(need>0.0001){ err(iso, p.id, `เบิกล็อต ${lab}: วัตถุดิบล็อตไม่พอเบิก ${x.kg} กก. (ขาด ${need} กก.)`); return; }
           }
-        }
-        }
-      }
+          const ids = parts.map(pt=>sfDrawPrefix_(iso, p.id, x.row.rowId) + pt.lot.id);
+          const clash = ids.filter(id=>idCount(id)>0);
+          if(clash.length){ err(iso, p.id, `เบิกล็อต ${lab}: รหัสรอบเบิก ${clash.join(', ')} มีอยู่แล้วในระบบ (อาจถูกย้ายวันที่ที่หน้าล็อต) — กด "ดึงข้อมูลเดิมจากระบบใหม่"`); return; }
+          const prec = Number.isInteger(x.y) ? 1 : 100;
+          let cumKg = 0, prevCumY = 0;
+          parts.forEach((pt, j)=>{
+            cumKg += pt.kg;
+            const cumY = Math.round(x.y*cumKg/x.kg*prec)/prec;
+            const yy = sfR(cumY - prevCumY); prevCumY = cumY;
+            const draw = {id: ids[j], date: iso, qtyUsed: pt.kg, sellableQty: yy, note: x.note || 'จากฟอร์มจดสต๊อก', totalCost: Math.round(pt.kg*lotCostPerKg(pt.lot)*100)/100, costedQty: 0};
+            pt.lot.draws = (pt.lot.draws||[]).concat([draw]);
+            rl({matchField:'id', matchValue:pt.lot.id, nested:{field:'draws', push: draw}},
+               {matchField:'id', matchValue:pt.lot.id, nested:{field:'draws', remove:{matchField:'id', matchValue:draw.id}}});
+            base.newDraws.push({lotId: pt.lot.id, drawId: draw.id});
+          });
+          const where = x.lotId ? fmtLot(parts[0].lot) : `ล็อตเก่าสุดก่อน: ${parts.map(pt=>`${fmtLot(pt.lot)} ${pt.kg} กก.`).join(' + ')}`;
+          const why = x.owned.length ? [!sfEq(x.sy, x.y) ? `ได้ ${x.sy} → ${x.y}` : null, !x.lotOk ? 'เปลี่ยนล็อต' : null, !x.noteOk ? 'แก้หมายเหตุ' : null].filter(Boolean) : [];
+          items.push(`${x.owned.length ? `แก้รอบเบิก ${pname(p.id)} ${lab} ${x.sk} → ${x.kg} กก.${why.length?' ('+why.join(', ')+')':''}` : `เบิกล็อต ${pname(p.id)} ${lab} ${x.kg} กก.`} → ได้ ${x.y} ${su} (${where}) (ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เอง)`);
+        });
+      })();
 
       // 4) ของเสีย (ไม่รวมเคลม) — ยอดตรงแล้วไม่แตะ; ของเสียที่ผูกกับล็อตแล้วไม่แก้ให้เอง
       const sysW = waste.filter(x=>x.productId===p.id && x.date===iso && x.reason!=='claim');

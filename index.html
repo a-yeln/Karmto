@@ -14,7 +14,7 @@
   }catch(e){} })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500;600&family=Mali:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Mitr:wght@400;500;600&family=Mali:wght@500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=Roboto+Condensed:wght@500;600;700&family=Noto+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
 <script type="module">
   // ==================================================================
   // KARMTO — การเชื่อมต่อ Google Sheets ผ่าน Apps Script
@@ -2402,6 +2402,11 @@ table.pmx td.pmx-now{font-weight:800;color:var(--accent);background:var(--accent
 h3 .dateic,.subhint .dateic{font-weight:600;}
 td .dateic{white-space:nowrap;}
 /* ===== /รอบ B ===== */
+/* C ฟอนต์ (AY เลือก 05/12/2026): ตัวเลข = Roboto Condensed (E) ทุกจุดทั้งแอป, หัวข้อ = Noto Sans Thai (7) — ธีมที่มีฟอนต์หัวข้อเอง (โหมดเต็ม) ยังใช้ของธีม */
+:root{--num-font:'Roboto Condensed','Noto Sans Thai','IBM Plex Sans Thai',sans-serif;}
+.num,.dm-value,input[type=number],.calicon .num,.calicon i{font-family:var(--num-font)!important;letter-spacing:.1px;}
+h1,h2,h3,.dwh-titles h2{font-family:'Noto Sans Thai','IBM Plex Sans Thai',sans-serif;font-weight:600;}
+.h3-withsel .h3sel,.h3sel{font-family:'Noto Sans Thai','IBM Plex Sans Thai',sans-serif;font-weight:600;letter-spacing:0;}
 /* ===== AY เม้นรอบ 1 (05/12/2026) — หน้าตาอย่างเดียว ไม่แตะตัวเลข/การคำนวณ ===== */
 /* A2 แถบสาขา/สินค้าบนหัว ชิดกัน */
 #statRow{gap:4px;}
@@ -8782,10 +8787,11 @@ function wireExpGoods_(){
 }
 // แกนกลางบันทึกรายจ่าย ใช้ร่วมกันทั้งฟอร์มเดิมในแท็บต้นทุนซื้อ (addExpense) และ modal เพิ่มรายจ่ายด่วนบนแดชบอร์ด
 // (addExpenseFromDashboard) — กันไม่ให้ตรรกะบันทึก/validate เพี้ยนกันระหว่างสองฟอร์ม คืน true/false ว่าบันทึกสำเร็จไหม
-async function addExpenseCore_(category, seller, note, amount, isoOverride, detail){
-  if(!category || amount<=0){ showToast('กรอกหมวดและจำนวนเงินให้ครบ'); return false; }
+// opts.id = รหัสที่ผู้เรียกจองไว้ (ฟอร์มจดสต๊อกใช้กันกดซ้ำ/ลองใหม่แล้วได้รายการซ้ำ) — คืนข้อมูลวันล่าสุด (truthy) เมื่อสำเร็จ
+async function addExpenseCore_(category, seller, note, amount, isoOverride, detail, opts){
+  if(!category || !Number.isFinite(amount) || amount<=0){ showToast('กรอกหมวดและจำนวนเงินให้ครบ'); return false; }
   const iso = isoOverride || currentDate;
-  const expense = {id: uid('e'), category, seller, note, amount, paid:false, ...(detail||{})};
+  const expense = {...(detail||{}), id: (opts && opts.id) || uid('e'), category, seller, note, amount, paid:false};
   // เพิ่มรายการแบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps push) แทน push เข้า dayData แล้ว saveDay() ทั้งก้อน — เดิมถ้ามีคน
   // อื่นบันทึกอะไรของวันเดียวกันคาบเกี่ยวกัน (เช่นอีกคนบันทึกต้นทุนซื้อพร้อมกัน) ใครบันทึกทีหลังจะทับของอีกคนแบบเงียบๆ
   const fresh = await writeDayArrayOp_(iso, 'expenses', {push: expense});
@@ -8795,29 +8801,47 @@ async function addExpenseCore_(category, seller, note, amount, isoOverride, deta
   renderStats();
   renderAllExpenseList(); // ไม่ต้องรอ (fire-and-forget) กันปุ่มสถานะรู้สึกหน่วง — มี sequence guard กันผลลัพธ์เก่าทับใหม่อยู่แล้ว
   logActivity_(`เพิ่มรายจ่าย ${category}${seller?` (${seller})`:''} ${money(amount)} — วันที่ ${formatDDMMYYYY(iso)}`);
-  return true;
+  return fresh || true;
+}
+// ตัวตรวจ + ประกอบรายจ่ายกลาง (ฟอร์มในแท็บต้นทุนซื้อ + ฟอร์มจดสต๊อก ใช้ตัวเดียวกัน กันกติกาเพี้ยนกัน) — ไม่แตะหน้าจอ ไม่เขียนข้อมูล
+// f = {category, seller, note, amount, goods:[{name,qty,price,extra}], ship:{on,carrier,price,note}, carrier}
+// คืน {error} หรือ {category, seller, note, amount, detail}
+function buildExpenseEntry_(f){
+  const category = String(f.category||'');
+  let note = String(f.note||'').trim();
+  let amount = Number(f.amount||0);
+  let detail = null;
+  if(category===EXP_GOODS_CAT_){
+    const items = (f.goods||[]).map(r=>({name:String(r.name||'').trim(), qty:Number(r.qty)||0, price:Number(r.price)||0, extra:Number(r.extra)||0}));
+    if(!items.length || items.some(it=>!it.name || it.qty<=0 || it.price<0 || it.extra<0)) return {error:'ค่าสินค้า: ต้องระบุชื่อ จำนวน (>0) และราคาทุกรายการ'};
+    const sh = f.ship || {};
+    const shipping = sh.on ? {carrier:String(sh.carrier||'').trim(), price:Number(sh.price)||0, note:String(sh.note||'').trim()} : null;
+    if(shipping && (!shipping.carrier || shipping.price<0)) return {error:'ค่าส่ง: ต้องระบุขนส่งและราคา'};
+    amount = Math.round((items.reduce((s,it)=>s+it.qty*it.price+it.extra,0) + (shipping ? shipping.price : 0))*100)/100;
+    if(!note) note = items.map(it=>`${it.name} ${it.qty}×${it.price}${it.extra?` +${it.extra}`:''}`).join(', ');
+    detail = {items, ...(shipping?{shipping}:{})};
+  } else if(category===EXP_TRANSPORT_CAT_){
+    const carrier = String(f.carrier||'').trim();
+    if(!carrier) return {error:'กรุณาระบุขนส่ง/ผู้ให้บริการ'};
+    detail = {carrier};
+    if(!note) note = carrier;
+  }
+  return {category, seller: f.seller||'', note, amount, detail};
 }
 async function addExpense(){
   const category = document.getElementById('expCategory').value;
   const seller = readPayeeOtherValue_('expPayee', 'expPayeeOther');
-  let note = document.getElementById('expNote').value.trim();
-  let amount = Number(document.getElementById('expAmount').value||0);
-  let detail = null;
-  if(expGoodsMode_()){
-    const items = expGoodsRows_.map(r=>({name:String(r.name||'').trim(), qty:Number(r.qty)||0, price:Number(r.price)||0, extra:Number(r.extra)||0}));
-    if(items.some(it=>!it.name || it.qty<=0 || it.price<0 || it.extra<0)){ showToast('ค่าสินค้า: ต้องระบุชื่อ จำนวน (>0) และราคาทุกรายการ'); return; }
-    const shipOn = document.getElementById('expShipToggle').checked;
-    const shipping = shipOn ? {carrier:document.getElementById('expShipCarrier').value.trim(), price:Number(document.getElementById('expShipPrice').value)||0, note:document.getElementById('expShipNote').value.trim()} : null;
-    if(shipping && (!shipping.carrier || shipping.price<0)){ showToast('ค่าส่ง: ต้องระบุขนส่งและราคา'); return; }
-    amount = expGoodsSum_();
-    if(!note) note = items.map(it=>`${it.name} ${it.qty}×${it.price}${it.extra?` +${it.extra}`:''}`).join(', ');
-    detail = {items, ...(shipping?{shipping}:{})};
-  } else if(category===EXP_TRANSPORT_CAT_){
-    const carrier = document.getElementById('expTransportCarrier').value.trim();
-    if(!carrier){ showToast('กรุณาระบุขนส่ง/ผู้ให้บริการ'); return; }
-    detail = {carrier};
-    if(!note) note = carrier;
-  }
+  const r = buildExpenseEntry_({
+    category, seller,
+    note: document.getElementById('expNote').value,
+    amount: document.getElementById('expAmount').value,
+    goods: expGoodsRows_,
+    ship: {on: document.getElementById('expShipToggle').checked, carrier: document.getElementById('expShipCarrier').value, price: document.getElementById('expShipPrice').value, note: document.getElementById('expShipNote').value},
+    carrier: document.getElementById('expTransportCarrier').value
+  });
+  if(r.error){ showToast(r.error); return; }
+  const {amount, detail} = r;
+  let note = r.note;
   // หมายเหตุเพิ่มของหมวดน้ำแข็ง (ช่องรายละเอียดถูกใช้เป็นจำนวนถุง) — AY เม้น 05/12/2026: ต้องพิมพ์ความเห็นได้ทุกหมวด
   const remarkEl = document.getElementById('expRemark');
   const remark = (remarkEl && category === 'น้ำแข็ง') ? remarkEl.value.trim() : '';
@@ -17855,7 +17879,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-05.1';
+const APP_BUILD = '2026-12-05.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -18401,7 +18425,8 @@ async function sfLoadCtx_(){
   (await loadWasteRecords()).filter(r=>r.reason==='claim' && r.date>=from && r.date<=to).forEach(r=>{ const m = (claims[r.date] = claims[r.date]||{}); m[r.productId] = sfR((m[r.productId]||0) + Number(r.qty||0)); });
   let tbills = [];
   try{ tbills = await loadLotTransportBills(); }catch(e){ tbills = null; } // null = ยังไม่รู้บิลขนส่ง (ช่องค่าขนส่งในฟอร์มปิดไว้)
-  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, tbills, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}};
+  const dayExp = {}; dates.forEach(iso=>{ const d = dayMap[iso]; dayExp[iso] = (d && Array.isArray(d.expenses)) ? d.expenses : []; }); // รายจ่ายของแต่ละวัน (การ์ด 💸 อ่านอย่างเดียว)
+  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, tbills, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}, dayExp};
 }
 // ค่าขนส่ง/หมายเหตุของล็อต 1 ล็อตจากระบบ — บิลล็อตที่มีหลายล็อต หรือมีบิลขนส่งหลายใบ = shared (ฟอร์มแสดงอย่างเดียว ไม่แตะ)
 // ค่าขนส่งผูกกับล็อต: ยอดบิลขนส่งของล็อตเดี่ยว = lot.extra (เฉลี่ยเข้าต้นทุน/กก. ตามจำนวนกก.ของล็อตนั้น)
@@ -18823,7 +18848,207 @@ function sfDayHtml_(comp){
       <div data-sfout="err|${k}" style="color:var(--danger);font-size:12px;margin-top:4px;"></div>
     </div>`;
   }).join('');
-  return nav + cards + `<div id="sfPayCard">${sfPayCardHtml_(iso)}</div>`;
+  return nav + cards + `<div id="sfPayCard">${sfPayCardHtml_(iso)}</div><div id="sfExpCard">${sfExpCardHtml_(iso)}</div>`;
+}
+// ---------- 💸 รายจ่ายกิจการในฟอร์มจดสต๊อก (ข้อ 32 PR 4) ----------
+// กด "+ เพิ่มรายจ่าย" = ฟอร์มกางลงมา หมวด/ผู้รับ/ช่องพิเศษ (ค่าสินค้า, ค่าส่ง/ลาล่า, น้ำแข็ง) เหมือนฟอร์มในแท็บต้นทุนซื้อ
+// บันทึก = เขียนรายจ่าย 1 รายการลงวันนั้นทันทีผ่าน addExpenseCore_ (patch push ทีละรายการ) — ไม่ผ่านร่าง/ซิงค์
+// ไม่เก็บอะไรใน sfDraft (ลายเซ็นวันไม่เปลี่ยน) • ย้อนกลับการซิงค์ไม่ลบรายจ่ายนี้ (ลบ/แก้ที่หน้าต้นทุนซื้อ)
+// กันกดซ้ำ: ปุ่มล็อกระหว่างบันทึก + จองรหัสรายการไว้ก่อน ถ้าล้มแล้วกดใหม่ เช็คในระบบก่อนว่ารหัสนี้เข้าไปแล้วหรือยัง
+// ล้ม = ไม่ล้างฟอร์ม • เดือนปิด = บล็อกก่อนเขียน
+let sfExpForm_ = null; // {iso, open, busy, eid, cat, payee, payeeOther, note, amount, iceQty, carrier, goods[], shipOn, shipCarrier, shipPrice, shipNote}
+const SF_EXP_FIELDS = ['cat','payee','payeeOther','note','amount','iceQty','carrier','shipCarrier','shipPrice','shipNote'];
+function sfExpPayees_(){ return (settings.purchaseSellers||[]).filter(s=>s!=='ม๊ะก๊าด' && s!=='มนต์'); }
+function sfExpPhat_(){ return sfExpPayees_().find(s=>s.includes('พี่พัฒน์')) || ''; }
+function sfExpDayList_(iso){ return (sfCtx && sfCtx.dayExp && Array.isArray(sfCtx.dayExp[iso])) ? sfCtx.dayExp[iso] : null; }
+function sfExpNew_(iso){
+  const cats = settings.expenseCategories || [];
+  const phat = sfExpPhat_();
+  const f = {iso, open:true, busy:false, eid:'', cat: cats[0]||'', payee: phat, payeeOther:'', note:'', amount:'', iceQty:'', carrier:'', goods:[], shipOn:false, shipCarrier:'', shipPrice:'', shipNote:''};
+  // เติมค่าเริ่มต้นตามขั้นตอนประจำวันแบบเดียวกับหน้าต่างเพิ่มรายจ่ายด่วน: ยังไม่มีค่าแรงพี่พัฒน์ → ค่าแรง 700, มีแล้วแต่ยังไม่มีน้ำแข็ง → น้ำแข็ง
+  // แค่เติมช่อง ไม่บันทึกอะไรจนกว่าจะกด "บันทึกรายจ่าย" เอง
+  const list = sfExpDayList_(iso);
+  if(phat && list){
+    const hasWage = list.some(e=>e.category==='ค่าแรง' && e.seller===phat);
+    const hasIce = list.some(e=>e.category==='น้ำแข็ง' && e.seller===phat);
+    if(!hasWage && cats.includes('ค่าแรง')){ f.cat = 'ค่าแรง'; f.amount = '700'; }
+    else if(hasWage && !hasIce && cats.includes('น้ำแข็ง')) f.cat = 'น้ำแข็ง';
+  }
+  return f;
+}
+function sfExpGoodsSum_(f){
+  const items = f.goods.reduce((s,r)=>s+(Number(r.qty)||0)*(Number(r.price)||0)+(Number(r.extra)||0),0);
+  const ship = f.shipOn ? (Number(f.shipPrice)||0) : 0;
+  return {items, ship, total: Math.round((items+ship)*100)/100};
+}
+function sfExpDirty_(f){ return !!(f && (String(f.note||'').trim() || String(f.payeeOther||'').trim() || String(f.carrier||'').trim() || f.goods.some(r=>String(r.name||'').trim() || r.qty || r.price))); }
+function sfExpCardHtml_(iso){
+  const list = sfExpDayList_(iso);
+  const listHtml = list===null ? `<div class="hint">กำลังโหลดรายจ่ายของวันนี้…</div>`
+    : (list.length ? `<div style="margin-top:4px;">${list.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-top:1px dashed var(--border);">
+        <span style="min-width:0;overflow-wrap:anywhere;">${sfEsc(e.category)}${e.seller?` <span style="color:var(--text-dim);">(${sfEsc(e.seller)})</span>`:''}${e.note?` <span style="color:var(--text-faint);">· ${sfEsc(e.note)}</span>`:''}</span>
+        <span style="flex:none;font-weight:600;">${money(Number(e.amount)||0)}${e.paid?' ✅':''}</span></div>`).join('')}
+        <div style="text-align:right;font-size:12px;color:var(--text-dim);margin-top:2px;">รวม ${list.length} รายการ <b>${money(list.reduce((s,e)=>s+(Number(e.amount)||0),0))}</b></div></div>`
+      : `<div class="hint">ยังไม่มีรายจ่ายของวันนี้</div>`);
+  const f = (sfExpForm_ && sfExpForm_.iso===iso && sfExpForm_.open) ? sfExpForm_ : null;
+  const closed = isMonthClosed_(iso);
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="font-weight:700;">💸 รายจ่ายกิจการวันนี้</div>
+      ${f ? '' : `<button class="btn small" data-sfexp="open" style="width:auto;" ${closed?'disabled title="เดือนนี้ปิดแล้ว"':''}>+ เพิ่มรายจ่าย</button>`}
+    </div>`;
+  const note = `<div class="hint" style="margin-top:2px;">บันทึกลงระบบทันทีเมื่อกด "บันทึกรายจ่าย" (ไม่รอกดซิงค์) — ย้อนกลับการซิงค์ <b>ไม่ลบ</b> รายจ่ายนี้ ถ้าผิดให้ลบ/แก้ที่หน้าต้นทุนซื้อ${closed?' · <b style="color:var(--danger-ink);">เดือนนี้ปิดแล้ว เพิ่มไม่ได้</b>':''}</div>`;
+  if(!f) return `<div class="card" data-no-collapse="1" id="sfExpBox" style="padding:10px 12px;">${head}${note}${listHtml}</div>`;
+  const cats = (settings.expenseCategories||[]).slice();
+  if(f.cat && !cats.includes(f.cat)) cats.unshift(f.cat);
+  const payees = sfExpPayees_();
+  const dis = f.busy ? 'disabled' : '';
+  const catSel = `<select data-sfx="cat" ${dis} aria-label="หมวด">${cats.map(c=>`<option value="${sfEsc(c)}" ${c===f.cat?'selected':''}>${sfEsc(c)}</option>`).join('')}</select>`;
+  const paySel = `<select data-sfx="payee" ${dis} aria-label="จ่ายให้ใคร"><option value="">— ไม่ระบุ —</option>${payees.map(s=>`<option value="${sfEsc(s)}" ${s===f.payee?'selected':''}>${sfEsc(s)}</option>`).join('')}</select>
+    ${f.payee==='อื่นๆ' ? `<input type="text" data-sfx="payeeOther" ${dis} value="${sfEsc(f.payeeOther)}" placeholder="ชื่อ/ร้าน" maxlength="60" style="margin-top:6px;">` : ''}`;
+  const goods = f.cat===EXP_GOODS_CAT_, ice = f.cat==='น้ำแข็ง', trans = f.cat===EXP_TRANSPORT_CAT_;
+  let extra = '';
+  if(goods){
+    const sum = sfExpGoodsSum_(f);
+    extra = `<div style="margin-top:8px;"><label style="font-size:12px;font-weight:700;">รายการสินค้า <span class="subhint">(ค่าสินค้า — กรอกได้หลายรายการ)</span></label>
+      ${f.goods.map((r,i)=>`<div style="display:grid;grid-template-columns:1fr 56px 70px 70px auto;gap:4px;align-items:end;margin-top:6px;">
+        <div><label style="font-size:11px;">ชื่อสินค้า</label><input type="text" data-sfxg="${i}|name" ${dis} value="${sfEsc(r.name)}" placeholder="เช่น กุ้งตัด" maxlength="60"></div>
+        <div><label style="font-size:11px;">จำนวน</label><input type="number" step="0.01" inputmode="decimal" data-sfxg="${i}|qty" ${dis} value="${sfEsc(r.qty)}" placeholder="0"></div>
+        <div><label style="font-size:11px;">ราคา/หน่วย</label><input type="number" step="0.01" inputmode="decimal" data-sfxg="${i}|price" ${dis} value="${sfEsc(r.price)}" placeholder="0"></div>
+        <div><label style="font-size:11px;">ค่าเพิ่ม</label><input type="number" step="0.01" inputmode="decimal" data-sfxg="${i}|extra" ${dis} value="${sfEsc(r.extra)}" placeholder="0"></div>
+        <button type="button" class="iconbtn" data-sfexp="gdel|${i}" aria-label="ลบแถวนี้" ${f.goods.length>1 && !f.busy?'':'disabled style="opacity:.3;"'}>✕</button>
+      </div>`).join('')}
+      <button type="button" class="btn small secondary" data-sfexp="gadd" ${dis} style="margin-top:6px;">+ เพิ่มสินค้า</button>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;cursor:pointer;"><input type="checkbox" data-sfx="shipOn" ${dis} ${f.shipOn?'checked':''} style="width:auto;"> เพิ่มค่าส่ง</label>
+      ${f.shipOn ? `<div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+        <input type="text" data-sfx="shipCarrier" ${dis} value="${sfEsc(f.shipCarrier)}" placeholder="ขนส่ง เช่น Kerry" maxlength="60" style="flex:1.4;min-width:120px;">
+        <input type="number" step="1" inputmode="decimal" data-sfx="shipPrice" ${dis} value="${sfEsc(f.shipPrice)}" placeholder="ราคาค่าส่ง" style="flex:1;min-width:80px;">
+        <input type="text" data-sfx="shipNote" ${dis} value="${sfEsc(f.shipNote)}" placeholder="หมายเหตุค่าส่ง" maxlength="100" style="flex:1.4;min-width:120px;"></div>` : ''}
+      <div class="hint" data-sfxout="goods" style="font-weight:700;margin-top:6px;">สินค้า ${money(sum.items)}${sum.ship?` + ค่าส่ง ${money(sum.ship)}`:''} = รวม ${money(sum.total)}</div></div>`;
+  }else if(trans){
+    extra = `<div class="field" style="margin-top:8px;"><label>ระบุ (ขนส่ง/ผู้ให้บริการ)</label><input type="text" data-sfx="carrier" ${dis} value="${sfEsc(f.carrier)}" placeholder="เช่น Lalamove, Kerry, รถส่งเอง" maxlength="60"></div>`;
+  }
+  const noteField = ice
+    ? `<div class="field"><label>จำนวน (ถุง)</label><input type="text" inputmode="numeric" data-sfx="iceQty" ${dis} value="${sfEsc(f.iceQty)}" placeholder="1–5 หรือพิมพ์เอง" autocomplete="off">
+        <div class="ice-chips" role="group" aria-label="จำนวนถุงน้ำแข็ง">${[1,2,3,4,5].map(n=>`<button type="button" data-sfexp="ice|${n}" ${dis} class="${String(n)===String(f.iceQty).trim()?'on':''}">${n}</button>`).join('')}</div></div>`
+    : `<div class="field"><label>รายละเอียด</label><input type="text" data-sfx="note" ${dis} value="${sfEsc(f.note)}" placeholder="เช่น น้ำแข็ง 5 ถุง" maxlength="200"></div>`;
+  const amtVal = goods ? (sfExpGoodsSum_(f).total || '') : f.amount;
+  return `<div class="card" data-no-collapse="1" id="sfExpBox" style="padding:10px 12px;">${head}${note}${listHtml}
+    <div class="sf-exp-form" style="margin-top:8px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+      <div class="exp-row2"><div class="field"><label>หมวด</label>${catSel}</div><div class="field"><label>จ่ายให้ใคร</label>${paySel}</div></div>
+      ${extra}
+      <div class="exp-row2">${noteField}
+        <div class="field"><label>จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" inputmode="decimal" data-sfx="amount" ${dis} ${goods?'readonly':''} value="${sfEsc(amtVal)}" placeholder="0"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn" data-sfexp="save" ${dis} style="flex:1;">${f.busy?'กำลังบันทึก…':'💾 บันทึกรายจ่าย'}</button>
+        <button class="btn secondary" data-sfexp="cancel" ${dis} style="flex:none;width:auto;">ยกเลิก</button>
+      </div>
+    </div></div>`;
+}
+function sfExpRender_(){
+  const el = document.getElementById('sfExpCard');
+  if(el && sfView!=='grid') el.innerHTML = sfExpCardHtml_(sfDay);
+}
+function sfExpBind_(body){
+  const cur = ()=> (sfExpForm_ && sfExpForm_.iso===sfDay && sfExpForm_.open && !sfExpForm_.busy) ? sfExpForm_ : null;
+  const onField = (el, isChange)=>{
+    const f = cur(); if(!f) return;
+    const g = el.getAttribute('data-sfxg');
+    if(g!==null){
+      const [i, fld] = g.split('|'); const row = f.goods[Number(i)];
+      if(!row || !['name','qty','price','extra'].includes(fld)) return;
+      row[fld] = el.value;
+    }else{
+      const k = el.getAttribute('data-sfx'); if(k===null) return;
+      if(k==='shipOn'){ f.shipOn = !!el.checked; sfExpRender_(); return; }
+      if(!SF_EXP_FIELDS.includes(k)) return;
+      f[k] = el.value;
+      if(k==='cat'){
+        if(!isChange) return;
+        if(f.cat===EXP_GOODS_CAT_ && !f.goods.length) f.goods.push({name:'', qty:'', price:'', extra:''});
+        if(f.cat==='น้ำแข็ง'){ const n = Number(f.note); f.iceQty = (String(f.note).trim() && n>0 && n<=999) ? String(n) : ''; }
+        sfExpRender_(); return;
+      }
+      if(k==='payee'){ if(isChange) sfExpRender_(); return; }
+      if(k==='iceQty'){ sfExpApplyIce_(f); return; }
+    }
+    if(f.cat===EXP_GOODS_CAT_){
+      const sum = sfExpGoodsSum_(f);
+      const o = body.querySelector('[data-sfxout="goods"]'); if(o) o.textContent = `สินค้า ${money(sum.items)}${sum.ship?` + ค่าส่ง ${money(sum.ship)}`:''} = รวม ${money(sum.total)}`;
+      const a = body.querySelector('[data-sfx="amount"]'); if(a) a.value = sum.total || '';
+    }
+  };
+  body.addEventListener('input', e=>{ if(e.target.closest('#sfExpBox') && e.target.matches('input')) onField(e.target, false); });
+  body.addEventListener('change', e=>{ if(e.target.closest('#sfExpBox') && e.target.matches('select,input[type="checkbox"]')) onField(e.target, true); });
+  body.addEventListener('click', e=>{
+    const t = e.target.closest('[data-sfexp]'); if(!t || t.disabled) return;
+    const [act, arg] = t.getAttribute('data-sfexp').split('|');
+    if(act==='open'){
+      if(isMonthClosed_(sfDay)){ showToast(`เดือน ${monthLabel_(sfDay.slice(0,7))} ปิดแล้ว — เพิ่มรายจ่ายไม่ได้ (ปลดล็อกในตั้งค่าก่อน)`); return; }
+      if(!(sfExpForm_ && sfExpForm_.iso===sfDay && sfExpDirty_(sfExpForm_))) sfExpForm_ = sfExpNew_(sfDay); // ร่างที่พิมพ์ค้างของวันนี้ยังอยู่ = กรอกต่อ
+      sfExpForm_.open = true;
+      if(sfExpForm_.cat===EXP_GOODS_CAT_ && !sfExpForm_.goods.length) sfExpForm_.goods.push({name:'', qty:'', price:'', extra:''});
+      sfExpRender_();
+      const first = body.querySelector('#sfExpBox [data-sfx="cat"]'); if(first) first.focus();
+      return;
+    }
+    if(act==='save'){ sfExpSave_(); return; }
+    const f = cur(); if(!f) return;
+    if(act==='cancel'){
+      if(sfExpDirty_(f) && !confirm('ยกเลิกรายจ่ายที่กรอกไว้? (ยังไม่ได้บันทึก)')) return;
+      sfExpForm_ = null; sfExpRender_(); return;
+    }
+    if(act==='gadd'){ f.goods.push({name:'', qty:'', price:'', extra:''}); sfExpRender_(); return; }
+    if(act==='gdel'){ if(f.goods.length>1){ f.goods.splice(Number(arg),1); sfExpRender_(); } return; }
+    if(act==='ice'){ f.iceQty = String(arg); sfExpApplyIce_(f); sfExpRender_(); return; }
+  });
+}
+// น้ำแข็ง: จำนวนถุงลงรายละเอียด + เติมจำนวนเงิน = ถุง × ฿40 (กติกาเดียวกับ wireIceAutoCalc_/wireIceQtyField_ — แก้ยอดทับเองได้)
+function sfExpApplyIce_(f){
+  const n = Number(f.iceQty);
+  const ok = String(f.iceQty).trim() && Number.isFinite(n) && n>0 && n<=999;
+  f.note = ok ? String(n) : '';
+  if(ok) f.amount = String(Math.round(n*ICE_PRICE_PER_UNIT_*100)/100);
+  const a = document.querySelector('#sfExpBox [data-sfx="amount"]'); if(a) a.value = f.amount;
+  document.querySelectorAll('#sfExpBox .ice-chips button').forEach(b=>b.classList.toggle('on', b.getAttribute('data-sfexp')==='ice|'+String(f.iceQty).trim()));
+}
+async function sfExpSave_(){
+  const f = sfExpForm_;
+  if(!f || !f.open || f.busy || f.iso!==sfDay) return;
+  const iso = f.iso;
+  if(!sfValidIso_(iso)) return;
+  if(isMonthClosed_(iso)){ showToast(`เดือน ${monthLabel_(iso.slice(0,7))} ปิดแล้ว — บันทึกรายจ่ายไม่ได้ (ปลดล็อกในตั้งค่าก่อน)`); return; }
+  const seller = f.payee==='อื่นๆ' ? (String(f.payeeOther||'').trim() || 'อื่นๆ') : (f.payee||'');
+  const r = buildExpenseEntry_({category: f.cat, seller, note: f.note, amount: f.amount, goods: f.goods,
+    ship: {on: f.shipOn, carrier: f.shipCarrier, price: f.shipPrice, note: f.shipNote}, carrier: f.carrier});
+  if(r.error){ showToast(r.error); return; }
+  if(!r.category || !Number.isFinite(r.amount) || r.amount<=0){ showToast('กรอกหมวดและจำนวนเงินให้ครบ'); return; }
+  if(!confirm(`บันทึกรายจ่ายวันที่ ${formatDDMMYYYY(iso)}?\n${r.category}${r.seller?` (${r.seller})`:''}${r.note?` · ${r.note}`:''}\nจำนวนเงิน ${money(r.amount)}\n\nบันทึกลงระบบทันที (ไม่รอกดซิงค์) — ย้อนกลับการซิงค์จะไม่ลบรายการนี้ ถ้าผิดให้ลบ/แก้ที่หน้าต้นทุนซื้อ`)) return;
+  f.busy = true; sfExpRender_();
+  try{
+    if(!f.eid) f.eid = uid('e');
+    else{
+      // เคยกดแล้วล้ม (เน็ตหลุดตอนรอคำตอบ) — อาจเขียนเข้าไปแล้ว เช็คในระบบก่อน ไม่งั้นได้รายการซ้ำ
+      let live = null;
+      try{ live = normalizeDay_(JSON.parse((await window.storage.get('day:'+iso)).value)); }
+      catch(e){ if(String(e && e.message).indexOf('Key not found')!==0) throw e; live = null; }
+      if(live && (live.expenses||[]).some(e=>e && e.id===f.eid)){
+        if(sfCtx && sfCtx.dayExp) sfCtx.dayExp[iso] = live.expenses;
+        showToast('รายจ่ายนี้บันทึกไว้แล้วตั้งแต่รอบก่อน — ไม่เพิ่มซ้ำ');
+        sfExpForm_ = null; return;
+      }
+    }
+    const fresh = await addExpenseCore_(r.category, r.seller, r.note, r.amount, iso, r.detail, {id: f.eid});
+    if(!fresh) return;
+    if(sfCtx && sfCtx.dayExp && fresh && Array.isArray(fresh.expenses)) sfCtx.dayExp[iso] = fresh.expenses;
+    sfExpForm_ = null;
+  }catch(e){
+    console.error('sfExpSave_ failed', e);
+    showToast('บันทึกรายจ่ายไม่สำเร็จ — ข้อมูลในฟอร์มยังอยู่ ลองกดบันทึกอีกครั้ง' + (e && /ปิด|closed/i.test(String(e.message)) ? ' (เดือนนี้ปิดแล้ว?)' : ''));
+  }finally{
+    f.busy = false;
+    if(sfDay===iso) sfExpRender_();
+  }
 }
 // การ์ดจ่ายบิลผู้ขาย (วัน+ผู้ขาย) — เรนเดอร์แบบอ่านอย่างเดียว ห้ามสร้างค่าลงร่าง (sfPayEnsure_ ใช้เฉพาะตอนผู้ใช้กด)
 function sfPayCardHtml_(iso){
@@ -18895,6 +19120,7 @@ function sfGridHtml_(comp){
     <tr><th>วันที่</th><th title="กรอกวันนี้ครบแล้ว">ครบ</th>${PRODUCTS.map(p=>`<th class="num" title="${p.name}">${p.emoji}</th>`).join('')}</tr>${rows}</table></div></div>`;
 }
 function sfBindBody_(body){
+  sfExpBind_(body);
   const onEdit = (el)=>{
     let a;
     if((a = el.getAttribute('data-sfo'))!==null){ sfDraft.opening[a] = el.value; }

@@ -60,7 +60,7 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
     }));
     check('P&L: "vs Oct 2026" appended to the heading line; old separate hint line removed', pl.sub === 'vs Oct 2026' && pl.inH3 && !pl.oldHint, pl);
     check('P&L expense pie: every slice filled with a gradient (url(#…))', pl.pie.length >= 2 && pl.pie.every(f => /^url\(#pg\d+_\d+\)$/.test(f)), pl.pie);
-    check('Month/year dropdowns use the new font (Mali first)', /^"?Mali/.test(pl.font) && /^"?Mali/.test(pl.yfont), { f: pl.font, y: pl.yfont });
+    check('Month/year dropdowns use the chosen heading font (Noto Sans Thai first, AY 05/12/2026)', /^"?Noto Sans Thai/.test(pl.font) && /^"?Noto Sans Thai/.test(pl.yfont), { f: pl.font, y: pl.yfont });
     check('Display-only: no storage writes on dashboard/P&L', (await writes(page)) === 0, await writes(page));
     await page.close();
   }

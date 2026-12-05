@@ -2402,6 +2402,104 @@ table.pmx td.pmx-now{font-weight:800;color:var(--accent);background:var(--accent
 h3 .dateic,.subhint .dateic{font-weight:600;}
 td .dateic{white-space:nowrap;}
 /* ===== /รอบ B ===== */
+/* ===== AY เม้นรอบ 1 (05/12/2026) — หน้าตาอย่างเดียว ไม่แตะตัวเลข/การคำนวณ ===== */
+/* A2 แถบสาขา/สินค้าบนหัว ชิดกัน */
+#statRow{gap:4px;}
+#statRow .statchip{padding:4px 8px;}
+/* A4/A5 P&L ไม่ตัดบรรทัด */
+.pl-two .pl-panel table.plain{font-size:12px;}
+.pl-two .pl-panel table.plain :is(td,th){white-space:nowrap;padding-left:4px;padding-right:4px;}
+/* A6 สรุปรายปี มีขอบ */
+.yr-hero{border:2px solid color-mix(in srgb,#7C6CF0 45%,transparent);box-shadow:0 6px 18px -10px rgba(124,108,240,.55);}
+.yr-hero.down{border-color:color-mix(in srgb,#F05A8B 45%,transparent);}
+/* A7 ตัวกรองสาขาค้างจ่าย อยู่บรรทัดเดียวกับหัวข้อ */
+.h3-outf{flex-wrap:wrap;row-gap:6px;}
+.h3-outf .dash-outstanding-filter{margin:0 0 0 auto;flex:none;}
+.h3-outf .dash-outstanding-filter button{padding:5px 9px;font-size:11.5px;white-space:nowrap;}
+/* A10 วรรณยุกต์ซ้อน (เนื้อ) ไม่โดนตัด */
+@media (max-width:640px){ #orderFormCard .prodlabel{line-height:1.6;} }
+#orderFormCard .prodlabel{line-height:1.6;}
+/* A11 ปุ่มอื่นๆ/ล้าง ซ้อนบนล่าง + ปุ่มบันทึกไอคอนเดียว อยู่ในกริด */
+#productInputs .pi-stack{display:flex;flex-direction:column;gap:4px;justify-content:flex-end;}
+#productInputs .pi-stack .btn{min-height:0!important;height:auto;padding:5px 8px;font-size:12.5px;margin:0!important;}
+#productInputs .pi-save{display:flex;align-items:stretch;}
+#orderFormCard #saveRowBtn{width:100%;min-height:0;margin:0;font-size:0;border-radius:16px;background:linear-gradient(150deg,#2FB7A8,#0F8A8A);box-shadow:0 4px 0 #0b6b6b,0 8px 16px -8px rgba(15,138,138,.7);}
+#orderFormCard #saveRowBtn::before{content:'💾';font-size:26px;line-height:1;}
+#orderFormCard[data-save="saving"] #saveRowBtn::before{content:'⏳';}
+#orderFormCard[data-save="error"] #saveRowBtn::before{content:'🔁';}
+#orderFormCard #clearRowBtn{font-size:0;width:100%;color:#fff;border:none;background:linear-gradient(150deg,#FF8A7A,#E0344B);box-shadow:0 3px 0 #b3263a;}
+#orderFormCard #clearRowBtn::before{content:'🗑️';font-size:15px;line-height:1;}
+#orderFormBtnRow:empty{display:none;}
+/* A12 รหัสสาขาในรายการบันทึกแล้ว — กรอบส้มมีมิติ */
+#orderList .orow .code{display:inline-block;min-width:30px;text-align:center;color:#fff;font-weight:800;padding:1px 7px;border-radius:9px;background:linear-gradient(150deg,#FFB37A,#FF7A3D);box-shadow:0 2px 0 #D9581F,inset 0 1px 0 rgba(255,255,255,.55);text-shadow:0 1px 0 rgba(0,0,0,.15);}
+/* A3/A13 ไอคอนวันที่แทนข้อความ */
+.cmp-nav .cmp-day .calicon{vertical-align:middle;}
+.lo-dateflag{justify-content:center;padding:6px;}
+/* A15 ปฏิทินเลือกวัน (ฟอร์มจดสต๊อก) */
+.sf-daybtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;border:2px solid var(--field-bd,var(--border));background:var(--paper,var(--surface));color:var(--text);font:inherit;font-weight:700;cursor:pointer;}
+.sf-calpop{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.sf-calm{border:2px solid var(--border-soft);border-radius:16px;padding:8px;background:var(--surface);}
+.sf-calh{font-weight:800;text-align:center;margin-bottom:6px;}
+.sf-calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;}
+.sf-calg>b{font-size:11px;color:var(--text-faint);}.sf-calg>b.sun{color:var(--danger-ink,var(--danger));}
+.sf-calg>.off{font-size:12px;color:var(--text-faint);opacity:.45;padding:6px 0;}
+.sf-calg button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:2px 0;border-radius:10px;border:1.5px solid var(--border-soft);background:var(--paper,var(--surface-2));color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.sf-calg button i{font-style:normal;font-size:9px;line-height:1;min-height:9px;}
+.sf-calg button.has{background:color-mix(in srgb,var(--success,#2e9e6b) 14%,var(--surface));}
+.sf-calg button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-text,#fff);}
+/* A17 สรุปต้นทุนรายเดือน: ข้อความเด่นไม่ตัดกลางวลี */
+.pm-insight{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;}
+.pm-insight .pmi{white-space:nowrap;}
+
+/* B1 กำไรวันนี้ ไล่เฉด + ประกาย */
+#dashProfitTodayWide{position:relative;display:inline-block;background:linear-gradient(90deg,#FF7A45,#F0458B,#7C6CF0,#FF7A45);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:ayGradSlide 6s linear infinite;}
+#dashProfitTodayWide::after{content:'✨';position:absolute;right:-18px;top:-8px;font-size:14px;-webkit-text-fill-color:initial;color:#FFC83D;animation:ayTwinkle 1.8s ease-in-out infinite;}
+@keyframes ayGradSlide{to{background-position:300% 0;}}
+@keyframes ayTwinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0deg);}50%{opacity:1;transform:scale(1.15) rotate(20deg);}}
+/* B2 กราฟแนวโน้ม: กล่องสถิติด้านบน */
+#dashTrend .tr-grid>div{border-radius:14px;padding:8px 10px;background:linear-gradient(150deg,color-mix(in srgb,#5AB8F2 22%,var(--surface)),color-mix(in srgb,#7C6CF0 18%,var(--surface)));border:1.5px solid color-mix(in srgb,#7C6CF0 25%,transparent);}
+#dashTrend .tr-grid>div:nth-child(2){background:linear-gradient(150deg,color-mix(in srgb,#FFB37A 28%,var(--surface)),color-mix(in srgb,#F05A8B 18%,var(--surface)));border-color:color-mix(in srgb,#F05A8B 25%,transparent);}
+#dashTrend .tr-chip:nth-child(4n+1){background:color-mix(in srgb,#5AB8F2 22%,var(--surface));}
+#dashTrend .tr-chip:nth-child(4n+2){background:color-mix(in srgb,#A6E36F 26%,var(--surface));}
+#dashTrend .tr-chip:nth-child(4n+3){background:color-mix(in srgb,#F28CC0 24%,var(--surface));}
+#dashTrend .tr-chip:nth-child(4n){background:color-mix(in srgb,#F5A623 24%,var(--surface));}
+/* B3/B4 ตารางกำไรแยกสินค้า/สาขา */
+:is(#plByProduct,#plByBranch) table.plain{border-collapse:separate;border-spacing:0 3px;}
+:is(#plByProduct,#plByBranch) table.plain tr:first-child th{background:linear-gradient(90deg,color-mix(in srgb,#7C6CF0 20%,var(--surface)),color-mix(in srgb,#5AB8F2 22%,var(--surface)));color:var(--text);font-weight:800;}
+:is(#plByProduct,#plByBranch) table.plain tr:first-child th:first-child{border-radius:10px 0 0 10px;}
+:is(#plByProduct,#plByBranch) table.plain tr:first-child th:last-child{border-radius:0 10px 10px 0;}
+:is(#plByProduct,#plByBranch) table.plain tr:nth-child(even) td{background:color-mix(in srgb,#5AB8F2 8%,var(--surface));}
+:is(#plByProduct,#plByBranch) table.plain tr:nth-child(odd):not(:first-child) td{background:color-mix(in srgb,#F28CC0 7%,var(--surface));}
+:is(#plByProduct,#plByBranch) table.plain td{border:none;}
+:is(#plByProduct,#plByBranch) table.plain td:first-child{border-radius:10px 0 0 10px;font-weight:700;}
+:is(#plByProduct,#plByBranch) table.plain td:last-child{border-radius:0 10px 10px 0;font-weight:800;color:var(--accent);}
+:is(#plByProduct,#plByBranch) .pl-panel-h,#plByProduct>.pl-panel-h,#plByBranch>.pl-panel-h{font-size:14px;}
+/* B5 ชิปสรุป (รายปี/แนวโน้ม) เล่นสีทุกจุด */
+.yr-chip,.pdi{border:1.5px solid transparent;}
+.yr-chip:not(.good):not(.bad):nth-child(4n+1),.pdi:not(.good):not(.bad):nth-child(4n+1){background:linear-gradient(135deg,color-mix(in srgb,#7EE3C9 40%,var(--surface)),color-mix(in srgb,#A6E36F 30%,var(--surface)));border-color:color-mix(in srgb,#2FB7A8 35%,transparent);}
+.yr-chip:not(.good):not(.bad):nth-child(4n+2),.pdi:not(.good):not(.bad):nth-child(4n+2){background:linear-gradient(135deg,color-mix(in srgb,#FFB37A 40%,var(--surface)),color-mix(in srgb,#F05A8B 26%,var(--surface)));border-color:color-mix(in srgb,#F05A8B 35%,transparent);}
+.yr-chip:not(.good):not(.bad):nth-child(4n+3),.pdi:not(.good):not(.bad):nth-child(4n+3){background:linear-gradient(135deg,color-mix(in srgb,#5AB8F2 36%,var(--surface)),color-mix(in srgb,#7C6CF0 26%,var(--surface)));border-color:color-mix(in srgb,#7C6CF0 35%,transparent);}
+.yr-chip:not(.good):not(.bad):nth-child(4n),.pdi:not(.good):not(.bad):nth-child(4n){background:linear-gradient(135deg,color-mix(in srgb,#F5A623 36%,var(--surface)),color-mix(in srgb,#F2B705 26%,var(--surface)));border-color:color-mix(in srgb,#F5A623 40%,transparent);}
+.yr-chip b,.pdi b{color:var(--text);}
+.yr-chip.good,.pdi.good{background:linear-gradient(135deg,color-mix(in srgb,#7EE3C9 45%,var(--surface)),color-mix(in srgb,#2FB7A8 25%,var(--surface)));border-color:color-mix(in srgb,#2FB7A8 40%,transparent);}
+.yr-chip.bad,.pdi.bad{background:linear-gradient(135deg,color-mix(in srgb,#FFB3B3 45%,var(--surface)),color-mix(in srgb,#E0344B 22%,var(--surface)));border-color:color-mix(in srgb,#E0344B 40%,transparent);}
+/* B6 การ์ดสรุปสาขาบันทึกแล้ว/ยังไม่บันทึก */
+#orderSummaryGrid .dash-metric{border:none;border-radius:18px;color:#fff;box-shadow:0 8px 18px -10px rgba(0,0,0,.45);}
+#orderSummaryGrid .dash-metric.accent{background:linear-gradient(150deg,#3CC8B4,#1E8FD6);}
+#orderSummaryGrid .dash-metric.danger{background:linear-gradient(150deg,#FF9A6B,#E0446B);}
+#orderSummaryGrid .dash-metric :is(.dm-label,.dm-value){color:#fff!important;}
+/* B7 สรุปต้นทุนรายเดือน: การ์ดเด่นมีประกายวิ่ง + รายละเอียดเป็นชิปอ่านง่าย */
+.pm-hero-c{position:relative;overflow:hidden;border:2px solid color-mix(in srgb,#7C6CF0 30%,transparent);}
+.pm-hero-c::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:ayShine 3.6s ease-in-out infinite;pointer-events:none;}
+.pm-hero-c b{font-size:22px;}
+@keyframes ayShine{60%,100%{transform:translateX(120%);}}
+.pm-meta{gap:4px;}
+.pm-meta>span{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-soft);color:var(--text);font-weight:600;white-space:nowrap;}
+.pm-meta>span:nth-child(1){background:color-mix(in srgb,#5AB8F2 18%,var(--surface));}
+.pm-meta>span:nth-child(2){background:color-mix(in srgb,#A6E36F 22%,var(--surface));}
+.pm-meta>span:nth-child(3){background:color-mix(in srgb,#F5A623 20%,var(--surface));}
+.pm-meta>span:nth-child(4){background:color-mix(in srgb,#F28CC0 20%,var(--surface));}
+@media (prefers-reduced-motion:reduce){ #dashProfitTodayWide,#dashProfitTodayWide::after,.pm-hero-c::after{animation:none;} }
 </style>
 </head>
 <body>
@@ -2533,7 +2631,7 @@ td .dateic{white-space:nowrap;}
               </div>
             </div>
           </div>
-          <button class="dwh-addexp-btn" id="dwhAddExpenseBtn">➕ <span class="dwh-add-w">เพิ่ม</span>รายจ่าย</button>
+          <button class="dwh-addexp-btn" id="dwhAddExpenseBtn">➕ <span class="dwh-add-w">เพิ่ม&nbsp;</span>รายจ่าย</button>
           <button type="button" class="dwh-idchip" id="dwhTodayBtn" aria-label="ไปวันนี้" title="ไปวันนี้"><span class="dot">🦐</span><span class="dwh-idchip-txt">KARMTO</span></button>
         </div>
 
@@ -2582,12 +2680,7 @@ td .dateic{white-space:nowrap;}
           <div id="yearSummary" class="loading">กำลังโหลด…</div>
         </div>
         <div class="card dash-wide-card">
-          <h3>⚠️ สาขาที่ต้องติดตามด่วน</h3>
-          <div class="dash-outstanding-filter" id="dashOutstandingFilter">
-            <button data-outfilter="unpaid" class="active">รอจ่าย</button>
-            <button data-outfilter="paid">โอนแล้ว</button>
-            <button data-outfilter="all">ทั้งหมด</button>
-          </div>
+          <h3 class="h3-withsel h3-outf"><span class="h3-t">⚠️ สาขาที่ต้องติดตามด่วน</span><span class="dash-outstanding-filter" id="dashOutstandingFilter"><button data-outfilter="unpaid" class="active">⏳ รอจ่าย</button><button data-outfilter="paid">✅ โอนแล้ว</button><button data-outfilter="all">📋 ทั้งหมด</button></span></h3>
           <div id="dashTopOutstanding" class="loading">กำลังโหลด…</div>
           <select id="dashBranchSelect" style="display:none;"></select>
           <div id="dashBranchDetail" class="empty" style="margin-top:10px;"></div>
@@ -2652,7 +2745,7 @@ td .dateic{white-space:nowrap;}
       <div id="customItemsSection" style="margin-top:12px;"></div>
       <div id="orderFormBtnRow">
         <button class="btn" id="saveRowBtn" data-label="บันทึกสาขานี้">บันทึกสาขานี้</button>
-        <button class="btn secondary" id="clearRowBtn" style="width:auto;padding:10px 16px;">ล้าง</button>
+        <button class="btn secondary" id="clearRowBtn" aria-label="ล้างฟอร์ม" title="ล้างฟอร์ม">ล้าง</button>
       </div>
     </div>
     <div class="card dash-wide-card">
@@ -2678,7 +2771,7 @@ td .dateic{white-space:nowrap;}
 
   <div class="panel" id="panel-leftover">
     <div class="card dash-wide-card lo-dateflag" style="border-color:var(--accent);" title="แท็บนี้อ้างอิงตามวันที่ที่เลือกอยู่ด้านบนเสมอ — เลื่อนวันที่ให้ตรงก่อนกรอกทุกครั้ง">
-      <span class="lo-df-ic" aria-hidden="true">⚠️</span><span class="lo-df-tx">กำลังดูวันที่</span><b id="leftoverActiveDate" class="num"></b><span class="lo-df-tx lo-df-end">เลื่อนให้ตรงก่อนกรอก</span>
+      <b id="leftoverActiveDate" class="num"></b>
     </div>
     <div class="card dash-wide-card" data-no-collapse="1">
       <div id="leftoverLotStockToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
@@ -2897,6 +2990,7 @@ td .dateic{white-space:nowrap;}
           <input type="text" inputmode="numeric" id="expIceQty" list="expIceOpts" placeholder="1–5 หรือพิมพ์เอง" autocomplete="off">
           <datalist id="expIceOpts"><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>
           <div class="ice-chips" role="group" aria-label="จำนวนถุงน้ำแข็ง"><button type="button" data-ice="1">1</button><button type="button" data-ice="2">2</button><button type="button" data-ice="3">3</button><button type="button" data-ice="4">4</button><button type="button" data-ice="5">5</button></div>
+          <input type="text" id="expRemark" placeholder="หมายเหตุ (ไม่บังคับ)" maxlength="80" style="margin-top:6px;" aria-label="หมายเหตุรายจ่าย">
         </div>
         <div class="field"><label for="expAmount">จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" id="expAmount" placeholder="0" inputmode="decimal"></div></div>
       </div>
@@ -4556,15 +4650,20 @@ function renderProductInputs(){
   const row = dayData.orders[code] || {};
   // ปุ่ม "+ อื่นๆ" อยู่ในกริดเดียวกัน ต่อจากนางรม (สินค้าหลักตัวสุดท้าย) เลย ไม่ต้องเลื่อนหาแยกส่วนด้านล่าง — กดแล้วฟอร์ม
   // กรอกชื่อ/ราคา/จำนวนจะโผล่ลงมาด้านล่างกริดทั้งหมด (ดูคอมเมนต์ที่ renderCustomItemsSection_)
+  // ปุ่มบันทึก/ล้างย้ายเข้ากริด (AY เม้น 05/12/2026) — ย้ายปุ่มเดิมออกไปพักก่อนเขียน innerHTML ทับ ไม่งั้นปุ่ม (และตัวดักคลิก) หายไปด้วย
+  const btnHome_ = document.getElementById('orderFormBtnRow'), saveBtnEl_ = document.getElementById('saveRowBtn'), clearBtnEl_ = document.getElementById('clearRowBtn');
+  if(btnHome_ && saveBtnEl_ && clearBtnEl_){ btnHome_.appendChild(saveBtnEl_); btnHome_.appendChild(clearBtnEl_); }
   document.getElementById('productInputs').innerHTML = PRODUCTS.map(p=>`
     <div>
       <div class="prodlabel">${p.emoji} ${p.name} <span style="color:var(--text-faint)">(${p.unit})</span></div>
       <input type="number" min="0" step="0.1" inputmode="decimal" data-pid="${p.id}" class="prodinput" value="${row[p.id]||''}" placeholder="0">
     </div>`).join('') + `
-    <div>
-      <div class="prodlabel">&nbsp;</div>
-      <button type="button" class="btn secondary" id="customItemOpenBtn" style="width:100%;">+ อื่นๆ</button>
-    </div>`;
+    <div class="pi-stack">
+      <button type="button" class="btn secondary" id="customItemOpenBtn" style="width:100%;">➕ อื่นๆ</button>
+      <span id="piClearSlot"></span>
+    </div>
+    <div class="pi-save"><span id="piSaveSlot"></span></div>`;
+  if(saveBtnEl_ && clearBtnEl_){ document.getElementById('piSaveSlot').replaceWith(saveBtnEl_); document.getElementById('piClearSlot').replaceWith(clearBtnEl_); }
   document.getElementById('customItemOpenBtn').addEventListener('click', ()=>{
     customItemFormOpen = true;
     renderCustomItemsSection_();
@@ -4721,7 +4820,7 @@ function renderOrderList(){
       + ((row.custom||[]).length ? ' ' + row.custom.map(it=>`📦${escapeHtml(it.name)} ${escapeHtml(it.qty)}`).join(' ') : '');
     const exemptTag = isFeeExempt(code) ? ` <span style="color:var(--text-faint);font-size:10.5px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:1px 6px;">แยกส่ง ไม่คิดค่าธรรมเนียม</span>` : '';
     const codeEsc = escapeHtml(code); // รหัสสาขามาจากตั้งค่า (พิมพ์เองได้) — escape ทุกจุดที่ลง HTML/attribute
-    return `<div class="orow"><div><div class="name"><span class="code">${codeEsc}</span>${escapeHtml(branchName(code))}${exemptTag}</div><div class="items">${items}</div></div>
+    return `<div class="orow"><div><div class="name"><span class="code">${codeEsc}</span>${escapeHtml(String(branchName(code)).replace(/^(สาขา)\s*[0-9A-Za-z]+\s+/, '$1 '))}${exemptTag}</div><div class="items">${items}</div></div>
       <div class="acts"><button class="iconbtn" data-edit="${codeEsc}" aria-label="แก้ไข">✎</button><button class="iconbtn${armed?' armed':''}" data-printticket="${codeEsc}" aria-label="${armed?'บันทึกภาพปริ้นสาขานี้':'ดูภาพปริ้นสาขานี้'}">${armed?'💾':'🏷️'}</button><button class="iconbtn" data-del="${codeEsc}" aria-label="ลบ">✕</button></div></div>`
       + (armed ? `<div class="oticket-prev" data-prevcode="${codeEsc}"><div class="oticket-prev-in">${buildOrderTicketHTML(code, currentDate, row)}</div></div>` : '');
   }).join('');
@@ -6204,7 +6303,7 @@ async function renderLeftover(){
   const prevDay = await loadDay(prevIso);
   const leftIn = prevDay.leftoverOut || {};
   const prevSince = prevDay.leftoverSince || {};
-  document.getElementById('leftoverActiveDate').innerHTML = dateIconHTML_(currentDate);
+  document.getElementById('leftoverActiveDate').innerHTML = calIconHTML_(currentDate); // AY เม้น 05/12/2026: เหลือแค่ไอคอนวันที่ ไม่มีคำอธิบาย
   document.getElementById('leftoverInHeader').innerHTML = `📥 เหลือรับเข้า ${dateIconHTML_(currentDate)} <span class="subhint">จาก ${dateIconHTML_(prevIso)}</span>`;
   document.getElementById('leftoverOutHeader').innerHTML = `👉🏻 เหลือจาก ${dateIconHTML_(currentDate)} <span class="subhint">หักออก ${dateIconHTML_(nextIso)}</span>`;
   await loadProductImages_();
@@ -8719,7 +8818,12 @@ async function addExpense(){
     detail = {carrier};
     if(!note) note = carrier;
   }
+  // หมายเหตุเพิ่มของหมวดน้ำแข็ง (ช่องรายละเอียดถูกใช้เป็นจำนวนถุง) — AY เม้น 05/12/2026: ต้องพิมพ์ความเห็นได้ทุกหมวด
+  const remarkEl = document.getElementById('expRemark');
+  const remark = (remarkEl && category === 'น้ำแข็ง') ? remarkEl.value.trim() : '';
+  if(remark) note = note ? `${note} ถุง · ${remark}` : remark;
   const ok = await addExpenseCore_(category, seller, note, amount, undefined, detail);
+  if(ok && remarkEl) remarkEl.value = '';
   if(!ok) return;
   if(detail){ expGoodsRows_ = []; document.getElementById('expShipToggle').checked = false; ['expShipCarrier','expShipPrice','expShipNote','expTransportCarrier'].forEach(id=>{ document.getElementById(id).value=''; }); renderExpGoods_(); }
   // addExpenseCore_ เรียก renderExpenseList() ไปแล้วข้างใน ซึ่งถ้าวันนี้มีออเดอร์จะสั่ง applyDailyExpenseRoutine_() กรอกฟอร์ม
@@ -9406,13 +9510,13 @@ function buildPieChartSVG(segments){
     const pct = Math.round(seg.value/total*100);
     return `<div style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:4px;">
       <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${seg.color};flex:none;"></span>
-      <span style="flex:1;color:var(--text-dim);">${escapeHtml(seg.label)}</span>
-      <span class="num" style="color:var(--text);">${money(seg.value)} (${pct}%)</span>
+      <span style="flex:1;color:var(--text-dim);white-space:nowrap;">${escapeHtml(seg.label)}</span>
+      <span class="num" style="color:var(--text);white-space:nowrap;">${money(seg.value)} (${pct}%)</span>
     </div>`;
   }).join('');
   return `<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
     <svg class="km-donut" viewBox="0 0 ${size} ${size}" style="width:150px;height:150px;flex:none;"><defs>${gdefs}</defs>${paths}</svg>
-    <div style="flex:1;min-width:140px;">${legend}</div>
+    <div style="flex:1;min-width:210px;">${legend}</div>
   </div>`;
 }
 function buildYearBarSVG(monthly){
@@ -14580,7 +14684,7 @@ async function renderPurchMonthSummary(){
         <div class="pm-hero-c"><span>ต้นทุนซื้อรวมทั้งเดือน</span><b class="num">${money(grandTotal)}</b></div>
         <div class="pm-hero-c ${grandProfit>=0?'up':'down'}"><span>กำไรโดยประมาณ</span><b class="num">${money(grandProfit)}</b></div>
       </div>
-      <div class="pm-insight">💡 ต้นทุนมากสุด <b>${topP.emoji} ${topP.name}</b> ${topShare}% ของเดือน${bestP?` · กำไรต่อหน่วยขายดีสุด <b>${bestP.emoji} ${bestP.name}</b> ${money(best[1])}`:''}</div>
+      <div class="pm-insight"><span class="pmi">💡 ต้นทุนมากสุด <b>${topP.emoji} ${topP.name}</b> ${topShare}% ของเดือน</span>${bestP?`<span class="pmi">⭐ กำไร/หน่วยดีสุด <b>${bestP.emoji} ${bestP.name}</b> ${money(best[1])}</span>`:''}</div>
       <div class="pm-list">${rows.map(([pid,v],i)=>{ const p = PRODUCTS.find(x=>x.id===pid); const cpu = v.sellQty>0 ? v.cost/v.sellQty : 0; const pct = Math.max(3, Math.round(v.cost/maxCost*100)); const share = grandTotal>0 ? Math.round(v.cost/grandTotal*100) : 0;
         return `<div class="pm-item"><div class="pm-top"><span class="pm-name">${p.emoji} ${p.name}</span><span class="pm-cost num">${money(v.cost)}</span></div>
           <div class="pm-barrow"><div class="pm-bar" role="img" aria-label="${share}% ของต้นทุนเดือน"><i style="width:${pct}%;background:linear-gradient(90deg,${PM_GRAD[i%PM_GRAD.length]});"></i></div><span class="pm-pct num">${share}%</span></div>
@@ -16465,7 +16569,7 @@ function cmpPaint_(){
   else if(view === 'year') body = cmpYearViewHtml_();
   else{
     const mt = cmpMonthTotals_(cmpData_.lots, iso.slice(0,7));
-    body = `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num">${formatDDMMYYYY(iso).slice(0,5)}${iso === today ? ' (วันนี้)' : ''}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
+    body = `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num" title="${formatDDMMYYYY(iso)}${iso === today ? ' (วันนี้)' : ''}">${calIconHTML_(iso,'sm')}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
     ${CMP_PIDS.map(cmpProdHtml_).join('')}
     <div class="cmp-monthline" data-cmpmonthline>${cmpMonthLabel_(iso.slice(0,7))}: ทำเองประหยัดรวม ${mt ? cmpSavingHtml_(mt.total) + ` <span class="cmp-hint">นับ ${mt.days} วัน</span>` : '— <span class="cmp-hint">ยังไม่มีวันที่บันทึก</span>'}</div>`;
   }
@@ -17497,7 +17601,7 @@ function updateCalIcon_(){
   const mon = document.getElementById('calIconMon'), day = document.getElementById('calIconDay');
   if(!mon || !day) return;
   const t = todayISO(), [, m, d] = t.split('-').map(Number);
-  mon.textContent = weekdayShortEN_(t); // แถบบน = ตัวย่อวันอังกฤษของวันนี้ (เดิมเป็นเดือน)
+  mon.textContent = ENGLISH_MONTHS[m-1].slice(0,3).toUpperCase(); // แถบบน = เดือนย่ออังกฤษ (AY เม้น 05/12/2026: ปุ่มหัวจอเป็นเดือนย่อ ไอคอนวันที่จุดอื่นยังเป็นชื่อวัน)
   day.textContent = d;
 }
 let calViewYear = null, calViewMonth = null; // เดือนเป็น 0-11 แบบ JS Date
@@ -17636,7 +17740,7 @@ function renderCalFoot_(){
   }));
 }
 async function renderCalPopup(){
-  document.getElementById('calMonthLabel').textContent = `${THAI_MONTHS[calViewMonth]} ${calViewYear+543}`;
+  document.getElementById('calMonthLabel').textContent = `${ENGLISH_MONTHS[calViewMonth]} ${calViewYear}`; // อังกฤษ ค.ศ. (AY เม้น 05/12/2026)
   const grid = document.getElementById('calGrid');
   const firstOfMonth = new Date(Date.UTC(calViewYear, calViewMonth, 1));
   const startWeekday = firstOfMonth.getUTCDay(); // 0=อา
@@ -18537,11 +18641,36 @@ function sfRenderBody_(){
   const comp = sfCompute_();
   body.innerHTML = sfView==='grid' ? sfGridHtml_(comp) : sfDayHtml_(comp);
   if(!body.dataset.sfBound){ body.dataset.sfBound = '1'; sfBindBody_(body); } // ผูกครั้งเดียวต่อกล่อง กันกดทีเดียวทำงานซ้ำหลายรอบ
-  const daySel = document.getElementById('sfDaySel');
-  if(daySel) daySel.addEventListener('change', ()=>{ sfDay = daySel.value; sfRenderBody_(); });
+  // เลือกวันเป็นตารางปฏิทิน (AY เม้น 05/12/2026) แทน dropdown — แตะวัน = ไปวันนั้น (แค่เปลี่ยนหน้าที่ดู ไม่เขียนอะไร)
+  const dayBtn = document.getElementById('sfDayBtn'), calPop = document.getElementById('sfCalPop');
+  if(dayBtn && calPop){
+    dayBtn.addEventListener('click', ()=>{ calPop.hidden = !calPop.hidden; dayBtn.setAttribute('aria-expanded', String(!calPop.hidden)); });
+    calPop.addEventListener('click', e=>{ const b = e.target.closest('[data-sfpick]'); if(!b) return; sfDay = b.getAttribute('data-sfpick'); sfRenderBody_(); });
+  }
   const gf = document.getElementById('sfGridField');
   if(gf) gf.addEventListener('change', ()=>{ sfGridField = gf.value; sfRenderBody_(); });
   sfRefreshOutputs_(comp);
+}
+// ตารางปฏิทินเลือกวันของฟอร์มจดสต๊อก — โชว์เฉพาะวันในช่วงที่เลือก (วันนอกช่วงจาง กดไม่ได้) พร้อมสถานะ ✓/🔄/⚠️ แบบเดิม
+function sfDayCalHtml_(comp, iso){
+  const inRange = new Set(comp.dates), months = [];
+  comp.dates.forEach(d=>{ const k = d.slice(0,7); if(!months.includes(k)) months.push(k); });
+  const mark = d => (sfIsSynced_(d) ? '🔄' : ((sfDraft.done||{})[d] ? '✓' : '')) + (comp.errors.some(e=>e.iso===d) ? '⚠️' : '');
+  const dow = ['S','M','T','W','T','F','S'].map((w,i)=>`<b class="${i===0?'sun':''}">${w}</b>`).join('');
+  const body = months.map(k=>{
+    const [y,m] = k.split('-').map(Number);
+    const first = new Date(Date.UTC(y,m-1,1)).getUTCDay(), dim = new Date(Date.UTC(y,m,0)).getUTCDate();
+    let cells = '';
+    for(let i=0;i<first;i++) cells += '<span></span>';
+    for(let d=1; d<=dim; d++){
+      const di = `${k}-${String(d).padStart(2,'0')}`;
+      cells += inRange.has(di)
+        ? `<button type="button" data-sfpick="${di}" class="${di===iso?'on':''}${mark(di)?' has':''}"><span class="num">${d}</span><i>${mark(di)}</i></button>`
+        : `<span class="off num">${d}</span>`;
+    }
+    return `<div class="sf-calm"><div class="sf-calh">${ENGLISH_MONTHS[m-1]} ${y}</div><div class="sf-calg">${dow}${cells}</div></div>`;
+  }).join('');
+  return `<div id="sfCalPop" class="sf-calpop" hidden>${body}</div>`;
 }
 // บรรทัดค่าขนส่ง/หมายเหตุของแถวล็อต — อ่านค่าจากร่าง/ระบบเท่านั้น ไม่เขียนอะไรลงร่าง
 function sfLotExtraHtml_(k, i, l){
@@ -18608,9 +18737,10 @@ function sfDayHtml_(comp){
   const nav = `<div class="card" data-no-collapse="1" style="padding:10px;">
     <div style="display:flex;gap:6px;align-items:center;">
       <button class="iconbtn" data-sfnav="-1" ${idx<=0?'disabled':''}>◀</button>
-      <select id="sfDaySel" style="flex:1;">${dates.map(d=>`<option value="${d}" ${d===iso?'selected':''}>${formatDDMMYYYY(d)}${sfIsSynced_(d)?' 🔄':((sfDraft.done||{})[d]?' ✓':'')}${comp.errors.some(e=>e.iso===d)?' ⚠️':''}</option>`).join('')}</select>
+      <button type="button" id="sfDayBtn" class="sf-daybtn" aria-expanded="false" aria-controls="sfCalPop">${calIconHTML_(iso,'sm')}<span class="num">${formatDDMMYYYY(iso)}</span><span aria-hidden="true">▾</span></button>
       <button class="iconbtn" data-sfnav="1" ${idx>=dates.length-1?'disabled':''}>▶</button>
     </div>
+    ${sfDayCalHtml_(comp, iso)}
     ${sfDoneRowHtml_(iso)}
   </div>`;
   const cards = PRODUCTS.map(p=>{
@@ -19787,7 +19917,7 @@ function initCollapsibleSettings(){
     chev.textContent = '▾';
     h3.appendChild(chev);
     h3.addEventListener('click', (e)=>{
-      if(e.target.closest('select,input,textarea')) return;
+      if(e.target.closest('select,input,textarea,button')) return; // ปุ่มในหัวการ์ด (เช่น ตัวกรองสาขาค้างจ่าย) กดแล้วไม่พับการ์ด
       const nowCollapsed = body.classList.toggle('collapsed');
       h3.classList.toggle('open', !nowCollapsed);
     });

@@ -35,7 +35,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
   const icon = await page.evaluate(() => ({ mon: document.getElementById('calIconMon').textContent, day: document.getElementById('calIconDay').textContent, iso: todayISO() }));
   const [iy, m, d] = icon.iso.split('-').map(Number);
-  check('Icon top band shows the 3-letter English WEEKDAY of today (MON, TUE …) not the month', icon.mon === ['SUN','MON','TUE','WED','THU','FRI','SAT'][new Date(Date.UTC(iy, m - 1, d)).getUTCDay()], icon);
+  check('Header icon top band shows the 3-letter English MONTH of today (JAN, FEB …)', icon.mon === ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][m - 1], icon);
   check('Icon number is the real date today', icon.day === String(d), icon);
 
   await page.evaluate(() => { activityLogCache_ = [{ id: 'a1', ts: new Date(2026, 9, 5, 14, 7).getTime(), text: 'เพิ่มสาขา 99 ทดสอบ' }]; renderActivityFeed_(); });

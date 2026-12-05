@@ -11,7 +11,9 @@ description: ขั้นตอนก่อน commit/PR/merge ของ Karmto 
 5. money-guard **ผ่าน** และ security-guard **ผ่าน** (ไม่ผ่านตัวใดตัวหนึ่ง = ห้าม merge)
 6. ข้อความ commit/PR ไม่มีชื่อ/ID โมเดล
 7. ฟีเจอร์ใหม่ → อัปเดต "ทำไปแล้ว" ใน `CLAUDE.md`
-8. commit → PR → squash merge (AY อนุญาตแล้ว) → ถ้า PR เดิม merge แล้ว เริ่ม branch ใหม่จาก main
+8. เขียน `.claude/status/<กิ่ง>.md` ก่อน commit (วันที่, `APP_BUILD`, ทำเสร็จ, ค้าง Claude/AY)
+9. commit → PR → **อัปเดตไฟล์สถานะอีกรอบก่อน merge**: เลข PR + "merged" + ผลเทส/guard จริง → push เข้า PR เดียวกัน
+10. squash merge (AY อนุญาตแล้ว) → ถ้า PR เดิม merge แล้ว เริ่ม branch ใหม่จาก main
 
 ## ส่งงานหลังมีเซสชันอื่นทำงานคู่กัน
 - ก่อนเริ่มและก่อน commit ดู `git log origin/main` — เซสชันอื่นอาจเพิ่มไฟล์เดียวกัน (เคยชนใน `CLAUDE.md`): อ่านทั้งสองฝั่งก่อนเลือก
@@ -28,4 +30,5 @@ description: ขั้นตอนก่อน commit/PR/merge ของ Karmto 
 
 ## หลัง merge
 - อ่านการแจ้งเตือน PR ให้หมด (subscription/merged) แล้วบอก AY บรรทัดเดียวว่า merge แล้ว
+- เช็คไฟล์สถานะของกิ่งใน main ตรงของจริง (เลข PR/merged/APP_BUILD) — ไม่ตรง = เปิด PR สถานะแก้ทันที ไม่รอ AY ถาม
 - แนะนำเปิดเซสชันใหม่เมื่อแชทยาวจนถูกย่อความ — `CLAUDE.md` + สกิลพาความรู้ไปเอง ไม่ต้องวางข้อความยาว

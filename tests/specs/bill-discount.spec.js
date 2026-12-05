@@ -145,6 +145,8 @@ const seed = (over = {}) => ({
   const hint02 = await page.evaluate(() => document.querySelector('#receipt-02 [data-bdhint]').textContent);
   const lbl02 = await page.evaluate(() => document.querySelector('#receipt-02 [data-billdisc]').textContent);
   check('มีป้ายบอกว่าถูกจำกัด (ในแผงและบนใบบิล)', /จำกัด/.test(hint02) && /จำกัด/.test(lbl02), [hint02, lbl02]);
+  const tag02 = await page.evaluate(() => { const t = document.querySelector('#receipt-02 [data-billdisc] .disc-tag'); if(!t) return null; const c = getComputedStyle(t); return { txt: t.textContent, color: c.color, bw: c.borderTopWidth, bc: c.borderTopColor, r: parseFloat(c.borderTopLeftRadius) }; });
+  check('คำว่า "ส่วนลด" บนใบบิล = ตัวอักษรแดง กรอบแดง มุมมน', !!tag02 && tag02.txt === 'ส่วนลด' && tag02.color === 'rgb(198, 40, 40)' && tag02.bc === 'rgb(198, 40, 40)' && parseFloat(tag02.bw) > 0 && tag02.r >= 8, tag02);
   await page.evaluate(() => { dayData.orders['02'] = { p3: 4, p1: 3 }; window.__store['day:2026-11-16'].orders['02'] = { p3: 4, p1: 3 }; });
   await set('02', 'baht', '');
 

@@ -1848,6 +1848,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .disc-hint{font-size:12px;color:var(--text-dim);min-width:0;overflow-wrap:anywhere;}
 .receipt .discline{margin:3px 2px;}
 .receipt .discdim{opacity:.55;}
+.receipt .disc-tag{display:inline-block;font-weight:700;color:#C62828;border:1.5px solid #C62828;border-radius:999px;padding:0 8px;line-height:1.5;}
 .receipt s.discdim{text-decoration:line-through;}
 .cmp-tag{display:inline-block;font-size:10.5px;font-weight:700;color:#1f6b3a;border:1px solid #1f6b3a;border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:middle;}
 .bo-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:13.5px;}
@@ -8110,11 +8111,16 @@ function receiptDiscLabel_(dl){
   if(dl.kind==='unit') return `ส่วนลด ${dl.p.name} ${dl.perUnit} บาท/${dl.p.unit} × ${dl.qty}`;
   return dl.capped ? 'ส่วนลด (จำกัดตามยอดบิล)' : (dl.type==='pct' ? `ส่วนลด ${dl.value}%` : 'ส่วนลด');
 }
+// คำว่า "ส่วนลด" นำหน้า = ตัวอักษรแดง กรอบแดงมุมมน (ข้อความคัดลอกไม่เปลี่ยน)
+function receiptDiscLabelHtml_(dl){
+  const t = receiptDiscLabel_(dl), w = 'ส่วนลด';
+  return t.indexOf(w) === 0 ? `<span class="disc-tag">${w}</span>${escapeHtml(t.slice(w.length))}` : escapeHtml(t);
+}
 function receiptDiscHtml_(discLines){
   if(!discLines || !discLines.length) return '';
   return discLines.map(dl=> dl.kind==='unit'
-    ? `<div class="totline discline r-disc" data-discline="${dl.p.id}"><span>${escapeHtml(receiptDiscLabel_(dl))}</span><span class="num discdim" title="หักในราคาสินค้าด้านบนแล้ว">(-${dl.amount.toLocaleString('th-TH')})</span></div>`
-    : `<div class="totline discline r-disc" data-billdisc="1"><span>${escapeHtml(receiptDiscLabel_(dl))}</span><span class="num">-${dl.amount.toLocaleString('th-TH')}</span></div>`).join('');
+    ? `<div class="totline discline r-disc" data-discline="${dl.p.id}"><span>${receiptDiscLabelHtml_(dl)}</span><span class="num discdim" title="หักในราคาสินค้าด้านบนแล้ว">(-${dl.amount.toLocaleString('th-TH')})</span></div>`
+    : `<div class="totline discline r-disc" data-billdisc="1"><span>${receiptDiscLabelHtml_(dl)}</span><span class="num">-${dl.amount.toLocaleString('th-TH')}</span></div>`).join('');
 }
 function receiptDiscText_(discLines){
   return (discLines||[]).map(dl=> dl.kind==='unit'
@@ -17745,7 +17751,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-04.7';
+const APP_BUILD = '2026-12-05.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

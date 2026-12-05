@@ -1,5 +1,5 @@
 # claude/funny-keller-0nluyj
-อัปเดต: 2026-12-05 · APP_BUILD = '2026-12-04.7' · PR a-yeln/Karmto#187 merged (squash 86a1861) ปฏิทินเลือกวันแบบใหม่
+อัปเดต: 2026-12-05 · APP_BUILD = '2026-12-04.7' · ปฏิทิน a-yeln/Karmto#187 merged · สถานะ #188 merged · กฎสถานะ #189 merged · เซสชันนี้จบแล้ว
 ## ทำเสร็จ
 - **ปฏิทินหัวจอแบบใหม่ตามแบบร่าง AY** — merged #187 (เทสในเครื่อง 89/89 + CI ผ่าน, money-guard + security-guard ผ่าน) (`#calPopup`, `renderCalPopup`, ใหม่ `renderCalFoot_`/`calFootDay_`/`goCalDay_`, ตัวแปร `calPickIso_`)
   - หัว: สวิตช์ใหญ่ แสดงจุดสถานะข้อมูล/เลือกช่วงวันที่ + คำอธิบาย (● ซื้อ ● ขาย ● รายจ่าย ✓ มีครบ 3 อย่าง □ ยืนยันครบแล้ว — โชว์เมื่อเปิดจุด)
@@ -8,6 +8,7 @@
   - แตะ = เลือก · แตะซ้ำ/เปิดวันนั้น = ไป · ยืนยันผ่าน `openDayConfirm_`→`setDayConfirmed_` เดิม (ถามก่อนเสมอ) · ลบ `.cal-tick` · โหมดช่วงวันที่เหมือนเดิม (แถบล่างเป็นคำแนะนำ)
   - ปุ่มในป๊อปอัปใช้ `#calPopup ...` กันสไตล์ `.dwh-datenav button` ทับ
   - spec ใหม่ `calendar-pick.spec.js` + แก้ `calendar-day-confirm`/`calendar-status-icon` • แคปจอ 4 ธีม `docs/screens/calendar-2026-12-04.png`
+- **กฎใหม่ (AY สั่ง 05/12)** — merged #189: อัปเดตไฟล์สถานะอีกรอบหลังเปิด PR ก่อน merge + เช็คหลัง merge (`CLAUDE.md` ข้อ 6, `karmto-release-checklist`, `.claude/status/README.md`)
 ## ค้าง Claude
 - ข้อ 32 PR 4: ปุ่ม "+ เพิ่มรายจ่าย" ในฟอร์มจดสต๊อก (รายละเอียดใน `.claude/status/claude-great-hawking-0v4x6v.md`)
 ## ค้าง AY

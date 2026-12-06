@@ -13,9 +13,11 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const btn = await page.evaluate(() => document.getElementById('dwhAddExpenseBtn').textContent.trim());
   check('ปุ่มหัวจอเขียน "+เพิ่มรายจ่าย" ติดกัน', btn === '+เพิ่มรายจ่าย', btn);
 
-  // D1 ปุ่มลอย
-  const fab = await page.evaluate(() => ({ hidden: getComputedStyle(document.getElementById('cmpCard')).display === 'none', fab: getComputedStyle(document.getElementById('cmpFab')).position }));
-  check('D1: ทำเอง vs ซื้อ ซ่อนอยู่หลังปุ่มลอย', fab.hidden && fab.fab === 'fixed', fab);
+  // D1 (รอบ 4 ย้ายเป็นแท็บบนแถบหัวข้อ): การ์ดตัวเทียบซ่อนอยู่ก่อน
+  await page.evaluate(async () => { await switchTab('dashboard'); });
+  await page.waitForSelector('#panel-dashboard .psec-bar [data-dtool="cmp"]', { timeout: 8000 });
+  const fab = await page.evaluate(() => ({ hidden: getComputedStyle(document.getElementById('cmpCard')).display === 'none', chip: !!document.querySelector('#panel-dashboard .psec-bar [data-dtool="cmp"]') }));
+  check('D1: ทำเอง vs ซื้อ ซ่อนอยู่หลังแท็บ 🧮', fab.hidden && fab.chip, fab);
 
   // ของเหลือ
   await page.evaluate(async () => { await switchTab('leftover'); });

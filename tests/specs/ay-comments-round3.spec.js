@@ -32,7 +32,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(900);
   const pu = await page.evaluate(() => ({ steps: document.querySelectorAll('#purchSecLot .lot-info .lot-step').length, row: !!document.querySelector('#purchaseList table.purch-table tr:nth-child(2)'), disp: (() => { const r = document.querySelector('#purchaseList table.purch-table tr:nth-child(2)'); return r ? getComputedStyle(r).display : ''; })() }));
   check('ซื้อ: ล็อตคืออะไร = อินโฟกราฟิก 3 ขั้น', pu.steps === 3, pu);
-  check('ซื้อ: แถวต้นทุนบนมือถือเป็นการ์ด (grid)', pu.row && pu.disp === 'grid', pu);
+  check('ซื้อ: แถวต้นทุนเป็นแถวตารางจริง (รอบ 4)', pu.row && pu.disp === 'table-row', pu);
   check('ซื้อ: ไม่ล้นจอ 420px', !(await over()));
   await page.screenshot({ path: __dirname + '/../test-results/ay-round3-purchase.png' });
 
@@ -60,7 +60,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   // แดชบอร์ด: เทียบ วัน/เดือน/ปี
   await page.evaluate(async () => { await switchTab('dashboard'); });
   await page.waitForTimeout(600);
-  await page.click('#cmpFab', { force: true });
+  await page.waitForSelector('#panel-dashboard .psec-bar [data-dtool="cmp"]', { timeout: 8000 });
+  await page.click('#panel-dashboard .psec-bar [data-dtool="cmp"]');
   await page.waitForTimeout(900);
   const cmp = await page.evaluate(() => { const s = document.querySelector('#cmpCard .cmp-seg'); return s ? { on: s.getAttribute('data-on'), n: s.querySelectorAll('[data-cmpview]').length } : null; });
   check('แดชบอร์ด: เทียบ วัน/เดือน/ปี เป็นปุ่มแบ่งช่อง 3 ช่อง', cmp && cmp.n === 3 && !!cmp.on, cmp);

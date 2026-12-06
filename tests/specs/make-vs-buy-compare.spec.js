@@ -172,11 +172,12 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   pg.on('dialog', d => d.accept());
   await pg.evaluate(() => { window.__store.settings = JSON.parse(JSON.stringify(settings)); window.__xss2 = undefined; window.__toasts = []; const o = window.showToast; window.showToast = m => { window.__toasts.push(String(m)); return o(m); }; });
   await pg.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
-  // AY เม้น D1: การ์ดซ่อนอยู่หลังปุ่มลอย 🧮 — แตะเปิดก่อน
-  check('D1: การ์ดซ่อนไว้ก่อน มีปุ่มลอย 🧮', await pg.evaluate(() => getComputedStyle(document.getElementById('cmpCard')).display === 'none' && getComputedStyle(document.getElementById('cmpFab')).display !== 'none'));
-  await pg.click('#cmpFab', { force: true }); // ปุ่มลอยขยับขึ้นลงตลอด (แอนิเมชัน) — Playwright มองว่าไม่นิ่ง
+  // AY เม้นรอบ 4: ตัวเทียบย้ายไปเป็นแท็บ "🧮 ทำเอง/ซื้อ" บนแถบหัวข้อข้าง "🧭 วันนี้" — แตะเปิดก่อน
+  await pg.waitForSelector('#panel-dashboard .psec-bar [data-dtool="cmp"]', { timeout: 8000 });
+  check('D1: การ์ดซ่อนไว้ก่อน มีแท็บ 🧮 ข้าง "🧭 วันนี้"', await pg.evaluate(() => { const b = document.querySelector('#panel-dashboard .psec-bar [data-dtool="cmp"]'); return getComputedStyle(document.getElementById('cmpCard')).display === 'none' && !!b && /วันนี้/.test(b.previousElementSibling.textContent); }));
+  await pg.click('#panel-dashboard .psec-bar [data-dtool="cmp"]');
   await pg.waitForSelector('#cmpCard .cmp-prod', { timeout: 8000 });
-  check('D1: แตะปุ่มลอยแล้วการ์ดเด้งขึ้น (aria-expanded=true)', await pg.evaluate(() => document.getElementById('cmpCard').classList.contains('open') && document.getElementById('cmpFab').getAttribute('aria-expanded') === 'true'));
+  check('D1: แตะแท็บแล้วการ์ดเปิด (aria-expanded=true)', await pg.evaluate(() => document.getElementById('cmpCard').classList.contains('open') && document.querySelector('[data-dtool="cmp"]').getAttribute('aria-expanded') === 'true'));
   const T = sel => pg.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
   const V = sel => pg.evaluate(s => { const e = document.querySelector(s); return e ? e.value : null; }, sel);
   const setVal = async (sel, v) => { await pg.fill(sel, String(v)); await pg.dispatchEvent(sel, 'input'); await pg.dispatchEvent(sel, 'change'); };

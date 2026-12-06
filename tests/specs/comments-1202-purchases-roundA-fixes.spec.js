@@ -107,7 +107,8 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
       const tds = [...rows[0].children].map(td => td.getBoundingClientRect());
       return { n: rows.length, headerHidden: getComputedStyle(hdr).display === 'none', rowDisplay: getComputedStyle(rows[0]).display, h: Math.round(r0.height), inside: tds.every(t => t.left >= r0.left - 1 && t.right <= r0.right + 1), overflow: document.documentElement.scrollWidth > innerWidth, badgeVsActions: tds[6].right <= tds[7].left + 2 };
     });
-    check('Purchase list = cards on mobile (grid rows, header hidden, cells inside card, badge not overlapping buttons, no overflow)', cards.n === 2 && cards.headerHidden && cards.rowDisplay === 'grid' && cards.inside && cards.badgeVsActions && !cards.overflow && cards.h <= 220, cards); // AY เม้นรอบ 3: เพิ่มแถบกำไรเต็มความกว้าง การ์ดสูงขึ้นได้ ≤220
+    // AY เม้นรอบ 4 ("อยากได้เป็นตาราง"): มือถือเป็นตารางจริง หัวตารางโชว์ เลื่อนขวาในกรอบได้ หน้าไม่ล้น
+    check('Purchase list = real table on mobile (header shown, table rows, scrolls inside its box, no page overflow)', cards.n === 2 && !cards.headerHidden && cards.rowDisplay === 'table-row' && !cards.overflow, cards);
 
     const btn = await page.evaluate(() => ['purchAddToStageBtn', 'customPurchToggleBtn'].map(id => { const b = document.getElementById(id), r = b.getBoundingClientRect(); return { id, w: Math.round(r.width), h: Math.round(r.height), txt: b.textContent.replace(/\s+/g, ' ').trim(), ic: !!b.querySelector('.pt-ic') }; }));
     check('Helper buttons redesigned: icon over short label, tap target >= 44px, text still "เพิ่มในบิล" / "อื่นๆ"', btn.every(b => b.h >= 44 && b.w >= 52 && b.ic) && /เพิ่มในบิล/.test(btn[0].txt) && /อื่นๆ/.test(btn[1].txt), btn);

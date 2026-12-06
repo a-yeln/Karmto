@@ -155,7 +155,7 @@ const shot = async (page, sel, name) => {
   const allDay = Math.round(sumOf(Object.keys(dayAmt)));
   check('C: ยอดย่อยปกติ + แยกส่ง = ยอดรวมวัน', num(B1.subText.split('·')[1]) + num(B1.sepText.split('·')[2]) === allDay, { allDay });
   check('C: ยอดแถว 03 (custom ล้วน) = 60', num(B1.amts['03']) === 60, B1.amts['03']);
-  check('C: ปุ่มสลับโชว์ (วันมีแยกส่ง) ข้อความ "🔀 แยกส่งไว้ท้าย"', B1.btn && B1.btn.shown && B1.btn.txt === '🔀 แยกส่งไว้ท้าย', B1.btn);
+  check('C: ไม่มีปุ่มสลับในบิลรายวันแล้ว (AY เม้น 06/12: แยกส่งไว้ท้ายเสมอ)', B1.btn === null, B1.btn);
   check('C: โหมด last ไม่มีป้าย "แยกส่ง" ในแถว', B1.tags.length === 0, B1.tags);
   for(const th of ['', 'neon']){
     await setTheme(page, th);
@@ -168,7 +168,7 @@ const shot = async (page, sel, name) => {
   // วันไม่มีแยกส่ง / วันมีแต่แยกส่ง
   const otherDay = async iso => { await page.evaluate(iso => { currentDate = iso; dayData = normalizeDay_(JSON.parse(JSON.stringify(window.__store['day:' + iso]))); dayCache_[iso] = dayData; renderBillingList(); }, iso); return readBilling(); };
   const B16 = await otherDay('2026-11-16');
-  check('C: วันไม่มีแยกส่ง: ชิป "2" ไม่มี "+0", ไม่มีเส้นคั่น/ยอดย่อย, ซ่อนปุ่มสลับ', B16.chip === '2' && !B16.sepText && !B16.subText && !B16.btn.shown, B16);
+  check('C: วันไม่มีแยกส่ง: ชิป "2" ไม่มี "+0", ไม่มีเส้นคั่น/ยอดย่อย', B16.chip === '2' && !B16.sepText && !B16.subText, B16);
   const B15 = await otherDay('2026-11-15');
   check('C: วันมีแต่แยกส่ง: ชิป "0+1", มีเส้นคั่น 1 สาขา ไม่มียอดย่อยปกติ', B15.chip === '0+1' && /1 สาขา/.test(B15.sepText || '') && !B15.subText && B15.kids.join() === 'SEP,13T', B15);
   await otherDay(TODAY);
@@ -178,12 +178,11 @@ const shot = async (page, sel, name) => {
   await page.waitForFunction(() => document.querySelectorAll('#outstandingList [data-outstandingrow]').length > 0, null, { timeout: 8000 });
   const O1 = await outOrder();
   check('D: หน้ารวมโหมด last วันเดียวกัน: 02,03,13,16,13T,16S', O1.join() === '02,03,13,16,13T,16S', O1);
-  await page.click('#billSepOrderToggle');
+  await page.click('#outSepOrderToggle');
   await page.waitForFunction(() => document.getElementById('outSepOrderToggle').textContent === '🔗 ติดคู่สาขา' && !document.querySelector('#outstandingList .loading'), null, { timeout: 8000 });
   await page.waitForFunction(iso => { const k = Array.from(document.querySelectorAll('#outstandingList [data-outstandingrow]')).map(r => r.getAttribute('data-outstandingrow')).filter(k => k.startsWith(iso + '|')); return k.length === 6; }, TODAY, { timeout: 8000 });
   const B2 = await readBilling();
-  check('C: โหมด pair: 02,03,13,13T,16,16S ไม่มีเส้นคั่น/ยอดย่อย', B2.kids.join() === '02,03,13,13T,16,16S' && !B2.sepText && !B2.subText, B2.kids);
-  check('C: โหมด pair: ป้าย "แยกส่ง" ติดเฉพาะ 13T/16S + ปุ่มขึ้น "🔗 ติดคู่สาขา"', B2.tags.join() === '13T,16S' && B2.btn.txt === '🔗 ติดคู่สาขา', B2);
+  check('C: สลับที่หน้าค้างโอนเป็น pair แล้ว บิลรายวันยังแยกส่งไว้ท้ายเสมอ', B2.kids.join() === '02,03,13,16,SUB,SEP,13T,16S' && B2.tags.length === 0, B2.kids);
   const O2 = await outOrder();
   check('D: หน้ารวมโหมด pair วันเดียวกัน: 02,03,13,13T,16,16S', O2.join() === '02,03,13,13T,16,16S', O2);
   const ls1 = await page.evaluate(() => localStorage.getItem('karmto.sepOrder'));
@@ -202,7 +201,7 @@ const shot = async (page, sel, name) => {
   await page.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await page.evaluate(() => renderBillingList());
   const B3 = await readBilling();
-  check('C: หลังรีโหลดยังเป็นติดคู่สาขา (13 แล้ว 13T)', B3.kids.join() === '02,03,13,13T,16,16S' && B3.btn.txt === '🔗 ติดคู่สาขา', B3.kids);
+  check('C: หลังรีโหลดค่า pair ยังจำไว้ (หน้าค้างโอน) แต่บิลรายวันยังแยกส่งไว้ท้าย', B3.kids.join() === '02,03,13,16,SUB,SEP,13T,16S' && (await page.evaluate(() => sepOrderPref_())) === 'pair', B3.kids);
   const bad = await page.evaluate(() => { localStorage.setItem('karmto.sepOrder', '<x>'); sepOrderMem_ = null; const p = sepOrderPref_(); renderBillingList(); return { p, sep: !!document.querySelector('#billingList .billsep') }; });
   check('C: ค่า karmto.sepOrder เสีย → ตกไป last (มีเส้นคั่นกลับมา)', bad.p === 'last' && bad.sep, bad);
   await page.evaluate(() => setSepOrderPref_('last'));

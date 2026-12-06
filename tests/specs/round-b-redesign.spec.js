@@ -77,7 +77,7 @@ function buildStore() {
       twoCol: (() => { const t = [...document.querySelectorAll('#leftoverOutForm .lo-item')].map(x => Math.round(x.getBoundingClientRect().top)); return t[0] === t[1] && t[2] > t[0]; })(),
       btns: ['saveLeftoverBtn', 'noLeftoverBtn', 'clearLeftoverBtn'].every(i => document.getElementById(i)), overflow: document.documentElement.scrollWidth > innerWidth,
     }));
-    check('Leftover: date headers use calendar icons, product inputs in 2-column pastel tiles, all buttons kept, no overflow', l.inH === 2 && l.outH === 2 && l.flag === 1 && l.tiles === l.inputs && l.tiles >= 6 && l.twoCol && l.btns && !l.overflow, l);
+    check('Leftover: date headers use calendar icons, product inputs in 2-column pastel tiles, all buttons kept, no overflow', l.inH === 2 && l.outH === 2 && l.flag === 0 && l.tiles === l.inputs && l.tiles >= 6 && l.twoCol && l.btns && !l.overflow, l);
     check('Fee/Leftover redesign is display-only: no storage writes', (await wCount(page)) === 0, await wCount(page));
     await page.close();
   }

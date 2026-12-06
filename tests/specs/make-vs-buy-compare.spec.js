@@ -172,7 +172,11 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   pg.on('dialog', d => d.accept());
   await pg.evaluate(() => { window.__store.settings = JSON.parse(JSON.stringify(settings)); window.__xss2 = undefined; window.__toasts = []; const o = window.showToast; window.showToast = m => { window.__toasts.push(String(m)); return o(m); }; });
   await pg.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
+  // AY เม้น D1: การ์ดซ่อนอยู่หลังปุ่มลอย 🧮 — แตะเปิดก่อน
+  check('D1: การ์ดซ่อนไว้ก่อน มีปุ่มลอย 🧮', await pg.evaluate(() => getComputedStyle(document.getElementById('cmpCard')).display === 'none' && getComputedStyle(document.getElementById('cmpFab')).display !== 'none'));
+  await pg.click('#cmpFab', { force: true }); // ปุ่มลอยขยับขึ้นลงตลอด (แอนิเมชัน) — Playwright มองว่าไม่นิ่ง
   await pg.waitForSelector('#cmpCard .cmp-prod', { timeout: 8000 });
+  check('D1: แตะปุ่มลอยแล้วการ์ดเด้งขึ้น (aria-expanded=true)', await pg.evaluate(() => document.getElementById('cmpCard').classList.contains('open') && document.getElementById('cmpFab').getAttribute('aria-expanded') === 'true'));
   const T = sel => pg.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
   const V = sel => pg.evaluate(s => { const e = document.querySelector(s); return e ? e.value : null; }, sel);
   const setVal = async (sel, v) => { await pg.fill(sel, String(v)); await pg.dispatchEvent(sel, 'input'); await pg.dispatchEvent(sel, 'change'); };
@@ -283,6 +287,7 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   await pg4.evaluate(() => { window.__bulkKeys = []; const o = window.bulkGetStorageImpl; window.bulkGetStorageImpl = async k => { window.__bulkKeys.push(...k); return o(k); }; });
   await pg4.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await pg4.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
+  await pg4.evaluate(() => document.getElementById('cmpCard').classList.add('open'));
   await pg4.waitForSelector('#cmpCard .cmp-prod', { timeout: 8000 });
   const T4 = sel => pg4.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
   const before4 = JSON.stringify(await pg4.evaluate(() => [window.__store.compareLots, window.__store['compareUses:2026-12'], window.__store['compareUses:2026-11'], window.__store['compareUses:2025-12']]));
@@ -339,6 +344,7 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   const pg5 = await openApp(browser, { store: { 'compareUses:2026-12': junkUses, 'compareUses:2026-11': 'notarray',  ['day:' + TODAY]: mkDay({}), 'day:2026-12-02': mkDay({ purchases: [{ id: 'z', productId: 'p4', seller: '<img src=x onerror=window.__xss5=1>', qty: 10, price: 200, extra: 0, sellableQty: 10 }] }), compareLots: [evil, ...junk] }, date: TODAY });
   await pg5.clock.setFixedTime(new Date(TODAY + 'T10:00:00+07:00'));
   await pg5.evaluate(async () => { await switchTab('dashboard'); await renderCompareCard_(); });
+  await pg5.evaluate(() => document.getElementById('cmpCard').classList.add('open'));
   await pg5.waitForSelector('#cmpCard .cmp-card', { timeout: 8000 });
   await pg5.click('[data-cmpdrawnew="p4"]').catch(() => {});
   await pg5.waitForTimeout(300);
@@ -441,6 +447,7 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
 
   // 9) การ์ด: เปิดแท็บเดือน/ปีไปเดือนที่ยังไม่เคยโหลด → โหลดตามต้องการ; โหลดพัง = ไม่เปลี่ยนหน้า
   await e6(async () => { cmpState_.iso = null; window.__bulkKeys = []; await switchTab('dashboard'); await renderCompareCard_(); });
+  await pg6.evaluate(() => document.getElementById('cmpCard').classList.add('open'));
   await pg6.waitForSelector('#cmpCard .cmp-prod', { timeout: 8000 });
   const kDay = await bulk6();
   check('การ์ดแท็บวัน: โหลดแค่ 2026-11..2026-12 (ยังไม่แตะ 2025 / 2026-09)', JSON.stringify(kDay) === '["compareUses:2026-11","compareUses:2026-12"]', kDay);

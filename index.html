@@ -2443,6 +2443,7 @@ h1,h2,h3,.dwh-titles h2{font-family:'Noto Sans Thai','IBM Plex Sans Thai',sans-s
 /* A15 ปฏิทินเลือกวัน (ฟอร์มจดสต๊อก) */
 .sf-daybtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;border:2px solid var(--field-bd,var(--border));background:var(--paper,var(--surface));color:var(--text);font:inherit;font-weight:700;cursor:pointer;}
 .sf-calpop{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.sf-calpop[hidden]{display:none;}
 .sf-calm{border:2px solid var(--border-soft);border-radius:16px;padding:8px;background:var(--surface);}
 .sf-calh{font-weight:800;text-align:center;margin-bottom:6px;}
 .sf-calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;}
@@ -2624,6 +2625,16 @@ html[data-theme=neon] .fc-chips > span{background:var(--surface);}
 @keyframes ayPop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .cmp-x{order:2;flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface,#fff);color:var(--text);font-size:15px;cursor:pointer;}
 .cmp-head h3{flex:1;} #cmpCard.cmp-float .cmp-note{order:3;flex-basis:100%;}
+/* แท็บช่วงฟอร์มจดสต๊อก (หลายช่วง) */
+.sf-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.sf-tabs::-webkit-scrollbar{display:none;}
+.sf-tab{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--b-mint,var(--border));background:var(--surface,#fff);color:var(--text);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.sf-tab.on{background:linear-gradient(135deg,#2DBE7E,#1E9E8E);border-color:transparent;color:#fff;box-shadow:0 3px 0 #17806F;}
+.sf-tab.add{border-style:dashed;color:var(--accent);}
+.sfs-open{margin:10px 0 4px;padding:8px 10px;border-radius:14px;background:var(--surface,#fff);border:1.5px solid var(--b-mint,var(--border));}
+.sfs-opt{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13.5px;cursor:pointer;}
+.sfs-opt input{width:20px;height:20px;}
+.sf-opennote{margin:4px 0 8px;padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700;background:var(--c-lemon,#FFF6CC);border:1px solid var(--b-lemon,var(--border));}
 @media (prefers-reduced-motion:reduce){ .lo-flow-a,.psn-hero-v,.psn-hero::after,.ocr-ic,.exm-ic,.sfs-ic,.cmp-fab,#cmpCard.cmp-float.open{animation:none!important;} }
 @media (prefers-reduced-motion:reduce){ #dashProfitTodayWide,#dashProfitTodayWide::after,.pm-hero-c::after{animation:none;} }
 </style>
@@ -3743,7 +3754,7 @@ function showToast(msg){ if(Date.now() < monthLockToastUntil_ && !String(msg).st
 // (wrapStorageForDayRevs_ ยิง 'karmto-saved') ค่อยเด้งป้ายตรงจุดนั้น เขียนไม่สำเร็จ/ล็อกเดือน/เข้าคิวออฟไลน์ = ไม่เด้ง
 let savePending_ = null;
 const SAVE_POP_WINDOW = 15000;
-const SAVE_POP_SKIP_KEYS = /^(dayRevs$|actlog:|activityLog$|stockFormDraft$)/;
+const SAVE_POP_SKIP_KEYS = /^(dayRevs$|actlog:|activityLog$|stockFormDraft($|:))/;
 function saveNoteTarget_(e){
   const el = e.target && e.target.closest ? e.target.closest('button, .btn, input, select, textarea, label, [role=button]') : null;
   if(!el || el.closest('#toast')) return;
@@ -11206,7 +11217,7 @@ function showBackupFallbackModal(jsonStr){
 // (grep window.storage.get/set/delete('...') ทั้งไฟล์) นอกเหนือจาก settings/debts ที่มีอยู่แล้ว
 const BACKUP_EXTRA_ROOT_KEYS = ['rawLots','lotProductBills','lotTransportBills','wasteRecords','activityLog','billingRecheckCurrent','billingRecheckHistory','supplierShortfalls','stockFormDraft','stockFormLastSync','closedMonths','slipPayers','compareLots'];
 // คีย์ที่แยกเก็บทีละชิ้น (ต้อง list ตาม prefix) — ประวัติกิจกรรม, ผลรีเช็คบิล, รอบรีเช็คที่ปิดแล้ว, รูปสินค้า
-const BACKUP_PREFIXES = ['actlog:','rchkm:','rchk:','productImage:','lineInbox:','backorders:','compareUses:'];
+const BACKUP_PREFIXES = ['actlog:','rchkm:','rchk:','productImage:','lineInbox:','backorders:','compareUses:','stockFormDraft:'];
 async function exportAllData(){
   let payload;
   try{
@@ -18003,7 +18014,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-06.1';
+const APP_BUILD = '2026-12-07.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -18361,6 +18372,15 @@ let sfGridField = 'close';
 let sfSaveTimer = null;
 let sfBusy = false;
 let sfLastPlan = null;
+// ---- หลายช่วง (แท็บช่วง) — AY 06/12/2026: แต่ละช่วงเก็บร่างแยกคีย์ (ไม่ชนเพดานขนาดคีย์) จะมีกี่ช่วงก็ได้ แตะแท็บสลับไปมาได้ ----
+// ช่วงแรก/ร่างเดิม = คีย์ 'stockFormDraft' (ไม่ย้าย ไม่ลบ) • ช่วงที่เพิ่ม = 'stockFormDraft:<id>' • ช่วงห้ามซ้อนวัน
+// ซิงค์ช่วงใหม่ได้เมื่อช่วงที่เก่ากว่าซิงค์ครบแล้วเท่านั้น (ยกมาต้นช่วงขึ้นกับปลายช่วงก่อน) — กันต้นทุน/ของเหลือเพี้ยน
+const SF_KEY_RE = /^stockFormDraft(:[A-Za-z0-9_-]{1,40})?$/;
+const SF_ACTIVE_LS = 'karmto_sf_active';
+let sfKey = (()=>{ try{ const k = localStorage.getItem(SF_ACTIVE_LS); return (k && SF_KEY_RE.test(k)) ? k : SF_DRAFT_KEY; }catch(e){ return SF_DRAFT_KEY; } })();
+let sfRanges = null;     // [{key, draft}] ทุกช่วงที่มีวันที่ (โหลดจากระบบ + แคชเครื่อง)
+const sfSaveTimers = {};
+const SF_TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 
 function sfN(v){ const n = Number(v); return (v===''||v===null||v===undefined||isNaN(n)) ? 0 : n; }
 function sfHas(v){ return !(v===''||v===null||v===undefined||isNaN(Number(v))); }
@@ -18504,10 +18524,12 @@ function sfLotOptions_(iso, pid, sel){
 }
 
 // ---------- ร่าง (บันทึกอัตโนมัติ ทั้งในเครื่องและบนเซิร์ฟเวอร์ ปิดแอปแล้วกลับมากรอกต่อได้) ----------
-async function sfLoadDraft_(){
+function sfLsKey_(k){ return k===SF_DRAFT_KEY ? SF_LS_KEY : SF_LS_KEY + k.slice(SF_DRAFT_KEY.length); }
+async function sfLoadDraft_(key){
+  key = key || sfKey;
   let remote = null, local = null;
-  try{ const r = await window.storage.get(SF_DRAFT_KEY); remote = JSON.parse(r.value); }catch(e){}
-  try{ const raw = localStorage.getItem(SF_LS_KEY); local = raw ? JSON.parse(raw) : null; }catch(e){}
+  try{ const r = await window.storage.get(key); remote = JSON.parse(r.value); }catch(e){}
+  try{ const raw = localStorage.getItem(sfLsKey_(key)); local = raw ? JSON.parse(raw) : null; }catch(e){}
   if(remote && local) return (String(local.savedAt||'') > String(remote.savedAt||'')) ? local : remote;
   return remote || local;
 }
@@ -18516,19 +18538,120 @@ function sfScheduleSave_(){
   if(!sfDraft) return;
   Object.keys(sfDraft.days||{}).forEach(iso=>{ const day = sfDraft.days[iso]; if(day && typeof day==='object') PRODUCTS.forEach(p=>{ if(day[p.id]) sfDrawMirror_(p.id, day[p.id]); }); });
   sfDraft.savedAt = new Date().toISOString();
-  try{ localStorage.setItem(SF_LS_KEY, JSON.stringify(sfDraft)); }catch(e){}
+  const key = sfKey, draft = sfDraft; // จับคีย์/ร่างของแท็บนี้ไว้ — สลับแท็บระหว่างรอ ร่างไม่ไปเขียนทับอีกช่วง
+  try{ localStorage.setItem(sfLsKey_(key), JSON.stringify(draft)); }catch(e){}
+  sfRangeUpsert_(key, draft);
   sfSetSaveState_('กำลังบันทึกร่าง…');
-  clearTimeout(sfSaveTimer);
-  sfSaveTimer = setTimeout(async ()=>{
-    const json = JSON.stringify(sfDraft);
+  clearTimeout(sfSaveTimers[key]);
+  sfSaveTimers[key] = setTimeout(async ()=>{
+    delete sfSaveTimers[key];
+    const json = JSON.stringify(draft);
     if(json.length > 45000){ sfSetSaveState_('✓ บันทึกร่างไว้ในเครื่องนี้แล้ว (ร่างใหญ่เกินกว่าจะส่งขึ้นเซิร์ฟเวอร์ — ลองแบ่งช่วงวันที่ให้สั้นลง)'); return; }
-    try{ await window.storage.set(SF_DRAFT_KEY, json); sfSetSaveState_('✓ บันทึกร่างแล้ว'); }
-    catch(e){ sfSetSaveState_('บันทึกร่างไว้ในเครื่องนี้แล้ว (ส่งขึ้นเซิร์ฟเวอร์ไม่ได้ — เน็ตมีปัญหา?)'); }
+    const here = t => { if(sfKey===key) sfSetSaveState_(t); };
+    try{ await window.storage.set(key, json); here('✓ บันทึกร่างแล้ว'); }
+    catch(e){ here('บันทึกร่างไว้ในเครื่องนี้แล้ว (ส่งขึ้นเซิร์ฟเวอร์ไม่ได้ — เน็ตมีปัญหา?)'); }
   }, 1500);
 }
 
+// ---------- แท็บช่วง ----------
+function sfRangeUpsert_(key, draft){
+  if(!sfRanges) return;
+  const i = sfRanges.findIndex(r=>r.key===key);
+  if(draft && draft.from){ if(i>=0) sfRanges[i].draft = draft; else sfRanges.push({key, draft}); }
+  else if(i>=0) sfRanges.splice(i, 1);
+  sfRanges.sort((a,b)=>String(a.draft.from).localeCompare(String(b.draft.from)));
+}
+// โหลดทุกช่วง: คีย์ในระบบ (list) + ร่างที่ค้างในเครื่องนี้ — ตัวใหม่กว่าชนะเหมือน sfLoadDraft_
+async function sfLoadRanges_(){
+  const keys = new Set();
+  try{ const lr = await window.storage.list(SF_DRAFT_KEY); ((lr && lr.keys) || []).forEach(k=>{ if(SF_KEY_RE.test(k)) keys.add(k); }); }catch(e){}
+  try{ for(let i=0; i<localStorage.length; i++){ const lk = localStorage.key(i); if(lk===SF_LS_KEY) keys.add(SF_DRAFT_KEY); else if(lk && lk.indexOf(SF_LS_KEY+':')===0){ const k = SF_DRAFT_KEY + lk.slice(SF_LS_KEY.length); if(SF_KEY_RE.test(k)) keys.add(k); } } }catch(e){}
+  const out = [];
+  for(const k of keys){
+    let d = null;
+    if(k===sfKey && sfDraft) d = sfDraft;
+    else { try{ d = await sfLoadDraft_(k); }catch(e){ d = null; } }
+    if(d && d.from && d.to) out.push({key: k, draft: d});
+  }
+  out.sort((a,b)=>String(a.draft.from).localeCompare(String(b.draft.from)));
+  sfRanges = out;
+  return out;
+}
+// บันทึกย้อนกลับเป็นของแท็บนี้ไหม — บันทึกใหม่มี key; บันทึกเก่า (ก่อนมีหลายช่วง) = ของร่างเดิมเท่านั้น
+function sfUndoMine_(u){
+  if(!u || !sfDraft) return false;
+  if(u.key) return u.key===sfKey;
+  return sfKey===SF_DRAFT_KEY && (u.from===sfDraft.from || !!u.partial);
+}
+function sfRangeLabel_(d){
+  const [fy,fm,fd] = d.from.split('-').map(Number), [ty,tm,td] = d.to.split('-').map(Number);
+  if(fy===ty && fm===tm) return `${fd}–${td} ${SF_TH_MON[fm-1]}`;
+  return `${fd} ${SF_TH_MON[fm-1]} – ${td} ${SF_TH_MON[tm-1]}`;
+}
+// สถานะช่วงอื่น (ไม่ใช่แท็บที่เปิด) — สลับ sfDraft ชั่วคราวแบบ sync ล้วน (ไม่มี await) เพื่อใช้สูตรเดียวกับ sfPeriodStatus_
+function sfRangeStatus_(r){
+  if(r.key===sfKey && sfDraft && sfDraft.from) return sfPeriodStatus_();
+  const keep = sfDraft;
+  try{ sfDraft = r.draft; return sfPeriodStatus_(); }catch(e){ return {total:0, done:0, synced:0, closable:false}; }
+  finally{ sfDraft = keep; }
+}
+function sfOverlap_(from, to, exceptKey){
+  return (sfRanges||[]).find(r=>r.key!==exceptKey && r.draft.from<=to && r.draft.to>=from) || null;
+}
+// ช่วงที่เก่ากว่าและยังซิงค์ไม่ครบ (ใช้บล็อกการซิงค์ของช่วงที่ใหม่กว่า)
+function sfOlderUnsynced_(){
+  if(!sfDraft || !sfDraft.from) return [];
+  return (sfRanges||[]).filter(r=>r.key!==sfKey && r.draft.to < sfDraft.from && !sfRangeStatus_(r).closable);
+}
+function sfTabsHtml_(){
+  const list = (sfRanges||[]).slice();
+  const curIn = list.some(r=>r.key===sfKey);
+  const tabs = list.map(r=>{
+    const st = sfRangeStatus_(r);
+    const ic = st.closable ? '✅' : (st.done < st.total ? '⚠️' : '✏️');
+    const tip = st.closable ? 'ซิงค์ครบแล้ว' : `กรอกครบ ${st.done}/${st.total} วัน • ซิงค์แล้ว ${st.synced}/${st.total} วัน`;
+    return `<button type="button" class="sf-tab${r.key===sfKey?' on':''}" data-sfrange="${sfEsc(r.key)}" title="${sfEsc(tip)}"><span aria-hidden="true">${ic}</span>${sfEsc(sfRangeLabel_(r.draft))}</button>`;
+  });
+  if(!curIn) tabs.push(`<button type="button" class="sf-tab on" data-sfrange="${sfEsc(sfKey)}">🆕 ช่วงใหม่</button>`);
+  if(curIn || !list.length) tabs.push(`<button type="button" class="sf-tab add" data-sfrange="+" aria-label="เพิ่มช่วงใหม่">➕ เพิ่มช่วง</button>`);
+  return `<div class="sf-tabs" role="tablist" aria-label="ช่วงที่กรอก">${tabs.join('')}</div>`;
+}
+function sfWireTabs_(root){
+  root.querySelectorAll('[data-sfrange]').forEach(b=>b.addEventListener('click', ()=>{
+    const k = b.getAttribute('data-sfrange');
+    sfSwitchRange_(k==='+' ? SF_DRAFT_KEY + ':r' + Date.now().toString(36) : k);
+  }));
+}
+function sfSwitchRange_(key){
+  if(sfBusy){ showToast('รอให้งานที่ทำอยู่เสร็จก่อน'); return; }
+  if(!SF_KEY_RE.test(key) || key===sfKey) return;
+  // ร่างเก่าที่ยังรอส่งขึ้นเซิร์ฟเวอร์ (หน่วง 1.5 วิ) ส่งต่อเองตามคีย์เดิม ไม่ต้องทำอะไรเพิ่ม
+  sfKey = key;
+  try{ localStorage.setItem(SF_ACTIVE_LS, key); }catch(e){}
+  const r = (sfRanges||[]).find(x=>x.key===key);
+  sfDraft = r ? r.draft : null; sfCtx = null; sfLastPlan = null; sfDay = null;
+  if(sfDraft){ sfDraft.opening = sfDraft.opening || {}; sfDraft.days = sfDraft.days || {}; }
+  const pv = document.getElementById('sfPreview'); if(pv) pv.innerHTML = '';
+  renderStockForm_();
+}
+// ยกมาต้นช่วงจาก "ปลายช่วงก่อนหน้า" (ร่าง) — คำนวณด้วยสูตรเดิมของช่วงนั้น (สลับ global ชั่วคราว แล้วคืนเสมอ)
+async function sfPrevClosing_(depth){
+  const prevTo = addDaysISO(sfDraft.from, -1);
+  const r = (sfRanges||[]).find(x=>x.key!==sfKey && x.draft.to===prevTo);
+  if(!r) return null;
+  const keep = {d: sfDraft, c: sfCtx, k: sfKey};
+  try{
+    sfDraft = r.draft; sfKey = r.key; sfCtx = null;
+    await sfLoadCtx_(depth + 1);
+    const {res, dates} = sfCompute_();
+    const last = res[dates[dates.length-1]] || {};
+    const vals = {}; PRODUCTS.forEach(p=>{ vals[p.id] = last[p.id] ? sfN(last[p.id].close) : 0; });
+    return {vals, label: sfRangeLabel_(r.draft)};
+  }finally{ sfDraft = keep.d; sfCtx = keep.c; sfKey = keep.k; }
+}
+
 // ---------- ข้อมูลจากระบบ ----------
-async function sfLoadCtx_(){
+async function sfLoadCtx_(depth){
   const {from, to} = sfDraft;
   const dates = sfDates(from, to);
   const prevIso = addDaysISO(from, -1);
@@ -18550,7 +18673,16 @@ async function sfLoadCtx_(){
   let tbills = [];
   try{ tbills = await loadLotTransportBills(); }catch(e){ tbills = null; } // null = ยังไม่รู้บิลขนส่ง (ช่องค่าขนส่งในฟอร์มปิดไว้)
   const dayExp = {}; dates.forEach(iso=>{ const d = dayMap[iso]; dayExp[iso] = (d && Array.isArray(d.expenses)) ? d.expenses : []; }); // รายจ่ายของแต่ละวัน (การ์ด 💸 อ่านอย่างเดียว)
-  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, tbills, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}, dayExp};
+  sfCtx = {from, to, prevIso, orderTotals, rawOpening, claims, lots, tbills, prevLeftover: {...(prev.leftoverOut||{})}, prevSince: {...(prev.leftoverSince||{})}, dayExp, openSrc: 'system'};
+  // AY เลือกได้ต่อช่วง: ยกมาจากปลายช่วงก่อนหน้า (ร่าง) — ไม่มีช่วงติดกัน = ใช้ข้อมูลในระบบแทน (แจ้งในฟอร์ม)
+  if(sfDraft.openFrom==='prev' && (depth||0) < 8){
+    const ctx = sfCtx;
+    let pc = null;
+    try{ pc = await sfPrevClosing_(depth||0); }catch(e){ pc = null; }
+    sfCtx = ctx;
+    if(pc){ sfCtx.prevLeftover = pc.vals; sfCtx.openSrc = 'prev'; sfCtx.openLabel = pc.label; }
+    else sfCtx.openSrc = 'prev-missing';
+  }
 }
 // ค่าขนส่ง/หมายเหตุของล็อต 1 ล็อตจากระบบ — บิลล็อตที่มีหลายล็อต หรือมีบิลขนส่งหลายใบ = shared (ฟอร์มแสดงอย่างเดียว ไม่แตะ)
 // ค่าขนส่งผูกกับล็อต: ยอดบิลขนส่งของล็อตเดี่ยว = lot.extra (เฉลี่ยเข้าต้นทุน/กก. ตามจำนวนกก.ของล็อตนั้น)
@@ -18698,12 +18830,18 @@ async function renderStockForm_(){
     try{ sfDraft = await sfLoadDraft_(); }catch(e){ sfDraft = null; }
     if(sfDraft){ sfDraft.opening = sfDraft.opening || {}; sfDraft.days = sfDraft.days || {}; }
   }
+  if(!sfRanges){ try{ await sfLoadRanges_(); }catch(e){ sfRanges = sfDraft && sfDraft.from ? [{key: sfKey, draft: sfDraft}] : []; } }
   if(!sfDraft || !sfDraft.from){
     const t = todayISO();
+    // มีช่วงอื่นอยู่แล้ว: ตั้งต้นวันถัดจากช่วงล่าสุด ถึงสิ้นเดือนนั้น
+    const others = (sfRanges||[]).filter(r=>r.key!==sfKey);
+    const lastTo = others.length ? others.map(r=>r.draft.to).sort().pop() : null;
+    let defFrom = addDaysISO(t,-7), defTo = t;
+    if(lastTo){ defFrom = addDaysISO(lastTo, 1); const [yy,mm] = defFrom.split('-').map(Number); defTo = addDaysISO((mm===12 ? (yy+1)+'-01' : yy+'-'+String(mm+1).padStart(2,'0'))+'-01', -1); }
     // AY เม้น D5: หน้าแรกออกแบบใหม่ — หัวการ์ดใหญ่ + ปุ่มเลือกช่วงลัด (แค่เติมช่องวันที่ ยังต้องกด "เริ่มกรอก" เอง)
     const mStart = t.slice(0,8)+'01';
     const pmEnd = addDaysISO(mStart,-1), pmStart = pmEnd.slice(0,8)+'01';
-    root.innerHTML = `<div class="card ayx-card sf-start" data-tone="mint">
+    root.innerHTML = `${sfTabsHtml_()}<div class="card ayx-card sf-start" data-tone="mint">
       <div class="sfs-hero"><span class="sfs-ic" aria-hidden="true">📋</span><div><h3>ฟอร์มจดสต๊อกย้อนหลัง</h3><div class="hint">เลือกช่วงวันที่จะกรอก ระบบจะดึงข้อมูลที่มีอยู่ตอนนี้มาใส่ให้ก่อน แล้วแก้ให้ตรงกับของจริง ยังไม่มีอะไรถูกเขียนทับจนกว่าจะกดซิงค์</div></div></div>
       <div class="sfs-quick" role="group" aria-label="เลือกช่วงลัด">
         <button type="button" class="sfs-q" data-sfq="${addDaysISO(t,-6)}|${t}">7 วันล่าสุด</button>
@@ -18712,9 +18850,14 @@ async function renderStockForm_(){
         <button type="button" class="sfs-q" data-sfq="${pmStart}|${pmEnd}">เดือนก่อน</button>
       </div>
       <div class="grid7 sfs-range">
-        <div class="field"><label class="prodlabel">📅 ตั้งแต่วันที่</label><input type="date" id="sfFromNew" value="${addDaysISO(t,-7)}"></div>
-        <div class="field"><label class="prodlabel">🏁 ถึงวันที่</label><input type="date" id="sfToNew" value="${t}"></div>
+        <div class="field"><label class="prodlabel">📅 ตั้งแต่วันที่</label><input type="date" id="sfFromNew" value="${defFrom}"></div>
+        <div class="field"><label class="prodlabel">🏁 ถึงวันที่</label><input type="date" id="sfToNew" value="${defTo}"></div>
       </div>
+      ${others.length ? `<div class="sfs-open" role="radiogroup" aria-label="ของยกมาวันแรกของช่วงนี้">
+        <div class="prodlabel">📦 ของยกมาวันแรกเอาจาก</div>
+        <label class="sfs-opt"><input type="radio" name="sfOpenFrom" value="prev" checked> ปลายช่วงก่อนหน้า (ตัวเลขในร่าง)</label>
+        <label class="sfs-opt"><input type="radio" name="sfOpenFrom" value="system"> ข้อมูลในระบบ (ของเหลือที่บันทึกไว้)</label>
+      </div>` : ''}
       <button class="btn sfs-go" id="sfStartBtn">▶ เริ่มกรอก</button>
     </div>`;
     root.querySelectorAll('[data-sfq]').forEach(b=>b.addEventListener('click', ()=>{
@@ -18725,13 +18868,18 @@ async function renderStockForm_(){
     document.getElementById('sfStartBtn').addEventListener('click', async ()=>{
       const from = document.getElementById('sfFromNew').value, to = document.getElementById('sfToNew').value;
       if(!from || !to || from>to){ showToast('เลือกช่วงวันที่ให้ถูกต้อง'); return; }
-      if(sfDates(from,to).length>62){ showToast('ช่วงยาวเกินไป (ไม่เกิน 62 วันต่อรอบ)'); return; }
-      sfDraft = {from, to, opening:{}, days:{}};
+      if(sfDates(from,to).length>62){ showToast('ช่วงยาวเกินไป (ไม่เกิน 62 วันต่อช่วง) — แบ่งเป็นหลายช่วงได้ ➕'); return; }
+      const ov = sfOverlap_(from, to, sfKey);
+      if(ov){ showToast(`ช่วงนี้ซ้อนกับช่วง ${sfRangeLabel_(ov.draft)} ที่มีอยู่แล้ว — เลือกวันที่ไม่ซ้อนกัน`); return; }
+      const of = root.querySelector('input[name="sfOpenFrom"]:checked');
+      sfDraft = {from, to, opening:{}, days:{}, openFrom: of ? of.value : 'system'};
       root.innerHTML = '<div class="loading">กำลังดึงข้อมูลเดิมจากระบบ…</div>';
       try{ await sfImportDays_(sfDates(from,to)); }catch(e){ showToast('ดึงข้อมูลเดิมไม่สำเร็จ (เน็ตมีปัญหา?) — เริ่มจากฟอร์มว่างแทน'); }
       sfDay = from; sfScheduleSave_(); sfCtx = null;
+      try{ localStorage.setItem(SF_ACTIVE_LS, sfKey); }catch(e){}
       renderStockForm_();
     });
+    sfWireTabs_(root);
     return;
   }
   if(!sfCtx || sfCtx.from!==sfDraft.from || sfCtx.to!==sfDraft.to){
@@ -18742,8 +18890,11 @@ async function renderStockForm_(){
   if(sfMigrateDraws_(sfCtx.lots)) sfScheduleSave_(); // ร่างเก่า (เบิกช่องเดียว) → แถวต่อรอบ
   const dates = sfDates(sfDraft.from, sfDraft.to);
   if(!sfDay || sfDay<sfDraft.from || sfDay>sfDraft.to) sfDay = sfDraft.from;
-  root.innerHTML = `<div class="card">
+  const openNote = sfCtx.openSrc==='prev' ? `📦 ยกมาวันแรก = ปลายช่วง ${sfEsc(sfCtx.openLabel)} (ร่าง)`
+    : sfCtx.openSrc==='prev-missing' ? '📦 ไม่มีช่วงที่ติดกันก่อนหน้า — ยกมาวันแรกใช้ข้อมูลในระบบแทน' : '';
+  root.innerHTML = `${sfTabsHtml_()}<div class="card">
       <h3>📋 ฟอร์มจดสต๊อกย้อนหลัง</h3>
+      ${openNote ? `<div class="sf-opennote">${openNote}</div>` : ''}
       <div class="grid7">
         <div class="field"><label class="prodlabel">ตั้งแต่วันที่</label><input type="date" id="sfFrom" value="${sfDraft.from}"></div>
         <div class="field"><label class="prodlabel">ถึงวันที่</label><input type="date" id="sfTo" value="${sfDraft.to}"></div>
@@ -18781,13 +18932,17 @@ async function renderStockForm_(){
   document.getElementById('sfCheckBtn').addEventListener('click', sfCheck_);
   document.getElementById('sfUndoBtn').addEventListener('click', sfUndo_);
   document.getElementById('sfCloseBtn').addEventListener('click', sfClosePeriod_);
+  sfWireTabs_(root);
   sfRenderStatus_();
-  sfLoadUndo_().then(u=>{ const b = document.getElementById('sfUndoBtn'); if(b && u && (u.from===sfDraft.from || u.partial)) b.style.display = ''; }).catch(()=>{});
+  // ย้อนกลับได้เฉพาะการซิงค์ล่าสุดของช่วงนี้เอง (หลายช่วง: กันย้อนของอีกช่วงจากแท็บผิด)
+  sfLoadUndo_().then(u=>{ const b = document.getElementById('sfUndoBtn'); if(b && u && sfDraft && sfUndoMine_(u)) b.style.display = ''; }).catch(()=>{});
 }
 async function sfChangeRange_(){
   const from = document.getElementById('sfFrom').value, to = document.getElementById('sfTo').value;
   if(!from || !to || from>to){ showToast('เลือกช่วงวันที่ให้ถูกต้อง'); return; }
-  if(sfDates(from,to).length>62){ showToast('ช่วงยาวเกินไป (ไม่เกิน 62 วันต่อรอบ)'); return; }
+  if(sfDates(from,to).length>62){ showToast('ช่วงยาวเกินไป (ไม่เกิน 62 วันต่อช่วง) — แบ่งเป็นหลายช่วงได้ ➕'); return; }
+  const ov = sfOverlap_(from, to, sfKey);
+  if(ov){ showToast(`ช่วงนี้ซ้อนกับช่วง ${sfRangeLabel_(ov.draft)} ที่มีอยู่แล้ว — เลือกวันที่ไม่ซ้อนกัน`); return; }
   const keep = new Set(sfDates(from,to));
   Object.keys(sfDraft.days).forEach(iso=>{ if(!keep.has(iso)) delete sfDraft.days[iso]; });
   ['done','synced'].forEach(f=>{ Object.keys(sfDraft[f]||{}).forEach(iso=>{ if(!keep.has(iso)) delete sfDraft[f][iso]; }); });
@@ -19491,6 +19646,11 @@ async function sfBuildPlan_(){
   days.filter(isMonthClosed_).forEach(iso=>errors.push({iso, pid:null, msg:`เดือน ${monthLabel_(iso.slice(0,7))} ปิดแล้ว — ปลดล็อกในตั้งค่าก่อนซิงค์`}));
   // ซิงค์รอบก่อนล้มกลางทาง (partial): ต่อบันทึกย้อนกลับได้เฉพาะเมื่อเป็นการลองใหม่จริง (งวดเดิม + ครอบทุกวันของรอบนั้น)
   // ไม่งั้นบล็อก — กันต่อบันทึกเก่าที่ไม่เกี่ยว แล้วย้อนกลับไปทับของที่แก้ทีหลังที่หน้าล็อต/บิล
+  // หลายช่วง: ช่วงที่เก่ากว่ายังซิงค์ไม่ครบ = บล็อก (ยกมาต้นช่วงนี้ขึ้นกับปลายช่วงก่อน)
+  try{ await sfLoadRanges_(); }catch(e){}
+  // AY เลือก (06/12/2026): "เตือนแต่ซิงค์ได้" — ขึ้นคำเตือนในหน้าดูก่อนซิงค์ + ถามยืนยันอีกครั้งตอนกดซิงค์
+  base.olderWarn = sfOlderUnsynced_().map(r=>{ const st = sfRangeStatus_(r); return `ช่วง ${sfRangeLabel_(r.draft)} ยังซิงค์ไม่ครบ (${st.synced}/${st.total} วัน)`; });
+  base.olderWarn.forEach(t=>base.notes.push({iso:null, text:`⚠️ ${t} — ยกมาต้นช่วงนี้อาจไม่ตรง ถ้าซิงค์ช่วงนี้ก่อน ต้องกลับมาเช็คของยกมาเองทีหลัง`}));
   const prevU = await sfLoadUndo_().catch(()=>null);
   if(prevU && prevU.partial){
     const pd = sfUndoDays_(prevU);
@@ -19964,7 +20124,7 @@ async function sfApplyPlan_(plan, prev){
   const days = pv ? Array.from(new Set(sfUndoDays_(pv).concat(plan.days))).sort() : plan.days;
   // ข้อมูลเช็คของรอบนี้ (newDraws/transAfter/lotExtra/ข้อความจ่าย) ใส่ลงบันทึกเฉพาะหลังขั้นที่เกี่ยวเขียนสำเร็จ — ขั้นที่ยังไม่เขียนไม่ทำให้ย้อนกลับถูกปฏิเสธแบบหลอก
   // ไม่คัด undoStarted ของรอบก่อนมา (ไม่งั้นหน้ายืนยันย้อนกลับซ่อนสถานะจ่ายของรอบนี้) — ถ้ารอบก่อนเริ่มย้อนไปแล้ว ทิ้งแค่ข้อความจ่ายของรอบก่อน
-  const undo = {at: new Date().toISOString(), from: sfDraft.from, to: sfDraft.to, newDraws: (pv && pv.newDraws || []).slice(), steps: pv ? pv.steps.slice() : [], partial: true};
+  const undo = {at: new Date().toISOString(), key: sfKey, from: sfDraft.from, to: sfDraft.to, newDraws: (pv && pv.newDraws || []).slice(), steps: pv ? pv.steps.slice() : [], partial: true};
   if(hasTrans){ undo.v = 2; undo.sfDays = days; undo.transAfter = Object.assign({}, pv && pv.transAfter || {}); undo.lotExtra = (pv && pv.lotExtra || []).slice(); undo.transPayText = (pv && !pv.undoStarted && pv.transPayText || []).slice(); }
   else undo.days = days;
   const addTrans = phase => Object.keys(plan.transAfter||{}).forEach(id=>{ const a = plan.transAfter[id]; if((a.phase || (a.exists ? 'pre' : 'post'))===phase) undo.transAfter[id] = a; });
@@ -20058,6 +20218,7 @@ async function sfUndo_(){
   if(sfBusy) return;
   const u = await sfLoadUndo_();
   if(!u){ showToast('ไม่มีการซิงค์ที่ย้อนกลับได้'); return; }
+  if(!sfUndoMine_(u)){ showToast(`การซิงค์ล่าสุดเป็นของอีกช่วง (เริ่ม ${formatDDMMYYYY(u.from)}) — สลับไปแท็บนั้นก่อนกดย้อนกลับ`); return; }
   sfBusy = true;
   try{
     rawLotsCache_ = null;
@@ -20173,6 +20334,7 @@ async function sfSync_(){
   if(sfBusy || !sfLastPlan) return;
   const pv = document.getElementById('sfPreview');
   const previewed = sfLastPlan;
+  if((previewed.olderWarn||[]).length && !confirm(`${previewed.olderWarn.join('\n')}\n\nยกมาต้นช่วงนี้ขึ้นกับปลายช่วงก่อน ถ้าซิงค์ช่วงนี้ก่อน ตัวเลขยกมาอาจไม่ตรง ต้องกลับมาเช็คเองทีหลัง\nยืนยันซิงค์ช่วงนี้ต่อ?`)) return;
   sfBusy = true;
   let lock = false, undo = null;
   try{

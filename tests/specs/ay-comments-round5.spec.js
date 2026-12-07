@@ -37,7 +37,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   // 2) ตัวเทียบ: ปุ่มบันทึกเทาจนกว่าจะใส่ "ทำเอง" — กดแล้วไม่เขียน
   await page.waitForSelector('#cmpCard [data-cmpsave="p4"]', { timeout: 8000 });
   await page.waitForTimeout(100);
-  const s0 = await page.evaluate(() => document.querySelector('[data-cmpsave="p4"]').classList.contains('fg-off'));
+  const s0 = await page.waitForFunction(() => document.querySelector('[data-cmpsave="p4"]').classList.contains('fg-off'), null, { timeout: 8000 }).then(() => true, () => false);
   check('ตัวเทียบ: ยังไม่กรอก = ปุ่มบันทึกเทา', s0);
   const w0 = await writes();
   await page.click('[data-cmpsave="p4"]', { force: true }); await page.waitForTimeout(300);
@@ -49,7 +49,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.click('#cmpCard [data-cmpview="left"]');
   await page.waitForSelector('#cmpCard [data-clsave]', { timeout: 8000 });
   await page.waitForTimeout(100);
-  check('จดเหลือ: ยังไม่กรอก = เทา', await page.evaluate(() => document.querySelector('[data-clsave]').classList.contains('fg-off')));
+  check('จดเหลือ: ยังไม่กรอก = เทา', await page.waitForFunction(() => document.querySelector('[data-clsave]').classList.contains('fg-off'), null, { timeout: 8000 }).then(() => true, () => false));
   const w1 = await writes();
   await page.click('[data-clsave]', { force: true }); await page.waitForTimeout(300);
   check('จดเหลือ: กดเทา = ไม่เขียน', (await writes()) === w1);

@@ -2621,10 +2621,20 @@ html[data-theme=neon] .dwh-plus{color:#FFB84D;background:radial-gradient(circle 
 @keyframes ayFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 html[data-theme=neon] .fc-h3-ic{background:radial-gradient(circle at 35% 30%,#3B2A6E,#1B1236);box-shadow:0 0 14px rgba(166,107,255,.6);}
 /* เทียบ วัน/เดือน/ปี: ปุ่มแบ่งช่อง 3D มีแถบเลื่อน */
-.cmp-seg{position:relative;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;padding:4px;border-radius:16px;background:var(--surface-3,#EEF0F6);box-shadow:inset 0 2px 4px rgba(0,0,0,.08);}
-.cmp-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:12px;background:linear-gradient(135deg,#7C6CF0,#F28CC0);box-shadow:0 3px 0 #5B3FD6;transition:transform .3s cubic-bezier(.3,1.4,.5,1);}
+.cmp-seg{position:relative;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;padding:4px;border-radius:16px;background:var(--surface-3,#EEF0F6);box-shadow:inset 0 2px 4px rgba(0,0,0,.08);}
+.cmp-seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:12px;background:linear-gradient(135deg,#7C6CF0,#F28CC0);box-shadow:0 3px 0 #5B3FD6;transition:transform .3s cubic-bezier(.3,1.4,.5,1);}
 .cmp-seg[data-on=month]::before{transform:translateX(100%);}
 .cmp-seg[data-on=year]::before{transform:translateX(200%);}
+.cmp-seg[data-on=left]::before{transform:translateX(300%);}
+.cl-sec{margin-top:10px;padding:10px;border-radius:14px;background:var(--surface-2,#F7F8FC);border:1px solid var(--border,#E3E6EF);}
+.cl-sec h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.cl-sec h4 small{font-weight:600;color:var(--text-dim);font-size:11px;overflow:hidden;text-overflow:clip;}
+.cl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;}
+.cl-grid label{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;min-width:0;}
+.cl-grid label span{flex:1;min-width:0;overflow:hidden;}
+.cl-grid input{width:96px;flex:none;text-align:right;}
+.cl-grid small{width:44px;flex:none;color:var(--text-dim);}
+.cl-at{font-size:11px;color:var(--text-dim);margin-top:6px;}
 .cmp-seg>button{position:relative;z-index:1;background:transparent!important;border:none!important;box-shadow:none!important;margin:0!important;padding:8px 4px!important;font-weight:800;color:var(--text-dim);display:flex;flex-direction:column;align-items:center;gap:1px;}
 .cmp-seg>button.on,.cmp-seg>button[aria-selected=true]{color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.2);}
 /* ป้าย PeriPage: วงเล็บขึ้นบรรทัดใหม่ ตัวเล็ก */
@@ -4020,6 +4030,17 @@ function branchByCode(code){ return settings.branches.find(b=>b.code===code); }
 function branchName(code){ const b = branchByCode(code); return b ? branchDisplayName(b) : code; }
 function branchShortLabel(code){ return code==='00' ? 'ธง' : code.replace(/^0+(?=\d)/,''); }
 
+// ค่าจดเหลือ: เก็บเฉพาะ pid ที่รู้จัก ตัวเลข ≥0 จริง (ค่าเสีย/แปลกทิ้งตอนอ่าน ไม่เขียนกลับ)
+const COUNT_LEFT_RAW_IDS = ['p4','p6','p7'];
+function cleanCountLeft_(c){
+  const out = {raw:{}, stock:{}}; if(!c || typeof c !== 'object') return out;
+  [['raw', COUNT_LEFT_RAW_IDS], ['stock', LEFTOVER_IDS]].forEach(([k, ids])=>{
+    const src = c[k]; if(!src || typeof src !== 'object') return;
+    ids.forEach(pid=>{ const n = Number(src[pid]); if(src[pid] !== '' && src[pid] != null && isFinite(n) && n >= 0) out[k][pid] = n; });
+  });
+  if(c.at && /^\d{4}-\d{2}-\d{2}$/.test(String(c.at).slice(0,10))) out.at = String(c.at).slice(0,25);
+  return out;
+}
 function normalizeDay_(d){
   d.orders = d.orders || {}; d.leftoverOut = d.leftoverOut || {}; d.leftoverSince = d.leftoverSince || {}; // วันที่เริ่มค้างของของเหลือแต่ละสินค้า (รอบปัจจุบัน) ใช้คำนวณความเสี่ยงเสีย
   d.billingPaid = d.billingPaid || {}; d.billExtra = d.billExtra || {}; d.billNote = d.billNote || {}; d.expenses = d.expenses || [];
@@ -4035,6 +4056,7 @@ function normalizeDay_(d){
   d.purchaseGroupPayment = d.purchaseGroupPayment || {};
   d.messageOverrides = d.messageOverrides || {}; // ข้อความหน้า "ข้อความส่ง" ที่แก้ไข/เพิ่มเติมเองรายวัน (ถ้ามี จะโชว์แทนข้อความที่ระบบสร้างอัตโนมัติ)
   d.feeNote = d.feeNote || ''; // หมายเหตุประจำวันของตาราง Brand Fee รายเดือน (เช่น "น้ำท่วม การจราจรไม่ปกติ") — ใช้อธิบายวันที่ไม่มีข้อมูลออเดอร์
+  d.countLeft = cleanCountLeft_(d.countLeft); // จดของเหลือเองในแท็บ 📝 จดเหลือ (ตัวเทียบ 🧮) {raw:{pid:กก.}, stock:{pid:n}} — จดไว้เฉยๆ ไม่มีสูตรไหนอ่านไปคิดเงิน/ต้นทุน/ล็อต/ข้อความ
   d.dashNote = d.dashNote || ''; // ความเห็น/บันทึกวันนี้จากปุ่ม 📝 บนการ์ดยอดขายประมาณการหน้าแดชบอร์ด — คนละฟิลด์กับ feeNote โดยตั้งใจ (ห้ามผูกกัน)
   return d;
 }
@@ -16766,11 +16788,11 @@ async function cmpLoadData_(iso){
   const baseLots = await loadCompareLots_(true);
   const usesByMonth = await loadCompareUses_(cmpUseMonths_(baseLots, iso, cmpViewMonths_()));
   const lots = cmpAttachUses_(baseLots, usesByMonth);
-  let orders = null;
-  try{ await loadBackorders_(false, iso); orders = shippedTotals_(await loadDay(iso), iso); }catch(e){}
+  let orders = null, day = null;
+  try{ await loadBackorders_(false, iso); day = await loadDay(iso); orders = shippedTotals_(day, iso); }catch(e){}
   const defs = {};
   for(const pid of CMP_PIDS){ try{ defs[pid] = await cmpDefaultBuy_(pid, iso); }catch(e){ defs[pid] = null; } }
-  return {iso, baseLots, usesByMonth, lots, orders, defs};
+  return {iso, baseLots, usesByMonth, lots, orders, defs, day};
 }
 // เปลี่ยนเดือน/ปีในแท็บสรุปไปเดือนที่ยังไม่เคยโหลด → โหลด uses ของเดือนนั้นก่อนวาด; โหลดไม่สำเร็จ = ไม่เปลี่ยนหน้า (ไม่โชว์ "—" หลอก)
 async function cmpEnsureMonths_(months){
@@ -16887,13 +16909,63 @@ function cmpYearViewHtml_(){
     <div class="cmp-tblwrap"><table class="cmp-tbl"><thead><tr><th>เดือน</th>${CMP_PIDS.map(pid=>`<th>${PRODUCTS.find(x=>x.id===pid).emoji}</th>`).join('')}<th>รวม</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="cmp-hint">— = ไม่มีวันที่บันทึกไว้ (ไม่ใช่ 0) • คำนวณจากที่กดบันทึกไว้เท่านั้น ไม่เข้า P&amp;L</div>`;
 }
+// ---- 📝 จดเหลือ (แท็บที่ 4 ของตัวเทียบ): จดเหลือดิบ (ล็อตยังเบิกไม่หมด) + เหลือสต๊อก (ทำ/ซื้อแล้วเหลือหลังส่ง) เป็นตัวเลขนับจริง
+// เขียนแค่ day:<iso>.countLeft ทีละช่อง (patchOps) — ไม่แตะ leftoverOut/ล็อต/ต้นทุน/ข้อความสั่งของ ไว้เทียบกับระบบทีหลัง
+function cmpLeftViewHtml_(){
+  const D = cmpData_, iso = D.iso, today = todayISO();
+  const cl = cleanCountLeft_(D.day && D.day.countLeft), r2 = n => Math.round(Number(n)*100)/100;
+  const row = (k, pid, unit, step) => { const p = PRODUCTS.find(x=>x.id===pid), v = cl[k][pid];
+    return `<label><span>${p.emoji} ${escapeHtml(p.name)}</span><input type="number" inputmode="decimal" min="0" step="${step}" data-cleft="${k}|${pid}" value="${v == null ? '' : r2(v)}" placeholder="—" aria-label="${k === 'raw' ? 'เหลือดิบ' : 'เหลือสต๊อก'} ${escapeHtml(p.name)} (${escapeHtml(unit)})"><small>${escapeHtml(unit)}</small></label>`; };
+  const closed = isMonthClosed_(iso);
+  return `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num" title="${formatDDMMYYYY(iso)}${iso === today ? ' (วันนี้)' : ''}">${calIconHTML_(iso,'sm')}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
+    <div class="cl-sec raw"><h4>🧊 เหลือดิบ <small>ล็อตที่ยังเบิกไม่หมด</small></h4><div class="cl-grid">${COUNT_LEFT_RAW_IDS.map(pid=>row('raw', pid, 'กก.', '0.1')).join('')}</div></div>
+    <div class="cl-sec stock"><h4>📦 เหลือสต๊อก <small>ทำ/ซื้อแล้ว เหลือหลังส่ง</small></h4><div class="cl-grid">${LEFTOVER_IDS.map(pid=>{ const p = PRODUCTS.find(x=>x.id===pid); return row('stock', pid, p.unit, pid === 'p7' ? '1' : '0.1'); }).join('')}</div></div>
+    ${closed ? `<div class="cmp-warn">🔒 เดือนนี้ปิดแล้ว แก้ไม่ได้</div>` : `<button type="button" class="cmp-save" data-clsave>💾 บันทึกจดเหลือ ${formatDDMMYYYY(iso).slice(0,5)}</button>`}
+    <div class="cl-at">ช่องว่าง = ยังไม่จด • จดไว้เฉยๆ ไม่กระทบต้นทุน ล็อต ของเหลือ หรือข้อความสั่งของ</div>`;
+}
+let cmpLeftBusy_ = false;
+async function cmpSaveLeft_(el){
+  const D = cmpData_; if(!D || cmpLeftBusy_) return;
+  const iso = D.iso;
+  if(isMonthClosed_(iso)){ showToast(`🔒 เดือน ${monthLabel_(iso.slice(0,7))} ปิดแล้ว ยังไม่ได้บันทึก`); return; }
+  if(!cmpGuard_()) return;
+  const old = cleanCountLeft_(D.day && D.day.countLeft), ops = [], log = [];
+  for(const inp of el.querySelectorAll('[data-cleft]')){
+    const [k, pid] = inp.getAttribute('data-cleft').split('|');
+    if(!['raw','stock'].includes(k) || !(k === 'raw' ? COUNT_LEFT_RAW_IDS : LEFTOVER_IDS).includes(pid)) continue;
+    const t = String(inp.value).trim(), had = old[k][pid];
+    if(t === ''){ if(had != null){ ops.push({path:['countLeft', k, pid], deleteKey:true}); log.push(`${k === 'raw' ? 'ดิบ' : 'สต๊อก'} ${PRODUCTS.find(x=>x.id===pid).name} ลบ`); } continue; }
+    let n = Number(t);
+    if(!isFinite(n) || n < 0){ showToast('ใส่ตัวเลข 0 ขึ้นไป'); inp.focus(); return; }
+    if(k === 'stock' && pid === 'p7' && !Number.isInteger(n)){ showToast('นางรมเป็นกระปุก ใส่จำนวนเต็ม'); inp.focus(); return; }
+    n = Math.round(n*100)/100;
+    if(had === n) continue;
+    ops.push({path:['countLeft', k, pid], value:n});
+    log.push(`${k === 'raw' ? 'ดิบ' : 'สต๊อก'} ${PRODUCTS.find(x=>x.id===pid).name} ${had == null ? '' : had + '→'}${n}`);
+  }
+  if(!ops.length){ showToast('ไม่มีอะไรเปลี่ยน'); return; }
+  ops.push({path:['countLeft', 'at'], value:new Date().toISOString()});
+  cmpLeftBusy_ = true;
+  try{
+    const res = await window.storage.patchOps('day:'+iso, ops, false);
+    const fresh = normalizeDay_(JSON.parse(res.value));
+    dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
+    if(iso === currentDate) dayData = fresh;
+    if(cmpData_ === D) D.day = fresh;
+    showToast('บันทึกจดเหลือแล้ว');
+    logActivity_(`📝 จดเหลือ ${log.join(', ')} — วันที่ ${formatDDMMYYYY(iso)}`);
+    if(cmpData_ === D && cmpState_.view === 'left') cmpPaint_();
+  }catch(e){ showToast('บันทึกไม่สำเร็จ ลองใหม่ ตัวเลขที่กรอกยังอยู่'); }
+  finally{ cmpLeftBusy_ = false; }
+}
 function cmpPaint_(){
   const el = document.getElementById('cmpCard'); if(!el || !cmpData_) return;
   const iso = cmpData_.iso, today = todayISO(), view = cmpState_.view;
-  const tabs = `<div class="cmp-tabs cmp-seg" role="tablist" data-on="${view}">${[['day','📅','วัน'],['month','🗓️','เดือน'],['year','📆','ปี']].map(([k, ic, t])=>`<button type="button" role="tab" class="cmp-chip${view === k ? ' on' : ''}" data-cmpview="${k}" aria-selected="${view === k}"><span aria-hidden="true">${ic}</span>${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="cmp-tabs cmp-seg" role="tablist" data-on="${view}">${[['day','📅','วัน'],['month','🗓️','เดือน'],['year','📆','ปี'],['left','📝','จดเหลือ']].map(([k, ic, t])=>`<button type="button" role="tab" class="cmp-chip${view === k ? ' on' : ''}" data-cmpview="${k}" aria-selected="${view === k}"><span aria-hidden="true">${ic}</span>${t}</button>`).join('')}</div>`;
   let body;
   if(view === 'month') body = cmpMonthViewHtml_();
   else if(view === 'year') body = cmpYearViewHtml_();
+  else if(view === 'left') body = cmpLeftViewHtml_();
   else{
     const mt = cmpMonthTotals_(cmpData_.lots, iso.slice(0,7));
     body = `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num" title="${formatDDMMYYYY(iso)}${iso === today ? ' (วันนี้)' : ''}">${calIconHTML_(iso,'sm')}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
@@ -16948,6 +17020,7 @@ function cmpWire_(el){
     const y = (cmpState_.year || Number(cmpData_.iso.slice(0,4))) + Number(b.getAttribute('data-cmpyear')); if(y > Number(todayISO().slice(0,4))) return;
     if(await cmpEnsureMonths_(cmpMonthRange_(`${y}-01`, `${y}-12`).filter(m=>m <= todayISO().slice(0,7)))){ cmpState_.year = y; cmpPaint_(); }
   }));
+  const cls = el.querySelector('[data-clsave]'); if(cls) cls.addEventListener('click', ()=>cmpSaveLeft_(el));
   el.querySelectorAll('[data-cmpday]').forEach(b=>b.addEventListener('click', ()=>{ cmpGoDay_(addDaysISO(cmpState_.iso, Number(b.getAttribute('data-cmpday')))); }));
   const dt = el.querySelector('#cmpDate'); if(dt) dt.addEventListener('change', ()=>{ if(SLIP_ISO_RE.test(dt.value)) cmpGoDay_(dt.value); });
   const setP6 = async (mode)=>{
@@ -17687,7 +17760,7 @@ async function renderDashLeftCard_(){
   el.innerHTML = `<div class="cmd-card">${head}
     <div class="dl-cols">
       <div class="dl-col raw"><div class="dl-h">🧊 เหลือดิบ <small>ล็อตยังไม่เบิก</small></div>${rawP.length ? rawP.map(p=>tile(p, raw[p.id], 'กก.')).join('') : '<div class="dl-empty">ไม่มีล็อตค้าง</div>'}</div>
-      <div class="dl-col cooked"><div class="dl-h">🍤 เหลือ <small>ปลายวันที่จดไว้</small></div>${loP.length ? loP.map(p=>tile(p, lo[p.id], p.unit)).join('') : `<div class="dl-empty">${loRecorded ? 'ไม่มีของเหลือ' : 'ยังไม่จดของเหลือวันนี้'}</div>`}</div>
+      <div class="dl-col cooked"><div class="dl-h">📦 เหลือสต๊อก <small>ปลายวันที่จดไว้</small></div>${loP.length ? loP.map(p=>tile(p, lo[p.id], p.unit)).join('') : `<div class="dl-empty">${loRecorded ? 'ไม่มีของเหลือ' : 'ยังไม่จดของเหลือวันนี้'}</div>`}</div>
     </div>
     <div class="dl-foot">แตะเพื่อไปหน้าของเหลือ · ตัวเลขดูอย่างเดียว</div></div>`;
 }
@@ -18233,7 +18306,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-07.3';
+const APP_BUILD = '2026-12-07.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

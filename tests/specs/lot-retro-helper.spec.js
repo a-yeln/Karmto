@@ -87,6 +87,8 @@ function seedStore(){
   });
   check('ไปวันที่ 09/11 แท็บต้นทุนซื้อ', after.date === '2026-11-09' && after.tab === 'purchase', after);
   check('ช่องจำนวนเติม 3 + ป้ายปุ่มตรง', after.val === '3' && /ตัด 3/.test(after.lab || ''), after);
+  await page.waitForFunction(() => lotRetroPrefill_ === null, null, { timeout: 10000 }).catch(() => {});
+  check('เติมครั้งเดียว — ล้างค่าที่จำไว้หลังพาไปแล้ว', await page.evaluate(() => lotRetroPrefill_ === null));
   check('แตะแถวแล้วไม่มีการเขียนเงิน', (await writes(page)).filter(k => /rawLots|day:/.test(k)).length === 0, await writes(page));
   const costed = await page.evaluate(() => window.__store.rawLots.flatMap(l => l.draws.map(d => d.costedQty)));
   check('costedQty ไม่เปลี่ยน', JSON.stringify(costed) === JSON.stringify([0, 0, 0, 5]), costed);

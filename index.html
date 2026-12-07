@@ -12422,7 +12422,9 @@ async function renderLotRetroCard_(preloadedLots){
   if(mySeq !== lotRetroSeq_) return;
   const plan = lotRetroPlan_(lots, data.dayMap, data.boList, today);
   let audit = [];
-  try{ audit = await computeLotCostedQtyAudit_(lots.filter(l=>(l.draws||[]).some(d=>d.costedQty!==undefined && String(d.date||'')>=(data.start||''))), data.dayMap); }catch(e){}
+  // ตรวจเฉพาะรอบเบิกในช่วงวันที่โหลดมา (รอบที่เก่ากว่านั้นไม่มีข้อมูลวันให้เทียบ — ห้ามขึ้นเตือนผิด)
+  const auditLots = lots.map(l=>Object.assign({}, l, {draws:(l.draws||[]).filter(d=>d.costedQty!==undefined && data.start && String(d.date||'')>=data.start)})).filter(l=>l.draws.length);
+  try{ audit = await computeLotCostedQtyAudit_(auditLots, data.dayMap); }catch(e){}
   if(mySeq !== lotRetroSeq_) return;
   const warns = lotRetroWarnings_(lots, audit, today);
   if(!plan.rows.length && !warns.length && !plan.leftover.length){ wrap.innerHTML=''; return; }
@@ -12474,7 +12476,8 @@ async function lotRetroGo_(iso, pid, qty){
   lotSettleCardOpen = true;
   if(currentDate !== iso) await loadForDate(iso);
   if(currentDate !== iso){ lotRetroPrefill_ = null; return; }
-  await switchTab('purchase');
+  try{ await switchTab('purchase'); }
+  finally{ lotRetroPrefill_ = null; } // เติมครั้งเดียวตอนพาไป — วาดการ์ดใหม่ทีหลัง (เช่นหลังตัด) ต้องไม่เติมค่าเดิมทับ
 }
 function lotRetroApplyPrefill_(wrap){
   const pf = lotRetroPrefill_;

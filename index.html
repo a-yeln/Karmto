@@ -1798,6 +1798,21 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .lot-hold u{position:absolute;inset:0;background:var(--success);opacity:.25;transform:scaleX(0);transform-origin:left;text-decoration:none;pointer-events:none;}
 .lot-hold.go u{transform:scaleX(1);transition:transform 1s linear;}
 .lot-hold span{position:relative;pointer-events:none;}
+/* 🧮 ตัดต้นทุนย้อนหลัง — แถวละบรรทัดเดียว ไม่ตัดคำ (ชื่อยาวตัดด้วย …) */
+.lretro-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 2px;border:0;border-top:1px solid var(--border);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.lretro-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.lretro-row[disabled]{cursor:default;opacity:.6;}
+.lretro-d{flex:none;font-size:12px;font-weight:700;color:var(--text-dim);white-space:nowrap;}
+.lretro-m{flex:1 1 auto;min-width:0;}
+.lretro-m b,.lretro-m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lretro-m b{font-size:13px;font-weight:600;}
+.lretro-m small{font-size:11px;color:var(--text-dim);}
+.lretro-q{flex:none;text-align:right;white-space:nowrap;font-size:13px;font-weight:700;color:var(--danger-ink);}
+.lretro-q small{display:block;font-size:11px;font-weight:400;color:var(--text-dim);}
+.lretro-go{flex:none;color:var(--accent);font-size:16px;}
+.lretro-warn{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-top:1px dashed var(--border);font-size:12px;line-height:1.45;color:var(--text-dim);min-width:0;overflow-wrap:anywhere;}
+.lot-row.lretro-flash{animation:lretroFlash 1.6s ease-out 2;border-radius:10px;}
+@keyframes lretroFlash{0%{box-shadow:0 0 0 3px var(--accent);}100%{box-shadow:0 0 0 0 transparent;}}
 .lot-hold[disabled]{opacity:.55;cursor:default;}
 /* การ์ด "จับคู่ยอดโอน" */
 .slip-box{display:flex;align-items:center;gap:8px;border:1px dashed var(--accent);border-radius:14px;padding:10px;min-width:0;}
@@ -3172,6 +3187,7 @@ table.purch-table td:nth-child(6) .pt-main{display:inline-block;padding:2px 9px;
         </div>
       </div>
     </div>
+    <div id="lotRetroCard"></div>
     <div id="lotSettleCards"></div>
     <div class="card dash-wide-card" data-no-collapse="1">
       <div id="lotListToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
@@ -8298,14 +8314,17 @@ function backordersFrom_(iso, code){ return (backordersCache_||[]).filter(b=>b.f
 function compensationsOn_(iso, code){ return (backordersCache_||[]).filter(b=>b.status==='sent' && b.sentIso===iso && (code==null || b.code===code)); }
 function backorderQtyOf_(iso, code, pid){ return backordersFrom_(iso, code).filter(b=>b.pid===pid).reduce((s,b)=>s+boQty_(b),0); }
 // จำนวนที่ "ออกจากร้านจริง" ของวัน (ใช้กับสต๊อก/ของเหลือ/ล็อต/ซื้อ): ส่งจริงหลังไม่มีสินค้า/ส่งขาด − ค้างส่งของวันนี้ + ส่งชดเชยวันนี้
-function shippedTotals_(d, iso){
+// boList (ไม่บังคับ) = รายการค้างส่งที่โหลดมาเอง (ใช้กับวันย้อนหลังนอกช่วงแคช backordersCache_) — ไม่ส่ง = ใช้แคชเหมือนเดิม
+function shippedTotals_(d, iso, boList){
   const t = {}; PRODUCTS.forEach(p=>t[p.id]=0);
   Object.entries((d && d.orders) || {}).forEach(([code,row])=>{
     const r = billRow_(d, code, row);
     PRODUCTS.forEach(p=>{ t[p.id] += Number(r[p.id]||0); });
   });
-  backordersFrom_(iso).forEach(b=>{ t[b.pid] -= boQty_(b); });
-  compensationsOn_(iso).forEach(b=>{ t[b.pid] += boQty_(b); });
+  const froms = boList ? boList.filter(b=>b.fromIso===iso) : backordersFrom_(iso);
+  const comps = boList ? boList.filter(b=>b.status==='sent' && b.sentIso===iso) : compensationsOn_(iso);
+  froms.forEach(b=>{ t[b.pid] -= boQty_(b); });
+  comps.forEach(b=>{ t[b.pid] += boQty_(b); });
   PRODUCTS.forEach(p=>{ t[p.id] = Math.max(0, Math.round(t[p.id]*100)/100); });
   return t;
 }
@@ -12205,6 +12224,7 @@ async function renderLotSettleCards_(){
   // ตัดต้นทุนอัตโนมัติที่เคยมี — เคยตัดเกินยอดออเดอร์จริงไปโดยไม่มีใครรู้ตัว และมีเคสรายการที่ลบไปแล้วดูเหมือนโผล่กลับมาเอง) —
   // การ์ดนี้ทำหน้าที่แค่ "แสดง" ค้างตัดต้นทุน + ค่าแนะนำในช่องกรอก (r.suggested) ให้ผู้ใช้ดูก่อนตัดสินใจเองเท่านั้น ไม่มีการ
   // เขียนข้อมูลใดๆ จากฟังก์ชันนี้เลย ต้องกดปุ่ม "✅ ตัด" เองทุกครั้งไม่มีข้อยกเว้น
+  renderLotRetroCard_(lots).catch(()=>{}); // การ์ด 🧮 ย้อนหลัง (อ่านอย่างเดียว) — ไม่รอ ไม่ให้การ์ดตัดต้นทุนช้าลง
   if(rows.length===0){ wrap.innerHTML=''; return; }
   const activeRows = rows.filter(r=>!r.matched);
   const matchedRows = rows.filter(r=>r.matched);
@@ -12252,6 +12272,7 @@ async function renderLotSettleCards_(){
     if(box) box.style.display = lotTankOpen_[pid] ? '' : 'none';
   }));
   wrap.querySelectorAll('[data-lotsettleqty]').forEach(inp=>inp.addEventListener('input', ()=>lotHoldLabelSync_(inp.getAttribute('data-lotsettleqty'))));
+  lotRetroApplyPrefill_(wrap);
   lotHoldLabelSyncAll_();
   const cardToggle = document.getElementById('lotSettleToggle');
   if(cardToggle){
@@ -12270,6 +12291,203 @@ async function renderLotSettleCards_(){
       body.style.display = opening ? '' : 'none';
       if(chevron) chevron.textContent = opening ? '▴' : '▾';
     });
+  }
+}
+// ---- 🧮 ผู้ช่วยตัดต้นทุนล็อตย้อนหลัง (แผนข้อ 2) ----
+// อ่านอย่างเดียวทั้งหมด: ไล่ทีละวันตั้งแต่รอบเบิกที่ยังค้างตัดเก่าสุด ว่าวันนั้นส่งออกเท่าไหร่ (shippedTotals_) บันทึกต้นทุนซื้อไปแล้วเท่าไหร่
+// (purchases ของสินค้านั้น ทั้งซื้อสด+ตัดจากล็อต) — ขาดเท่าไหร่ = สูตรเดียวกับค่าแนะนำในการ์ดตัดต้นทุนเดิม (ส่งออก − บันทึกแล้ว)
+// แล้วจำลองหยิบจากของค้างตัด (drawPendingQty_) แบบเก่าก่อน (FIFO) เพื่อให้ผลรวมไม่เกินของที่ค้างจริง
+// ห้ามเขียนข้อมูล/ห้ามตัดเอง: แตะแถว = พาไปวันนั้นที่แท็บต้นทุนซื้อ เติมจำนวนในช่องเดิม แล้ว AY กดค้างตัดเองในการ์ดเดิม (confirmLotSettle_ ไม่เปลี่ยน)
+const LOT_RETRO_MAX_DAYS = 120;
+let lotRetroSeq_ = 0, lotRetroOpen_ = true, lotRetroPrefill_ = null;
+function lotRetroIsoAdd_(iso, n){ const t = new Date(iso+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); }
+function lotRetroPlan_(lots, dayMap, boList, today){
+  const r2 = x=>Math.round(x*100)/100;
+  const byPid = {};
+  (lots||[]).forEach(lot=>(lot.draws||[]).forEach(d=>{
+    if(String(d.date) > today) return;
+    const pend = drawPendingQty_(d);
+    if(pend<=0.001) return;
+    (byPid[lot.productId] = byPid[lot.productId] || []).push({date:String(d.date), id:String(d.id), left:pend, cpu:drawCostPerUnit_(d, lot)});
+  }));
+  const isos = Object.keys(dayMap||{}).filter(iso=>iso<=today).sort();
+  const rows = [], leftover = [];
+  Object.keys(byPid).forEach(pid=>{
+    const p = PRODUCTS.find(x=>x.id===pid);
+    if(!p) return;
+    const whole = sellableUnitIsWhole_(pid);
+    const draws = byPid[pid].sort((a,b)=> a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    const start = draws[0].date;
+    isos.forEach(iso=>{
+      if(iso < start) return;
+      const d = dayMap[iso];
+      if(!d) return;
+      const shipped = Number(shippedTotals_(d, iso, boList)[pid]||0);
+      const bought = r2((d.purchases||[]).filter(e=>e.productId===pid).reduce((s,e)=>s+purchaseSellableQty(e),0));
+      let gap = r2(Math.max(0, shipped - bought));
+      if(gap<=0.001) return;
+      let avail = draws.filter(x=>x.date<=iso).reduce((s,x)=>s+x.left,0);
+      let want = Math.min(gap, avail);
+      want = whole ? Math.floor(want+1e-9) : r2(want);
+      if(want<=0.001) return;
+      // เดือนที่ปิดแล้วตัดจริงไม่ได้ — โชว์ 🔒 แต่ไม่หักออกจากของค้าง (ของก้อนนั้นจะถูกหยิบ FIFO ในวันถัดไปที่ตัดได้จริง)
+      const locked = isMonthClosed_(iso);
+      let need = want, cost = 0;
+      for(const x of draws){
+        if(need<=0.001) break;
+        if(x.date>iso || x.left<=0.001) continue;
+        const take = Math.min(x.left, need);
+        if(!locked) x.left = r2(x.left - take);
+        need = r2(need - take); cost += take*x.cpu;
+      }
+      rows.push({iso, pid, p, shipped:r2(shipped), bought, gap, qty:want, cost:r2(cost), locked});
+    });
+    const rest = r2(draws.reduce((s,x)=>s+x.left,0));
+    if(rest>0.001) leftover.push({pid, p, qty:rest});
+  });
+  const order = pid=>PRODUCTS.findIndex(x=>x.id===pid);
+  rows.sort((a,b)=> a.iso.localeCompare(b.iso) || order(a.pid)-order(b.pid));
+  return {rows, leftover};
+}
+// ตัวเลขชวนสงสัย (ข้อความสั้น) — อ่านอย่างเดียว ไม่แก้อะไรให้
+function lotRetroWarnings_(lots, audit, today){
+  const out = [];
+  const nm = pid=>{ const p = PRODUCTS.find(x=>x.id===pid); return p ? {t:p.emoji+' '+p.name, u:p.unit} : {t:pid, u:''}; };
+  const r2 = x=>Math.round(x*100)/100;
+  (lots||[]).forEach(lot=>{
+    const n = nm(lot.productId);
+    const seen = {};
+    (lot.draws||[]).forEach(d=>{
+      const dd = String(d.date||'');
+      if(lot.buyDate && dd && dd < String(lot.buyDate)) out.push({iso:dd, text:`${n.t}: รอบเบิก ${formatDDMMYYYY(dd)} อยู่ก่อนวันซื้อล็อต ${formatDDMMYYYY(String(lot.buyDate))}`});
+      if(d.costedQty!==undefined){
+        const used = r2(Number(d.costedQty||0) + Number(d.claimedQty||0)), sq = Number(d.sellableQty||0);
+        if(used > sq + 0.01) out.push({iso:dd, text:`${n.t}: รอบเบิก ${formatDDMMYYYY(dd)} ตัด+เคลม ${used} ${n.u} เกินที่ทำได้ ${sq} ${n.u}`});
+        const pend = drawPendingQty_(d);
+        const age = dd ? Math.round((new Date(today+'T00:00:00Z') - new Date(dd+'T00:00:00Z'))/86400000) : 0;
+        if(pend>0.001 && age>=5) out.push({iso:dd, text:`${n.t}: รอบเบิก ${formatDDMMYYYY(dd)} ค้างตัด ${pend} ${n.u} มา ${age} วัน`});
+      }
+      if(dd){ seen[dd] = (seen[dd]||0) + 1; if(seen[dd]===2) out.push({iso:dd, text:`${n.t}: ล็อตเดียวกันมีรอบเบิกวันที่ ${formatDDMMYYYY(dd)} มากกว่า 1 รอบ — เช็คว่าซ้ำไหม`}); }
+    });
+  });
+  (audit||[]).forEach(a=>{
+    const n = nm(a.productId);
+    if(a.type==='missing') out.push({iso:a.drawDate, text:`${n.t}: รอบเบิก ${formatDDMMYYYY(a.drawDate)} ขึ้นว่าตัดแล้ว ${a.costed} ${n.u} แต่เจอรายการต้นทุนซื้อแค่ ${a.recorded} ${n.u}`});
+    else if(a.type==='duplicate') out.push({iso:a.drawDate, text:`${n.t}: รอบเบิก ${formatDDMMYYYY(a.drawDate)} มีรายการต้นทุนซื้อเกิน ${a.excess} ${n.u} (น่าจะซ้ำ)`});
+  });
+  out.sort((a,b)=> String(a.iso).localeCompare(String(b.iso)));
+  return out;
+}
+async function loadLotRetroData_(lots, today){
+  // ช่วงวันที่ต้องโหลด: ตั้งแต่รอบเบิกระบบใหม่ (มี costedQty) ที่เก่าสุดซึ่งยังค้างตัดหรือเคยตัดแล้ว — จำกัดไม่เกิน 120 วันย้อนหลัง
+  let start = null;
+  (lots||[]).forEach(lot=>(lot.draws||[]).forEach(d=>{
+    if(d.costedQty===undefined) return;
+    const dd = String(d.date||'');
+    if(!SLIP_ISO_RE.test(dd) || dd > today) return;
+    if(!start || dd < start) start = dd;
+  }));
+  if(!start) return {dayMap:{}, boList:[], start:null, clipped:false};
+  const floor = lotRetroIsoAdd_(today, -LOT_RETRO_MAX_DAYS);
+  const clipped = start < floor;
+  if(clipped) start = floor;
+  const listRes = await window.storage.list('day:');
+  const isos = dayIsos_(listRes).filter(iso=>iso>=start && iso<=today);
+  const dayMap = isos.length ? await loadDaysBulk(isos) : {};
+  // ค้างส่ง: เก็บรายเดือนตามเดือนของ fromIso — ส่งชดเชยในเดือนนี้อาจมาจากเดือนก่อน เลยโหลดเผื่อย้อน 1 เดือน (โหลดแยก ไม่แตะแคชหลัก)
+  const months = [];
+  let [y, m] = start.slice(0,7).split('-').map(Number);
+  m--; if(m<1){ m=12; y--; }
+  const endM = today.slice(0,7);
+  for(let i=0; i<12; i++){
+    const key = `${y}-${String(m).padStart(2,'0')}`;
+    months.push(key);
+    if(key>=endM) break;
+    m++; if(m>12){ m=1; y++; }
+  }
+  let boList = [];
+  try{
+    const vals = await window.bulkGetStorageImpl(months.map(k=>BO_PREFIX+k));
+    months.forEach(k=>{ let arr = []; try{ arr = JSON.parse(vals[BO_PREFIX+k]); }catch(e){} if(Array.isArray(arr)) boList = boList.concat(arr.filter(boValid_)); });
+  }catch(e){ boList = backordersCache_ || []; }
+  return {dayMap, boList, start, clipped};
+}
+async function renderLotRetroCard_(preloadedLots){
+  const wrap = document.getElementById('lotRetroCard');
+  if(!wrap) return;
+  const mySeq = ++lotRetroSeq_;
+  const today = todayISO();
+  const lots = preloadedLots || await loadRawLots();
+  const data = await loadLotRetroData_(lots, today);
+  if(mySeq !== lotRetroSeq_) return;
+  const plan = lotRetroPlan_(lots, data.dayMap, data.boList, today);
+  let audit = [];
+  try{ audit = await computeLotCostedQtyAudit_(lots.filter(l=>(l.draws||[]).some(d=>d.costedQty!==undefined && String(d.date||'')>=(data.start||''))), data.dayMap); }catch(e){}
+  if(mySeq !== lotRetroSeq_) return;
+  const warns = lotRetroWarnings_(lots, audit, today);
+  if(!plan.rows.length && !warns.length && !plan.leftover.length){ wrap.innerHTML=''; return; }
+  const totalCost = plan.rows.reduce((s,r)=>s+r.cost,0);
+  const rowHtml = r=>{
+    const lockNote = r.locked ? ' 🔒' : '';
+    return `<button type="button" class="lretro-row" data-lretro="${escapeHtml(r.iso)}|${escapeHtml(r.pid)}|${r.qty}"${r.locked?' disabled aria-disabled="true"':''} aria-label="${escapeHtml(formatDDMMYYYY(r.iso)+' '+r.p.name+' ขาดตัด '+r.qty+' '+r.p.unit+(r.locked?' เดือนปิดแล้ว':' แตะเพื่อไปวันนั้น'))}">
+      <span class="lretro-d">${escapeHtml(r.iso.slice(8,10)+'/'+r.iso.slice(5,7))}</span>
+      <span class="lretro-m"><b>${r.p.emoji} ${escapeHtml(r.p.name)}${lockNote}</b><small>ส่ง ${r.shipped} · บันทึกแล้ว ${r.bought}</small></span>
+      <span class="lretro-q">ขาด ${r.qty} ${escapeHtml(r.p.unit)}<small>~${money(r.cost)}</small></span>
+      <span class="lretro-go" aria-hidden="true">${r.locked?'':'›'}</span>
+    </button>`;
+  };
+  wrap.innerHTML = `<div class="card dash-wide-card" id="lotRetroBox">
+    <div id="lotRetroToggle" style="cursor:pointer;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;white-space:nowrap;">🧮 ตัดต้นทุนย้อนหลัง</h3>
+        <span id="lotRetroChevron" style="font-size:14px;color:var(--accent);flex:none;">${lotRetroOpen_?'▾':'▸'}</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:nowrap;min-width:0;">
+        ${plan.rows.length?`<span class="sf-chip" style="white-space:nowrap;">ค้าง ${plan.rows.length} รายการ · ~${money(totalCost)}</span>`:''}
+        ${warns.length?`<span class="sf-chip" style="white-space:nowrap;color:var(--danger-ink);">⚠️ น่าสงสัย ${warns.length}</span>`:''}
+      </div>
+    </div>
+    <div id="lotRetroBody" style="display:${lotRetroOpen_?'':'none'};">
+      <div class="hint">วันที่ส่งของออกไปแล้วแต่ยังไม่ได้ตัดต้นทุน (เก่าไปใหม่) — แตะแถว = ไปวันนั้น เติมจำนวนให้ แล้วกดค้างตัดเองในการ์ดตัดต้นทุน ระบบไม่ตัดให้เอง</div>
+      ${data.clipped?`<div class="hint" style="margin-top:4px;">ดูย้อนหลังได้ไม่เกิน ${LOT_RETRO_MAX_DAYS} วัน</div>`:''}
+      ${plan.rows.length ? `<div style="margin-top:6px;">${plan.rows.map(rowHtml).join('')}</div>` : `<div class="hint" style="margin-top:6px;">✅ ไม่มีวันที่ส่งของแล้วยังไม่ได้ตัดต้นทุน</div>`}
+      ${plan.leftover.length ? `<div class="hint" style="margin-top:6px;">ค้างตัดที่ไม่ตรงกับวันส่งไหน: ${plan.leftover.map(x=>`${x.p.emoji} ${x.qty} ${escapeHtml(x.p.unit)}`).join(' · ')} (ของยังอยู่ในมือ หรือส่งออกแต่ไม่ได้จดออเดอร์)</div>` : ''}
+      ${warns.length ? `<div style="margin-top:10px;"><div style="font-size:13px;font-weight:700;color:var(--danger-ink);">⚠️ ตัวเลขชวนสงสัย (ดูอย่างเดียว)</div>${warns.map(w=>`<div class="lretro-warn"><span aria-hidden="true">•</span><span>${escapeHtml(w.text)}</span></div>`).join('')}</div>` : ''}
+    </div>
+  </div>`;
+  const tg = document.getElementById('lotRetroToggle');
+  if(tg) tg.addEventListener('click', ()=>{
+    lotRetroOpen_ = !lotRetroOpen_;
+    document.getElementById('lotRetroBody').style.display = lotRetroOpen_ ? '' : 'none';
+    document.getElementById('lotRetroChevron').textContent = lotRetroOpen_ ? '▾' : '▸';
+  });
+  wrap.querySelectorAll('[data-lretro]').forEach(b=>b.addEventListener('click', ()=>{
+    const [iso, pid, qty] = b.getAttribute('data-lretro').split('|');
+    lotRetroGo_(iso, pid, Number(qty));
+  }));
+}
+// แตะแถว: ไปวันนั้น + จำจำนวนไว้เติมในช่องของการ์ดตัดต้นทุนเดิม (ไม่เรียก confirmLotSettle_ และไม่เขียนอะไรเลย)
+async function lotRetroGo_(iso, pid, qty){
+  if(!SLIP_ISO_RE.test(String(iso)) || !PRODUCTS.some(p=>p.id===pid)) return;
+  if(isMonthClosed_(iso)){ showToast('🔒 เดือนนี้ปิดแล้ว — ปลดล็อกในตั้งค่าก่อนถึงจะตัดได้'); return; }
+  lotRetroPrefill_ = {iso, pid, qty: (isFinite(qty) && qty>0) ? qty : 0, at: Date.now()};
+  lotSettleCardOpen = true;
+  if(currentDate !== iso) await loadForDate(iso);
+  if(currentDate !== iso){ lotRetroPrefill_ = null; return; }
+  await switchTab('purchase');
+}
+function lotRetroApplyPrefill_(wrap){
+  const pf = lotRetroPrefill_;
+  if(!pf || pf.iso !== currentDate || Date.now() - pf.at > 20000) return;
+  const inp = Array.from(wrap.querySelectorAll('[data-lotsettleqty]')).find(i=>i.getAttribute('data-lotsettleqty')===pf.pid);
+  if(!inp) return;
+  if(pf.qty>0) inp.value = String(pf.qty);
+  const fold = document.getElementById('lotSettleFoldBody');
+  if(fold && fold.contains(inp)) fold.style.display = '';
+  const row = inp.closest('.lot-row');
+  if(row){
+    row.classList.remove('lretro-flash'); void row.offsetWidth; row.classList.add('lretro-flash');
+    setTimeout(()=>{ try{ row.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} }, 50);
   }
 }
 // ---- ปุ่มกดค้าง 1 วินาทีเพื่อตัดต้นทุน ----
@@ -18306,7 +18524,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-07.4';
+const APP_BUILD = '2026-12-07.5';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

@@ -237,6 +237,10 @@ const lotM1 = () => ({ id: 'cl-a', productId: 'p4', buyDate: '2026-12-01', qtyTo
   const sv = (await pg.evaluate(() => window.__store['compareUses:2026-12']));
   check('บันทึกใช้นางรม: qty 60 ราคา 25 ประหยัด 825', sv.length === 1 && sv[0].lotId === 'cl-p7' && sv[0].id === 'cu-2026-12-03-cl-p7' && sv[0].qty === 60 && sv[0].buyPrice === 25 && sv[0].saving === 825, sv);
   check('ขึ้นป้าย "บันทึกไว้แล้ว"', ((await T('.cmp-prod[data-pid="p7"] .cmp-saved')) || '').includes('บันทึกไว้แล้ว'));
+  // รอบ 5: บันทึกแล้วล็อก — ต้องกด ✏️ แก้ไข แล้วแก้ค่าก่อนจึงบันทึกซ้ำได้
+  check('บันทึกแล้ว: ล็อกช่อง + ซ่อนปุ่มบันทึก + มี ✏️ แก้ไข', await pg.evaluate(() => { const w = document.querySelector('.cmp-prod[data-pid="p7"] .cmp-fgwrap'); return w.classList.contains('fg-locked') && document.querySelector('[data-cmpself="p7"]').disabled && !!w.querySelector('.fg-edit'); }));
+  await pg.click('.cmp-prod[data-pid="p7"] .fg-edit');
+  await setVal('[data-cmpself="p7"]', 61);
   await pg.click('[data-cmpsave="p7"]');
   await pg.waitForFunction(() => window.__writes.filter(w => w.key === 'compareUses:2026-12').length >= 2, null, { timeout: 8000 });
   await settle();

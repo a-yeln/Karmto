@@ -47,7 +47,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const ops = await page.evaluate(T => window.__writes.filter(w => w.key === 'day:' + T).map(w => w.method || w.m || w.op), T);
   check('เขียนแบบ patch ไม่ set ทับทั้งวัน', ops.length > 0 && !ops.includes('set'), ops);
 
-  // ลบช่อง = deleteKey
+  // ลบช่อง = deleteKey (รอบ 5: บันทึกแล้วล็อก ต้องกด ✏️ แก้ไขก่อน)
+  await page.waitForSelector('#cmpCard .cl-fgwrap .fg-edit', { timeout: 8000 });
+  await page.click('#cmpCard .cl-fgwrap .fg-edit');
   await page.fill('[data-cleft="stock|p7"]', '');
   await page.click('[data-clsave]');
   await page.waitForFunction(T => { const d = window.__store['day:' + T]; const v = typeof d === 'string' ? JSON.parse(d) : d; return !('p7' in v.countLeft.stock); }, T, { timeout: 8000 });

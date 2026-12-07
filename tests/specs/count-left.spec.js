@@ -66,10 +66,39 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('เดือนปิด: ไม่มีปุ่มบันทึก', await page.evaluate(() => !document.querySelector('[data-clsave]') && /ปิดแล้ว/.test(document.getElementById('cmpCard').textContent)));
   await page.evaluate(() => { delete closedMonths_['2026-12']; });
 
-  // การ์ด 📦 แดชบอร์ด: ชื่อ "เหลือสต๊อก"
+  // ↩️ เหมือนเมื่อวาน (อยู่วันที่ 06 → เติมจาก 05 ไม่มี; กลับมาวันที่ 07 → เติมจาก 06)
+  await page.click('#cmpCard [data-cmpday="1"]');
+  await page.waitForSelector('[data-clprev]', { timeout: 8000 });
+  await page.waitForFunction(() => { const i = document.querySelector('[data-cleft="raw|p4"]'); return i && i.value === '12.5'; }, null, { timeout: 8000 });
+  const w0 = await page.evaluate(() => window.__writes.length);
+  await page.click('[data-clprev]');
+  await page.waitForFunction(() => document.querySelector('[data-cleft="raw|p4"]').value === '3', null, { timeout: 8000 });
+  const fp = await page.evaluate(() => ({ p2: document.querySelector('[data-cleft="stock|p2"]').value, p1: document.querySelector('[data-cleft="stock|p1"]').value, w: window.__writes.length }));
+  check('เหมือนเมื่อวาน: เติมฟอร์มจากวันก่อน (ไม่ทับช่องที่เมื่อวานว่าง) และยังไม่เขียน', fp.p2 === '4' && fp.p1 === '0' && fp.w === w0, fp);
+
+  // ตารางย้อนหลัง 7 วัน
+  await page.click('[data-clhist="7"]');
+  await page.waitForSelector('#cmpCard .cl-tbl', { timeout: 8000 });
+  const h = await page.evaluate(() => ({ tbls: document.querySelectorAll('#cmpCard .cl-tbl').length, txt: document.querySelector('#cmpCard .cl-hist').textContent.replace(/\s+/g, ' '), kept: document.querySelector('[data-cleft="raw|p4"]').value,
+    over: document.documentElement.scrollWidth > innerWidth }));
+  check('ย้อนหลัง 7 วัน: 2 ตาราง มีวัน 06/12 + แถวเฉลี่ย + ตัวเลขที่พิมพ์ค้างไม่หาย', h.tbls === 2 && /06\/12/.test(h.txt) && /เฉลี่ย/.test(h.txt) && h.kept === '3' && !h.over, h);
+  await page.click('[data-clhist="0"]');
+
+  // ป้ายส่วนต่างบนการ์ด 📦: ระบบล็อตปูจืด 20 vs จด 12.5 → ต่าง −7.5; สต๊อกกุ้งแช่ ระบบ 2 vs จด 0 → −2
   await page.click('[data-dtool="left"]');
   await page.waitForSelector('#dashLeftCard .dl-cols', { timeout: 8000 });
-  check('การ์ด 📦: คอลัมน์ 2 ชื่อ "เหลือสต๊อก"', await page.evaluate(() => /เหลือสต๊อก/.test(document.querySelector('#dashLeftCard .dl-col.cooked .dl-h').textContent)));
+  const dl = await page.evaluate(() => ({ h: document.querySelector('#dashLeftCard .dl-col.cooked .dl-h').textContent, raw: document.querySelector('#dashLeftCard .dl-col.raw').textContent.replace(/\s+/g, ' '), ck: document.querySelector('#dashLeftCard .dl-col.cooked').textContent.replace(/\s+/g, ' ') }));
+  check('การ์ด 📦: คอลัมน์ 2 ชื่อ "เหลือสต๊อก"', /เหลือสต๊อก/.test(dl.h), dl.h);
+  check('การ์ด 📦: ส่วนต่าง จด−ระบบ (ปูจืด −7.5, กุ้งแช่ −2)', /จด 12\.5 ต่าง −7\.5/.test(dl.raw) && /จด 0 ต่าง −2/.test(dl.ck), dl);
+
+  // 🧭 เช็คลิสต์ 8 ขั้น: ขั้น "จดเหลือ" ติ๊กแล้ว (วันนี้จดไว้) + แตะแล้วเปิดแท็บจดเหลือ
+  await page.evaluate(async () => { await renderWorkflowJourney_(); });
+  const wf = await page.evaluate(() => { const b = document.querySelector('#wfJourney [data-wfstep="cnt"]'); return { n: document.querySelectorAll('#wfJourney .wf-step').length, done: b && b.classList.contains('done'), sub: b && b.textContent }; });
+  check('เช็คลิสต์: 8 ขั้น มี "จดเหลือ" ติ๊กแล้ว', wf.n === 8 && wf.done && /จดเหลือ/.test(wf.sub), wf);
+  await page.evaluate(() => { dashToolOpen_(null); cmpState_.view = 'day'; });
+  await page.click('#wfJourney [data-wfstep="cnt"]');
+  await page.waitForSelector('#cmpCard.open [data-clsave]', { timeout: 8000 });
+  check('แตะขั้นจดเหลือ = เปิดตัวเทียบที่แท็บจดเหลือ', await page.evaluate(() => document.querySelector('#cmpCard .cmp-seg').getAttribute('data-on') === 'left'));
 
   await finish(browser);
 })();

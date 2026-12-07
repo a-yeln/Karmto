@@ -70,6 +70,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.click('#cmpCard [data-cmpday="1"]');
   await page.waitForSelector('[data-clprev]', { timeout: 8000 });
   await page.waitForFunction(() => { const i = document.querySelector('[data-cleft="raw|p4"]'); return i && i.value === '12.5'; }, null, { timeout: 8000 });
+  // รอให้การเขียนที่ค้างจากการบันทึกก่อนหน้า (เช่น ป้ายซิงค์ dayRevs) จบก่อนเริ่มนับ — เครื่องช้าเคยมาถึงตามหลังแล้วนับผิด (นาฬิกาถูกตรึง ใช้ performance.now)
+  await page.waitForFunction(() => { const n = window.__writes.length; if (window.__wStable !== n) { window.__wStable = n; window.__wAt = performance.now(); return false; } return performance.now() - window.__wAt > 800; }, null, { timeout: 8000, polling: 100 });
   const w0 = await page.evaluate(() => window.__writes.length);
   // รอบ 5: วันที่จดแล้วเริ่มแบบล็อก ปุ่มเหมือนเมื่อวาน/ล้างช่องกดไม่ได้จนกว่าจะกด ✏️ แก้ไข
   check('วันที่จดแล้ว: ล็อก + ปุ่มเหมือนเมื่อวานกดไม่ได้', await page.evaluate(() => document.querySelector('#cmpCard .cl-fgwrap').classList.contains('fg-locked') && document.querySelector('[data-clprev]').disabled));

@@ -2720,6 +2720,21 @@ html[data-theme=neon] .xfer-amt small{background:rgba(255,255,255,.1);color:#C9B
 .dl-ic{font-size:16px;} .dl-nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dl-tile b{font-size:16px;font-weight:800;color:#2B6FD6;} .dl-col.cooked .dl-tile b{color:#C2610E;}
 .dl-tile small{font-size:10.5px;color:var(--text-dim);}
+.dl-cnt{grid-column:1/-1;font-size:11px;color:#B4232F;white-space:nowrap;}
+.dl-cnt b{font-size:12px!important;color:inherit!important;}
+.dl-cnt.ok{color:var(--success-ink,#1F7A4D);}
+.cl-tools{display:flex;gap:6px;margin-top:8px;}
+.cl-tools button{flex:1;white-space:nowrap;}
+.cl-hist{margin-top:10px;}
+.cl-hist .cl-seg{display:flex;gap:6px;margin-bottom:6px;}
+.cl-hist .cl-seg button{flex:1;white-space:nowrap;}
+.cl-hist .cl-seg button.on{background:var(--accent);color:#fff;}
+.cl-tblwrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border,#E3E6EF);margin-bottom:8px;}
+.cl-tbl{border-collapse:collapse;font-size:12px;min-width:100%;}
+.cl-tbl th,.cl-tbl td{padding:5px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border,#E3E6EF);}
+.cl-tbl th:first-child,.cl-tbl td:first-child{position:sticky;left:0;background:var(--surface,#fff);text-align:left;z-index:1;}
+.cl-tbl thead th{background:var(--surface-2,#F7F8FC);}
+.cl-tbl td.na{color:var(--text-faint,#aab);}
 .dl-empty{font-size:12px;color:var(--text-dim);padding:6px 2px;}
 .dl-foot{margin-top:6px;font-size:11px;color:var(--text-faint);text-align:center;}
 /* ศูนย์บัญชาการ: ยอดค้างรับกดปิด/เปิดได้ */
@@ -5664,7 +5679,7 @@ function fitOneLine_(root, sel, minPx){
   });
 }
 // AY เม้นรอบ 4: "ไม่ตัดบรรทัด/ไม่ตัดคำ" ทั้งแอป — ป้ายสั้นที่ช่องแคบ ย่อตัวหนังสือให้พอดีบรรทัดเดียวแทน (ไม่แตะข้อมูล)
-const FIT_ONE_LINE_SEL_ = '.lot-step small, .card > h3 > .subhint, [id^=bb-] .n, .dash-metric .dm-label, .dwtile.kpi .dm-label, .yr-chip, .wfall-lbl, .yr-ring-in span, #sepSwitch .t, .lname, #outstandingList .otrow .n, .fee-part-lbl, .card > h3 .h3-t, #themePicker small, #branchExemptSummary span, .lot-step b, .dl-nm, .fc-n, .cmd-sum-btn';
+const FIT_ONE_LINE_SEL_ = '.lot-step small, .card > h3 > .subhint, [id^=bb-] .n, .dash-metric .dm-label, .dwtile.kpi .dm-label, .yr-chip, .wfall-lbl, .yr-ring-in span, #sepSwitch .t, .lname, #outstandingList .otrow .n, .fee-part-lbl, .card > h3 .h3-t, #themePicker small, #branchExemptSummary span, .lot-step b, .dl-nm, .dl-cnt, .fc-n, .cmd-sum-btn';
 function fitAllOneLine_(){ try{ const p = document.querySelector('.panel.active'); if(p) fitOneLine_(p, FIT_ONE_LINE_SEL_, 8); }catch(e){} }
 function buildOrderTicketHTML(code, iso, row, cardId){
   const branchObj = branchByCode(code);
@@ -17141,8 +17156,45 @@ function cmpLeftViewHtml_(){
   return `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num" title="${formatDDMMYYYY(iso)}${iso === today ? ' (วันนี้)' : ''}">${calIconHTML_(iso,'sm')}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
     <div class="cl-sec raw"><h4>🧊 เหลือดิบ <small>ล็อตที่ยังเบิกไม่หมด</small></h4><div class="cl-grid">${COUNT_LEFT_RAW_IDS.map(pid=>row('raw', pid, 'กก.', '0.1')).join('')}</div></div>
     <div class="cl-sec stock"><h4>📦 เหลือสต๊อก <small>ทำ/ซื้อแล้ว เหลือหลังส่ง</small></h4><div class="cl-grid">${LEFTOVER_IDS.map(pid=>{ const p = PRODUCTS.find(x=>x.id===pid); return row('stock', pid, p.unit, pid === 'p7' ? '1' : '0.1'); }).join('')}</div></div>
-    ${closed ? `<div class="cmp-warn">🔒 เดือนนี้ปิดแล้ว แก้ไม่ได้</div>` : `<button type="button" class="cmp-save" data-clsave>💾 บันทึกจดเหลือ ${formatDDMMYYYY(iso).slice(0,5)}</button>`}
+    ${closed ? `<div class="cmp-warn">🔒 เดือนนี้ปิดแล้ว แก้ไม่ได้</div>` : `<div class="cl-tools"><button type="button" class="btn secondary small" data-clprev>↩️ เหมือนเมื่อวาน</button><button type="button" class="btn secondary small" data-clclear>🧹 ล้างช่อง</button></div><button type="button" class="cmp-save" data-clsave>💾 บันทึกจดเหลือ ${formatDDMMYYYY(iso).slice(0,5)}</button>`}
+    <div class="cl-hist"><div class="cl-seg" role="tablist">${[[0,'ซ่อนย้อนหลัง'],[7,'🗓️ 7 วัน'],[30,'🗓️ 30 วัน']].map(([n,t])=>`<button type="button" class="btn secondary small${(cmpState_.clHist||0) === n ? ' on' : ''}" data-clhist="${n}">${t}</button>`).join('')}</div><div data-clhistbody>${cmpState_.clHist ? '<div class="loading">กำลังโหลด…</div>' : ''}</div></div>
     <div class="cl-at">ช่องว่าง = ยังไม่จด • จดไว้เฉยๆ ไม่กระทบต้นทุน ล็อต ของเหลือ หรือข้อความสั่งของ</div>`;
+}
+// ↩️ เหมือนเมื่อวาน: เติมช่องจากค่าที่จดไว้เมื่อวาน (เฉพาะช่องที่เมื่อวานมีค่า) — เติมฟอร์มอย่างเดียว ยังไม่บันทึก
+async function cmpLeftFillPrev_(el){
+  const D = cmpData_; if(!D) return;
+  let prev; try{ prev = cleanCountLeft_((await loadDay(addDaysISO(D.iso, -1))).countLeft); }catch(e){ showToast('โหลดของเมื่อวานไม่สำเร็จ'); return; }
+  if(D !== cmpData_) return;
+  let n = 0;
+  el.querySelectorAll('[data-cleft]').forEach(inp=>{ const [k, pid] = inp.getAttribute('data-cleft').split('|'); const v = prev[k] && prev[k][pid]; if(v != null){ inp.value = Math.round(v*100)/100; n++; } });
+  showToast(n ? `เติมจากเมื่อวาน ${n} ช่อง — ตรวจแล้วกดบันทึก` : 'เมื่อวานยังไม่ได้จด');
+}
+// ตารางย้อนหลัง 7/30 วัน (จบที่วันที่ดูอยู่) — อ่านอย่างเดียว "—" = วันนั้นไม่ได้จดช่องนั้น
+async function cmpLeftHist_(el){
+  const D = cmpData_, n = cmpState_.clHist, box = el.querySelector('[data-clhistbody]'); if(!D || !box || !n) return;
+  const isos = []; for(let i=0; i<n; i++) isos.push(addDaysISO(D.iso, -i));
+  let map; try{ map = await loadDaysBulk(isos); }catch(e){ box.innerHTML = '<div class="empty">โหลดย้อนหลังไม่สำเร็จ</div>'; return; }
+  if(D !== cmpData_ || cmpState_.view !== 'left' || cmpState_.clHist !== n) return;
+  const r2 = v => Math.round(v*100)/100;
+  const cls = {}; isos.forEach(i=>{ cls[i] = cleanCountLeft_(map[i] && map[i].countLeft); });
+  const tbl = (k, ids, title) => {
+    const rows = isos.filter(i=>ids.some(pid=>cls[i][k][pid] != null));
+    if(!rows.length) return `<div class="cl-at">${title}: ยังไม่มีวันที่จดใน ${n} วันนี้</div>`;
+    const avg = pid => { const v = rows.map(i=>cls[i][k][pid]).filter(x=>x != null); return v.length ? r2(v.reduce((a,b)=>a+b,0)/v.length) : null; };
+    return `<div class="cl-at"><b>${title}</b> (จด ${rows.length}/${n} วัน)</div><div class="cl-tblwrap"><table class="cl-tbl"><thead><tr><th>วันที่</th>${ids.map(pid=>{ const p = PRODUCTS.find(x=>x.id===pid); return `<th title="${escapeHtml(p.name)}">${p.emoji}</th>`; }).join('')}</tr></thead><tbody>
+      ${rows.map(i=>`<tr><td class="num">${formatDDMMYYYY(i).slice(0,5)}</td>${ids.map(pid=>{ const v = cls[i][k][pid]; return v == null ? '<td class="na">—</td>' : `<td class="num">${r2(v)}</td>`; }).join('')}</tr>`).join('')}
+      <tr><td><b>เฉลี่ย</b></td>${ids.map(pid=>{ const a = avg(pid); return a == null ? '<td class="na">—</td>' : `<td class="num"><b>${a}</b></td>`; }).join('')}</tr></tbody></table></div>`;
+  };
+  box.innerHTML = tbl('raw', COUNT_LEFT_RAW_IDS, '🧊 เหลือดิบ (กก.)') + tbl('stock', LEFTOVER_IDS, '📦 เหลือสต๊อก') + '<div class="cl-at">— = ไม่ได้จด (ไม่ใช่ 0) • นางรมสต๊อกเป็นกระปุก ที่เหลือเป็น กก.</div>';
+}
+// 🧭 ขั้น "จดเหลือ" ในเช็คลิสต์ประจำวัน → เปิดตัวเทียบที่แท็บจดเหลือของวันที่ดูอยู่
+async function openCountLeft_(){
+  const iso = currentDate <= todayISO() ? currentDate : todayISO();
+  if(cmpState_.iso !== iso){ cmpState_.iso = iso; cmpState_.self = {}; cmpState_.buy = {}; cmpState_.panel = {}; }
+  cmpState_.view = 'left';
+  await switchTab('dashboard');
+  if(dashToolOn_ !== 'cmp') dashToolOpen_('cmp');
+  await renderCompareCard_();
 }
 let cmpLeftBusy_ = false;
 async function cmpSaveLeft_(el){
@@ -17242,6 +17294,15 @@ function cmpWire_(el){
     if(await cmpEnsureMonths_(cmpMonthRange_(`${y}-01`, `${y}-12`).filter(m=>m <= todayISO().slice(0,7)))){ cmpState_.year = y; cmpPaint_(); }
   }));
   const cls = el.querySelector('[data-clsave]'); if(cls) cls.addEventListener('click', ()=>cmpSaveLeft_(el));
+  const clp = el.querySelector('[data-clprev]'); if(clp) clp.addEventListener('click', ()=>cmpLeftFillPrev_(el));
+  const clc = el.querySelector('[data-clclear]'); if(clc) clc.addEventListener('click', ()=>{ el.querySelectorAll('[data-cleft]').forEach(i=>{ i.value = ''; }); showToast('ล้างช่องแล้ว (ยังไม่บันทึก)'); });
+  el.querySelectorAll('[data-clhist]').forEach(b=>b.addEventListener('click', ()=>{
+    // เก็บตัวเลขที่พิมพ์ค้างไว้ก่อนวาดใหม่ ไม่ให้หายเงียบๆ
+    const typed = {}; el.querySelectorAll('[data-cleft]').forEach(i=>{ typed[i.getAttribute('data-cleft')] = i.value; });
+    cmpState_.clHist = Number(b.getAttribute('data-clhist')) || 0; cmpPaint_();
+    const el2 = document.getElementById('cmpCard'); if(el2) el2.querySelectorAll('[data-cleft]').forEach(i=>{ const k = i.getAttribute('data-cleft'); if(k in typed) i.value = typed[k]; });
+  }));
+  if(cmpState_.view === 'left' && cmpState_.clHist) cmpLeftHist_(el);
   el.querySelectorAll('[data-cmpday]').forEach(b=>b.addEventListener('click', ()=>{ cmpGoDay_(addDaysISO(cmpState_.iso, Number(b.getAttribute('data-cmpday')))); }));
   const dt = el.querySelector('#cmpDate'); if(dt) dt.addEventListener('change', ()=>{ if(SLIP_ISO_RE.test(dt.value)) cmpGoDay_(dt.value); });
   const setP6 = async (mode)=>{
@@ -17412,6 +17473,7 @@ const WF_STEPS = [
   {k:'sup',   ic:'🦐', label:'สั่งของ', tab:'order', openMsg:true},
   {k:'buy',   ic:'🛒', label:'ต้นทุนซื้อ', tab:'purchase'},
   {k:'left',  ic:'📦', label:'ของเหลือ', tab:'leftover'},
+  {k:'cnt',   ic:'📝', label:'จดเหลือ', action:'countLeft'},
   {k:'exp',   ic:'💸', label:'รายจ่ายกิจการ', action:'expense'},
   {k:'bill',  ic:'🧾', label:'บิลเป็นรูป', tab:'billing'},
   {k:'pay',   ic:'💰', label:'ตามยอดโอน', tab:'billing'},
@@ -17452,6 +17514,7 @@ async function renderWorkflowJourney_(){
     sup:   [!!wf.supplierMsgAt, wf.supplierMsgAt ? 'คัดลอกแล้ว '+hhmm(wf.supplierMsgAt) : 'ยังไม่คัดลอกข้อความสั่ง'],
     buy:   [buyDone, buySub],
     left:  [leftDone, leftDone ? 'บันทึกแล้ว' : 'ยังไม่บันทึก'],
+    cnt:   (()=>{ const c = cleanCountLeft_(d.countLeft), n = Object.keys(c.raw).length + Object.keys(c.stock).length; return [n > 0, n ? `จด ${n} ช่อง` : 'ยังไม่จด']; })(),
     exp:   [(d.expenses||[]).length>0, expTotal ? money(expTotal) : 'ยังไม่ลง'],
     bill:  [!!wf.billsAt, wf.billsAt ? hhmm(wf.billsAt) : 'ยังไม่บันทึกภาพ'],
     pay:   [paidCount>0, entries.length ? `โอน ${paidCount}/${entries.length}` : '-'],
@@ -17463,10 +17526,10 @@ async function renderWorkflowJourney_(){
       return `<button type="button" class="wf-step${ok?' done':''}${i===nextIdx?' next':''}" data-wfstep="${s.k}">
         <span class="wf-dot">${ok?'✓':s.ic}</span><span class="wf-lbl">${s.label}</span><span class="wf-sub">${escapeHtml(sub)}</span></button>`;
     }).join('')}</div>
-    <div class="wf-count"><b class="num">${done}/7</b><span>ขั้นเสร็จวันนี้</span></div>`;
+    <div class="wf-count"><b class="num">${done}/${WF_STEPS.length}</b><span>ขั้นเสร็จวันนี้</span></div>`;
   el.querySelectorAll('[data-wfstep]').forEach(b=>b.addEventListener('click', ()=>{
     const st = WF_STEPS.find(x=>x.k===b.getAttribute('data-wfstep'));
-    if(st.action==='expense') openDashExpenseModal_(); else Promise.resolve(switchTab(st.tab)).then(()=>{ if(st.openMsg) openMsgCard_(); });
+    if(st.action==='expense') openDashExpenseModal_(); else if(st.action==='countLeft') openCountLeft_(); else Promise.resolve(switchTab(st.tab)).then(()=>{ if(st.openMsg) openMsgCard_(); });
   }));
 }
 // ---- กราฟกำไรรายวัน (แท่ง = กำไรสุทธิ, เส้น = เฉลี่ย 7 วัน) เลื่อนซ้าย-ขวาต่อเนื่องข้ามเดือน ----
@@ -17975,15 +18038,20 @@ async function renderDashLeftCard_(){
   const raw = {}; (lots||[]).forEach(l=>{ const r = lotRemainingAsOf(l, iso); if(r > 0) raw[l.productId] = (raw[l.productId]||0) + r; });
   const lo = (dayData && dayData.leftoverOut) || {};
   const r2 = n => Math.round(Number(n)*100)/100;
-  const tile = (p, q, u) => `<button type="button" class="dl-tile" data-dlgo><span class="dl-ic">${p.emoji}</span><span class="dl-nm">${escapeHtml(p.name)}</span><b class="num">${r2(q)}</b><small>${escapeHtml(u)}</small></button>`;
-  const rawP = PRODUCTS.filter(p=>raw[p.id] > 0), loP = PRODUCTS.filter(p=>LEFTOVER_IDS.includes(p.id) && Number(lo[p.id]||0) > 0);
+  // 📝 ตัวเลขที่จดเอง (countLeft) โชว์ใต้ตัวเลขระบบพร้อมส่วนต่าง = จด − ระบบ — ดูอย่างเดียว ไม่แก้ตัวเลขระบบ
+  const cnt = cleanCountLeft_(dayData && dayData.countLeft);
+  const cntLine = (c, sys, u) => { if(c == null) return ''; const df = r2(c - (Number(sys)||0));
+    return `<span class="dl-cnt${Math.abs(df) < 0.005 ? ' ok' : ''}">📝 จด <b class="num">${r2(c)}</b> ${Math.abs(df) < 0.005 ? '✓ ตรง' : `ต่าง <b class="num">${df > 0 ? '+' : '−'}${r2(Math.abs(df))}</b> ${escapeHtml(u)}`}</span>`; };
+  const tile = (p, q, u, c) => `<button type="button" class="dl-tile" data-dlgo><span class="dl-ic">${p.emoji}</span><span class="dl-nm">${escapeHtml(p.name)}</span><b class="num">${r2(q)}</b><small>${escapeHtml(u)}</small>${cntLine(c, q, u)}</button>`;
+  const rawP = PRODUCTS.filter(p=>raw[p.id] > 0 || cnt.raw[p.id] != null), loP = PRODUCTS.filter(p=>LEFTOVER_IDS.includes(p.id) && (Number(lo[p.id]||0) > 0 || cnt.stock[p.id] != null));
   const loRecorded = Object.keys(lo).length > 0;
   el.innerHTML = `<div class="cmd-card">${head}
     <div class="dl-cols">
-      <div class="dl-col raw"><div class="dl-h">🧊 เหลือดิบ <small>ล็อตยังไม่เบิก</small></div>${rawP.length ? rawP.map(p=>tile(p, raw[p.id], 'กก.')).join('') : '<div class="dl-empty">ไม่มีล็อตค้าง</div>'}</div>
-      <div class="dl-col cooked"><div class="dl-h">📦 เหลือสต๊อก <small>ปลายวันที่จดไว้</small></div>${loP.length ? loP.map(p=>tile(p, lo[p.id], p.unit)).join('') : `<div class="dl-empty">${loRecorded ? 'ไม่มีของเหลือ' : 'ยังไม่จดของเหลือวันนี้'}</div>`}</div>
+      <div class="dl-col raw"><div class="dl-h">🧊 เหลือดิบ <small>ล็อตยังไม่เบิก</small></div>${rawP.length ? rawP.map(p=>tile(p, raw[p.id]||0, 'กก.', cnt.raw[p.id])).join('') : '<div class="dl-empty">ไม่มีล็อตค้าง</div>'}</div>
+      <div class="dl-col cooked"><div class="dl-h">📦 เหลือสต๊อก <small>ปลายวันที่จดไว้</small></div>${loP.length ? loP.map(p=>tile(p, lo[p.id]||0, p.unit, cnt.stock[p.id])).join('') : `<div class="dl-empty">${loRecorded ? 'ไม่มีของเหลือ' : 'ยังไม่จดของเหลือวันนี้'}</div>`}</div>
     </div>
-    <div class="dl-foot">แตะเพื่อไปหน้าของเหลือ · ตัวเลขดูอย่างเดียว</div></div>`;
+    <div class="dl-foot">ตัวเลขใหญ่ = ระบบ • 📝 = ที่จดเอง • ดูอย่างเดียว</div></div>`;
+  requestAnimationFrame(()=>fitOneLine_(el, '.dl-nm, .dl-cnt', 8));
 }
 function buildGlobalSecBar_(tab){
   const panel = document.getElementById('panel-'+tab);

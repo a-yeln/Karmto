@@ -62,6 +62,7 @@ const T = '2026-11-07';
   const r6 = await page.evaluate(async () => {
     window.__toasts = []; const o = window.showToast; window.showToast = m => { window.__toasts.push(String(m)); return o(m); };
     const orig = window.storage.patchField; window.storage.patchField = async () => { throw new Error('net'); };
+    const __u = id => { const sc = document.getElementById(id).closest('[data-fg]'); const ed = sc && sc.querySelector('.fg-edit'); if(ed) ed.click(); const f = sc && sc.querySelector('input:not([type=hidden]):not([type=file])'); if(f){ f.value = f.type === 'number' ? String((Number(f.value)||0) + 1) : f.value + 'x'; f.dispatchEvent(new Event('input', {bubbles:true})); } }; __u('saveBillInfoBtn'); // ฟอร์มตั้งค่าเริ่มแบบล็อก (รอบ 5) — กดแก้ไข + แก้ 1 ช่องก่อน
     document.getElementById('saveBillInfoBtn').click();
     await new Promise(r => setTimeout(r, 300));
     window.storage.patchField = orig;

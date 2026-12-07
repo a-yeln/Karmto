@@ -2804,6 +2804,29 @@ table.purch-table td:nth-child(6) .pt-main{display:inline-block;padding:2px 9px;
 .yr-chip{white-space:nowrap;flex:none;max-width:100%;overflow:hidden;} .yr-chip > *{flex:none;}
 /* หัวการ์ดมือถือ: คำอธิบายในวงเล็บลงบรรทัดใหม่ตัวเล็ก ให้หัวข้อหลักไม่ถูกตัดบรรทัด */
 @media (max-width:520px){ .card > h3:has(> .subhint){flex-wrap:wrap;row-gap:0;} .card > h3 > .subhint{order:3;flex-basis:100%;display:block;font-size:11px;line-height:1.25;margin:1px 0 0!important;white-space:nowrap;overflow:hidden;} .card > h3:has(> .subhint) > .chev{order:2;margin-left:auto;} }
+/* แถบเลือกวัน/เดือน/ปี ตัวเทียบ (เม้น AY 07/12): ลูกศรกลม 3D + เม็ดยาวันที่ (แตะ = ปฏิทิน) + ปุ่มวันนี้ */
+.cmp-nav.cn2{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:10px 0;}
+.cn2 .cn-arr{flex:none;width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:none;font-size:28px;line-height:1;font-weight:800;color:#fff;background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));box-shadow:0 4px 0 rgba(0,0,0,.2),0 10px 18px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .12s,box-shadow .12s;}
+.cn2 .cn-arr:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.4);}
+.cn2 .cn-arr:disabled{background:var(--surface-3);color:var(--text-dim);box-shadow:none;opacity:.55;}
+.cn2 .cn-pill{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 12px;border-radius:18px;background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 16px -10px rgba(0,0,0,.4);cursor:pointer;font-weight:400;}
+.cn2 .cn-txt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.15;}
+.cn2 .cn-txt b{font-size:17px;white-space:nowrap;color:var(--text);}
+.cn2 .cn-txt small{font-size:11.5px;color:var(--text-dim);white-space:nowrap;}
+.cn2 .cn-ic{font-size:24px;flex:none;}
+.cn2 .cn-dd{flex:none;font-size:14px;color:var(--accent);}
+.cn2 .cn-pill input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;border:0;padding:0;margin:0;cursor:pointer;}
+.cn2 .cn-today{flex:none;min-height:44px;padding:0 12px;border-radius:14px;border:none;font-weight:800;font-size:13px;color:#fff;white-space:nowrap;background:linear-gradient(145deg,#ff9a3d,#ff5f6d);box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.4);}
+@media (max-width:380px){ .cn2{gap:6px;} .cn2 .cn-arr{width:40px;height:40px;min-width:40px;} .cn2 .cn-pill{padding:6px 8px;gap:6px;} .cn2 .cn-txt b{font-size:15px;} .cn2 .cn-today{padding:0 9px;} }
+/* ทุกฟอร์ม: ปุ่มบันทึกเทาจนกว่าจะกรอก / บันทึกแล้วล็อก + ✏️ แก้ไข มุมขวา */
+[data-fg-save].fg-off{background:var(--surface-3)!important;color:var(--text-dim)!important;border-color:var(--border)!important;box-shadow:none!important;filter:grayscale(1);opacity:.7;cursor:not-allowed;text-shadow:none!important;}
+[data-fg-save].fg-off *{color:inherit!important;}
+[data-fg]{position:relative;}
+.fg-locked{padding-top:42px!important;}
+.fg-locked [data-fg-save]{display:none!important;}
+.fg-locked :is(input,select,textarea):disabled{opacity:1;color:var(--text);-webkit-text-fill-color:var(--text);background:var(--surface-2);border-style:dashed;cursor:default;}
+.fg-edit{position:absolute;top:6px;right:6px;z-index:2;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:999px;border:none;font:inherit;font-size:13px;font-weight:800;white-space:nowrap;color:#fff;cursor:pointer;background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#000));box-shadow:0 3px 0 rgba(0,0,0,.2),0 8px 14px -8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);width:auto!important;margin:0!important;}
+.fg-edit:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.2);}
 @media (prefers-reduced-motion:reduce){ #dashProfitCardWide::before,#dashProfitCardWide .pf2-gt,#dashProfitCardWide .pf2-gt::after,.lo-flow-line,.fc-h3-ic,.lot-step-ic,.lot-step-ar,.lo-flow-a,.psn-hero-v,.psn-hero::after,.ocr-ic,.exm-ic,.sfs-ic,.cmp-fab,#cmpCard.cmp-float.open{animation:none!important;} }
 @media (prefers-reduced-motion:reduce){ #dashProfitTodayWide,#dashProfitTodayWide::after,.pm-hero-c::after{animation:none;} }
 </style>
@@ -3957,6 +3980,126 @@ window.addEventListener('karmto-saved', e=>{
   pop.style.left = x + 'px'; pop.style.top = y + 'px';
   document.body.appendChild(pop);
   setTimeout(()=>pop.remove(), 1700);
+});
+
+// ---- ทุกฟอร์มทุกหน้า: ปุ่มบันทึกเป็นสีเทากดไม่ได้จนกว่าจะกรอก + บันทึกสำเร็จแล้วล็อกช่อง ซ่อนปุ่มบันทึก มีปุ่ม ✏️ แก้ไข มุมขวา (เม้น AY 07/12) ----
+// หน้าตาอย่างเดียว: ไม่แตะวิธีบันทึก/ตัวตรวจเดิมของแต่ละฟอร์ม — แค่กันกดตอนยังไม่กรอก และล็อกช่องหลังเขียนลง storage สำเร็จจริง (karmto-saved)
+// ขอบเขตฟอร์ม = [data-fg] ใกล้สุด: "fill" = ฟอร์มเพิ่มรายการ (บันทึกแล้วฟอร์มล้างรอรายการถัดไป) / "lock" = ฟอร์มที่โชว์ค่าที่บันทึกไว้ (บันทึกแล้วล็อก)
+// ช่องที่นับว่า "กรอกแล้ว": [data-fg-need] ถ้ามี ไม่งั้นช่องตัวหนังสือ/ตัวเลขที่ไม่ว่าง (ค่าเริ่มต้นที่ระบบใส่ไว้ เช่น 0 ไม่นับ)
+const FG_TEXT_ = 'input[type=text],input[type=number],input[type=tel],input[type=email],input[type=password],input:not([type]),textarea';
+const FG_FIELDS_ = 'input:not([type=hidden]):not([type=file]),select,textarea';
+const FG_STATIC_ = [
+  ['saveRowBtn','.card-body','fill',null,0,'.prodinput,#customItemsSection input'], ['addPurchaseBtn','.card-body','fill'], ['addCustomPurchaseBtn','#customPurchFormArea','fill'],
+  ['addLotBtn','.card-body','fill'], ['addShortfallBtn','.card-body','fill'], ['addExpenseBtn','.card-body','fill'],
+  ['dashExpenseModalSave','.modalBox','fill'], ['dashNoteModalSave','.modalBox','fill'], ['addDebtBtn','.card-body','fill'],
+  ['addPIncomeBtn','.card-body','fill'], ['addPExpenseBtn','.card-body','fill'], ['addPriceBtn','.addhistrow','fill'],
+  ['apiKeySaveBtn','.card-body','fill'], ['deviceNameSaveBtn','.card-body','fill'],
+  ['saveLeftoverBtn','.card','lock','^day:'],
+  ['saveShelfLifeBtn','.card-body','lock','^settings$',1], ['saveBillInfoBtn','.card-body','lock','^settings$',1], ['saveBranchesBtn','.card-body','lock','^settings$',1],
+  ['savePurchSellersBtn','.card-body','lock','^settings$',1], ['saveExpCategoriesBtn','.card-body','lock','^settings$',1], ['saveDebtOwnersBtn','.card-body','lock','^settings$',1],
+  ['saveDebtTypesBtn','.card-body','lock','^settings$',1], ['savePCategoriesBtn','.card-body','lock','^settings$',1],
+];
+const fgOwn_ = (scope, sel) => [...scope.querySelectorAll(sel)].filter(x=>x.closest('[data-fg]') === scope);
+const fgFields_ = scope => fgOwn_(scope, FG_FIELDS_).filter(f=>!f.hasAttribute('data-fg-skip') && !f.closest('[data-fg-skip]'));
+// ลายเซ็นของฟอร์ม (ค่าทุกช่อง + จำนวนชิ้นในฟอร์ม เพื่อจับเพิ่ม/ลบแถวในรายการตั้งค่า)
+const fgSig_ = scope => fgFields_(scope).map(f=>f.type === 'checkbox' || f.type === 'radio' ? (f.checked ? 1 : 0) : String(f.value)).join('\u0001') + '#' + scope.getElementsByTagName('*').length;
+function fgFilled_(scope, plain){
+  // ฟอร์มออเดอร์: รายการ "+ อื่นๆ" ที่กดเพิ่มแล้วไม่เหลือช่องกรอก (อยู่ใน customItemsStaged) — มีอย่างน้อย 1 รายการ = กรอกแล้ว
+  if(scope.querySelector('#customItemsSection') && customItemsStaged.length) return true;
+  const ns = scope.getAttribute('data-fg-needsel'), need = fgOwn_(scope, '[data-fg-need]' + (ns ? ',' + ns : ''));
+  if(need.length) return need.some(f=>String(f.value).trim() !== '' && !(f.type === 'number' && Number(f.value) === 0 && f.hasAttribute('data-fg-nz')));
+  return fgFields_(scope).filter(f=>f.matches(FG_TEXT_) && !f.readOnly).some(f=>{ const v = String(f.value).trim(); return v !== '' && (plain || v !== String(f.defaultValue).trim()); });
+}
+function fgOff_(scope){
+  if(scope.classList.contains('fg-locked')) return true;
+  if(scope.getAttribute('data-fg') === 'lock' && scope.dataset.fgEditing === '1') return fgSig_(scope) === scope.dataset.fgBase;
+  return !fgFilled_(scope, scope.getAttribute('data-fg') === 'lock');
+}
+function fgRefresh_(scope){
+  const off = fgOff_(scope);
+  fgOwn_(scope, '[data-fg-save]').forEach(b=>{ b.classList.toggle('fg-off', off); b.setAttribute('aria-disabled', off ? 'true' : 'false'); });
+  return off;
+}
+function fgApplyLock_(scope){
+  const on = scope.classList.contains('fg-locked'), btns = scope.hasAttribute('data-fg-btns');
+  fgFields_(scope).concat(btns ? fgOwn_(scope, 'button:not([data-fg-edit]):not([data-fg-save]):not([data-bjump])') : []).forEach(f=>{
+    if(on){ if(!f.disabled){ f.disabled = true; f.dataset.fgDis = '1'; } }
+    else if(f.dataset.fgDis){ f.disabled = false; delete f.dataset.fgDis; }
+  });
+  if(on && !fgOwn_(scope, '[data-fg-edit]').length){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fg-edit'; b.setAttribute('data-fg-edit', ''); b.innerHTML = '<span aria-hidden="true">✏️</span>แก้ไข';
+    scope.insertBefore(b, scope.firstChild);
+  }
+}
+function fgSetLocked_(scope, on){
+  scope.classList.toggle('fg-locked', !!on);
+  if(on) delete scope.dataset.fgEditing;
+  fgApplyLock_(scope); fgRefresh_(scope);
+}
+// ตัววาดฟอร์มที่รู้ว่ามีค่าบันทึกไว้แล้วหรือยัง (เช่น ของเหลือ) เรียกหลังวาด — กำลังแก้อยู่ = ไม่ล็อกทับ
+function fgReset_(scope, saved){
+  if(!scope || scope.dataset.fgEditing === '1') { if(scope) fgRefresh_(scope); return; }
+  scope.setAttribute('data-fg-saved', saved ? '1' : '0');
+  fgSetLocked_(scope, !!saved);
+}
+function fgInit_(scope){
+  scope.dataset.fgInit = '1';
+  const s = scope.getAttribute('data-fg-saved');
+  fgSetLocked_(scope, scope.getAttribute('data-fg') === 'lock' && (s === '1' || (s == null && fgFilled_(scope, true))));
+}
+let fgRaf_ = 0, fgPending_ = null;
+function fgScan_(){
+  fgRaf_ = 0;
+  document.querySelectorAll('[data-fg]').forEach(scope=>{
+    if(scope.dataset.fgInit !== '1') return fgInit_(scope);
+    if(scope.classList.contains('fg-locked')) fgApplyLock_(scope); // ช่องที่วาดใหม่ทีหลังในฟอร์มที่ล็อกอยู่ ต้องล็อกด้วย
+    fgRefresh_(scope);
+  });
+}
+function fgSetupStatic_(){
+  FG_STATIC_.forEach(([id, sel, mode, key, btns, need])=>{
+    const b = document.getElementById(id); if(!b) return;
+    const scope = b.closest(sel) || b.parentElement; if(!scope) return;
+    scope.setAttribute('data-fg', mode); if(key) scope.setAttribute('data-fg-key', key); if(btns) scope.setAttribute('data-fg-btns', ''); if(need) scope.setAttribute('data-fg-needsel', need);
+    if(mode === 'lock' && key === '^settings$') scope.setAttribute('data-fg-saved', '1');
+    b.setAttribute('data-fg-save', '');
+  });
+  fgScan_();
+  new MutationObserver(()=>{ if(!fgRaf_) fgRaf_ = requestAnimationFrame(fgScan_); }).observe(document.body, {childList:true, subtree:true});
+  // ช่องที่โค้ดเติมให้เอง (อ่านรูปออเดอร์, เหมือนเมื่อวาน, ดึงยอด) ไม่ยิง input — ไล่สีปุ่มใหม่เป็นระยะเฉพาะฟอร์มที่มองเห็น
+  setInterval(()=>{ if(!document.hidden) document.querySelectorAll('[data-fg]').forEach(sc=>{ if(sc.offsetParent) fgRefresh_(sc); }); }, 800);
+}
+document.addEventListener('click', e=>{
+  const t = e.target && e.target.closest ? e.target : null; if(!t) return;
+  const ed = t.closest('[data-fg-edit]');
+  if(ed){
+    const scope = ed.closest('[data-fg]'); if(!scope) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    scope.classList.remove('fg-locked'); fgApplyLock_(scope); ed.remove();
+    scope.dataset.fgEditing = '1'; scope.dataset.fgBase = fgSig_(scope); fgRefresh_(scope);
+    const f = fgFields_(scope).find(x=>!x.disabled && x.offsetParent); if(f) try{ f.focus({preventScroll:true}); }catch(_){}
+    return;
+  }
+  const sv = t.closest('[data-fg-save]');
+  if(sv){
+    const scope = sv.closest('[data-fg]'); if(!scope) return;
+    if(fgRefresh_(scope)){
+      e.preventDefault(); e.stopImmediatePropagation();
+      showToast(scope.dataset.fgEditing === '1' ? 'ยังไม่ได้แก้อะไร — แก้ช่องก่อนแล้วค่อยบันทึก' : 'ยังไม่ได้กรอก — กรอกก่อนแล้วค่อยบันทึก');
+      return;
+    }
+    fgPending_ = {scope, at:Date.now()};
+    return;
+  }
+}, true);
+const fgOnInput_ = e=>{ const sc = e.target && e.target.closest ? e.target.closest('[data-fg]') : null; if(sc) fgRefresh_(sc); };
+document.addEventListener('input', fgOnInput_); document.addEventListener('change', fgOnInput_);
+window.addEventListener('karmto-saved', e=>{
+  const p = fgPending_; if(!p || Date.now() - p.at > SAVE_POP_WINDOW) return;
+  const key = String(e.detail && e.detail.key); if(SAVE_POP_SKIP_KEYS.test(key)) return;
+  const kre = p.scope.getAttribute('data-fg-key'); if(kre && !new RegExp(kre).test(key)) return;
+  fgPending_ = null;
+  if(p.scope.isConnected && p.scope.getAttribute('data-fg') === 'lock'){ p.scope.setAttribute('data-fg-saved', '1'); fgSetLocked_(p.scope, true); }
 });
 
 // เติมค่าเริ่มต้น/ซ่อมข้อมูลเก่าของ settings ในหน่วยความจำ — ใช้ทั้งตอนโหลด และหลังเขียนทีละฟิลด์ (writeSettingsFieldPath_)
@@ -6742,6 +6885,7 @@ async function renderLeftover(){
     </div>`;
   }));
   document.getElementById('leftoverOutForm').innerHTML = rowsHtml.join('');
+  fgReset_(document.getElementById('leftoverOutForm').closest('[data-fg]'), Object.keys(dayData.leftoverOut || {}).length > 0);
   document.querySelectorAll('[data-wasteedit]').forEach(btn=>btn.addEventListener('click', ()=>{
     wasteEditPid = btn.getAttribute('data-wasteedit');
     renderLeftover();
@@ -17088,34 +17232,36 @@ function cmpProdHtml_(pid){
   }
   let form = '';
   if(st.panel[pid] === 'lot'){
-    form = `<div class="cmp-form" data-form="lot" data-pid="${pid}"><b>➕ ล็อตใหม่ (ตัวเลขลองคิด)</b>
+    form = `<div class="cmp-form" data-fg="fill" data-form="lot" data-pid="${pid}"><b>➕ ล็อตใหม่ (ตัวเลขลองคิด)</b>
       <label>ดิบทั้งล็อต (กก.)<input type="number" inputmode="decimal" min="0" step="0.1" data-f="qty"></label>
       <label>ราคาดิบ ฿/กก.<input type="number" inputmode="decimal" min="0" step="0.5" data-f="price"></label>
       <label>ค่าขนส่ง/อื่นๆ ทั้งล็อต ฿ (ไม่มีใส่ 0)<input type="number" inputmode="decimal" min="0" step="1" data-f="extra" value="0"></label>
       <label>หมายเหตุ (ไม่บังคับ)<input type="text" maxlength="60" data-f="note"></label>
-      <button type="button" class="cmp-save" data-fsubmit>บันทึกล็อต (สร้างวันที่ ${formatDDMMYYYY(D.iso)})</button></div>`;
+      <button type="button" class="cmp-save" data-fsubmit data-fg-save>บันทึกล็อต (สร้างวันที่ ${formatDDMMYYYY(D.iso)})</button></div>`;
   }else if(st.panel[pid] === 'draw'){
     const avail = lots.filter(l=>String(l.buyDate) <= String(D.iso));
-    form = avail.length ? `<div class="cmp-form" data-form="draw" data-pid="${pid}"><b>➕ เบิกรอบใหม่ วันที่ ${formatDDMMYYYY(D.iso)}</b>
+    form = avail.length ? `<div class="cmp-form" data-fg="fill" data-form="draw" data-pid="${pid}"><b>➕ เบิกรอบใหม่ วันที่ ${formatDDMMYYYY(D.iso)}</b>
       <label>ล็อต<select data-f="lotid">${avail.map(l=>`<option value="${escapeHtml(l.id)}">${cmpDate_(l.buyDate).slice(0,5)} • ${cmpFmt_(l.qtyTotal)} กก. ฿${cmpFmt_(l.pricePerKg)} • เหลือ ${cmpFmt_(lotRemaining(l))} กก.${l.note ? ' • ' + escapeHtml(l.note) : ''}</option>`).join('')}</select></label>
       <label>ดิบที่ใช้ (กก.)<input type="number" inputmode="decimal" min="0" step="0.1" data-f="qtyUsed"></label>
       <label>ทำได้จริง (${u}${pid === 'p7' ? ' จำนวนเต็ม' : ''})<input type="number" inputmode="${pid === 'p7' ? 'numeric' : 'decimal'}" min="0" step="${pid === 'p7' ? 1 : 0.1}" data-f="sellable"></label>
-      <button type="button" class="cmp-save" data-fsubmit>บันทึกรอบเบิก</button></div>` : `<div class="cmp-warn">ยังไม่มีล็อตที่สร้างก่อนหรือวันที่ ${formatDDMMYYYY(D.iso)} — สร้างล็อตก่อน</div>`;
+      <button type="button" class="cmp-save" data-fsubmit data-fg-save>บันทึกรอบเบิก</button></div>` : `<div class="cmp-warn">ยังไม่มีล็อตที่สร้างก่อนหรือวันที่ ${formatDDMMYYYY(D.iso)} — สร้างล็อตก่อน</div>`;
   }
   const manage = lots.length ? `<details class="cmp-manage"><summary>ล็อต/รอบเบิก (${lots.length} ล็อต)</summary>${lots.map(l=>`
     <div class="cmp-mrow"><span>ล็อต ${cmpDate_(l.buyDate).slice(0,5)} • ${cmpFmt_(l.qtyTotal)} กก. ฿${cmpFmt_(l.pricePerKg)}/กก.${l.extra ? ' +' + cmpFmt_(l.extra) : ''}${l.note ? ' • ' + escapeHtml(l.note) : ''}</span>${(l.draws||[]).length || (l.uses||[]).length ? '' : `<button type="button" data-cmpdellot="${escapeHtml(l.id)}" aria-label="ลบล็อต">✕</button>`}</div>
     ${(l.draws||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(d=>`<div class="cmp-mrow"><span>&nbsp;&nbsp;↳ ${cmpDate_(d.date).slice(0,5)} ดิบ ${cmpFmt_(d.qtyUsed)} → ทำได้ ${cmpFmt_(d.sellableQty)}</span><button type="button" data-cmpdeldraw="${escapeHtml(d.id)}" data-lot="${escapeHtml(l.id)}" aria-label="ลบรอบเบิก">✕</button></div>`).join('')}`).join('')}</details>` : '';
   return `<div class="cmp-prod" data-pid="${pid}">
     <div class="cmp-ph"><span>${p.emoji} ${escapeHtml(p.name)}</span><span class="cmp-order">ออเดอร์ <b class="num">${v.order == null ? '—' : cmpFmt_(v.order)}</b> ${u}</span></div>
+    <div class="cmp-fgwrap" data-fg="lock" data-fg-key="^compare" data-fg-saved="${v.saved ? 1 : 0}">
     <div class="cmp-grid"><label>ซื้อสด (${u})<input type="number" inputmode="decimal" min="0" step="0.1" data-cmpbuyqty="${pid}" value="${buyQty}"></label>
-      <label>ทำเอง (${u})<input type="number" inputmode="decimal" min="0" step="0.1" data-cmpself="${pid}" value="${v.self}" placeholder="0"></label></div>
+      <label>ทำเอง (${u})<input type="number" inputmode="decimal" min="0" step="0.1" data-cmpself="${pid}" data-fg-need value="${v.self}" placeholder="0"></label></div>
     ${p6}
     <div class="cmp-price"><label>ราคาซื้อสด ฿/${u}<input type="number" inputmode="decimal" min="0" step="0.5" data-cmpprice="${pid}" value="${v.price === '' ? '' : Number(v.price)}"></label><div class="cmp-hint">${priceHint}</div></div>
     <div class="cmp-lotline">${lotLine}</div>
     <div class="cmp-lotbtns"><button type="button" data-cmplotnew="${pid}">➕ ล็อตใหม่</button><button type="button" data-cmpdrawnew="${pid}">➕ เบิกรอบใหม่</button></div>
     ${form}
     <div class="cmp-out" data-cmpout="${pid}">${cmpOutHtml_(pid)}</div>
-    <button type="button" class="cmp-save" data-cmpsave="${pid}">💾 บันทึกใช้วันที่ ${formatDDMMYYYY(D.iso).slice(0,5)}</button>
+    <button type="button" class="cmp-save" data-cmpsave="${pid}" data-fg-save>💾 บันทึกใช้วันที่ ${formatDDMMYYYY(D.iso).slice(0,5)}</button>
+    </div>
     ${manage}
   </div>`;
 }
@@ -17124,11 +17270,24 @@ function cmpSavingHtml_(v){
   const n = cmpR2_(v);
   return n > 0.004 ? `<span class="cmp-pos">+${money(n)}</span>` : n < -0.004 ? `<span class="cmp-neg">−${money(-n)}</span>` : money(0);
 }
+// แถบเลือกวัน/เดือน/ปีของตัวเทียบ (ออกแบบใหม่ เม้น AY 07/12): ปุ่มลูกศรกลม 3D + เม็ดยาตรงกลาง (แตะ = เปิดปฏิทิน) + ปุ่ม "วันนี้" เมื่อไม่ได้อยู่วันนี้
+function cmpDayNavHtml_(iso){
+  const today = todayISO(), diff = daysBetweenISO(iso, today);
+  const rel = diff === 0 ? 'วันนี้' : diff === 1 ? 'เมื่อวาน' : `${diff} วันก่อน`;
+  return `<div class="cmp-nav cn2"><button type="button" class="cn-arr" data-cmpday="-1" aria-label="วันก่อนหน้า">‹</button>
+    <label class="cn-pill cmp-day" title="${formatDDMMYYYY(iso)}">${calIconHTML_(iso,'sm')}<span class="cn-txt"><b class="num">${formatDDMMYYYY(iso)}</b><small>${rel}</small></span><span class="cn-dd" aria-hidden="true">▾</span><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></label>
+    <button type="button" class="cn-arr" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>›</button>${iso !== today ? `<button type="button" class="cn-today" data-cmptoday aria-label="กลับไปวันนี้">วันนี้</button>` : ''}</div>`;
+}
+function cmpPagerHtml_(attr, unit, ic, label, sub, atEnd){
+  return `<div class="cmp-nav cn2"><button type="button" class="cn-arr" data-${attr}="-1" aria-label="${unit}ก่อนหน้า">‹</button>
+    <span class="cn-pill cmp-day"><span class="cn-ic" aria-hidden="true">${ic}</span><span class="cn-txt"><b class="num">${label}</b><small>${sub}</small></span></span>
+    <button type="button" class="cn-arr" data-${attr}="1" aria-label="${unit}ถัดไป"${atEnd ? ' disabled' : ''}>›</button></div>`;
+}
 function cmpMonthLabel_(ym){ const [y, m] = ym.split('-'); return `${CMP_MONTHS_[Number(m)-1]} ${Number(y)+543}`; }
 function cmpMonthViewHtml_(){
   const ym = cmpState_.ym || cmpData_.iso.slice(0,7), t = cmpMonthTotals_(cmpData_.lots, ym), curYm = todayISO().slice(0,7);
   const rows = CMP_PIDS.map(pid=>{ const p = PRODUCTS.find(x=>x.id===pid); return `<div class="cmp-mrow2"><span>${p.emoji} ${escapeHtml(p.name)}</span><span>${t && t.byPid[pid].qty > 0 ? cmpFmt_(t.byPid[pid].qty) + ' ' + purchaseSellUnit(pid) : '—'}</span><b>${t && t.byPid[pid].qty > 0 ? cmpSavingHtml_(t.byPid[pid].saving) : '—'}</b></div>`; }).join('');
-  return `<div class="cmp-nav"><button type="button" data-cmpmonth="-1" aria-label="เดือนก่อนหน้า">◀</button><span class="cmp-day">${cmpMonthLabel_(ym)}</span><button type="button" data-cmpmonth="1" aria-label="เดือนถัดไป"${ym >= curYm ? ' disabled' : ''}>▶</button></div>
+  return `${cmpPagerHtml_('cmpmonth', 'เดือน', '🗓️', cmpMonthLabel_(ym), ym === curYm ? 'เดือนนี้' : 'เดือนก่อน', ym >= curYm)}
     ${t ? `<div class="cmp-sumtotal">ทำเองประหยัดรวม ${cmpSavingHtml_(t.total)} <span class="cmp-hint">นับ ${t.days} วัน (เฉพาะวันที่กดบันทึกไว้)</span></div>${rows}`
         : `<div class="cmp-hint">เดือนนี้ยังไม่มีวันที่บันทึกไว้ — กด "💾 บันทึกใช้" ในแท็บวัน แล้วยอดจะมารวมที่นี่</div>`}`;
 }
@@ -17140,7 +17299,7 @@ function cmpYearViewHtml_(){
     const bar = t ? `<span class="cmp-bar ${t.total < 0 ? 'neg' : 'pos'}" style="width:${Math.max(2, Math.round(Math.abs(t.total) / max * 100))}%"></span>` : '';
     return `<tr><td>${CMP_MONTHS_[i]}</td>${CMP_PIDS.map(pid=>`<td class="num">${t && t.byPid[pid].qty > 0 ? cmpSavingHtml_(t.byPid[pid].saving) : '—'}</td>`).join('')}<td class="num"><b>${t ? cmpSavingHtml_(t.total) : '—'}</b></td><td class="cmp-barcell" data-ym="${ym}">${bar}</td></tr>`;
   }).join('');
-  return `<div class="cmp-nav"><button type="button" data-cmpyear="-1" aria-label="ปีก่อนหน้า">◀</button><span class="cmp-day">${y + 543}</span><button type="button" data-cmpyear="1" aria-label="ปีถัดไป"${y >= cur ? ' disabled' : ''}>▶</button></div>
+  return `${cmpPagerHtml_('cmpyear', 'ปี', '📆', 'พ.ศ. ' + (y + 543), y === cur ? 'ปีนี้' : 'ปีก่อน', y >= cur)}
     <div class="cmp-sumtotal">ทำเองประหยัดรวมทั้งปี ${Y.months.some(Boolean) ? cmpSavingHtml_(Y.total) : '—'}</div>
     <div class="cmp-tblwrap"><table class="cmp-tbl"><thead><tr><th>เดือน</th>${CMP_PIDS.map(pid=>`<th>${PRODUCTS.find(x=>x.id===pid).emoji}</th>`).join('')}<th>รวม</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="cmp-hint">— = ไม่มีวันที่บันทึกไว้ (ไม่ใช่ 0) • คำนวณจากที่กดบันทึกไว้เท่านั้น ไม่เข้า P&amp;L</div>`;
@@ -17153,10 +17312,12 @@ function cmpLeftViewHtml_(){
   const row = (k, pid, unit, step) => { const p = PRODUCTS.find(x=>x.id===pid), v = cl[k][pid];
     return `<label><span>${p.emoji} ${escapeHtml(p.name)}</span><input type="number" inputmode="decimal" min="0" step="${step}" data-cleft="${k}|${pid}" value="${v == null ? '' : r2(v)}" placeholder="—" aria-label="${k === 'raw' ? 'เหลือดิบ' : 'เหลือสต๊อก'} ${escapeHtml(p.name)} (${escapeHtml(unit)})"><small>${escapeHtml(unit)}</small></label>`; };
   const closed = isMonthClosed_(iso);
-  return `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num" title="${formatDDMMYYYY(iso)}${iso === today ? ' (วันนี้)' : ''}">${calIconHTML_(iso,'sm')}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
+  return `${cmpDayNavHtml_(iso)}
+    <div class="cl-fgwrap" data-fg="lock" data-fg-btns data-fg-key="^day:" data-fg-saved="${['raw','stock'].some(k=>Object.keys(cl[k]).length) ? 1 : 0}">
     <div class="cl-sec raw"><h4>🧊 เหลือดิบ <small>ล็อตที่ยังเบิกไม่หมด</small></h4><div class="cl-grid">${COUNT_LEFT_RAW_IDS.map(pid=>row('raw', pid, 'กก.', '0.1')).join('')}</div></div>
     <div class="cl-sec stock"><h4>📦 เหลือสต๊อก <small>ทำ/ซื้อแล้ว เหลือหลังส่ง</small></h4><div class="cl-grid">${LEFTOVER_IDS.map(pid=>{ const p = PRODUCTS.find(x=>x.id===pid); return row('stock', pid, p.unit, pid === 'p7' ? '1' : '0.1'); }).join('')}</div></div>
-    ${closed ? `<div class="cmp-warn">🔒 เดือนนี้ปิดแล้ว แก้ไม่ได้</div>` : `<div class="cl-tools"><button type="button" class="btn secondary small" data-clprev>↩️ เหมือนเมื่อวาน</button><button type="button" class="btn secondary small" data-clclear>🧹 ล้างช่อง</button></div><button type="button" class="cmp-save" data-clsave>💾 บันทึกจดเหลือ ${formatDDMMYYYY(iso).slice(0,5)}</button>`}
+    ${closed ? `<div class="cmp-warn">🔒 เดือนนี้ปิดแล้ว แก้ไม่ได้</div>` : `<div class="cl-tools"><button type="button" class="btn secondary small" data-clprev>↩️ เหมือนเมื่อวาน</button><button type="button" class="btn secondary small" data-clclear>🧹 ล้างช่อง</button></div><button type="button" class="cmp-save" data-clsave data-fg-save>💾 บันทึกจดเหลือ ${formatDDMMYYYY(iso).slice(0,5)}</button>`}
+    </div>
     <div class="cl-hist"><div class="cl-seg" role="tablist">${[[0,'ซ่อนย้อนหลัง'],[7,'🗓️ 7 วัน'],[30,'🗓️ 30 วัน']].map(([n,t])=>`<button type="button" class="btn secondary small${(cmpState_.clHist||0) === n ? ' on' : ''}" data-clhist="${n}">${t}</button>`).join('')}</div><div data-clhistbody>${cmpState_.clHist ? '<div class="loading">กำลังโหลด…</div>' : ''}</div></div>
     <div class="cl-at">ช่องว่าง = ยังไม่จด • จดไว้เฉยๆ ไม่กระทบต้นทุน ล็อต ของเหลือ หรือข้อความสั่งของ</div>`;
 }
@@ -17241,7 +17402,7 @@ function cmpPaint_(){
   else if(view === 'left') body = cmpLeftViewHtml_();
   else{
     const mt = cmpMonthTotals_(cmpData_.lots, iso.slice(0,7));
-    body = `<div class="cmp-nav"><button type="button" data-cmpday="-1" aria-label="วันก่อนหน้า">◀</button><span class="cmp-day num" title="${formatDDMMYYYY(iso)}${iso === today ? ' (วันนี้)' : ''}">${calIconHTML_(iso,'sm')}</span><button type="button" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>▶</button><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></div>
+    body = `${cmpDayNavHtml_(iso)}
     ${CMP_PIDS.map(cmpProdHtml_).join('')}
     <div class="cmp-monthline" data-cmpmonthline>${cmpMonthLabel_(iso.slice(0,7))}: ทำเองประหยัดรวม ${mt ? cmpSavingHtml_(mt.total) + ` <span class="cmp-hint">นับ ${mt.days} วัน</span>` : '— <span class="cmp-hint">ยังไม่มีวันที่บันทึก</span>'}</div>`;
   }
@@ -17305,6 +17466,7 @@ function cmpWire_(el){
   if(cmpState_.view === 'left' && cmpState_.clHist) cmpLeftHist_(el);
   el.querySelectorAll('[data-cmpday]').forEach(b=>b.addEventListener('click', ()=>{ cmpGoDay_(addDaysISO(cmpState_.iso, Number(b.getAttribute('data-cmpday')))); }));
   const dt = el.querySelector('#cmpDate'); if(dt) dt.addEventListener('change', ()=>{ if(SLIP_ISO_RE.test(dt.value)) cmpGoDay_(dt.value); });
+  const tdb = el.querySelector('[data-cmptoday]'); if(tdb) tdb.addEventListener('click', ()=>cmpGoDay_(todayISO()));
   const setP6 = async (mode)=>{
     const c = cmpP6Conf_(); const get = m => { const i = el.querySelector(`[data-cmpp6price="${m}"]`); return i ? i.value : c[m]; };
     if(await cmpSetP6_(mode, get('phat'), get('monk'))){ delete cmpState_.buy.p6; await renderCompareCard_(); }
@@ -19808,14 +19970,14 @@ function sfExpCardHtml_(iso){
     : `<div class="field"><label>รายละเอียด</label><input type="text" data-sfx="note" ${dis} value="${sfEsc(f.note)}" placeholder="เช่น น้ำแข็ง 5 ถุง" maxlength="200"></div>`;
   const amtVal = goods ? (sfExpGoodsSum_(f).total || '') : f.amount;
   return `<div class="card" data-no-collapse="1" id="sfExpBox" style="padding:10px 12px;">${head}${note}${listHtml}
-    <div class="sf-exp-form" style="margin-top:8px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
+    <div class="sf-exp-form" data-fg="fill" style="margin-top:8px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);">
       <div class="exp-row2"><div class="field"><label>หมวด</label>${catSel}</div><div class="field"><label>จ่ายให้ใคร</label>${paySel}</div></div>
       ${extra}
       <div class="exp-row2">${noteField}
-        <div class="field"><label>จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" inputmode="decimal" data-sfx="amount" ${dis} ${goods?'readonly':''} value="${sfEsc(amtVal)}" placeholder="0"></div></div>
+        <div class="field"><label>จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" inputmode="decimal" data-fg-need data-sfx="amount" ${dis} ${goods?'readonly':''} value="${sfEsc(amtVal)}" placeholder="0"></div></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="btn" data-sfexp="save" ${dis} style="flex:1;">${f.busy?'กำลังบันทึก…':'💾 บันทึกรายจ่าย'}</button>
+        <button class="btn" data-sfexp="save" data-fg-save ${dis} style="flex:1;">${f.busy?'กำลังบันทึก…':'💾 บันทึกรายจ่าย'}</button>
         <button class="btn secondary" data-sfexp="cancel" ${dis} style="flex:none;width:auto;">ยกเลิก</button>
       </div>
     </div></div>`;
@@ -21127,6 +21289,7 @@ async function init(){
   wireOrderSaveState_(); // การ์ดสถานะบันทึก: ✎ แก้ไข / → สาขาถัดไป + ฟังคิวออฟไลน์ส่งเสร็จ + ชิป ● ยังไม่บันทึก
   document.getElementById('clearRowBtn').addEventListener('click', ()=>{ if(orderSaving_) return; editingCode=null; orderSavedView_ = null; clearOrderDrafts_(); renderProductInputs(); });
   guardedClick('saveLeftoverBtn', saveLeftover);
+  fgSetupStatic_();
   const ltInput = document.getElementById('ltImgInput');
   document.getElementById('leftoverInView').addEventListener('click', e=>{
     const b = e.target.closest('[data-ltimg]'); if(!b) return;

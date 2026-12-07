@@ -25,7 +25,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
   let page = await open();
   let s = await stepState(page);
-  check('Step 2 is "สั่งของ", still 7 steps, not ticked before copying', s.n === 7 && s.lbl === 'สั่งของ' && !s.done, s);
+  check('Step 2 is "สั่งของ", still 8 steps, not ticked before copying', s.n === 8 && s.lbl === 'สั่งของ' && !s.done, s);
   await page.evaluate(async () => { await switchTab('order'); await new Promise(r => setTimeout(r, 500)); });
   await copyIdx(page, 'monk');
   s = await stepState(page);

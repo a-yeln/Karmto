@@ -64,7 +64,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.click('#panel-dashboard .psec-bar [data-dtool="cmp"]');
   await page.waitForTimeout(900);
   const cmp = await page.evaluate(() => { const s = document.querySelector('#cmpCard .cmp-seg'); return s ? { on: s.getAttribute('data-on'), n: s.querySelectorAll('[data-cmpview]').length } : null; });
-  check('แดชบอร์ด: เทียบ วัน/เดือน/ปี เป็นปุ่มแบ่งช่อง 3 ช่อง', cmp && cmp.n === 3 && !!cmp.on, cmp);
+  check('แดชบอร์ด: เทียบ วัน/เดือน/ปี/จดเหลือ เป็นปุ่มแบ่งช่อง 4 ช่อง', cmp && cmp.n === 4 && !!cmp.on, cmp);
 
   // Brand fee: กก. ไม่มีพื้น + สรุปยอดโอนใหม่
   await page.evaluate(async () => { await switchTab('fee'); });

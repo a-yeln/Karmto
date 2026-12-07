@@ -71,6 +71,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForSelector('[data-clprev]', { timeout: 8000 });
   await page.waitForFunction(() => { const i = document.querySelector('[data-cleft="raw|p4"]'); return i && i.value === '12.5'; }, null, { timeout: 8000 });
   const w0 = await page.evaluate(() => window.__writes.length);
+  // รอบ 5: วันที่จดแล้วเริ่มแบบล็อก ปุ่มเหมือนเมื่อวาน/ล้างช่องกดไม่ได้จนกว่าจะกด ✏️ แก้ไข
+  check('วันที่จดแล้ว: ล็อก + ปุ่มเหมือนเมื่อวานกดไม่ได้', await page.evaluate(() => document.querySelector('#cmpCard .cl-fgwrap').classList.contains('fg-locked') && document.querySelector('[data-clprev]').disabled));
+  await page.click('#cmpCard .cl-fgwrap .fg-edit');
   await page.click('[data-clprev]');
   await page.waitForFunction(() => document.querySelector('[data-cleft="raw|p4"]').value === '3', null, { timeout: 8000 });
   const fp = await page.evaluate(() => ({ p2: document.querySelector('[data-cleft="stock|p2"]').value, p1: document.querySelector('[data-cleft="stock|p1"]').value, w: window.__writes.length }));
@@ -97,7 +100,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('เช็คลิสต์: 8 ขั้น มี "จดเหลือ" ติ๊กแล้ว', wf.n === 8 && wf.done && /จดเหลือ/.test(wf.sub), wf);
   await page.evaluate(() => { dashToolOpen_(null); cmpState_.view = 'day'; });
   await page.click('#wfJourney [data-wfstep="cnt"]');
-  await page.waitForSelector('#cmpCard.open [data-clsave]', { timeout: 8000 });
+  await page.waitForSelector('#cmpCard.open [data-clsave]', { timeout: 8000, state: 'attached' });
   check('แตะขั้นจดเหลือ = เปิดตัวเทียบที่แท็บจดเหลือ', await page.evaluate(() => document.querySelector('#cmpCard .cmp-seg').getAttribute('data-on') === 'left'));
 
   await finish(browser);

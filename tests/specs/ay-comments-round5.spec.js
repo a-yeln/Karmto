@@ -83,6 +83,15 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('รายจ่ายหัวจอ: ว่าง = เทา / ใส่ยอด = พร้อม', x0 && !x1, { x0, x1 });
   await page.evaluate(() => { const o = document.getElementById('dashExpenseModalOverlay'); o.classList.remove('show'); o.style.display = 'none'; });
 
+  // 4b) ออเดอร์ที่มีแต่ "+ อื่นๆ" (ไม่มีช่องสินค้าหลัก) ต้องกดบันทึกได้ (ด่านตรวจเงิน)
+  const oc = await page.evaluate(async () => { await switchTab('order'); await new Promise(r => setTimeout(r, 400));
+    document.querySelectorAll('#productInputs .prodinput').forEach(i => { i.value = ''; });
+    customItemsStaged = []; fgRefresh_(document.getElementById('saveRowBtn').closest('[data-fg]'));
+    const a = document.getElementById('saveRowBtn').classList.contains('fg-off');
+    customItemsStaged = [{ name: 'น้ำแข็ง', qty: 1, price: 30 }]; fgRefresh_(document.getElementById('saveRowBtn').closest('[data-fg]'));
+    const b = document.getElementById('saveRowBtn').classList.contains('fg-off'); customItemsStaged = []; return { a, b }; });
+  check('ออเดอร์: ว่าง = เทา / มีแต่รายการอื่นๆ = กดได้', oc.a && !oc.b, oc);
+
   // 5) ฟอร์มที่ไม่ได้แตะไม่โดน: ทุกปุ่มที่ลงทะเบียนมีเจ้าของฟอร์ม + การตั้งค่าเริ่มแบบล็อก
   const reg = await page.evaluate(() => FG_STATIC_.map(([id]) => { const b = document.getElementById(id); return b && b.hasAttribute('data-fg-save') && !!b.closest('[data-fg]') ? '' : id; }).filter(Boolean));
   check('ทุกฟอร์มที่ลงทะเบียนเจอปุ่ม + ขอบเขตฟอร์ม', reg.length === 0, reg);

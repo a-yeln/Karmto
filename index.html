@@ -3988,6 +3988,8 @@ const fgFields_ = scope => fgOwn_(scope, FG_FIELDS_).filter(f=>!f.hasAttribute('
 // ลายเซ็นของฟอร์ม (ค่าทุกช่อง + จำนวนชิ้นในฟอร์ม เพื่อจับเพิ่ม/ลบแถวในรายการตั้งค่า)
 const fgSig_ = scope => fgFields_(scope).map(f=>f.type === 'checkbox' || f.type === 'radio' ? (f.checked ? 1 : 0) : String(f.value)).join('\u0001') + '#' + scope.getElementsByTagName('*').length;
 function fgFilled_(scope, plain){
+  // ฟอร์มออเดอร์: รายการ "+ อื่นๆ" ที่กดเพิ่มแล้วไม่เหลือช่องกรอก (อยู่ใน customItemsStaged) — มีอย่างน้อย 1 รายการ = กรอกแล้ว
+  if(scope.querySelector('#customItemsSection') && customItemsStaged.length) return true;
   const ns = scope.getAttribute('data-fg-needsel'), need = fgOwn_(scope, '[data-fg-need]' + (ns ? ',' + ns : ''));
   if(need.length) return need.some(f=>String(f.value).trim() !== '' && !(f.type === 'number' && Number(f.value) === 0 && f.hasAttribute('data-fg-nz')));
   return fgFields_(scope).filter(f=>f.matches(FG_TEXT_) && !f.readOnly).some(f=>{ const v = String(f.value).trim(); return v !== '' && (plain || v !== String(f.defaultValue).trim()); });

@@ -2919,6 +2919,15 @@ html[data-theme=neon] #orderFormCard #saveRowBtn{background:linear-gradient(180d
 .grid7.sfs-range .field{min-width:0;} .grid7.sf-dates input[type=date],.grid7.sfs-range input[type=date]{min-width:0;width:100%;padding-left:8px;padding-right:6px;font-size:14px;}
 /* ข้อความใต้หัวรายจ่าย (ฟอร์มจดสต๊อก) */
 #sfExpBox > div:first-child > div:first-child{font-size:15px;}
+
+/* หัวจอ (แท็บเล็ต/จอ 481–767px): ปุ่ม "+เพิ่มรายจ่าย" ย่อเหลือวงกลม — เดิมซ่อนตัวหนังสือแค่ ≤480px ทำให้คำ "เพิ่มรายจ่าย" ล้นออกนอกปุ่มไปโผล่ข้าง 🦐 (เม้น AY 8/12) */
+@media (max-width:767px){
+  .dwh-addexp-btn{font-size:0!important;gap:0;padding:0;justify-content:center;overflow:hidden;}
+  .dwh-addexp-btn::before{content:none;}
+  .dwh-addexp-btn .dwh-plus{font-size:17px;width:1.45em;height:1.45em;}
+  html[data-theme=sea][data-tmode=full] .dwh-addexp-btn::before{content:"+";}
+  html[data-theme=sea][data-tmode=full] .dwh-addexp-btn .dwh-plus{display:none;}
+}
 </style>
 </head>
 <body>
@@ -18856,7 +18865,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-08.1';
+const APP_BUILD = '2026-12-08.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

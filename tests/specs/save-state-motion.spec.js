@@ -332,7 +332,7 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     check('S10: เดือนปิด + บิลจ่ายแล้ว + กดบันทึก → ไม่มี dialog ใดๆ ขึ้น', dlg.log.length === 0, dlg.log);
     check('S10: การ์ด error "🔒 เดือน Nov 2026 ปิดแล้ว ยังไม่ได้บันทึก" ค่าที่พิมพ์ยังอยู่ และไม่มีการเขียนเลย', /🔒/.test(C.err) && /Nov 2026/.test(C.err) && /ยังไม่ได้บันทึก/.test(C.err) && C.p1 === '3' && (await wr(page)).length === 0 && (await storeDay(page)).orders['13'].p1 === 2, C);
     await page.evaluate(() => { renderProductInputs(); window.__toasts.length = 0; });
-    await page.click('#orderList [data-del="02"]');
+    await page.click('#orderList [data-edit="02"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="02"]');
     await page.waitForFunction(() => window.__toasts.some(t => /ยังไม่ได้ลบ/.test(t)), null, { timeout: 4000 });
     check('S10: เดือนปิด + กดลบออเดอร์ → ไม่มี dialog, toast 🔒 ยังไม่ได้ลบ, ไม่เขียน, ออเดอร์ 02 ยังอยู่', dlg.log.length === 0 && (await toasts(page)).some(t => /🔒/.test(t)) && (await wr(page)).length === 0 && !!(await storeDay(page)).orders['02'], { dlg: dlg.log, t: await toasts(page) });
     await page.close();
@@ -423,11 +423,11 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     const { page, dlg } = await boot(browser, { store: paidStore() });
     // ยังไม่จ่าย (02): ยกเลิก = ไม่เขียน; ยืนยัน = patchOps deleteKey เดียว
     await resetW(page);
-    await page.click('#orderList [data-del="02"]');
+    await page.click('#orderList [data-edit="02"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="02"]');
     await waitDelete(page, dlg, 1);
     check('S14: ลบ 02 (ยังไม่จ่าย) → confirm ธรรมดา "ลบออเดอร์สาขา 02" ยกเลิก = ไม่เขียน', dlg.log.length === 1 && /ลบออเดอร์สาขา 02/.test(dlg.log[0].message) && !/จ่ายแล้ว/.test(dlg.log[0].message) && (await wr(page)).length === 0 && !!(await storeDay(page)).orders['02']);
     dlg.mode = 'accept'; dlg.log.length = 0;
-    await page.click('#orderList [data-del="02"]');
+    await page.click('#orderList [data-edit="02"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="02"]');
     await page.waitForFunction(() => !window.__store['day:2026-11-20'].orders['02']);
     const w14 = await wr(page);
     check('S14: ยืนยันลบ 02 → patchOps day: [{path:["orders","02"],deleteKey:true}] อย่างเดียว ไม่มี set/คีย์อื่น', dayW(w14).length === 1 && dayW(w14)[0].op === 'patchOps' && JSON.stringify(dayW(w14)[0].ops) === '[{"path":["orders","02"],"deleteKey":true}]' && !w14.some(x => x.op === 'set') && otherW(w14).length === 0, w14);
@@ -436,13 +436,13 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     const sumOld = await page.evaluate(() => orderRowSummary_({ p1: 2 }));
     dlg.mode = 'dismiss'; dlg.log.length = 0;
     await resetW(page);
-    await page.click('#orderList [data-del="13"]');
+    await page.click('#orderList [data-edit="13"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="13"]');
     await waitDelete(page, dlg, 1);
     const dm = dlg.log[0] && dlg.log[0].message || '';
     check('S14: ลบ 13 (จ่ายแล้ว) → confirm โชว์ "ยอดบิล ฿เดิม → ฿0 (ยอดที่จ่ายไปแล้ว ฿1,000 จะค้างอยู่ไม่ตรงบิล)" + ออเดอร์ที่จะลบ', dlg.log.length === 1 && dm.includes(`ยอดบิล ${expOld} → ฿0`) && /ยอดที่จ่ายไปแล้ว ฿1,000/.test(dm) && dm.includes('ออเดอร์ที่จะลบ: ' + sumOld) && /จ่ายแล้ว/.test(dm), dm);
     check('S14: ยกเลิก = ไม่เขียน ออเดอร์ 13 และ billingPaid อยู่ครบ', (await wr(page)).length === 0 && (await storeDay(page)).orders['13'].p1 === 2 && !!(await storeDay(page)).billingPaid['13']);
     dlg.mode = 'accept';
-    await page.click('#orderList [data-del="13"]');
+    await page.click('#orderList [data-edit="13"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="13"]');
     await page.waitForFunction(() => !window.__store['day:2026-11-20'].orders['13']);
     const w14b = await wr(page);
     const sd = await storeDay(page);
@@ -456,7 +456,7 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     dlg.mode = 'accept';
     await page.evaluate(() => { delete window.__store['day:2026-11-20']; });
     await resetW(page);
-    await page.click('#orderList [data-del="02"]');
+    await page.click('#orderList [data-edit="02"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="02"]');
     await page.waitForFunction(() => window.__toasts.some(t => /เช็คข้อมูลล่าสุดไม่ได้/.test(t)), null, { timeout: 4000 });
     check('S14: ลบ + get→Key not found ขณะแคชมีข้อมูล → บล็อก (ไม่มี dialog ไม่มีเขียน) แจ้ง "ยังไม่ได้ลบ"', dlg.log.length === 0 && (await wr(page)).length === 0 && (await toasts(page)).some(t => /ยังไม่ได้ลบ/.test(t)));
     await page.close();
@@ -470,7 +470,7 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     o.dlg.mode = 'accept';
     await o.page.evaluate(() => { window.__forceOffline = true; });
     await resetW(o.page);
-    await o.page.click('#orderList [data-del="02"]');
+    await o.page.click('#orderList [data-edit="02"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await o.page.click('#orderList [data-del="02"]');
     await o.page.waitForFunction(() => window.__toasts.some(t => /ลบไว้ในเครื่องแล้ว รอส่งเมื่อมีเน็ต/.test(t)), null, { timeout: 4000 });
     const oq = (await queueOf(o.page)).filter(e => e.key === 'day:' + TODAY);
     check('S14: ลบตอนออฟไลน์ → toast "ลบไว้ในเครื่องแล้ว รอส่งเมื่อมีเน็ต" (ไม่ใช่ "ลบแล้ว") คิวมี patchOps deleteKey เดียว ไม่มีเขียนจริง', oq.length === 1 && oq[0].m === 'patchOps' && JSON.stringify(oq[0].ops) === '[{"path":["orders","02"],"deleteKey":true}]' && dayW(await wr(o.page)).length === 0 && !(await toasts(o.page)).some(t => t === 'ลบแล้ว'), { oq, t: await toasts(o.page) });
@@ -479,7 +479,7 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     oc.dlg.mode = 'dismiss';
     await oc.page.evaluate(() => { window.__forceOffline = true; });
     await resetW(oc.page);
-    await oc.page.click('#orderList [data-del="13"]');
+    await oc.page.click('#orderList [data-edit="13"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await oc.page.click('#orderList [data-del="13"]');
     await waitDelete(oc.page, oc.dlg, 1);
     check('S14: ออฟไลน์ + แคชจ่ายแล้ว + กดยกเลิกลบ → คิวว่าง ไม่เขียน (dialog บอกว่าเช็ค server ไม่ได้)', oc.dlg.log.length === 1 && /เช็คกับเซิร์ฟเวอร์ไม่ได้/.test(oc.dlg.log[0].message) && (await queueOf(oc.page)).length === 0 && (await wr(oc.page)).length === 0);
     await oc.page.close();
@@ -491,7 +491,7 @@ const expMoney = (page, qty, extra) => page.evaluate(({ qty, extra }) => money(O
     // 02 ยังไม่จ่ายตอนกดลบ แต่ระหว่างเขียนอีกเครื่องติ๊กจ่าย 02
     dlg.mode = 'accept';
     await page.evaluate(() => { window.__opsHook = async key => { window.__store[key].billingPaid['02'] = { paid: true, paidDate: '2026-11-20', transferAmount: 300, billedAmount: 300 }; }; });
-    await page.click('#orderList [data-del="02"]');
+    await page.click('#orderList [data-edit="02"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="02"]');
     await page.waitForFunction(() => window.__toasts.some(t => /เพิ่งถูกติ๊กจ่ายระหว่างลบ/.test(t)), null, { timeout: 5000 });
     check('S15: ลบแล้วเจอว่าเพิ่งถูกติ๊กจ่ายระหว่างทาง → toast เตือน "ยอดบิลเปลี่ยน … → ฿0 ตรวจที่หน้าบิล" และไม่แตะ billingPaid ของอีกเครื่อง', (await storeDay(page)).billingPaid['02'].transferAmount === 300 && !(await storeDay(page)).orders['02']);
     await page.close();

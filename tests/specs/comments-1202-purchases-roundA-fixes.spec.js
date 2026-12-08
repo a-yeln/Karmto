@@ -46,10 +46,11 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
     const d = await page.evaluate(() => {
       const legs = [...document.querySelectorAll('#dashCostBreakdownWide .pf2-leg')];
       const bar = document.querySelector('#dashCostBreakdownWide .pf2-bar');
-      const oneLine = legs.every(l => { const kids = [...l.children].map(c => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2)); return Math.max(...kids) - Math.min(...kids) <= 6; });
+      // รอบ 7 (AY: ทำเป็นการ์ดคู่) — แต่ละรายการเป็นการ์ด 2×2 แล้ว: เช็คว่าข้อความไม่ล้น/ไม่ถูกตัดแทน "บรรทัดเดียว"
+      const oneLine = legs.every(l => [...l.querySelectorAll('*')].every(c => c.scrollWidth <= c.clientWidth + 1 || getComputedStyle(c).display === 'inline'));
       return { n: legs.length, oneLine, rowH: legs.map(l => Math.round(l.getBoundingClientRect().height)), bg: bar.style.background || getComputedStyle(bar).backgroundImage, segs: bar.querySelectorAll('.pf2-seg').length, txt: legs[0].textContent.replace(/\s+/g, ' ').trim() };
     });
-    check('Profit legend: name • amount • % on ONE line per item (4 items, each row <= 22px)', d.n === 4 && d.oneLine && d.rowH.every(h => h <= 22), d);
+    check('Profit legend: 4 card pairs (round 7), text not cut, each card <= 64px', d.n === 4 && d.oneLine && d.rowH.every(h => h <= 64), d);
     check('Profit bar: one continuous pastel gradient (no per-segment cut lines), lighter pastel colours', /linear-gradient/.test(d.bg) && d.segs === 0 && /(156, 211, 243|9cd3f3)/i.test(d.bg), d.bg.slice(0, 160));
 
     // ===== P&L: vs เดือนก่อนต่อท้ายหัวข้อ + พายไล่เฉด + ฟอนต์ดรอปดาวน์ =====

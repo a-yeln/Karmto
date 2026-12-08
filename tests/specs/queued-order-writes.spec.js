@@ -125,7 +125,7 @@ async function offlineSave(page, code, qty, { clearCard = true } = {}) {
     const { page, dlg } = await boot(browser, { store: dayStore({ orders: { '01': { p1: 2 }, '05': { p1: 1 } } }) });
     dlg.mode = 'accept';
     await goOffline(page);
-    await page.click('#orderList [data-del="01"]');
+    await page.click('#orderList [data-edit="01"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="01"]');
     await waitReg(page, 1);
     const E = await page.evaluate(() => JSON.parse(JSON.stringify(queuedOrderWrites_)));
     check('A3: ลบออฟไลน์ → ลงทะเบียน {code 01, op delete, paidAtWrite false} + toast "ลบไว้ในเครื่องแล้ว รอส่งเมื่อมีเน็ต"', E[0].code === '01' && E[0].op === 'delete' && E[0].paidAtWrite === false && (await toasts(page)).some(t => /ลบไว้ในเครื่องแล้ว รอส่งเมื่อมีเน็ต/.test(t)), E);
@@ -476,13 +476,13 @@ async function offlineSave(page, code, qty, { clearCard = true } = {}) {
     dlg.mode = 'accept';
     await page.evaluate(() => { window.__origRS = window.orderRowSummary_; window.orderRowSummary_ = () => { throw new Error('boom3'); }; window.__toasts.length = 0; });
     await resetW(page);
-    await page.click('#orderList [data-del="13"]'); // บิลจ่ายแล้ว → paidDeleteConfirmText_ → orderRowSummary_ พัง
+    await page.click('#orderList [data-edit="13"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="13"]'); // บิลจ่ายแล้ว → paidDeleteConfirmText_ → orderRowSummary_ พัง
     await page.waitForFunction(() => window.__toasts.some(t => /เกิดข้อผิดพลาดตอนลบ/.test(t)), null, { timeout: 5000 });
     await page.waitForFunction(() => orderDeleteBusy_.size === 0 && !document.querySelector('#orderList [data-del="13"]').disabled, null, { timeout: 5000 });
     check('C3: ปุ่มลบล้ม (exception กลางทาง) → toast "เกิดข้อผิดพลาดตอนลบ — ตรวจที่ลิสต์สาขาก่อนกดซ้ำ" ไม่มี dialog ไม่เขียนอะไร ออเดอร์ 13 + billingPaid อยู่ครบ', dlg.log.length === 0 && (await wr(page)).length === 0 && (await storeDay(page)).orders['13'].p1 === 2 && !!(await storeDay(page)).billingPaid['13']);
     check('C3: ปุ่มถูกปลดล็อก (กดใหม่ได้) ตัวกันซ้ำว่าง และไม่มี unhandled rejection/exception หลุดหน้า', errs.filter(e => /boom3/.test(e)).length === 0, errs);
     await page.evaluate(() => { window.orderRowSummary_ = window.__origRS; });
-    await page.click('#orderList [data-del="13"]');
+    await page.click('#orderList [data-edit="13"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="13"]');
     await page.waitForFunction(() => !window.__store['day:2026-11-20'].orders['13'], null, { timeout: 5000 });
     check('C3: ปัญหาหายแล้วกดลบใหม่ → ลบได้ตามปกติ (confirm แบบจ่ายแล้ว) billingPaid ไม่ถูกแตะ', dlg.log.length === 1 && /จ่ายแล้ว/.test(dlg.log[0].message) && !!(await storeDay(page)).billingPaid['13']);
     await page.close();

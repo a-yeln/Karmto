@@ -285,7 +285,7 @@ async function makeDrafts(page) {
     dlg.mode = 'accept';
     await page.evaluate(() => { document.activeElement.blur(); });
     check('F6: (ก่อนลบ) ร่าง 13 ค้างอยู่', (await draftState(page)).drafts.join() === '13');
-    await page.click('#orderList [data-del="13"]');
+    await page.click('#orderList [data-edit="13"]'); /* รอบ 6: ✕ โผล่หลังกด ✎ ของแถวนั้น (ทางจริงของผู้ใช้) */ await page.click('#orderList [data-del="13"]');
     await page.waitForFunction(() => !window.__store['day:2026-11-20'].orders['13']);
     check('F6: ลบออเดอร์ 13 → ร่างของ 13 ถูกล้าง (ไม่ค้างให้ userBusy_ ติด)', (await draftState(page)).drafts.length === 0);
     await page.close();

@@ -113,9 +113,10 @@ function check(label, cond, extra) {
       const acts2 = row.querySelector('.toprow .acts2');
       const children = Array.from(acts2.children).map(c => c.tagName + ':' + c.textContent.trim().slice(0,20));
       return {
-        toprowText: row.querySelector('.toprow').textContent.replace(/\s+/g,' ').trim(),
+        toprowText: row.querySelector('.toprow').textContent.replace(/\s+/g,' ').trim() + ' ' + [...row.querySelectorAll('.toprow [aria-label]')].map(e => e.getAttribute('aria-label')).join(' '),
         acts2Children: children,
-        dateTagIsFirstChild: acts2.firstElementChild ? acts2.firstElementChild.textContent.includes('08/10/2026') : false,
+        // รอบ 7: วันจ่ายเป็นไอคอนปฏิทิน + ✓ (วันที่เต็มอยู่ใน aria-label/title)
+        dateTagIsFirstChild: acts2.firstElementChild ? (acts2.firstElementChild.getAttribute('aria-label') || '').includes('08/10/2026') : false,
       };
     });
     console.log('บิลรายสาขา row (paid):', JSON.stringify(rowInfo, null, 2));

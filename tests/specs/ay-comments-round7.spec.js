@@ -24,9 +24,12 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   // 2) แดชบอร์ด: คำอธิบายยาวในการ์ดพับไว้หลังปุ่ม "อธิบาย" แตะแล้วเปิด
   await page.evaluate(async () => { await switchTab('dashboard'); });
   await page.waitForTimeout(1500);
-  const fold = await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div class="card" id="zzc"><div class="hint">' + 'คำอธิบายยาวมากสำหรับทดสอบการพับ '.repeat(4) + '</div></div>'); foldLongHints_(document.getElementById('zzc'));
-    const h = document.querySelector('#zzc .hint'), b = document.querySelector('#zzc .ihelp'); const hid = getComputedStyle(h).display === 'none'; b.click(); const shown = getComputedStyle(h).display !== 'none'; document.getElementById('zzc').remove(); return { hid, shown, btn: !!b }; });
-  check('คำอธิบายยาว: ซ่อนไว้ + มีปุ่มอธิบาย + แตะแล้วเปิด', fold.btn && fold.hid && fold.shown, fold);
+  // รอบ 8: ⓘ ตัวเล็กต่อท้ายหัวข้อ (บรรทัดเดียวกัน) แตะ/ชี้ = ฟองคำอธิบาย
+  const fold = await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div class="card" id="zzc"><label id="zzl">หัวข้อทดสอบ</label><div class="hint">' + 'คำอธิบายยาวมากสำหรับทดสอบการพับ '.repeat(4) + '</div></div>'); foldLongHints_(document.getElementById('zzc'));
+    const h = document.querySelector('#zzc .hint'), b = document.querySelector('#zzc .ihelp'); const hid = getComputedStyle(h).display === 'none'; const inLabel = !!(b && b.parentElement.id === 'zzl');
+    b.click(); const pop = document.getElementById('ihelpPop'); const shown = !!pop && !pop.hidden && pop.textContent.includes('คำอธิบายยาวมาก');
+    document.body.click(); const closed = pop.hidden; document.getElementById('zzc').remove(); return { hid, inLabel, shown, closed, w: b.getBoundingClientRect().width }; });
+  check('คำอธิบายยาว: ซ่อนไว้ + ⓘ เล็กต่อท้ายหัวข้อ + แตะแล้วโชว์ฟอง + แตะที่อื่นปิด', fold.hid && fold.inLabel && fold.shown && fold.closed, fold);
   const warn = await page.evaluate(() => { const L = 'คำเตือนยาวมากสำหรับทดสอบว่าห้ามพับ '.repeat(4);
     document.body.insertAdjacentHTML('beforeend', '<div class="card" id="zzw"><div class="hint" style="color:var(--danger-ink);">' + L + '</div><div id="sfPreview"><div class="hint">' + L + '</div></div></div>');
     foldLongHints_(document.getElementById('zzw')); const r = { btn: document.querySelectorAll('#zzw .ihelp').length, vis: [...document.querySelectorAll('#zzw .hint')].every(h => getComputedStyle(h).display !== 'none') }; document.getElementById('zzw').remove(); return r; });

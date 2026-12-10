@@ -92,7 +92,7 @@ function check(label, cond, extra) {
   });
 
   // ---- Step 1: delete the FIRST lot (ปูจืด) — sibling (นางรม) still exists, bill must survive untouched ----
-  await page.evaluate(() => { lotItemFoldOpenIds.add('lotCrab1'); lotItemFoldOpenIds.add('lotOyster1'); });
+  await page.evaluate(() => { lotItemFoldOpenIds.add('lotCrab1'); lotItemFoldOpenIds.add('lotOyster1'); lotBillEditOn_.add('billX'); }); // รอบ 9: ปุ่มลบโชว์หลังกด ✏️ แก้ไข ของบิล
   await page.evaluate(async () => { await renderLotList(); });
   await page.waitForTimeout(200);
   await page.click('[data-lotdel="lotCrab1"]');

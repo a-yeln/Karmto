@@ -160,7 +160,7 @@ function check(label, cond, extra) {
       code: wrap.querySelector('.orderticket-code')?.textContent,
       subrowName: wrap.querySelector('.orderticket-name')?.textContent,
       bigname: bigname?.textContent,
-      bignameAlone: block && bigname && bigname.parentElement === block && block.children.length === 1,
+      bignameAlone: block && bigname && bigname.parentElement === block && block.children.length === 2 && !!block.querySelector(':scope > .orderticket-topline .orderticket-date'), // รอบ 9 (AY): KARMTO+วันที่ ย้ายเข้าไปอยู่ในกรอบชื่อร้าน
       // วันที่ขึ้นไปอยู่บรรทัดเดียวกับ 🦀 KARMTO ชิดขวา (ย้ายออกจากบล็อกชื่อใหญ่ด้านล่างแล้ว)
       dateSharesTopWithKicker: topline && date && kicker && date.parentElement === topline && kicker.parentElement === topline,
     };
@@ -172,7 +172,7 @@ function check(label, cond, extra) {
   allPass &= check('Branch 00 shows NO code number at all (per feedback: "ไม่ต้องใส่ 00")', codeName00.code === undefined, codeName00.code);
   allPass &= check('Branch 00 has no separate subrow name element (uses the centered big-name block instead)', codeName00.subrowName === undefined, codeName00.subrowName);
   allPass &= check('Branch 00 shows "ธงหมูกระทะ" big and full (per feedback: "ให้ตัวใหญ่เต็มคำ")', codeName00.bigname === 'ธงหมูกระทะ', codeName00.bigname);
-  allPass &= check('Branch 00 big-name block holds only the name (date moved up to the top line)', codeName00.bignameAlone, codeName00.bignameAlone);
+  allPass &= check('Branch 00 block = KARMTO/date line + big name inside the same frame (AY round 9)', codeName00.bignameAlone, codeName00.bignameAlone);
   allPass &= check('Branch 00 date now shares the top line with 🦀 KARMTO, on the right (per feedback: "เอาวันที่ขึ้นไปอยู่บรรทัดเดียวกันทางขวา")', codeName00.dateSharesTopWithKicker, codeName00.dateSharesTopWithKicker);
   const branchNameUnchanged = await page.evaluate(() => branchName('00'));
   allPass &= check('branchName("00") itself is untouched elsewhere in the app', branchNameUnchanged !== 'ธงหมูกระทะ' && branchNameUnchanged.length > 0, branchNameUnchanged);

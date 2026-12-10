@@ -3212,6 +3212,120 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
 .card.cf-folded > :not(.cf-head):not(svg):not(.fg-edit){display:none!important;}
 .card.cf-folded > .cf-head{margin-bottom:0!important;}
 
+
+/* ===== รอบ 9 (AY 10/12/2026 "อ่านแก้เมิร์จ") — แก้แบบทั้งระบบ ===== */
+/* (1) วงเล็บ = เล็ก บาง จางกว่าข้อความรอบข้างเสมอ; ตัวเลข/ยอด/วันที่ในกล่องแจ้งเตือน = หนาเด่น */
+.paren{font-size:.8em!important;font-weight:500!important;letter-spacing:0;}
+.card > h3 .paren,.card > [id$="Toggle"] .paren,.card h4 .paren,.card label .paren{color:var(--text-dim);}
+h3 .paren,h4 .paren,th .paren,[id$="Toggle"] b .paren{font-weight:500!important;}
+.em-num{font-weight:800;font-family:var(--num-font);letter-spacing:.1px;padding:0 1px;}
+.alert-hot .em-num,.info-callout .em-num,.card .hint[style*="background"] .em-num,#purchaseGapsToday .em-num,#purchaseFormGapWarning .em-num{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px;}
+#purchaseGapsToday .hint{font-size:12.5px;line-height:1.55;}
+/* (2) ⓘ แบบเดียวทั้งแอป: วงเล็ก ไม่มีพื้น เส้นขอบบาง ตัว i สีเข้ม */
+.ihelp,.dbt-info,.iico{display:inline-flex!important;align-items:center;justify-content:center;width:14px!important;height:14px!important;min-width:14px;margin:0 0 0 3px;padding:0!important;border-radius:50%!important;
+  background:transparent!important;border:1.3px solid currentColor!important;color:inherit!important;box-shadow:none!important;font:italic 800 9.5px/1 Georgia,serif!important;vertical-align:1px;flex:none;cursor:help;}
+.iico{margin:0 4px 0 0;cursor:pointer;}
+.ihelp[aria-expanded=true],.dbt-info[aria-expanded=true]{outline:2px solid currentColor;outline-offset:1px;}
+html[data-theme=neon] #messagesArea > #copyAllMsgBtn{color:var(--accent-text,#0A0620)!important;}
+.pl-note summary{background:none!important;padding:2px 0!important;font-size:11.5px;font-weight:700;color:var(--text-dim);}
+.pl-note[open] summary{color:var(--accent-ink);}
+.pl-note{text-align:left;}
+.pu-notes{display:block;margin:6px 0 0!important;}
+/* ตั้งค่า: ⓘ อยู่มุมบนขวาของหัวข้อ */
+#panel-settings .card > h3{position:relative;padding-right:22px;}
+#panel-settings .card > h3 > .ihelp,#panel-settings .card > h3 > .dbt-info{position:absolute;top:2px;right:0;margin:0;}
+/* (3) ปุ่มพับ/กาง ▸▾ เอาออกทั้งแอป (แตะหัวข้อแทน) */
+.chev-x,[id^="lotHistoryChevron-"],[id^="lotBillChevron-"],[id^="msgblockchevron-"],#lotDepletedChevron{display:none!important;}
+/* (4) ปุ่มลบในบิลล็อต: ซ่อนจนกด ✏️ แก้ไข ของบิล */
+.lot-bill:not(.lb-edit) .lb-del,.lot-bill:not(.lb-edit) .lb-x{display:none!important;}
+.lot-bill .lb-who,.lot-bill .lb-who *{text-align:left!important;}
+.lot-bill .lb-head{align-items:center!important;}
+/* (5) ไอคอนบนปุ่มสีเข้ม: วางบนวงขาว ไม่จม */
+#orderFormCard #clearRowBtn::before{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18),inset 0 -2px 0 rgba(0,0,0,.06);font-size:15px;}
+/* (6) ปุ่มเลือกวัน = ไอคอนปฏิทินแบบยาว: แถบแดงบอกวัน + กล่องขาวขอบแดงใส่วันที่ */
+.calwide{display:inline-flex;flex-direction:column;align-items:stretch;min-width:132px;border:2px solid var(--danger);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--danger) 45%,transparent);line-height:1;}
+.calwide > b{background:var(--gd-coral,linear-gradient(135deg,#E0344B,#B3263A));color:#fff;font-size:11px;font-weight:800;padding:4px 10px 3px;text-align:center;letter-spacing:.3px;white-space:nowrap;}
+.calwide.sun > b{background:#9E2141;}
+.calwide > i{font-style:normal;font-size:17px;font-weight:800;color:#1E1E2A;padding:5px 12px 6px;text-align:center;white-space:nowrap;}
+.sf-daybtn:has(.calwide){border:none!important;background:none!important;box-shadow:none!important;min-height:0;padding:0;}
+.sf-daybtn[aria-expanded=true] .calwide{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--danger) 45%,transparent);}
+.cmp-day-cw{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;}
+.cmp-day-cw .calwide{min-width:150px;}
+/* (7) ใบจัด PeriPage: ซ้ายขยายเต็มช่อง (ไม่เหลือที่ว่าง), สาขา 00 = KARMTO+วันที่อยู่ในกรอบชื่อร้าน */
+.orderticket-numhead .orderticket-left{flex:1 1 0!important;max-width:none!important;min-width:0;}
+.orderticket-numhead .orderticket-saxa{font-size:40px;line-height:1;}
+.orderticket-numhead .orderticket-name{font-size:27px;font-weight:700;line-height:1.1;}
+.orderticket-numhead .orderticket-name.ot-br{font-size:17px;font-weight:500;}
+.orderticket-numhead .orderticket-code{margin:0 6px!important;}
+.orderticket-00block .orderticket-topline{width:100%;margin:0;padding:0;}
+/* (8) 💬 ข้อความส่ง: หัวการ์ดแบบแถบแชท + กางไว้เสมอ */
+.card > .msgc-head{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 10px!important;border-radius:16px;border:0!important;background:var(--gd-teal,linear-gradient(135deg,#0E8A78,#0B6E8C))!important;box-shadow:0 4px 0 color-mix(in srgb,#0B6E8C 60%,#000)!important;}
+.card > .msgc-head::before{display:none!important;}
+.msgc-head h3{margin:0!important;color:#fff!important;display:flex;flex-direction:column;line-height:1.15;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;}
+.msgc-head .msgc-t{font-size:16px;font-weight:800;}
+.msgc-head .msgc-s{font-size:11px;font-weight:500;color:#fff;opacity:.92;}
+.msgc-ic{width:40px;height:40px;border-radius:14px 14px 14px 4px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);flex:none;}
+#messagesArea .msgblock{border-radius:16px 16px 16px 6px;}
+#messagesArea .msgblock .msgtext{border-radius:14px 14px 14px 4px;background:color-mix(in srgb,#06C755 9%,var(--paper,#fff));border:1.5px solid color-mix(in srgb,#06C755 35%,transparent);}
+/* (9) ซื้อ: ตารางต้นทุนซื้อกระชับ — ผู้ขายซ่อน (แตะหัวคอลัมน์), ต้นทุน/หน่วยขายต่อท้ายเล็ก, บรรทัดรวมเด่น */
+.scrollx:not(.pt-seller-on) table.purch-table .pt-seller{display:none;}
+table.purch-table th.pt-seller-th{cursor:pointer;user-select:none;}
+table.purch-table .pt-cpu{font-size:.72em!important;font-weight:500!important;color:var(--text-dim)!important;}
+.scrollx:not(.pt-acts-on) > table.purch-table{min-width:0;}
+.pt-total{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:16px;color:#fff;background:var(--gd-violet,linear-gradient(135deg,#5B3FD1,#8A3FB8));box-shadow:0 4px 0 color-mix(in srgb,#5B3FD1 60%,#000);}
+.pt-total-l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#fff;}
+.pt-total-l i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px;}
+.pt-total-l small{font-weight:500;opacity:.9;font-size:11px;}
+.pt-total-v{font-size:22px;font-weight:800;color:#fff;}
+/* ซื้อ: รายการต่อผู้ขาย = ไม่มีกรอบ, สินค้าเป็นชิปอิโมจิ */
+#purchaseGroups .amt{color:var(--text)!important;font-weight:800!important;font-size:15px!important;}
+#purchaseGroups .pg-row{border:none!important;box-shadow:none!important;background:none!important;border-bottom:1px dashed var(--border-soft,var(--border))!important;border-radius:0!important;}
+.pg-items{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.pg-it{display:inline-flex;align-items:baseline;gap:2px;padding:3px 8px;border-radius:999px;background:var(--surface-3,#F1F1F5);font-size:12px;color:var(--text);white-space:nowrap;}
+.pg-it b{font-weight:800;} .pg-it small{font-size:.8em;color:var(--text-dim);}
+/* ซื้อ: สรุปเดือน — อิโมจิ + ลายตกแต่ง */
+.pm-hero-c{padding-left:12px;}
+.pm-hero-ic{font-style:normal;font-size:20px;line-height:1;width:34px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.12);margin-bottom:4px;}
+.pm-hero-deco{position:absolute;right:8px;top:8px;font-style:normal;font-size:15px;opacity:.55;letter-spacing:2px;pointer-events:none;}
+/* ซื้อ: ยอดรวมในรายการต้นทุนซื้อทั้งหมด ไม่กลืน */
+.aex-chip.tot b,.allexp-amount{color:var(--text)!important;}
+html[data-theme=neon] .aex-chip.tot b,html[data-theme=neon] .allexp-amount{color:#fff!important;}
+/* (10) บิล: ไม่มีสินค้าวันนี้ = การ์ดสินค้า 3D อิโมจิลอยในวงแสง + ตราประทับ "หมด" */
+.nostock-card .nostock-bar{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:9px!important;}
+.nostock-card .nostock-chip.nsx{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:10px 4px 8px!important;border-radius:20px!important;white-space:normal!important;overflow:hidden;text-align:center!important;
+  color:#1E1E2A!important;background:linear-gradient(170deg,#fff 0%,#fff 38%,var(--nsx-c,#DDF1FF) 100%)!important;border:2px solid var(--nsx-b,#9CCDF0)!important;box-shadow:0 5px 0 var(--nsx-b,#9CCDF0),0 10px 18px -10px rgba(0,0,0,.35)!important;transition:transform .12s;}
+.nostock-card .nostock-chip.nsx:active{transform:translateY(3px);box-shadow:0 2px 0 var(--nsx-b,#9CCDF0)!important;}
+.nostock-card .nostock-chip.nsx:nth-child(7n+1){--nsx-c:#CDEBFF;--nsx-b:#6FB4E6;} .nostock-card .nostock-chip.nsx:nth-child(7n+2){--nsx-c:#FFE0C2;--nsx-b:#F0A35E;}
+.nostock-card .nostock-chip.nsx:nth-child(7n+3){--nsx-c:#FFD3DC;--nsx-b:#E57D96;} .nostock-card .nostock-chip.nsx:nth-child(7n+4){--nsx-c:#FFE7B8;--nsx-b:#E5AE3D;}
+.nostock-card .nostock-chip.nsx:nth-child(7n+5){--nsx-c:#E9DCFF;--nsx-b:#A687E8;} .nostock-card .nostock-chip.nsx:nth-child(7n+6){--nsx-c:#D7F5E6;--nsx-b:#5FC596;}
+.nostock-card .nostock-chip.nsx:nth-child(7n){--nsx-c:#D3F1F5;--nsx-b:#4FB3C2;}
+.nsx-orb{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff 0 30%,var(--nsx-c,#DDF1FF) 70%,var(--nsx-b,#9CCDF0) 100%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08),0 3px 0 rgba(0,0,0,.08);}
+.nsx-e{font-size:26px;line-height:1;animation:nsxFloat 2.8s ease-in-out infinite;display:inline-block;}
+.nostock-chip.nsx:nth-child(2n) .nsx-e{animation-delay:-1.4s;}
+@keyframes nsxFloat{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-3px) rotate(4deg);}}
+.nsx-n{font-size:12px;font-weight:800;line-height:1.15;color:#1E1E2A;}
+.nsx-st{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#fff;color:#0E6447;border:1px solid #9FD9BC;}
+.nostock-card .nostock-chip.nsx.on{background:linear-gradient(170deg,#fff 0%,#FFE3E6 100%)!important;border-color:#D93A63!important;box-shadow:0 5px 0 #9E2141,0 10px 18px -10px rgba(158,33,65,.6)!important;}
+.nostock-chip.nsx.on .nsx-e{filter:grayscale(1);opacity:.55;animation:none;}
+.nostock-chip.nsx.on .nsx-st{background:#B3263A;color:#fff;border-color:#B3263A;}
+.nsx-stamp{position:absolute;top:14px;left:50%;transform:translateX(-50%) rotate(-14deg);font-size:15px;font-weight:900;letter-spacing:2px;color:#B3263A;border:2.5px solid #B3263A;border-radius:8px;padding:0 8px;background:rgba(255,255,255,.88);animation:nsxStamp .28s cubic-bezier(.3,1.6,.5,1);}
+@keyframes nsxStamp{from{transform:translateX(-50%) rotate(-14deg) scale(1.8);opacity:0;}to{transform:translateX(-50%) rotate(-14deg) scale(1);opacity:1;}}
+@media (prefers-reduced-motion:reduce){.nsx-e,.nsx-stamp{animation:none;}}
+/* (11) บิล: รหัสสาขาในรายการตามโอน = กรอบเต็ม (เงาอยู่ด้านใน ไม่โดนตัด) */
+.otrow .ocode,#orderList .orow .code{height:22px!important;min-width:28px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)!important;}
+/* หัวจอ: ชื่อหน้าไม่โดนตัดบน-ล่าง (ธีม mermaid) */
+#dwhTitle{line-height:1.45!important;}
+/* (12) ใบเสร็จ: เส้นคั่นชิดขึ้น, คำอ่านยอดเงินชิดซ้ายบรรทัดเดียวกับผู้รับเงิน, เว้นช่องหลังเบอร์โทร */
+.receipt hr{margin:8px 0!important;}
+.receipt .idblock{margin:0!important;}
+.receipt .r-signrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin:14px 0 6px;}
+.receipt .r-signrow .bahttext{text-align:left!important;margin:0!important;flex:1;min-width:0;}
+.receipt .r-signrow .sign{margin:0!important;white-space:nowrap;flex:none;}
+.receipt .r-gap{display:inline-block;width:10px;}
+/* ใต้บิล: หมายเหตุ + ติ๊ก "ลงในบิล" อยู่บรรทัดเดียว (ไม่ซ้อน 2 ชั้น) */
+.rc-note{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important;}
+.rc-note input[type=text]{flex:1;min-width:0;}
+.rc-note label{flex:none;padding:6px 10px;border-radius:999px;border:1.5px solid var(--border);background:var(--paper,#fff);margin:0!important;}
 </style>
 </head>
 <body>
@@ -3468,11 +3582,12 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
       <div class="rowlist" id="orderList"></div>
     </div>
     <div class="card dash-wide-card" data-no-collapse="1">
-      <div id="msgCardToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-        <h3 style="margin:0;">💬 ข้อความส่ง</h3>
-        <span id="msgCardChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">▸</span>
+      <div id="msgCardToggle" class="msgc-head">
+        <span class="msgc-ic" aria-hidden="true">💬</span>
+        <h3 style="margin:0;"><span class="msgc-t">ข้อความส่ง</span><small class="msgc-s">คัดลอกไปวาง LINE</small></h3>
+        <span id="msgCardChevron" hidden></span>
       </div>
-      <div id="msgCardBody" style="display:none;margin-top:8px;">
+      <div id="msgCardBody" style="margin-top:10px;">
         <div id="messagesArea"></div>
       </div>
     </div>
@@ -3489,7 +3604,7 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
         <span id="leftoverLotStockChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">▾</span>
       </div>
       <div id="leftoverLotStockBody">
-        <details class="pl-note"><summary>ⓘ ต่างจาก "ของเหลือที่ต้องเก็บ" ยังไง</summary><div class="hint">คนละเรื่องกับ "ของเหลือที่ต้องเก็บ" ด้านล่าง — อันนี้คือวัตถุดิบดิบที่ซื้อเป็นล็อต (เช่น ปูจืด/เชอรี่/นางรม) ที่ยังไม่ได้เบิกไปทำเลย ไม่ใช่ของที่ทำเสร็จแล้วเหลือจากส่งสาขา</div></details>
+        <details class="pl-note"><summary><span class="iico" aria-hidden="true">i</span>ต่างจาก "ของเหลือที่ต้องเก็บ" ยังไง</summary><div class="hint">คนละเรื่องกับ "ของเหลือที่ต้องเก็บ" ด้านล่าง — อันนี้คือวัตถุดิบดิบที่ซื้อเป็นล็อต (เช่น ปูจืด/เชอรี่/นางรม) ที่ยังไม่ได้เบิกไปทำเลย ไม่ใช่ของที่ทำเสร็จแล้วเหลือจากส่งสาขา</div></details>
         <div id="leftoverLotStock" class="loading">กำลังโหลด…</div>
       </div>
     </div>
@@ -3508,7 +3623,7 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
           <button class="btn secondary" id="clearLeftoverBtn">🔄 ล้างข้อมูล</button>
         </div>
       </div>
-      <details class="pl-note"><summary>ⓘ วิธีใช้</summary><div class="hint">พี่พัฒน์แจ้งจำนวนที่มนต์ทำเกิน/เก็บไว้ กรอกที่นี่แล้วระบบจะไปหักในข้อความสั่งมนต์ของวันถัดไปอัตโนมัติ ถ้าวันนี้ไม่มีของเหลือเลย กดปุ่ม "วันนี้ไม่มีของเหลือ" เพื่อยืนยันว่าเช็คแล้ว ระบบจะได้ไม่เตือนซ้ำ — ถ้ากรอก/ยืนยันของวันนี้ไว้ผิด กด "ล้างข้อมูล" เพื่อล้างค่าที่บันทึกไว้ของวันนี้ทั้งหมด แล้วระบบจะคำนวณค่าแนะนำใหม่ให้กรอกยืนยันอีกครั้ง</div></details>
+      <details class="pl-note"><summary><span class="iico" aria-hidden="true">i</span>วิธีใช้</summary><div class="hint">พี่พัฒน์แจ้งจำนวนที่มนต์ทำเกิน/เก็บไว้ กรอกที่นี่แล้วระบบจะไปหักในข้อความสั่งมนต์ของวันถัดไปอัตโนมัติ ถ้าวันนี้ไม่มีของเหลือเลย กดปุ่ม "วันนี้ไม่มีของเหลือ" เพื่อยืนยันว่าเช็คแล้ว ระบบจะได้ไม่เตือนซ้ำ — ถ้ากรอก/ยืนยันของวันนี้ไว้ผิด กด "ล้างข้อมูล" เพื่อล้างค่าที่บันทึกไว้ของวันนี้ทั้งหมด แล้วระบบจะคำนวณค่าแนะนำใหม่ให้กรอกยืนยันอีกครั้ง</div></details>
     </div>
     <div class="card dash-wide-card">
       <h3>🗑️ ของเสีย/ตัดทิ้ง</h3>
@@ -3718,7 +3833,7 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
     </div>
     <div class="card dash-wide-card ayx-card" data-tone="pink">
       <h3>📉 ของขาด/มูลค่าที่ต้องชดใช้</h3>
-      <details class="pl-note"><summary>ⓘ ใช้ตอนไหน</summary><div class="hint">กรณีจัดของให้สาขาไม่ครบ (เช่น สั่ง 15 ได้รับ 10) ต้องสั่งใหม่ไปให้ครบแต่มีคนต้องรับผิดชอบส่วนต่างเอง (ไม่จำเป็นต้องเป็นผู้ส่งเสมอไป บางทีก็เป็นความผิดพลาดของร้านเอง) — บันทึกไว้เป็นยอดค้างเฉยๆ (ไม่กระทบต้นทุน/รายจ่ายจริงใดๆ ในระบบ) ไว้เอาไปหักตอนจ่ายค่าแรงเองภายหลัง</div></details>
+      <details class="pl-note"><summary><span class="iico" aria-hidden="true">i</span>ใช้ตอนไหน</summary><div class="hint">กรณีจัดของให้สาขาไม่ครบ (เช่น สั่ง 15 ได้รับ 10) ต้องสั่งใหม่ไปให้ครบแต่มีคนต้องรับผิดชอบส่วนต่างเอง (ไม่จำเป็นต้องเป็นผู้ส่งเสมอไป บางทีก็เป็นความผิดพลาดของร้านเอง) — บันทึกไว้เป็นยอดค้างเฉยๆ (ไม่กระทบต้นทุน/รายจ่ายจริงใดๆ ในระบบ) ไว้เอาไปหักตอนจ่ายค่าแรงเองภายหลัง</div></details>
       <div class="sf-grid">
         <div class="field"><label>ผู้รับผิดชอบ</label><select id="shortfallSeller"></select></div>
         <div class="field"><label>สาขาที่ได้รับ</label><select id="shortfallBranch"></select></div>
@@ -3842,7 +3957,7 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
         <div class="field"><label>ดอกเบี้ย (%/ปี)</label><input type="number" step="0.01" id="debtInterest" placeholder="0"></div>
         <div class="field"><label>ครบกำหนด (ถ้ามี)</label><input type="date" id="debtDueDate"></div>
         <div class="field"><label>เงินต้นตั้งต้น</label><input type="number" step="1" id="debtPrincipal" placeholder="0"></div>
-        <div class="field"><label>คงเหลือตอนนี้ <button type="button" class="dbt-info" id="debtRemainInfoBtn" aria-label="อธิบายช่องคงเหลือ">ⓘ</button></label><input type="number" step="1" id="debtRemainNow" placeholder="เท่าเงินต้น"></div>
+        <div class="field"><label>คงเหลือตอนนี้ <button type="button" class="dbt-info" id="debtRemainInfoBtn" aria-label="อธิบายช่องคงเหลือ">i</button></label><input type="number" step="1" id="debtRemainNow" placeholder="เท่าเงินต้น"></div>
       </div>
       <div class="hint dbt-remain-hint" id="debtRemainHint" hidden>ถ้าตอนเพิ่มหนี้นี้เข้าระบบ มีการตัดต้นไปแล้วบางส่วน กรอก "คงเหลือตอนนี้" ให้น้อยกว่าเงินต้นได้เลย ระบบจะบันทึกส่วนต่างเป็นยอดที่ตัดไปแล้ว</div>
       <div style="display:flex;gap:8px;margin-top:6px;">
@@ -3971,7 +4086,7 @@ html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .ta
       <div class="hint">ราคาที่ใช้คำนวณบิลจะยึดราคาที่มีผลบังคับใช้ล่าสุด ณ วันที่ของออเดอร์นั้นๆ</div>
     </div>
     <div class="card dash-wide-card">
-      <h3 class="shl-h">⏰ อายุเก็บของเหลือก่อนเสี่ยงเสีย <button type="button" class="dbt-info" id="shelfInfoBtn" aria-label="อธิบาย">ⓘ</button></h3>
+      <h3 class="shl-h">⏰ อายุเก็บของเหลือก่อนเสี่ยงเสีย <button type="button" class="dbt-info" id="shelfInfoBtn" aria-label="อธิบาย">i</button></h3>
       <div class="hint" id="shelfInfoHint" hidden>ตั้งจำนวนวันสูงสุดที่ยอมให้ของเหลือเก็บข้ามวันได้ต่อสินค้าแต่ละชนิด ถ้าของเหลือเก็บเกินจำนวนวันนี้ ระบบจะเตือนในแท็บ "ของเหลือค้าง" พร้อมปุ่มบันทึกของเสีย/ตัดทิ้งให้</div>
       <div id="shelfLifeSettings"></div>
       <button class="btn secondary" id="saveShelfLifeBtn" style="margin-top:8px;">บันทึกอายุเก็บ</button>
@@ -4145,6 +4260,16 @@ function ensureLib_(globalName, src){
 }
 // AY เม้นรอบ 4: รูปที่ส่งไปพิมพ์ (PeriPage/เครื่องพิมพ์ความร้อน) ต้องพื้นขาวทึบ — พื้นโปร่งใสตรงมุมโค้งถูกพิมพ์ออกมาเป็นมุมเหลี่ยมดำ
 const PRINT_BG_ = '#ffffff';
+// รอบ 9 (AY: "ปริ้นบิลเห็นขอบมุมเหลี่ยมดำ") — แอปเครื่องพิมพ์บางตัวแปลงจุดโปร่งใส/ขอบรูปเป็นสีดำ: วาดรูปทับพื้นขาวทึบ
+// (canvas ไม่มี alpha) + เว้นขอบขาวรอบรูป 4% ให้มุมโค้งของกรอบไม่ชนขอบรูปเลย — แตะแค่รูปที่บันทึก ไม่แตะข้อมูล
+function printFlat_(src){
+  try{
+    const pad = Math.round(Math.max(src.width, src.height) * 0.04);
+    const c = document.createElement('canvas'); c.width = src.width + pad*2; c.height = src.height + pad*2;
+    const g = c.getContext('2d', {alpha:false}); g.fillStyle = PRINT_BG_; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, pad, pad);
+    return c;
+  }catch(e){ return src; }
+}
 const ensureHtml2Canvas_ = ()=>ensureLib_('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
 const ensureTesseract_ = ()=>ensureLib_('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
 const ensureJSZip_ = ()=>ensureLib_('JSZip', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
@@ -6198,7 +6323,7 @@ function ticketNameLines_(label, kicker){
   const m = String(label||'').match(/^(.*?\S)\s*(\([^()]*\))\s*$/);
   const l1 = kicker ? 'สาขา' : (m ? m[1] : '');
   const l2 = kicker ? label : (m ? m[2] : label);
-  return `${l1 ? `<div class="orderticket-saxa ot-fit">${escapeHtml(l1)}</div>` : ''}<div class="orderticket-name ot-fit">${escapeHtml(l2)}</div>`;
+  return `${l1 ? `<div class="orderticket-saxa ot-fit">${escapeHtml(l1)}</div>` : ''}<div class="orderticket-name ot-fit${(!kicker && m) ? ' ot-br' : ''}">${escapeHtml(l2)}</div>`;
 }
 // ย่อตัวหนังสือบรรทัดเดียวให้พอดีความกว้างช่อง (ไม่ตัดบรรทัด) — ใช้กับหัวป้าย/ชื่อที่ยาวต่างกันแต่ละสาขา
 function fitOneLine_(root, sel, minPx){
@@ -6206,17 +6331,49 @@ function fitOneLine_(root, sel, minPx){
     el.style.fontSize = ''; el.style.whiteSpace = 'nowrap'; el.style.textOverflow = 'clip';
     let fs = parseFloat(getComputedStyle(el).fontSize) || 16, guard = 0;
     el.classList.remove('fit-wrap');
-    while(el.scrollWidth > el.clientWidth + 0.5 && fs > (minPx||10) && guard++ < 40){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    while(el.scrollWidth > el.clientWidth - 1 && fs > (minPx||10) && guard++ < 40){ fs -= 0.5; el.style.fontSize = fs + 'px'; } // รอบ 9: เผื่อ 1px กันฟอนต์/ธีมขยับทีหลังแล้วล้น
     // รอบ 7: ย่อจนสุดแล้วยังไม่พอ → ขึ้นบรรทัดใหม่ (ข้อความครบ) ดีกว่าโดนตัดหาย
     if(el.scrollWidth > el.clientWidth + 0.5) el.classList.add('fit-wrap');
   });
 }
 // AY เม้นรอบ 4: "ไม่ตัดบรรทัด/ไม่ตัดคำ" ทั้งแอป — ป้ายสั้นที่ช่องแคบ ย่อตัวหนังสือให้พอดีบรรทัดเดียวแทน (ไม่แตะข้อมูล)
-const FIT_ONE_LINE_SEL_ = '.lot-step small, .card > h3 > .subhint, .card > [id$="Toggle"] h3 > .subhint, [id^=bb-] .n, .dash-metric .dm-label, .dwtile.kpi .dm-label, .yr-chip, .wfall-lbl, .yr-ring-in span, #sepSwitch .t, .lname, #outstandingList .otrow .n, .fee-part-lbl, .card > h3 .h3-t, #themePicker small, #branchExemptSummary span, .lot-step b, .dl-nm, .dl-cnt, .fc-n, .cmd-sum-btn, .wf-lbl, .wf-sub, .pf2-lt, .aex-label, .dbt-own-s, #productInputs .prodlabel, .ltile-name, #messagesArea .mb-head .tag, .vrow .v-nm, .nostock-bar[data-shortbar] .short-in, #outstandingList .n, table.pm-table .pm-nn, .dbt-item-n';
-function fitAllOneLine_(){ try{ const p = document.querySelector('.panel.active'); if(p){ fitOneLine_(p, FIT_ONE_LINE_SEL_, 8); foldLongHints_(p); } const t = document.getElementById('dwhTitle'); if(t) fitOneLine_(t.parentNode, '#dwhTitle', 11); }catch(e){} }
+const FIT_ONE_LINE_SEL_ = '.oticket-prev .ot-fit, .lot-step small, .card > h3 > .subhint, .card > [id$="Toggle"] h3 > .subhint, [id^=bb-] .n, .dash-metric .dm-label, .dwtile.kpi .dm-label, .yr-chip, .wfall-lbl, .yr-ring-in span, #sepSwitch .t, .lname, #outstandingList .otrow .n, .fee-part-lbl, .card > h3 .h3-t, #themePicker small, #branchExemptSummary span, .lot-step b, .dl-nm, .dl-cnt, .fc-n, .cmd-sum-btn, .wf-lbl, .wf-sub, .pf2-lt, .aex-label, .dbt-own-s, #productInputs .prodlabel, .ltile-name, #messagesArea .mb-head .tag, .vrow .v-nm, .nostock-bar[data-shortbar] .short-in, #outstandingList .n, table.pm-table .pm-nn, .dbt-item-n';
+// รอบ 9 (ทั้งระบบ — AY: "วงเล็บเล็กอ่อนจางบางกว่าหัวข้อเสมอ" + "ข้อความยาวทรงเดียวกันไม่อ่านหรอก ตรงไหนสำคัญให้เด่น"):
+// (1) ข้อความในวงเล็บ ในหัวข้อ/ป้าย/กล่องแจ้งเตือน → ตัวเล็ก บาง จางกว่า (.paren)  (2) ในกล่องแจ้งเตือน/สถานะ: ตัวเลข+หน่วย ยอดเงิน
+// และวันที่ → ตัวหนาเด่น (.em-num) — แค่ห่อข้อความเดิมด้วย span (ไม่เปลี่ยนตัวอักษร ไม่แตะข้อมูล); ข้ามช่องกรอก/ปุ่ม/ใบบิล/ข้อความส่ง
+const EMPH_PAREN_SEL_ = '.card > h3, .card > [id$="Toggle"] h3, .card > [id$="Toggle"] > b, .card h4, .card label, .card .sub-h, .card th, .alert-hot, .info-callout, .card .hint[style*="background"], #purchaseGapsToday .hint, #purchaseFormGapWarning, .card .warn-box';
+const EMPH_NUM_SEL_ = '.alert-hot, .info-callout, .card .hint[style*="background"], #purchaseGapsToday .hint, #purchaseFormGapWarning, .card .warn-box';
+const EMPH_SKIP_ = 'input,select,textarea,button,option,script,style,pre,.paren,.em-num,.receipt,.orderticket,.msgtext,#ihelpPop,svg,.num';
+const EMPH_RX_ = /(\([^()]{1,90}\))|(฿\s?[\d,]+(?:\.\d+)?|[+−-]?\d[\d,]*(?:\.\d+)?\s?(?:กก\.|กระปุก|กป\.|บาท|฿|รายการ|วัน|สาขา|รอบ|ถุง|ตัว|%)|\d{1,2}\/\d{1,2}\/\d{2,4})/g;
+function emphText_(root){
+  const doNode = (el, withNum)=>{
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {acceptNode: n => (n.parentElement && n.parentElement.closest(EMPH_SKIP_)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    const nodes = []; for(let n = tw.nextNode(); n; n = tw.nextNode()) nodes.push(n);
+    nodes.forEach(n=>{
+      const t = n.nodeValue; if(!t || !/[(\d]/.test(t)) return;
+      EMPH_RX_.lastIndex = 0; let m, last = 0, frag = null;
+      while((m = EMPH_RX_.exec(t))){
+        if(m[2] && !withNum) continue;
+        if(!frag) frag = document.createDocumentFragment();
+        if(m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+        const sp = document.createElement(m[1] ? 'small' : 'b'); sp.className = m[1] ? 'paren' : 'em-num'; sp.textContent = m[0];
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if(!frag) return;
+      if(last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  };
+  try{
+    (root||document).querySelectorAll(EMPH_PAREN_SEL_).forEach(el=>{ if(!el.closest(EMPH_SKIP_)) doNode(el, el.matches(EMPH_NUM_SEL_)); });
+  }catch(e){}
+}
+function fitAllOneLine_(){ try{ const p = document.querySelector('.panel.active'); if(p){ emphText_(p); fitOneLine_(p, FIT_ONE_LINE_SEL_, 8); foldLongHints_(p); } const t = document.getElementById('dwhTitle'); if(t) fitOneLine_(t.parentNode, '#dwhTitle', 11); }catch(e){} }
 // รอบ 7 (ทั้งระบบ): การ์ดที่วาดใหม่ทีหลัง (โหลดข้อมูลเสร็จ/กดสลับ) ก็ต้องย่อป้าย+พับคำอธิบายด้วย — เฝ้าการเปลี่ยนแปลงแล้วทำซ้ำแบบหน่วงเวลา
 let fitObsT_ = 0;
 try{ new MutationObserver(()=>{ clearTimeout(fitObsT_); fitObsT_ = setTimeout(fitAllOneLine_, 180); }).observe(document.documentElement, {childList:true, subtree:true}); }catch(e){}
+// รอบ 9: เปลี่ยนธีม (ความกว้าง/ฟอนต์หัวจอเปลี่ยน) ก็ต้องย่อป้ายใหม่ — ไม่งั้นชื่อหน้าโดนตัดในธีม mermaid
+try{ new MutationObserver(()=>{ clearTimeout(fitObsT_); fitObsT_ = setTimeout(fitAllOneLine_, 120); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme','data-tmode']}); }catch(e){}
 // กดกาง/พับการ์ด (เปลี่ยนแค่ style ไม่ใช่ลูก) ก็ต้องย่อป้ายใหม่ — ป้ายที่ซ่อนอยู่ตอนย่อครั้งก่อนวัดความกว้างไม่ได้
 document.addEventListener('click', ()=>{ clearTimeout(fitObsT_); fitObsT_ = setTimeout(fitAllOneLine_, 150); }, true);
 document.addEventListener('toggle', ()=>{ clearTimeout(fitObsT_); fitObsT_ = setTimeout(fitAllOneLine_, 150); }, true);
@@ -6232,6 +6389,9 @@ function foldLongHints_(root){
     if(h.querySelector('button,input,select,textarea,a')) return;
     const t = (h.textContent||'').trim();
     if(t.length < 70) return;
+    // รอบ 9: กล่องที่มี "ข้อมูลจริง" (ยอดเงิน ฿ / จำนวน×ราคา) ไม่ใช่คำอธิบาย → ห้ามพับ (เคยพับรายการสินค้า/ยอดค้างจ่ายหายไปหลัง ⓘ)
+    // และคำอธิบายที่อยู่ใน <details> (ซ่อนหลัง "ⓘ หมายเหตุ" อยู่แล้ว) ไม่ต้องพับซ้อนอีกชั้น
+    if(h.closest('details') || /฿\s?\d|\d\s?(?:กก\.?|กระปุก)?\s?×\s?\d/.test(t)) return;
     // รอบ 8 (AY: "ⓘ ตัวเล็กๆ อยู่หลังหรือในบรรทัดเดียวกับคำนั้นๆ เมื่อชี้จึงโชว์คำอธิบาย"): ไอคอน ⓘ เล็กต่อท้ายหัวข้อ/ป้ายที่คำอธิบายนี้อธิบาย
     // ชี้ (เมาส์) หรือแตะ (มือถือ) = โชว์ฟองคำอธิบายข้างไอคอน — ฟองใช้สำเนาโหนดเดิม (cloneNode) ไม่ parse ข้อความใหม่
     const b = document.createElement('span');
@@ -6303,11 +6463,11 @@ function buildOrderTicketHTML(code, iso, row, cardId){
   // มีเลข) กันดูเอียง/มีที่ว่างด้านใดด้านหนึ่งเยอะผิดสังเกตุ — วันที่ขึ้นไปอยู่บรรทัดเดียวกับ KARMTO ชิดขวา (ใช้
   // orderticket-topline เดิมร่วมกับสาขาอื่น) ส่วนบล็อกชื่อใหญ่เหลือแค่ชื่อร้านอย่างเดียว
   const headHtml = code==='00'
-    ? `<div class="orderticket-topline">
-         <div class="orderticket-kicker">🦀 KARMTO</div>
-         <div class="orderticket-date">${formatDDMMYYYY(iso)}</div>
-       </div>
-       <div class="orderticket-00block">
+    ? `<div class="orderticket-00block">
+         <div class="orderticket-topline">
+           <div class="orderticket-kicker">🦀 KARMTO</div>
+           <div class="orderticket-date">${formatDDMMYYYY(iso)}</div>
+         </div>
          <div class="orderticket-bigname">${escapeHtml(branchAreaLabel)}</div>
        </div>`
     : `<div class="orderticket-numhead">
@@ -6382,7 +6542,7 @@ async function saveOrderTicketAsImage(code){
     // สี่เหลี่ยมทึบทั้งผืนทับมุมโค้งของการ์ด (border-radius) ด้วย ทำให้เห็น "มุมขาว" เป็นเหลี่ยมโผล่พ้นเส้นขอบโค้งออกมาตอน
     // เปิดดูบนพื้นหลังที่ไม่ใช่สีขาว (เช่น แกลเลอรี/แอปแชร์โหมดมืด) — scale สูงกว่าใบเสร็จปกติด้วย (ตัวหนังสือใหญ่/หนา พิมพ์
     // ความละเอียดสูงจะคมชัดกว่าตอนย่อลงกระดาษสติ๊กเกอร์จริง)
-    const canvas = await html2canvas(node, {backgroundColor:PRINT_BG_, scale:3});
+    const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:3}));
     const blob = await canvasToBlobAsync(canvas);
     if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
     const fileName = `order-${code}-${currentDate}.png`;
@@ -6420,7 +6580,7 @@ async function saveAllOrderTicketsAsImages(){
     try{
       wrapper = await renderOffscreenOrderTicket(code, row, currentDate, 380);
       const node = wrapper.querySelector('.orderticket');
-      const canvas = await html2canvas(node, {backgroundColor:PRINT_BG_, scale:3}); // ดูคอมเมนต์ที่ saveOrderTicketAsImage เรื่องมุมขาว
+      const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:3})); // ดูคอมเมนต์ที่ saveOrderTicketAsImage เรื่องมุมขาว
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.push({code, fileName:`order-${code}-${currentDate}.png`, blob});
     }catch(e){ /* ข้ามสาขานี้ไป ทำใบที่เหลือต่อ */ }
@@ -6434,7 +6594,7 @@ async function saveAllOrderTicketsAsImages(){
     document.body.appendChild(wrapper);
     try{
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-      const canvas = await html2canvas(wrapper.querySelector('.orderticket'), {backgroundColor:PRINT_BG_, scale:3});
+      const canvas = printFlat_(await html2canvas(wrapper.querySelector('.orderticket'), {backgroundColor:PRINT_BG_, scale:3}));
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.unshift({code:'total', fileName:`order-00-total-${currentDate}.png`, blob});
     }catch(e){ /* ใบรวมพลาดก็ยังส่งใบรายสาขาได้ตามปกติ */ }
@@ -6942,7 +7102,7 @@ async function readOrderImages(fileList){
 
 
 // ---- Messages tab ----
-let msgCardOpen = false; // การ์ด "ข้อความส่ง" ใหญ่ พับไว้เป็นค่าเริ่มต้น (ย้ายมาอยู่ท้ายแท็บออเดอร์วันนี้ที่มีการ์ดอื่นเยอะอยู่แล้ว)
+let msgCardOpen = true; // การ์ด "ข้อความส่ง" ใหญ่ กางไว้เป็นค่าเริ่มต้น (รอบ 9 AY: "ให้การ์ดกางออก") (ย้ายมาอยู่ท้ายแท็บออเดอร์วันนี้ที่มีการ์ดอื่นเยอะอยู่แล้ว)
 let msgBlockOpen = {all:false, mahkard:false, monk:false, phat:false, debt:false}; // แต่ละ 5 ส่วนย่อยพับไว้เป็นค่าเริ่มต้นเหมือนกัน กดดูทีละส่วนที่ต้องการ
 async function renderMessages(){
   const totals = computeTotals(dayData.orders); const dateStr = formatDDMMYYYY(currentDate);
@@ -7015,7 +7175,7 @@ async function renderMessages(){
         <div style="display:flex;align-items:center;gap:6px;flex:none;">
           <button class="iconbtn" data-copy="${i}" aria-label="คัดลอกข้อความส่วนนี้" title="คัดลอกข้อความ">📋</button>
           <button class="iconbtn" data-msgedit="${i}" aria-label="แก้ไขข้อความนี้" title="แก้ไขข้อความ">✎</button>
-          <span style="font-size:13px;color:var(--accent-ink);" id="msgblockchevron-${i}">${open?'▾':'▸'}</span>
+          <span hidden id="msgblockchevron-${i}"></span>
         </div>
       </div>
       <div id="msgblockbody-${i}" style="display:${open?'':'none'};margin-top:6px;">
@@ -8358,7 +8518,7 @@ async function saveReceiptAsImage(code){
   if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
   showToast('กำลังสร้างรูปภาพ…');
   try{
-    const canvas = await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2});
+    const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2}));
     canvas.toBlob(async (blob)=>{
       if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
       const fileName = `bill-${code}-${currentDate}.png`;
@@ -8417,7 +8577,7 @@ async function saveAllReceiptsAsImages(){
     try{
       wrapper = await renderOffscreenReceipt(code, receiptWidth);
       const node = wrapper.querySelector('.receipt');
-      const canvas = await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2});
+      const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2}));
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.push({code, fileName: `bill-${code}-${currentDate}.png`, blob});
     }catch(e){ /* ข้ามบิลสาขานี้ไป ทำใบที่เหลือต่อ */ }
@@ -8822,7 +8982,8 @@ function renderNoStockCard_(){
     </div>
     <div class="nostock-bar">${prods.map(p=>{
       const on = !!(dayData.noStock && dayData.noStock.all && dayData.noStock.all[p.id]);
-      return `<button type="button" class="nostock-chip${on?' on':''}" data-nsall="${p.id}" aria-pressed="${on}">${p.emoji} ${escapeHtml(p.name)}${on?' ✕ ไม่มี':''}</button>`;
+      // รอบ 9 (AY: "เปลี่ยน UI ใหม่ ขอแบบแปลกๆ เห็นแล้วว้าว") — การ์ดสินค้าแบบกระป๋อง 3D: อิโมจิลอยในวงแสง ชื่อในป้าย กดแล้วมีตราประทับ "หมด" (แค่หน้าตา)
+      return `<button type="button" class="nostock-chip nsx${on?' on':''}" data-nsall="${p.id}" aria-pressed="${on}" aria-label="${escapeHtml(p.name)}${on?' — ไม่มีสินค้า':''}"><span class="nsx-orb" aria-hidden="true"><span class="nsx-e">${p.emoji}</span></span><span class="nsx-n">${escapeHtml(p.name)}</span><span class="nsx-st">${on?'✕ ไม่มี':'มีของ'}</span>${on?'<span class="nsx-stamp" aria-hidden="true">หมด</span>':''}</button>`;
     }).join('')}</div>
     ${summary ? `<div class="nostock-sum" data-nostocksum>${escapeHtml(summary)} — หักจากบิลรวม ${money(cut)} (ไม่มีสินค้า + ส่งขาด, ไม่นับ Brand fee)</div>` : ''}
   </div>`;
@@ -9106,7 +9267,7 @@ function compensationSlipHtml_(code, iso){
   const items = compensationsOn_(iso, code);
   return `<div class="scrollx"><div class="receipt" style="margin-top:10px;" id="receiptcard-cmp-${escapeHtml(code)}">
     <div class="rheadtop"><img src="${LOGO_DATA_URI}" alt="${escapeHtml(bi.sellerName)}" class="receiptlogo">
-      <div class="rheadinfo"><div class="shopname">${escapeHtml(bi.sellerName)}</div><div class="addr">${escapeHtml(bi.sellerAddr1)}<br>${escapeHtml(bi.sellerAddr2)}<br>${escapeHtml(bi.sellerContact)}</div></div>
+      <div class="rheadinfo"><div class="shopname">${escapeHtml(bi.sellerName)}</div><div class="addr">${escapeHtml(bi.sellerAddr1)}<br>${escapeHtml(bi.sellerAddr2)}<br>${receiptContactHtml_(bi.sellerContact)}</div></div>
       <div class="rheadmeta"><div class="rbillno">ใบส่งของชดเชย</div><div class="rdate">${formatDDMMYYYY(iso)}</div></div></div>
     ${buyer.name ? `<div class="idrow"><div class="idlabel">นาม</div><div class="idvalue">${escapeHtml(buyer.name)}</div></div>` : ''}
     <table><tr><th>จำนวน</th><th>รายการ</th><th class="num">จำนวนเงิน</th></tr>
@@ -9254,6 +9415,10 @@ function computeReceiptData(code, iso, d){
   const printedNotes = (showBillNoteOnBill && billNoteText) ? [...claimNotes, billNoteText] : claimNotes;
   return {row, billNo, items, discLines, billDiscAmt, subtotal, extra, total, bi, b, buyer, claimNotes: printedNotes};
 }
+// รอบ 9 (AY: "เว้นวรรคหน่อย ตรงหลังเบอร์โทร กับ line") — แสดงผลอย่างเดียว: เว้นช่องก่อนคำว่า Line/ไลน์ ในบรรทัดติดต่อร้าน
+function receiptContactHtml_(t){
+  return escapeHtml(t||'').replace(/\s*(line\b|ไลน์)/i, '<span class="r-gap" aria-hidden="true"></span>$1');
+}
 function buildReceiptCardHTML(code, iso, d, cardId){
   iso = iso || currentDate; d = d || dayData;
   const {billNo, items, discLines, subtotal, extra, total, bi, buyer, claimNotes} = computeReceiptData(code, iso, d);
@@ -9264,7 +9429,7 @@ function buildReceiptCardHTML(code, iso, d, cardId){
         <img src="${LOGO_DATA_URI}" alt="${escapeHtml(bi.sellerName)}" class="receiptlogo">
         <div class="rheadinfo">
           <div class="shopname">${escapeHtml(bi.sellerName)}</div>
-          <div class="addr">${escapeHtml(bi.sellerAddr1)}<br>${escapeHtml(bi.sellerAddr2)}<br>${escapeHtml(bi.sellerContact)}</div>
+          <div class="addr">${escapeHtml(bi.sellerAddr1)}<br>${escapeHtml(bi.sellerAddr2)}<br>${receiptContactHtml_(bi.sellerContact)}</div>
         </div>
         <div class="rheadmeta">
           <div class="rbillno">#${billNo}</div>
@@ -9281,14 +9446,14 @@ function buildReceiptCardHTML(code, iso, d, cardId){
       <table>
         <tr><th>จำนวน</th><th>รายการ</th><th class="num">ราคา</th><th class="num">จำนวนเงิน</th></tr>
         ${items.map(it=>it.comp
-          ? `<tr class="r-cmp" data-cmpline="${it.p.id}"><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${escapeHtml(it.p.name)} <span class="cmp-tag">ชดเชย</span><br><small>ค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)}</small></td><td class="num num">-</td><td class="num num">0</td></tr>`
+          ? `<tr class="r-cmp" data-cmpline="${it.p.id}"><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.emoji} ${escapeHtml(it.p.name)} <span class="cmp-tag">ชดเชย</span><br><small>ค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)}</small></td><td class="num num">-</td><td class="num num">0</td></tr>`
           : it.custom
-          ? `<tr><td>${it.qty}</td><td>${escapeHtml(it.name)}</td><td class="num num">${it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
+          ? `<tr><td>${it.qty}</td><td>📦 ${escapeHtml(it.name)}</td><td class="num num">${it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
           : it.shortLine
-          ? `<tr class="r-nostock" data-shortline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ส่งขาด</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
+          ? `<tr class="r-nostock" data-shortline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${it.p.emoji} ${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ส่งขาด</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
           : it.noStock
-          ? `<tr class="r-nostock" data-nostockline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ไม่มีสินค้า</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
-          : `<tr><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.name}${it.note ? ` <small class="item-note">(${escapeHtml(it.note)})</small>` : ''}</td><td class="num num">${it.discUnit ? `<s class="discdim">${it.price}</s> ${it.netPrice}` : it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
+          ? `<tr class="r-nostock" data-nostockline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${it.p.emoji} ${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ไม่มีสินค้า</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
+          : `<tr><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.emoji} ${it.p.name}${it.note ? ` <small class="item-note">(${escapeHtml(it.note)})</small>` : ''}</td><td class="num num">${it.discUnit ? `<s class="discdim">${it.price}</s> ${it.netPrice}` : it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
             + (it.bo ? `<tr class="r-bo" data-boline="${it.p.id}"><td colspan="4">↳ ได้รับ ${it.bo.recv} · <b>ค้างส่ง ${it.bo.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</b> — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}</td></tr>` : '')
         ).join('')}
       </table>
@@ -9296,9 +9461,8 @@ function buildReceiptCardHTML(code, iso, d, cardId){
       <div class="totline"><span>ผลรวมย่อย</span><span class="num">${subtotal.toLocaleString('th-TH')}</span></div>
       <div class="totline"><span>ค่าใช้จ่ายเพิ่มเติม / เคลม (+/-)</span><span class="num"><input type="number" step="1" data-extra="${code}" value="${extra||''}" placeholder="0" style="width:80px;background:#fff;border:1px solid #ccc;border-radius:5px;padding:3px 6px;color:var(--text);text-align:right;font-size:12.5px;"></span></div>
       <div class="grand"><span>รวมเงินทั้งหมด</span><span class="num" id="grandtotal-${code}">${money(total)}</span></div>
-      <div class="bahttext" id="bahttext-${code}">(${bahtText(total)})</div>
       ${claimNotes.length ? `<div class="kv" style="margin-top:6px;font-size:12px;color:var(--text-dim);">${claimNotes.map(n=>`📌 ${escapeHtml(n)}`).join('<br>')}</div>` : ''}
-      <div class="sign">ผู้รับเงิน .....................................</div>
+      <div class="r-signrow"><div class="bahttext" id="bahttext-${code}">(${bahtText(total)})</div><div class="sign">ผู้รับเงิน ...........................</div></div>
       <div class="thanks">🦀 ${escapeHtml(bi.sellerName)} ขอขอบคุณที่ให้เราดูแลออเดอร์คุณ 🦀</div>
       <div class="rno">№ ${billNo} • ${formatDDMMYYYY(iso)}</div>
     </div></div>`;
@@ -9446,7 +9610,7 @@ async function toggleBranchDetailReceipt(iso, code){
     if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
     showToast('กำลังสร้างรูปภาพ…');
     try{
-      const canvas = await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2});
+      const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2}));
       canvas.toBlob(blob=>{
         if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
         const url = URL.createObjectURL(blob);
@@ -10356,7 +10520,7 @@ async function renderMonthPL(){
       ${(bestDayHtml||worstDayHtml) ? `<div class="pl-panel">${bestDayHtml}${worstDayHtml}${buildMonthInsightsHtml(r, prevR)}</div>` : ''}
       <div class="pl-two"><div class="pl-panel" id="plByProduct"><div class="loading">กำลังคำนวณกำไรแยกสินค้า…</div></div><div class="pl-panel" id="plByBranch"></div></div>
       <div class="pl-warn">⚠️ ถ้าต้นทุนซื้อยังกรอกไม่ครบ กำไรจะสูงเกินจริง</div>
-      <details class="pl-note"><summary>ⓘ วิธีคิดกำไร</summary><div class="hint"><b>ของเสีย/เคลม</b> = ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ (ซื้อสดนับใน COGS แล้ว ไม่นับซ้ำ)<br>กำไรสุทธิ = ยอดขายทั้งหมด − ต้นทุนซื้อ − รายจ่ายกิจการอื่นๆ − Brand fee (คิดแบบบัญชีคงค้าง รวมยอดค้างรับด้วย) — ถ้าแท็บต้นทุนซื้อยังกรอกไม่ครบ ตัวเลขนี้จะสูงเกินจริง<br>เงินเข้า-ออกสุทธิ = เฉพาะเงินที่โอนมาจริง หักรายจ่าย/ต้นทุน/ชำระหนี้องค์กรที่จ่ายจริง (ไม่รวมยอดค้างรับ, ไม่รวมชำระหนี้ส่วนตัว AY/WJ)</div></details>`;
+      <details class="pl-note"><summary><span class="iico" aria-hidden="true">i</span>วิธีคิดกำไร</summary><div class="hint"><b>ของเสีย/เคลม</b> = ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ (ซื้อสดนับใน COGS แล้ว ไม่นับซ้ำ)<br>กำไรสุทธิ = ยอดขายทั้งหมด − ต้นทุนซื้อ − รายจ่ายกิจการอื่นๆ − Brand fee (คิดแบบบัญชีคงค้าง รวมยอดค้างรับด้วย) — ถ้าแท็บต้นทุนซื้อยังกรอกไม่ครบ ตัวเลขนี้จะสูงเกินจริง<br>เงินเข้า-ออกสุทธิ = เฉพาะเงินที่โอนมาจริง หักรายจ่าย/ต้นทุน/ชำระหนี้องค์กรที่จ่ายจริง (ไม่รวมยอดค้างรับ, ไม่รวมชำระหนี้ส่วนตัว AY/WJ)</div></details>`;
     renderPLBreakdown_(monthVal);
   }catch(e){ el.className='empty'; el.innerHTML = 'โหลดข้อมูลไม่สำเร็จ'; }
 }
@@ -14022,7 +14186,7 @@ async function renderLotList(preloadedLots){
   const multiLotBlockHtml = activeProductIds.length ? `<div class="card" style="background:var(--surface-2);padding:12px;margin-bottom:10px;">
     <div id="multiLotDrawToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
       <b style="font-size:13.5px;">🔀 เบิกรวมหลายล็อต (ถ้าลืมแยกนับว่าใช้จากล็อตไหนเท่าไหร่)</b>
-      <span>${multiLotDrawOpen?'▾':'▸'}</span>
+      <span class="chev-x">${multiLotDrawOpen?'▾':'▸'}</span>
     </div>
     ${multiLotDrawOpen ? `
     <div class="hint" style="margin-top:6px;">กรอกยอดรวมที่ใช้/ที่ได้ครั้งเดียว ระบบจะหักลบให้อัตโนมัติจากล็อตที่ซื้อมาก่อนสุดไปหาล่าสุด (FIFO) จนครบยอด</div>
@@ -14075,13 +14239,13 @@ async function renderLotList(preloadedLots){
       return `<div style="padding:12px 0;border-top:1px solid var(--border-soft);${closed?'opacity:0.55;':''}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div data-lotitemtoggle="${lot.id}" style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;cursor:pointer;">
-            <span style="font-size:12px;color:var(--text-faint);flex:none;">${itemOpen?'▾':'▸'}</span>
+            <span class="chev-x" style="font-size:12px;color:var(--text-faint);flex:none;">${itemOpen?'▾':'▸'}</span>
             <span>${p.emoji} ${p.name}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex:none;">
             <span style="font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:${closed?'var(--surface-3)':'var(--accent-soft)'};color:${closed?'var(--text-faint)':'var(--accent-ink)'};">${closed?'ใช้หมดแล้ว':`เหลือ ${remain} กก.`}</span>
-            <button class="iconbtn" data-lotedit="${lot.id}" aria-label="แก้ไขล็อตนี้" style="width:26px;height:26px;font-size:12px;">✏️</button>
-            <button class="iconbtn" data-lotdel="${lot.id}" aria-label="ลบสินค้านี้ในบิล" style="width:26px;height:26px;font-size:12px;">✕</button>
+            <button class="iconbtn lb-x" data-lotedit="${lot.id}" aria-label="แก้ไขล็อตนี้" style="width:26px;height:26px;font-size:12px;">✏️</button>
+            <button class="iconbtn lb-x" data-lotdel="${lot.id}" aria-label="ลบสินค้านี้ในบิล" style="width:26px;height:26px;font-size:12px;">✕</button>
           </div>
         </div>
         ${itemOpen ? `
@@ -14167,13 +14331,16 @@ async function renderLotList(preloadedLots){
         ` : ''}
       </div>`;
     }).join('');
-    return `<div class="card" style="background:var(--surface-2);padding:14px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-        <div>
+    return `<div class="card lot-bill${lotBillEditOn_.has(bid)?' lb-edit':''}" data-lotbill="${bid}" style="background:var(--surface-2);padding:14px;margin-bottom:10px;">
+      <div class="lb-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div class="lb-who" style="text-align:left;flex:1;min-width:0;">
           <div style="font-weight:700;font-size:14.5px;">${escapeHtml(head.seller)||'ไม่ระบุผู้ขาย'}${head.sellerNote?` <span style="font-weight:400;color:var(--text-faint);">(${escapeHtml(head.sellerNote)})</span>`:''}</div>
           <div style="font-size:12px;color:var(--text-faint);margin-top:2px;">${formatDDMMYYYY(head.buyDate)} • ${rows.length} รายการ • รวม ${money(billTotal)}${transportTotal?` (สินค้า ${money(productTotal)}+ขนส่ง ${money(transportTotal)})`:''}</div>
         </div>
-        <button class="btn small secondary" data-lotbilldel="${bid}" style="width:auto;flex:none;padding:5px 10px;font-size:12px;">🗑️ ลบบิล</button>
+        <div class="lb-acts" style="display:flex;gap:6px;flex:none;align-items:center;">
+          <button class="btn small secondary lb-del" data-lotbilldel="${bid}" style="width:auto;flex:none;padding:5px 10px;font-size:12px;">🗑️ ลบบิล</button>
+          <button type="button" class="pt-edit-tg lb-edit-tg" data-lotbilledit="${bid}" aria-pressed="${lotBillEditOn_.has(bid)?'true':'false'}">${lotBillEditOn_.has(bid)?'✓ เสร็จ':'✏️ แก้ไข'}</button>
+        </div>
       </div>
       ${rowsHtml}
     </div>`;
@@ -15550,6 +15717,7 @@ function startEditPurchase(id){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 let purchActsOn_ = false; // ปุ่ม "✏️ แก้ไข" มุมบนตารางต้นทุนซื้อ — เปิดแล้วค่อยโชว์ ✎/✕ ท้ายแถว
+let purchSellerOn_ = false; // รอบ 9 (AY): ผู้ขายในตารางต้นทุนซื้อ ซ่อนไว้ แตะหัวคอลัมน์ "· ผู้ขาย" เพื่อโชว์/ซ่อน
 function renderPurchaseList(){
   renderPurchaseGapsToday_(); // fire-and-forget — เช็คแจ้งเตือนข้อมูลไม่ครบเฉพาะวันที่กำลังดูอยู่ ไม่บล็อกการเรนเดอร์ตารางหลัก
   const wrap = document.getElementById('purchaseList');
@@ -15567,8 +15735,8 @@ function renderPurchaseList(){
     return s + (sellPrice - purchaseCostPerUnit(e)) * sq;
   }, 0);
   // รอบ 6: ตารางบรรทัดเดียวต่อรายการ + ปุ่ม ✎/✕ ซ่อนไว้ จนกด "✏️ แก้ไข" มุมบนตาราง
-  wrap.innerHTML = `<div class="pt-tools"><button type="button" class="pt-edit-tg${purchActsOn_?' on':''}" data-ptedit aria-pressed="${purchActsOn_?'true':'false'}">${purchActsOn_?'✓ เสร็จ':'✏️ แก้ไข'}</button></div><div class="scrollx${purchActsOn_?' pt-acts-on':''}"><table class="plain purch-table">
-    <tr><th>สินค้า <small>· ผู้ขาย</small></th><th class="num">ซื้อ <small>× ราคา</small></th><th class="num">ทำได้</th><th class="num">ต้นทุน <small>/หน่วยขาย</small></th><th class="num">ขาย <small>/หน่วย</small></th><th class="num">กำไร <small>/หน่วย</small></th><th>สถานะ</th><th class="pt-act"></th></tr>
+  wrap.innerHTML = `<div class="pt-tools"><button type="button" class="pt-edit-tg${purchActsOn_?' on':''}" data-ptedit aria-pressed="${purchActsOn_?'true':'false'}">${purchActsOn_?'✓ เสร็จ':'✏️ แก้ไข'}</button></div><div class="scrollx${purchActsOn_?' pt-acts-on':''}${purchSellerOn_?' pt-seller-on':''}"><table class="plain purch-table">
+    <tr><th class="pt-seller-th" data-ptseller role="button" tabindex="0" aria-pressed="${purchSellerOn_?'true':'false'}" title="แตะเพื่อโชว์/ซ่อนผู้ขาย">สินค้า <small class="pt-seller-lb">· ${purchSellerOn_?'ซ่อน':'ดู'}ผู้ขาย</small></th><th class="num">ซื้อ <small>× ราคา</small></th><th class="num">ทำได้</th><th class="num">ต้นทุน <small>/หน่วยขาย</small></th><th class="num">ขาย <small>/หน่วย</small></th><th class="num">กำไร <small>/หน่วย</small></th><th>สถานะ</th><th class="pt-act"></th></tr>
     ${list.map(e=>{
       // สินค้าอื่นๆ (นอกแคตตาล็อก) ไม่มี productId จริง — ใช้ชื่อ/ราคาขายที่พิมพ์เองแทนการค้น PRODUCTS/priceOnDate ทุกจุด
       const isCustom = !!e.customName;
@@ -15582,13 +15750,13 @@ function renderPurchaseList(){
       const profitColor = profitTotal>=0 ? 'var(--success-ink)' : 'var(--danger-ink)';
       const displayName = isCustom ? `📦 ${escapeHtml(e.customName)}` : `${p.emoji} ${p.name}`;
       const buyUnit = isCustom ? '' : purchaseBuyUnit(e.productId);
-      const sellUnit = isCustom ? '' : purchaseSellUnit(e.productId);
+      const sellUnit = isCustom ? '' : (e.productId==='p7' ? 'กป.' : purchaseSellUnit(e.productId)); // รอบ 9: ตารางแคบ ย่อ "กระปุก" = กป. (AY)
       const extraTxt = Number(e.extra||0) ? ` + ${numP(e.productId, e.extra)}` : '';
       return `<tr>
         <td><div class="pt-main">${displayName} <small class="pt-seller">${escapeHtml(e.seller||'-')}${e.fromLot?' · 📦':''}</small></div></td>
         <td class="num"><div class="pt-main">${e.qty} <small>${buyUnit}</small> × ${numP(e.productId, e.price)}</div><div class="pt-sub">= ${numP(e.productId, e.qty*e.price)}${extraTxt}</div></td>
         <td class="num"><div class="pt-main">${sq} <small>${sellUnit}</small></div></td>
-        <td class="num"><div class="pt-main">${moneyP(e.productId, ct)}</div><div class="pt-sub" style="color:var(--accent-ink);">${moneyP(e.productId, cpu)}<small>/หน่วยขาย</small></div></td>
+        <td class="num"><div class="pt-main">${moneyP(e.productId, ct)} <small class="pt-cpu">(${moneyP(e.productId, cpu)}/${sellUnit||'หน่วย'})</small></div></td>
         <td class="num"><div class="pt-main">${hasSellPrice ? moneyP(e.productId, sellPrice) : '-'}</div></td>
         <td class="num" style="color:${profitColor};"><div class="pt-main">${hasSellPrice ? moneyP(e.productId, profitTotal) : '-'}</div><div class="pt-sub" style="color:${profitColor};">${hasSellPrice ? moneyP(e.productId, profitPerUnit)+'<small>/หน่วย</small>' : ''}</div></td>
         <td><span class="badge-delay" style="${e.fromLot?'background:var(--accent-soft);color:var(--accent-ink);':(e.paid?'background:var(--success-soft);color:var(--success-ink);':'')}">${e.fromLot?'จากล็อต':(e.paid?'จ่ายแล้ว':'รอจ่าย')}</span></td>
@@ -15596,13 +15764,12 @@ function renderPurchaseList(){
       </tr>`;
     }).join('')}
   </table></div>
-  <details class="pl-note pu-notes"><summary>ⓘ หมายเหตุ</summary><div class="hint">${purchaseNoteHint(list)}</div><div class="hint">สถานะจ่าย/รอจ่ายจัดการรวมเป็นบิลได้ที่การ์ด "สรุปบิลตามผู้ขายวันนี้" ด้านบน — รายการที่มี 📦 คือเบิกจากล็อตวัตถุดิบ จ่ายเงินไปตอนซื้อล็อตแล้ว กดดินสอแก้ตัวเลขที่พิมพ์ผิดได้ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ ต้องไปที่การ์ด "ล็อตที่มีอยู่" ด้านบนแทน)</div><div class="hint">กำไรคำนวณจาก (ราคาขาย/หน่วย ณ วันนี้ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" — เป็นกำไรตามจำนวนที่ผลิตได้จริง ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่หมด</div></details>
-  <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;">
-    <span style="color:var(--text-dim);font-size:13px;">ต้นทุนซื้อรวมวันนี้</span>
-    <span class="feebig" style="font-size:20px;">${money(totalCost)}</span>
-  </div>`;
+  <details class="pl-note pu-notes"><summary><span class="iico" aria-hidden="true">i</span>หมายเหตุ</summary><div class="hint">${purchaseNoteHint(list)}</div><div class="hint">สถานะจ่าย/รอจ่ายจัดการรวมเป็นบิลได้ที่การ์ด "สรุปบิลตามผู้ขายวันนี้" ด้านบน — รายการที่มี 📦 คือเบิกจากล็อตวัตถุดิบ จ่ายเงินไปตอนซื้อล็อตแล้ว กดดินสอแก้ตัวเลขที่พิมพ์ผิดได้ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ ต้องไปที่การ์ด "ล็อตที่มีอยู่" ด้านบนแทน)</div><div class="hint">กำไรคำนวณจาก (ราคาขาย/หน่วย ณ วันนี้ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" — เป็นกำไรตามจำนวนที่ผลิตได้จริง ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่หมด</div></details>
+  <div class="pt-total"><span class="pt-total-l"><i aria-hidden="true">🧾</i>ต้นทุนซื้อรวมวันนี้ <small>(${list.length} รายการ)</small></span><b class="pt-total-v num">${money(totalCost)}</b></div>`;
   const ptTg = wrap.querySelector('[data-ptedit]');
   if(ptTg) ptTg.addEventListener('click', ()=>{ purchActsOn_ = !purchActsOn_; renderPurchaseList(); });
+  const ptSel = wrap.querySelector('[data-ptseller]');
+  if(ptSel){ const tg = ()=>{ purchSellerOn_ = !purchSellerOn_; renderPurchaseList(); }; ptSel.addEventListener('click', tg); ptSel.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } }); }
   wrap.querySelectorAll('[data-purchedit]').forEach(btn=>btn.addEventListener('click', ()=>startEditPurchase(btn.getAttribute('data-purchedit'))));
   wrap.querySelectorAll('[data-purchdel]').forEach(btn=>btn.addEventListener('click', async ()=>{
     const id = btn.getAttribute('data-purchdel');
@@ -15731,21 +15898,22 @@ function renderPurchaseGroups(){
     const total = subtotal + Number(info.extra||0);
     const showDatePicker = purchGroupEditingSeller===seller;
     const itemsText = items.map(e=>{
-      if(e.customName) return `📦${escapeHtml(e.customName)} ${e.qty}×${e.price}`;
-      const p=PRODUCTS.find(x=>x.id===e.productId); return `${p.emoji}${p.name} ${e.qty}${purchaseBuyUnit(e.productId)}×${e.price}`;
-    }).join(' • ');
+      // รอบ 9 (AY: "ตรงนี้เอาแค่อิโมจิแทนชื่อสินค้า แล้วก็รายละเอียดเลย") — ชิปอิโมจิ + จำนวน×ราคา (ชื่อเต็มอยู่ใน title/aria)
+      if(e.customName) return `<span class="pg-it" title="${escapeHtml(e.customName)}">📦<small>${escapeHtml(e.customName)}</small> <b class="num">${e.qty}</b>×${e.price}</span>`;
+      const p=PRODUCTS.find(x=>x.id===e.productId); return `<span class="pg-it" title="${escapeHtml(p.name)}" aria-label="${escapeHtml(p.name)}">${p.emoji} <b class="num">${e.qty}</b><small>${purchaseBuyUnit(e.productId)}</small>×${e.price}</span>`;
+    }).join('');
     const rowKey = 'pg-'+seller.replace(/[^a-zA-Z0-9ก-๙]/g,'');
-    return `<div class="branchbill billrow" style="padding:8px 10px;">
+    return `<div class="branchbill billrow pg-row" style="padding:8px 10px;">
       <div class="toprow">
         <div class="left" data-billrowtoggle="${rowKey}" style="cursor:pointer;"><div class="n">${escapeHtml(seller)}</div></div>
         <div class="amtcol"><div class="amt num">${money(total)}</div>${paidTagHtml(info.paid, info.paidDate)}</div>
         <div class="acts2">
           <button class="paytoggle ${info.paid?'paid':'unpaid'}" data-grouppay="${escapeHtml(seller)}">${info.paid?'จ่ายแล้ว':'รอจ่าย'}</button>
-          <button class="iconbtn" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button>
+          <button class="iconbtn chev-x" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button>
         </div>
       </div>
       <div class="billrow-body" id="billrowbody-${rowKey}" style="display:${showDatePicker?'':'none'};">
-        <div class="hint" style="margin-top:6px;">${itemsText}</div>
+        <div class="pg-items" data-nofold="1">${itemsText}</div>
         <div style="display:flex;gap:6px;margin-top:8px;align-items:center;">
           <label style="flex:none;">ค่าใช้จ่ายเพิ่มเติม(+/-)</label>
           <input type="number" step="1" data-groupextra="${escapeHtml(seller)}" value="${info.extra||''}" placeholder="0 = ยอดตรงกับรายการด้านบน">
@@ -15870,8 +16038,8 @@ async function renderPurchMonthSummary(){
     const bestP = best ? PRODUCTS.find(x=>x.id===best[0]) : null;
     const PM_GRAD = ['#7C6CF0,#5AB8F2','#F28CC0,#C27BEA','#5AB8F2,#7EE3C9','#F5A623,#F2B705','#7EE3C9,#A6E36F','#F05A8B,#FFB37A','#C27BEA,#7C6CF0'];
     el.innerHTML = `<div class="pm-hero">
-        <div class="pm-hero-c"><span>ต้นทุนซื้อรวมทั้งเดือน</span><b class="num">${money(grandTotal)}</b></div>
-        <div class="pm-hero-c ${grandProfit>=0?'up':'down'}"><span>กำไรโดยประมาณ</span><b class="num">${money(grandProfit)}</b></div>
+        <div class="pm-hero-c"><i class="pm-hero-ic" aria-hidden="true">🛒</i><span>ต้นทุนซื้อรวมทั้งเดือน</span><b class="num">${money(grandTotal)}</b><em class="pm-hero-deco" aria-hidden="true">🦐🦀🦑</em></div>
+        <div class="pm-hero-c ${grandProfit>=0?'up':'down'}"><i class="pm-hero-ic" aria-hidden="true">${grandProfit>=0?'💰':'📉'}</i><span>กำไรโดยประมาณ</span><b class="num">${money(grandProfit)}</b><em class="pm-hero-deco" aria-hidden="true">${grandProfit>=0?'📈✨':'⚠️'}</em></div>
       </div>
       <div class="pm-insight"><span class="pmi">💡 ต้นทุนมากสุด <b>${topP.emoji} ${topP.name}</b> ${topShare}% ของเดือน</span>${bestP?`<span class="pmi">⭐ กำไร/หน่วยดีสุด <b>${bestP.emoji} ${bestP.name}</b> ${money(best[1])}</span>`:''}</div>
       <table class="pm-table"><thead><tr><th>สินค้า</th><th>ซื้อ</th><th>ทุน/หน่วย</th><th>ต้นทุน ฿</th><th>กำไร ฿</th></tr></thead><tbody>${rows.map(([pid,v],i)=>{ const p = PRODUCTS.find(x=>x.id===pid); const cpu = v.sellQty>0 ? v.cost/v.sellQty : 0; const pct = Math.max(3, Math.round(v.cost/maxCost*100)); const share = grandTotal>0 ? Math.round(v.cost/grandTotal*100) : 0;
@@ -17736,7 +17904,7 @@ function cmpDayNavHtml_(iso){
   const today = todayISO(), diff = daysBetweenISO(iso, today);
   const rel = diff === 0 ? 'วันนี้' : diff === 1 ? 'เมื่อวาน' : `${diff} วันก่อน`;
   return `<div class="cmp-nav cn2"><button type="button" class="cn-arr" data-cmpday="-1" aria-label="วันก่อนหน้า">‹</button>
-    <label class="cn-pill cmp-day" title="${formatDDMMYYYY(iso)}">${calIconHTML_(iso,'sm')}<span class="cn-txt"><b class="num">${formatDDMMYYYY(iso)}</b><small>${rel}</small></span><span class="cn-dd" aria-hidden="true">▾</span><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></label>
+    <label class="cn-pill cmp-day cmp-day-cw" title="${formatDDMMYYYY(iso)}"><span class="cn-txt">${calWideHTML_(iso, rel)}</span><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></label>
     <button type="button" class="cn-arr" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>›</button>${iso !== today ? `<button type="button" class="cn-today" data-cmptoday aria-label="กลับไปวันนี้">วันนี้</button>` : ''}</div>`;
 }
 function cmpPagerHtml_(attr, unit, ic, label, sub, atEnd){
@@ -18818,6 +18986,12 @@ function weekdayShortEN_(iso){
 function calIconHTML_(iso, cls){
   return `<span class="calicon ${cls||''}${weekdayShortEN_(iso)==='SUN'?' sun':''}" aria-hidden="true"><b>${weekdayShortEN_(iso)}</b><i class="num">${Number(String(iso).slice(8,10))}</i></span>`;
 }
+// รอบ 9 (AY: "ทำช่องสไตล์ไอคอนวันที่ คาดหัวแดงเป็นวันนั้นๆ กรอบยาวขาวขอบแดงใส่วันที่ เอาไอคอนออก") — ปุ่มเลือกวันทุกจุด
+const WEEKDAY_LONG_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+function calWideHTML_(iso, extra){
+  const [y,m,d] = String(iso).split('-').map(Number), wd = new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  return `<span class="calwide${wd===0?' sun':''}"><b>วัน${WEEKDAY_LONG_TH[wd]}${extra?` · ${escapeHtml(extra)}`:''}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
+}
 function dateIconHTML_(iso){ return `<span class="dateic">${calIconHTML_(iso,'sm')}<span class="num">${formatDDMMYYYY(iso)}</span></span>`; }
 function updateWeekdayBadge_(iso){
   const wd = weekdayShortTH_(iso);
@@ -19219,7 +19393,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-10.1';
+const APP_BUILD = '2026-12-10.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -20261,7 +20435,7 @@ function sfDayHtml_(comp){
   const nav = `<div class="card" data-no-collapse="1" style="padding:10px;">
     <div style="display:flex;gap:6px;align-items:center;">
       <button class="iconbtn" data-sfnav="-1" ${idx<=0?'disabled':''}>◀</button>
-      <button type="button" id="sfDayBtn" class="sf-daybtn" aria-expanded="false" aria-controls="sfCalPop">${calIconHTML_(iso,'sm')}<span class="num">${formatDDMMYYYY(iso)}</span><span aria-hidden="true">▾</span></button>
+      <button type="button" id="sfDayBtn" class="sf-daybtn" aria-expanded="false" aria-controls="sfCalPop" aria-label="เลือกวัน ${formatDDMMYYYY(iso)}">${calWideHTML_(iso)}</button>
       <button class="iconbtn" data-sfnav="1" ${idx>=dates.length-1?'disabled':''}>▶</button>
     </div>
     ${sfDayCalHtml_(comp, iso)}
@@ -21635,7 +21809,7 @@ function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง
   // (ดูเป็นครั้งคราว ไม่ใช่ทุกวัน) พับไว้ก่อนกันจอรกตั้งแต่เปิดแท็บมา กดกางดูได้เองเมื่อต้องการ
-  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'สรุปรวมรายปี', 'สรุปต้นทุนรายเดือน', 'สรุปรายเดือน', 'สรุปยอดโอนบริษัทสิ้นเดือน', 'ของขาด/มูลค่าที่ต้องชดใช้'];
+  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'สรุปรวมรายปี', 'สรุปต้นทุนรายเดือน', 'สรุปรายเดือน', 'สรุปยอดโอนบริษัทสิ้นเดือน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
   document.querySelectorAll('.panel .card').forEach(card=>{
     if(card.dataset.noCollapse) return; // การ์ดที่มีปุ่มกดบ่อยๆ แล้วเนื้อหาเปลี่ยนตลอด (เช่นเบิกล็อต) กันพับ/กางเองมั่ว
     const h3 = card.querySelector('h3');
@@ -21667,6 +21841,15 @@ function initCollapsibleSettings(){
     });
   });
 }
+// รอบ 9 (AY: "ปุ่มลบบิลค่อยโชว์ทีหลัง ให้โชว์ไอคอนแก้ไขปุ่มเดียว" / "ลบสินค้า ซ่อนก่อน กดแก้ไขบิลก่อนค่อยโชว์") — สลับแค่การโชว์ปุ่ม ไม่เขียนข้อมูล
+const lotBillEditOn_ = new Set();
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-lotbilledit]'); if(!b) return;
+  const bid = b.getAttribute('data-lotbilledit'), card = b.closest('.lot-bill');
+  const on = !lotBillEditOn_.has(bid); if(on) lotBillEditOn_.add(bid); else lotBillEditOn_.delete(bid);
+  if(card) card.classList.toggle('lb-edit', on);
+  b.textContent = on ? '✓ เสร็จ' : '✏️ แก้ไข'; b.setAttribute('aria-pressed', String(on));
+});
 // รอบ 6: "💡 ล็อตคืออะไร?" ย้ายไปข้างหัวข้อ — กดแล้วกางการ์ด (ถ้าพับอยู่) + เปิด/ปิดอินโฟกราฟิก
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-lotinfo]'); if(!b) return;

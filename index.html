@@ -2969,11 +2969,14 @@ body{line-height:1.38;}
 .fit-wrap{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important;}
 /* (4) คำอธิบายยาว → ปุ่ม ⓘ */
 .hint.hint-fold:not(.open){display:none!important;}
-.ihelp{display:inline-flex;align-items:center;gap:4px;margin:2px 0 6px;padding:2px 10px 2px 3px;border-radius:999px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
-  color:var(--accent-ink);background:var(--paper);border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--paper));box-shadow:0 2px 0 color-mix(in srgb,var(--accent) 35%,transparent);}
-.ihelp i{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--accent-text,#fff);font-size:11px;font-weight:900;background:var(--accent);}
-.ihelp[aria-expanded=true]{background:var(--accent);color:var(--accent-text,#fff);} .ihelp[aria-expanded=true] i{background:#fff;color:var(--accent-ink);}
-html[data-theme=neon] .ihelp i{color:#0B0A1A;}
+.ihelp{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0 0 0 3px;padding:0;border-radius:50%;vertical-align:1px;flex:none;cursor:help;
+  font:italic 900 10px/1 Georgia,serif;color:var(--accent-text,#fff);background:var(--accent);box-shadow:0 1.5px 0 color-mix(in srgb,var(--accent) 55%,#000);user-select:none;-webkit-tap-highlight-color:transparent;}
+.ihelp[aria-expanded=true]{background:var(--accent-ink);color:#fff;}
+html[data-theme=neon] .ihelp{color:#0B0A1A;}
+#ihelpPop{position:fixed;z-index:99999;max-width:min(300px,calc(100vw - 16px));padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;font-weight:500;color:var(--text);background:var(--paper,#fff);
+  border:2px solid var(--accent);box-shadow:0 10px 24px -10px rgba(0,0,0,.45),0 3px 0 color-mix(in srgb,var(--accent) 40%,transparent);animation:ihelpIn .14s ease-out;}
+#ihelpPop[hidden]{display:none;}
+@keyframes ihelpIn{from{opacity:0;transform:translateY(-3px) scale(.97);}to{opacity:1;transform:none;}}
 
 /* (1) ต่อ: ตัวเลข/ป้ายสีบนพื้นอ่อนที่ตัวตรวจทั้งแอปเจอว่าจม — ใช้สีเข้ม (ink) */
 html[data-theme=mermaid]{--accent:#8A4CB8;}
@@ -3115,6 +3118,100 @@ html[data-theme=neon] [data-sfcard] > .sf-ph,html[data-theme=neon] [data-sfcard]
 [data-sfcard] .sf-sec{display:block!important;margin-top:8px!important;padding:1px 0 1px 8px;border-left:4px solid var(--accent);font-size:12.5px!important;font-weight:800;color:var(--accent-ink)!important;}
 [data-sfcard] .sf-exp{display:block;margin-top:2px;font-size:10.5px!important;font-weight:600;color:var(--text-dim)!important;}
 [data-sfcard] .sf-fresh,[data-sfcard] .sf-draw,[data-sfcard] .sf-lot{padding:5px;border-radius:12px;background:var(--paper);border:1px solid var(--border-soft);}
+/* ===== รอบ 8 (AY 10/12/2026): "จม/กลืน = สีอักษรกับพื้นหลังใกล้กัน" — ทั้งระบบ =====
+   กฎ: ตัวหนังสือขาวบนพื้นไล่เฉด → สีอ่อนสุดในเฉดต้องตัดกับขาว ≥4.5 (ใช้ชุดเฉดเข้ม --gd-*)
+       ตัวหนังสือไล่เฉด (clip:text) บนการ์ดสีอ่อน → ใช้เฉดเข้มเท่านั้น
+       ธีม neon สีหลักสว่าง (ฟ้านีออน) → ตัวหนังสือบนพื้นสีหลักใช้ --accent-text (สีเข้ม) ไม่ใช่ขาว */
+:root{
+  --gd-green:linear-gradient(135deg,#178055,#0E6447);
+  --gd-orange:linear-gradient(135deg,#C44E0A,#A63F08);
+  --gd-coral:linear-gradient(135deg,#D2384F,#A8243F);
+  --gd-teal:linear-gradient(135deg,#0B7A6B,#0F5F6E);
+  --gd-blue:linear-gradient(135deg,#1565A8,#0F4F86);
+  --gd-violet:linear-gradient(135deg,#6E52C8,#4B33B8);
+  --gd-berry:linear-gradient(135deg,#6E52C8,#B0344F);
+  --gd-mermaid:linear-gradient(120deg,#A23C86,#6E52C8);
+}
+/* ป้าย/ปุ่มสีขาวบนเฉด */
+.hot-chip.ok,.sfs-go,.psn-hero-pill,.sf-tab.on,#billingSummaryGrid .dash-metric.kpi:nth-child(1){background:var(--gd-green)!important;}
+.hot-chip.warn,#billingSummaryGrid .dash-metric.kpi:nth-child(3),.psn-hero.neg .psn-hero-pill{background:var(--gd-coral)!important;}
+#billingSummaryGrid .dash-metric.kpi:nth-child(2){background:var(--gd-violet)!important;}
+#billingSummaryGrid .dash-metric.kpi:nth-child(4),#orderList .orow .code,.otrow .ocode{background:var(--gd-orange)!important;}
+#billingSummaryGrid .dash-metric.kpi .kpi-sub{opacity:1;}
+.fc-chips .fc-buy{background:var(--gd-berry);}
+.out-seg:not(.sm) .tab[data-outstatusfilter=unpaid]{--tg:var(--gd-orange);--ts:#7E3006;}
+.out-seg:not(.sm) .tab[data-outstatusfilter=paid]{--tg:var(--gd-green);--ts:#0A4A34;}
+.out-seg:not(.sm) .tab[data-outstatusfilter=all]{--tg:var(--gd-violet);--ts:#35228A;}
+#orderFormCard #clearRowBtn:not(:disabled){background:var(--gd-coral)!important;color:#fff!important;}
+#orderFormCard #saveRowBtn{color:#0E4F44!important;}
+#orderFormCard[data-side="sep"] #saveRowBtn{color:#fff!important;}
+#orderSummaryGrid .dash-metric.accent{background:var(--gd-teal)!important;}
+#orderSummaryGrid .dash-metric.danger{background:var(--gd-coral)!important;}
+.bg-chip.has{background:linear-gradient(180deg,#17805A,#0E6447)!important;}
+.xfer-total,html[data-theme=mermaid] .xfer-total,html[data-theme=sea] .xfer-total{background:linear-gradient(120deg,#1565A8,#6E52C8 55%,#B0344F)!important;}
+.xfer-total *{color:#fff;}
+html[data-theme=mermaid][data-tmode=full] .btn:not(.secondary):not(.danger),html[data-theme=mermaid][data-tmode=full] .dwh-addexp-btn,html[data-theme=mermaid] .dwh-addexp-btn{background:var(--gd-mermaid)!important;color:#fff!important;}
+/* ตัวหนังสือไล่เฉดบนการ์ดสีอ่อน → เฉดเข้ม */
+#dashProfitTodayWide{background-image:linear-gradient(90deg,#A63F08,#B0344F,#6E52C8,#A63F08)!important;}
+#dashProfitCardWide .pf2-gt{background-image:linear-gradient(90deg,#0E6A47,#1565A8,#6E52C8,#0E6A47)!important;}
+.psn-hero-v{background-image:linear-gradient(100deg,#0E6A47,#1565A8 45%,#0E6A47 90%)!important;}
+.psn-hero.neg .psn-hero-v{background-image:linear-gradient(100deg,#A8243F,#A63F08 45%,#A8243F 90%)!important;}
+/* ตัวหนังสือสีบนพื้นพาสเทล */
+.dtool-chip,.dtool-chip *{color:#3D24A8!important;}
+
+#dashProfitCardWide small{opacity:1!important;color:var(--text-faint)!important;}
+.yr-chip{color:var(--text);} .pdi.good,.yr-chip.good{color:#0E5E40;} .pdi.bad,.yr-chip.bad{color:#9A1F38;}
+#orderList .ex-tag{color:#7E3606;}
+.lo-flow small{opacity:1!important;color:var(--text);}
+.ltile.zero .ltile-qty{opacity:1;color:var(--text-faint);}
+/* neon: พื้นสีหลักสว่าง → ตัวหนังสือเข้ม */
+html[data-theme=neon] .fg-edit,html[data-theme=neon] table.pm-table th,html[data-theme=neon] .hot-chip:not(.ok):not(.warn){color:var(--accent-text,#0A0620)!important;text-shadow:none!important;}
+html[data-theme=neon] .purch-tab{background:var(--c-lav,#1E1638)!important;}
+
+/* ตัวหนังสือรอง (จาง/เทา) ทุกธีมสว่าง เข้มขึ้นอีกขั้น — บนการ์ดสีพาสเทลต้องยังอ่านชัด ≥4.5 */
+:root{--text-dim:#4A5F69;--text-faint:#4E636D;}
+html[data-theme=mermaid]{--text-dim:#5E4A70;--text-faint:#5A4670;}
+html[data-theme=sea]{--text-dim:#3E5368;--text-faint:#44596E;}
+.calicon{border-color:#B02A45!important;} .calicon b{background:#B02A45!important;}
+.yr-hero-l>b{background-image:linear-gradient(90deg,#4B33B8,#0F5F6E 60%,#0E6447)!important;}
+.yr-hero.down .yr-hero-l>b{background-image:linear-gradient(90deg,#A63F08,#A8243F)!important;}
+.fc-tile2 .fc-avg b{background-image:linear-gradient(135deg,#4B33B8,#A8243F)!important;}
+.fc-avg b{color:#4B33B8;}
+html[data-theme=mermaid] #orderFormCard #saveRowBtn{color:#fff!important;}
+html[data-theme=neon] #orderFormCard #saveRowBtn{color:var(--text)!important;}
+.sfs-go{color:#fff!important;}
+/* neon (พื้นมืด): ตัวหนังสือไล่เฉด/สีสถานะ ต้องสว่าง — คืนเฉดสว่าง */
+html[data-theme=neon] #dashProfitTodayWide{background-image:linear-gradient(90deg,#FF9A6B,#FF6FAE,#A99BFF,#FF9A6B)!important;}
+html[data-theme=neon] #dashProfitCardWide .pf2-gt{background-image:linear-gradient(90deg,#5CFF9D,#22E4FF,#A99BFF,#5CFF9D)!important;}
+html[data-theme=neon] .psn-hero-v{background-image:linear-gradient(100deg,#5CFF9D,#22E4FF 45%,#5CFF9D 90%)!important;}
+html[data-theme=neon] .psn-hero.neg .psn-hero-v{background-image:linear-gradient(100deg,#FF8CC6,#FFB27A 45%,#FF8CC6 90%)!important;}
+html[data-theme=neon] .yr-hero-l>b{background-image:linear-gradient(90deg,#9D8CFF,#22E4FF 60%,#4DFFB0)!important;}
+html[data-theme=neon] .yr-hero.down .yr-hero-l>b{background-image:linear-gradient(90deg,#FFB27A,#FF8CC6)!important;}
+html[data-theme=neon] .fc-tile2 .fc-avg b{background-image:linear-gradient(135deg,#A99BFF,#FF8CC6)!important;}
+html[data-theme=neon] .fc-avg b{color:#A99BFF;}
+html[data-theme=neon] .pdi.good,html[data-theme=neon] .yr-chip.good{color:var(--success-ink);} html[data-theme=neon] .pdi.bad,html[data-theme=neon] .yr-chip.bad{color:var(--danger-ink);}
+html[data-theme=neon] .yr-chip{color:var(--text);}
+
+/* รอบ 8 ต่อ: ไทล์สีบนการ์ดมืด (neon) → พื้นเข้มพอให้ตัวหนังสือสว่างอ่านชัด; สีสถานะบนพาสเทลเข้มขึ้น */
+html[data-theme=neon]{--text-dim:#D6D3F5;--text-faint:#C4C0EA;}
+html[data-theme=neon] .pdi,html[data-theme=neon] .yr-chip,html[data-theme=neon] .tr-chip{background:rgba(10,8,30,.55)!important;}
+html[data-theme=neon] .yr-hero,html[data-theme=neon] .pm-hero-c{background:linear-gradient(135deg,#17143A,#10263A)!important;}
+html[data-theme=neon] .out-seg:not(.sm) .tab.active{color:#fff!important;}
+.okline{color:#0E5E40!important;}
+:root{--val-neg:#A12C45;} html[data-theme=sea]{--val-neg:#A32050;--accent-ink:#175A8E;}
+.pdi em.up,.pdi .up{color:var(--val-pos);} .pdi em.down,.pdi .down{color:var(--val-neg);}
+
+html[data-theme=neon] .okline{color:var(--success-ink)!important;}
+html[data-theme=neon] .out-seg.sm .tab.active,html[data-theme=neon] .aex-seg .tab.active{color:var(--accent-text,#0A0620)!important;text-shadow:none!important;}
+:root{--val-pos:#0E6447;}
+
+/* รอบ 8 (AY 10/12/2026): "ทุกการ์ดพับ/กางได้ โดยจิ้มที่หัวข้อ ไม่ต้องมีปุ่ม" — ซ่อนปุ่มลูกศรทุกแบบ, แตะแถบหัวข้อ = พับ/กาง */
+.card h3.collapsible .chev,.card [id$="Chevron"]{display:none!important;}
+.card h3.collapsible{justify-content:flex-start;} .card h3 > .ihelp{align-self:center;}
+.card > h3,.card > .sf-ph,.card > [data-card-head],.card > [id$="Toggle"],.card > h3.collapsible{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.card.cf-folded > :not(.cf-head):not(svg):not(.fg-edit){display:none!important;}
+.card.cf-folded > .cf-head{margin-bottom:0!important;}
+
 </style>
 </head>
 <body>
@@ -6135,13 +6232,56 @@ function foldLongHints_(root){
     if(h.querySelector('button,input,select,textarea,a')) return;
     const t = (h.textContent||'').trim();
     if(t.length < 70) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'ihelp'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label','คำอธิบาย');
-    b.innerHTML = '<i>i</i>อธิบาย';
-    b.addEventListener('click', e=>{ e.stopPropagation(); const on = !h.classList.contains('open'); h.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on)); });
-    h.classList.add('hint-fold'); h.parentNode.insertBefore(b, h);
+    // รอบ 8 (AY: "ⓘ ตัวเล็กๆ อยู่หลังหรือในบรรทัดเดียวกับคำนั้นๆ เมื่อชี้จึงโชว์คำอธิบาย"): ไอคอน ⓘ เล็กต่อท้ายหัวข้อ/ป้ายที่คำอธิบายนี้อธิบาย
+    // ชี้ (เมาส์) หรือแตะ (มือถือ) = โชว์ฟองคำอธิบายข้างไอคอน — ฟองใช้สำเนาโหนดเดิม (cloneNode) ไม่ parse ข้อความใหม่
+    const b = document.createElement('span');
+    b.className = 'ihelp'; b.setAttribute('role','button'); b.setAttribute('tabindex','0'); b.setAttribute('aria-label','คำอธิบาย'); b.setAttribute('aria-expanded','false');
+    b.textContent = 'i'; b._ihelpHint = h;
+    let host = null;
+    for(let x = h.previousElementSibling, n = 0; x && n < 3 && !host; x = x.previousElementSibling, n++){
+      if(x.matches('.ihelp,script,style,br,hr')) continue;
+      if(x.matches('input,select,textarea,button,.btn') ) continue;
+      const tt = (x.textContent||'').trim();
+      if(tt && tt.length <= 90 && !x.querySelector('input,select,textarea,table')) host = x;
+    }
+    if(!host){ const lb = h.parentElement && h.parentElement.querySelector(':scope > label, :scope > h3, :scope > h4, :scope > .sub-h'); if(lb && lb !== h) host = lb; }
+    if(!host){ const cd = h.closest('.card'); const hh = cd && cd.querySelector(':scope > h3, :scope > [id$="Toggle"] h3, :scope > .bgc-head h3, :scope > .sf-ph > div, :scope > [data-card-head]'); if(hh) host = hh; } // ไม่มีป้ายใกล้ๆ → ต่อท้ายหัวการ์ดแทน (ไม่ให้ ⓘ ลอยโดดเดี่ยวบรรทัดเดียว)
+    h.classList.add('hint-fold');
+    if(host){ host.appendChild(document.createTextNode(' ')); host.appendChild(b); } else h.parentNode.insertBefore(b, h);
   });
 }
+// ฟองคำอธิบาย ⓘ (ใช้ตัวเดียวทั้งแอป): ชี้ค้าง = โชว์, เอาเมาส์ออก = ซ่อน; แตะ = สลับ; แตะที่อื่น/เลื่อนจอ = ซ่อน
+let ihelpOpen_ = null, ihelpHideT_ = 0;
+function ihelpShow_(b){
+  const h = b && b._ihelpHint; if(!h) return;
+  let pop = document.getElementById('ihelpPop');
+  if(!pop){ pop = document.createElement('div'); pop.id = 'ihelpPop'; pop.setAttribute('role','tooltip'); document.body.appendChild(pop);
+    pop.addEventListener('mouseenter', ()=>clearTimeout(ihelpHideT_)); pop.addEventListener('mouseleave', ()=>ihelpHide_(120)); }
+  clearTimeout(ihelpHideT_);
+  pop.replaceChildren(...[...h.childNodes].map(n=>n.cloneNode(true)));
+  pop.hidden = false; pop.style.left = '0px'; pop.style.top = '0px';
+  const r = b.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = Math.min(Math.max(8, r.left + r.width/2 - pw/2), innerWidth - pw - 8);
+  let top = r.bottom + 8; if(top + ph > innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  if(ihelpOpen_ && ihelpOpen_ !== b) ihelpOpen_.setAttribute('aria-expanded','false');
+  ihelpOpen_ = b; b.setAttribute('aria-expanded','true');
+}
+function ihelpHide_(delay){
+  clearTimeout(ihelpHideT_);
+  const go = ()=>{ const pop = document.getElementById('ihelpPop'); if(pop) pop.hidden = true; if(ihelpOpen_) ihelpOpen_.setAttribute('aria-expanded','false'); ihelpOpen_ = null; };
+  if(delay) ihelpHideT_ = setTimeout(go, delay); else go();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.ihelp');
+  if(b && b._ihelpHint){ e.preventDefault(); e.stopPropagation(); if(ihelpOpen_ === b) ihelpHide_(); else ihelpShow_(b); return; }
+  if(!e.target.closest('#ihelpPop') && ihelpOpen_) ihelpHide_();
+}, true);
+document.addEventListener('mouseover', e=>{ const b = e.target.closest && e.target.closest('.ihelp'); if(b && b._ihelpHint && matchMedia('(hover:hover)').matches) ihelpShow_(b); });
+document.addEventListener('mouseout', e=>{ const b = e.target.closest && e.target.closest('.ihelp'); if(b && b._ihelpHint && matchMedia('(hover:hover)').matches && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#ihelpPop'))) ihelpHide_(150); });
+document.addEventListener('keydown', e=>{ const b = e.target.closest && e.target.closest('.ihelp'); if(b && b._ihelpHint && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); ihelpOpen_===b ? ihelpHide_() : ihelpShow_(b); } if(e.key==='Escape' && ihelpOpen_) ihelpHide_(); });
+let ihelpY_ = 0; document.addEventListener('click', ()=>{ ihelpY_ = scrollY; }, true);
+window.addEventListener('scroll', ()=>{ if(ihelpOpen_ && Math.abs(scrollY - ihelpY_) > 40) ihelpHide_(); }, {passive:true});
 function buildOrderTicketHTML(code, iso, row, cardId){
   const branchObj = branchByCode(code);
   const branchAreaLabel = code==='00' ? 'ธงหมูกระทะ' : (branchObj ? (branchObj.label || branchObj.area) : branchName(code));
@@ -17172,7 +17312,7 @@ async function renderTodayCommand_(){
   const dupHtml = ld && ld.total > 0 ? `<div class="cmd-gapdays" id="cmdLotDup"><div class="cmd-gaphead"><span class="cmd-dot red"></span><span class="cmd-txt">⚠️ พบบิลล็อตซ้ำ ${Number(ld.total)} ใบ ใน ${Number(ld.groups)} กลุ่มที่ซ้ำกัน<small>สินค้า ${Number(ld.product)} • ขนส่ง ${Number(ld.transport)} — แตะวันที่ไปตรวจบิล ระบบไม่ลบให้</small></span></div>
       <div class="cmd-chips">${ld.dates.length ? ld.dates.slice(0,LD_MAX).map(iso=>`<button type="button" class="cmd-chip num" data-lotdup="${escapeHtml(iso)}">${escapeHtml(formatDDMMYYYY(iso).slice(0,5))}</button>`).join('') : `<button type="button" class="cmd-chip more" data-cmdgo="purchase" data-cmdtoday="0">ดูบิล ›</button>`}${ld.dates.length>LD_MAX?`<button type="button" class="cmd-chip more" data-lotdup="${escapeHtml(ld.dates[LD_MAX])}">+${ld.dates.length-LD_MAX}</button>`:''}</div></div>` : '';
   el.innerHTML = `<div class="cmd-card">
-    <div class="cmd-head"><h3>🧭 วันนี้ ${formatDDMMYYYY(c.t).slice(0,5)} ${reds?`<span style="color:#E0475A;">• ด่วน ${reds}</span>`:''}</h3>
+    <div class="cmd-head"><h3>🧭 วันนี้ ${formatDDMMYYYY(c.t).slice(0,5)} ${reds?`<span style="color:var(--danger-ink);">• ด่วน ${reds}</span>`:''}</h3>
       ${cmdRecvHidden_() ? `<button type="button" class="cmd-sum cmd-sum-btn off" data-recvtoggle aria-expanded="false" title="แสดงยอดค้างรับ">💰 ค้างรับ ▸</button>` : `<button type="button" class="cmd-sum cmd-sum-btn" data-recvtoggle aria-expanded="true" title="ซ่อนยอดค้างรับ">ค้างรับทั้งหมด ${money(c.unpaidTotal)} (${c.unpaidCount} บิล)<i class="cmd-x" aria-hidden="true">✕</i></button>`}</div>
     ${cmdRecvHidden_() ? '' : buildReceivableAging_(c.ageBuckets)}
     ${rows.length || gapHtml || dupHtml ? `<div class="cmd-list">${rows.map((r,i)=>`<button type="button" class="cmd-row" data-cmdgo="${r.go}" data-cmdtoday="${r.today?1:0}"><span class="cmd-dot ${r.sev}"></span><span class="cmd-txt">${r.text}${r.sub?`<small>${r.sub}</small>`:''}</span><span class="cmd-go">${r.act} ›</span></button>`).join('')}${dupHtml}${gapHtml}</div>`
@@ -19079,7 +19219,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-08.3';
+const APP_BUILD = '2026-12-10.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -20251,7 +20391,7 @@ function sfExpCardHtml_(iso){
       : `<div class="hint">ยังไม่มีรายจ่ายของวันนี้</div>`);
   const f = (sfExpForm_ && sfExpForm_.iso===iso && sfExpForm_.open) ? sfExpForm_ : null;
   const closed = isMonthClosed_(iso);
-  const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+  const head = `<div data-card-head style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <div style="font-weight:700;">💸 รายจ่ายกิจการวันนี้</div>
       ${f ? '' : `<button class="btn small" data-sfexp="open" style="width:auto;" ${closed?'disabled title="เดือนนี้ปิดแล้ว"':''}>+ เพิ่มรายจ่าย</button>`}
     </div>`;
@@ -20436,7 +20576,7 @@ function sfPayCardHtml_(iso){
     </div>`;
   }).join('');
   return `<div class="card" data-no-collapse="1" style="padding:10px 12px;">
-    <div style="font-weight:700;">💳 จ่ายบิลผู้ขาย (ซื้อสด) วันนี้</div>
+    <div data-card-head style="font-weight:700;">💳 จ่ายบิลผู้ขาย (ซื้อสด) วันนี้</div>
     <div class="hint">ติ๊กจ่ายเปลี่ยนสถานะ <b>ทุกรายการของผู้ขายคนนั้นในวันนี้</b> เหมือนหน้าต้นทุนซื้อ (รวมรายการนอกฟอร์ม เช่นจากล็อต) — ยังไม่เขียนจนกว่าจะกดซิงค์ ดูตัวอย่างก่อนได้</div>
     ${rows}
   </div>`;
@@ -21479,6 +21619,18 @@ function sfRenderStatus_(){
   if(closeBtn){ closeBtn.disabled = !st.closable; closeBtn.title = st.closable ? '' : 'ต้องซิงค์ครบทุกวันก่อน'; }
 }
 
+// รอบ 8 (AY: "ทุกการ์ดพับ/กางได้ โดยจิ้มที่หัวข้อ ไม่ต้องมีปุ่ม") — การ์ดที่ยังไม่มีตัวพับของตัวเอง (h3.collapsible / แถบ …Toggle / หัวตารางสาขา)
+// แตะหัวข้อ (h3 ตรงลูกการ์ด, หัวการ์ดฟอร์มจดสต๊อก .sf-ph, หรือ [data-card-head]) = ซ่อน/โชว์เนื้อการ์ด — แค่หน้าตา ไม่เขียนข้อมูล
+document.addEventListener('click', e=>{
+  const h = e.target.closest('.card > h3, .card > .sf-ph, .card > [data-card-head]');
+  if(!h || h.classList.contains('collapsible')) return;
+  if(e.target.closest('button,input,select,textarea,a,label,[role=button],[data-lotinfo]')) return;
+  const card = h.parentElement;
+  if(!card.closest('.panel') || card.querySelector(':scope > [id$="Toggle"], :scope > .bgc-head')) return;
+  h.classList.add('cf-head');
+  const folded = card.classList.toggle('cf-folded');
+  h.setAttribute('aria-expanded', String(!folded));
+});
 function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง

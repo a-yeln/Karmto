@@ -45,7 +45,7 @@ function buildStore(withSep) {
   }
   {
     const page = await open(buildStore(true));
-    await page.evaluate(async () => { const b = settings.branches.find(x => x.code === '13S'); if (b) b.separate = true; await switchTab('order'); await renderMessages(); document.getElementById('msgCardToggle').click(); document.querySelectorAll('[data-msgblocktoggle]').forEach(e => e.click()); });
+    await page.evaluate(async () => { const b = settings.branches.find(x => x.code === '13S'); if (b) b.separate = true; await switchTab('order'); await renderMessages(); if (getComputedStyle(document.getElementById('msgCardBody')).display === 'none') document.getElementById('msgCardToggle').click(); document.querySelectorAll('[data-msgblocktoggle]').forEach(e => e.click()); });
     await page.waitForTimeout(300);
     const s = await page.evaluate(() => { const seg = document.querySelector('.msg-seg'); if (!seg) return null; const bs = [...seg.querySelectorAll('button')]; const r = seg.getBoundingClientRect(); return { n: bs.length, txt: bs.map(b => b.textContent.replace(/\s+/g, ' ').trim()), on: bs.map(b => b.classList.contains('on')), badge: !!seg.querySelector('.ms-n'), h: Math.round(r.height), w: Math.round(r.width), minBtn: Math.min(...bs.map(b => b.getBoundingClientRect().height)) }; });
     check('Debt message: control shown on a day WITH separate branch — 2 buttons, +N badge, tap targets >= 38px', s && s.n === 2 && s.on[0] && !s.on[1] && s.badge && s.minBtn >= 38, s);

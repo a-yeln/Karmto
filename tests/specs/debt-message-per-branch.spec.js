@@ -138,7 +138,7 @@ function check(label, cond, extra) {
 
   // ===== Test 5: แก้ไขก้อนข้อความแจ้งหนี้ได้ตามปกติ (ก้อนเดียว ไม่ใช่ทีละสาขา) =====
   // การ์ด "ข้อความส่ง" ใหญ่พับไว้เป็นค่าเริ่มต้น (msgCardOpen=false) ต้องกางก่อนถึงจะ interact กับ textarea ข้างในได้จริง
-  await page.click('#msgCardToggle');
+  await page.evaluate(() => { if (getComputedStyle(document.getElementById('msgCardBody')).display === 'none') document.getElementById('msgCardToggle').click(); }); // รอบ 9: การ์ดกางไว้เป็นค่าเริ่มต้น
   await page.waitForTimeout(200);
   const editDebug = await page.evaluate(() => {
     const btn = Array.from(document.querySelectorAll('[data-msgedit]')).find(b => b.closest('.msgblock').querySelector('.tag').classList.contains('debt'));

@@ -75,7 +75,7 @@ const seed = over => ({ ['day:' + TODAY]: mkDay(Object.assign({ orders: { '13S':
 
   // การ์ดบิล: ตำแหน่งวงเล็บ
   const card = await page.evaluate(() => { const rows = [...document.querySelectorAll('#receipt-13S .receipt table tr')].slice(1); const r = rows.find(x => x.textContent.includes('กุ้งตัดปาก')); const other = rows.find(x => x.textContent.includes('กุ้งแช่')); const n = r.querySelector('small.item-note'); return { cell: r.children[1].textContent, inName: n && n.parentElement === r.children[1], noteText: n && n.textContent, otherHas: !!other.querySelector('.item-note'), cs: n && getComputedStyle(n).fontSize, nameFs: getComputedStyle(r.children[1]).fontSize }; });
-  check('การ์ดบิล: "กุ้งตัดปาก (ไซส์รอง)" วงเล็บเล็กในช่องชื่อ ตัวเล็กกว่าชื่อ; สินค้าอื่นไม่มี', card.inName && /^กุ้งตัดปาก\s*\(ไซส์รอง\)$/.test(card.cell.trim()) && card.noteText === '(ไซส์รอง)' && !card.otherHas && parseFloat(card.cs) < parseFloat(card.nameFs), card);
+  check('การ์ดบิล: "กุ้งตัดปาก (ไซส์รอง)" วงเล็บเล็กในช่องชื่อ ตัวเล็กกว่าชื่อ; สินค้าอื่นไม่มี', card.inName && /^(?:🦞\s*)?กุ้งตัดปาก\s*\(ไซส์รอง\)$/.test(card.cell.trim()) && card.noteText === '(ไซส์รอง)' && !card.otherHas && parseFloat(card.cs) < parseFloat(card.nameFs), card);
   await page.evaluate(() => { window.__clip = null; });
   await page.click('[data-copybill="13S"]');
   await page.waitForFunction(() => window.__clip, null, { timeout: 3000 });

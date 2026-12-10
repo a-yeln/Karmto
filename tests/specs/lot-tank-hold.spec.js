@@ -2,7 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
 
-// การ์ด "ตัดต้นทุนสต็อกล็อต": ภาพถังล็อต (อ่านอย่างเดียว ตัวเลขจาก rawLots จริง) + ปุ่มกดค้าง 1 วินาที
+// การ์ด "ตัดต้นทุนสต๊อกล็อต": ภาพถังล็อต (อ่านอย่างเดียว ตัวเลขจาก rawLots จริง) + ปุ่มกดค้าง 1 วินาที
 // กฎเหล็ก: ระบบห้ามตัดต้นทุนเอง — เรนเดอร์/แตะสั้น/click/ปล่อยก่อนครบ ต้องไม่มีการเขียนใดๆ ตัดได้ทางเดียวคือค้างครบ 1 วิ
 const TODAY = '2026-11-12';
 const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots');

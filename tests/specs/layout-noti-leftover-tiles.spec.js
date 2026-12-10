@@ -63,7 +63,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(600);
   const totalRow = await page.evaluate(() => { const r = document.querySelector('#monthLedger .fee-total-row'); return r && [...r.cells].map(c => c.textContent.trim()); });
   check('Month picker is an English dropdown inside the card heading', fee.inHeader && fee.tag === 'SELECT' && fee.label === 'October 2026', fee);
-  check('Monthly ledger ends with a month-total row', !!totalRow && totalRow[0] === 'รวมทั้งเดือน' && totalRow[1] === '6', totalRow);
+  check('Monthly ledger ends with a month-total row', !!totalRow && totalRow[0] === 'รวม' && totalRow[1] === '6', totalRow);
 
   // ใบ ORDER รวมทั้งวัน
   const tot = await page.evaluate(() => {

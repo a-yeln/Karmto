@@ -39,8 +39,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Icon number is the real date today', icon.day === String(d), icon);
 
   await page.evaluate(() => { activityLogCache_ = [{ id: 'a1', ts: new Date(2026, 9, 5, 14, 7).getTime(), text: 'เพิ่มสาขา 99 ทดสอบ' }]; renderActivityFeed_(); });
-  const feed = await page.evaluate(() => { const e = document.querySelector('#dashActivityFeed .dwtile-feed-time'); return e && { ic: (e.querySelector('.calicon i')||{}).textContent, t: (e.querySelector('b.num')||{}).textContent, title: e.title }; });
-  check('Latest-activity entry shows a date icon (day 5) + time 14:07 (full date in title)', feed && feed.ic === '5' && feed.t === '14:07' && feed.title === '05/10/2026 14:07', feed);
+  const feed = await page.evaluate(() => { const e = document.querySelector('#dashActivityFeed .dwtile-feed-time'); const day = document.querySelector('#dashActivityFeed .actfeed-day'); return e && { day: day && day.textContent, t: (e.querySelector('b.num')||{}).textContent, title: e.title }; });
+  // รอบ 10: วันที่อยู่ที่ป้ายหัววัน (.actfeed-day) แล้ว — ชิปเวลาไม่มีไอคอนปฏิทินซ้ำ (ให้ข้อความอยู่บรรทัดเดียว)
+  check('Latest-activity entry: day header 05/10/2026 + time 14:07 (full date in title)', feed && feed.day === '05/10/2026' && feed.t === '14:07' && feed.title === '05/10/2026 14:07', feed);
 
   const wd = await page.evaluate(() => ['2026-10-25','2026-10-26','2026-10-27','2026-10-28','2026-10-29','2026-10-30','2026-10-31'].map(weekdayShortTH_));
   check('Weekday abbreviations Sun..Sat = อา จ อ พ พฤ ศ ส', JSON.stringify(wd) === JSON.stringify(['อา','จ','อ','พ','พฤ','ศ','ส']), wd);

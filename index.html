@@ -133,7 +133,7 @@
 <style>
 :root{
   /* โทนสีพาสเทลฟ้าน้ำทะเล-ส้ม แบบสว่าง (ตามเดโมที่อนุมัติแล้ว) — ปรับที่ token ตรงนี้จุดเดียว
-     ทุกจุดในแอพที่อ้างอิง var(--bg)/var(--accent)/ฯลฯ จะเปลี่ยนตามอัตโนมัติ ไม่ต้องไล่แก้ทีละจุด */
+     ทุกจุดในแอปที่อ้างอิง var(--bg)/var(--accent)/ฯลฯ จะเปลี่ยนตามอัตโนมัติ ไม่ต้องไล่แก้ทีละจุด */
   --bg:#F3F9FC; --surface:#FFFFFF; --surface-2:#FFFFFF; --surface-3:#EAF3F9;
   --border:#CFE2EE; --border-soft:#DDEBF4;
   --text:#22343B; --text-dim:#566C76; --text-faint:#7B919B;
@@ -331,7 +331,7 @@ label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;}
 .iconbtn{background:var(--surface-3);border:1px solid var(--border);color:var(--text-dim);border-radius:6px;width:30px;height:30px;font-size:13px;cursor:pointer;flex:none;}
 .iconbtn.danger{background:var(--danger-soft);border-color:var(--danger);color:var(--danger-ink);}
 .iconbtn.copied{background:var(--success-soft);border-color:var(--success);color:var(--success-ink);}
-/* ป้ายแพ็คออเดอร์สำหรับพิมพ์ผ่านแอพ PeriPage (เครื่องพิมพ์ความร้อนขาวดำล้วน ไม่มีสี ใส่สีไปก็ไม่มีผลตอนพิมพ์จริง) — ตั้งใจ
+/* ป้ายแพ็คออเดอร์สำหรับพิมพ์ผ่านแอป PeriPage (เครื่องพิมพ์ความร้อนขาวดำล้วน ไม่มีสี ใส่สีไปก็ไม่มีผลตอนพิมพ์จริง) — ตั้งใจ
    ออกแบบเป็น "เช็คลิสต์แพ็คของ" (ช่องติ๊ก✓ + อิโมจิสินค้าให้กวาดตาเจอไว + ชื่อ + จำนวนตัวหนาใหญ่ชิดขวา) แทนตารางใบเสร็จ
    ธรรมดา เพราะของจริงคนแพ็คต้องกาเช็คทีละรายการระหว่างใส่กล่อง ไม่ใช่แค่อ่านอย่างเดียว — ต่างจาก .receipt (บิลเก็บเงิน)
    ที่เน้นอ่านละเอียด มีราคา/ที่อยู่ ป้ายนี้มีแค่ชื่อสินค้า+จำนวนเท่านั้น ไม่มีราคาเลย */
@@ -618,7 +618,7 @@ table.plain td.num{text-align:right;}
 #dwNavCollapseBtn.dwn-brand-collapse-btn{all:unset;position:absolute;top:36px;right:4px;cursor:pointer;color:var(--text-faint);font-size:8px;line-height:1;z-index:1;appearance:none;-webkit-appearance:none;outline:none;}
 #dwNavCollapseBtn.dwn-brand-collapse-btn:hover{color:var(--text);}
 /* เล็กลงกว่า .chev ปกติอีกเป็นพิเศษเฉพาะปุ่มพับเมนูนี้จุดเดียว (ตามที่ขอ) เพื่อไม่ให้แย่งความเด่นไปจากอิโมจิปู 🦀 —
-   ปุ่มพับการ์ดอื่นๆ ทั่วแอพยังใช้ .chev ขนาดเดิม ไม่เกี่ยวกับกฎนี้ */
+   ปุ่มพับการ์ดอื่นๆ ทั่วแอปยังใช้ .chev ขนาดเดิม ไม่เกี่ยวกับกฎนี้ */
 #dwNavCollapseBtn .dwn-ic{font-size:8px;width:auto;}
 .dash-wide-main{flex:1;min-width:0;}
 .dash-wide-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
@@ -1773,7 +1773,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .save-pop{position:fixed;z-index:9999;pointer-events:none;background:#1F9D6B;color:#fff;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.22);white-space:nowrap;transform:translate(-50%,0);animation:savePop 1.6s ease-out forwards;}
 @keyframes savePop{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}14%{opacity:1;transform:translate(-50%,0) scale(1.06)}24%{transform:translate(-50%,0) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
 @media (prefers-reduced-motion:reduce){.save-pop{animation-duration:1.6s;animation-timing-function:step-end}}
-/* ถังล็อต + ปุ่มกดค้างในการ์ด "ตัดต้นทุนสต็อกล็อต" — ถังเป็นภาพอ่านอย่างเดียว ตัวเลขอยู่นอกถัง */
+/* ถังล็อต + ปุ่มกดค้างในการ์ด "ตัดต้นทุนสต๊อกล็อต" — ถังเป็นภาพอ่านอย่างเดียว ตัวเลขอยู่นอกถัง */
 .lot-row{padding:8px 0;border-top:1px solid var(--border);min-width:0;}
 .lot-row-top{display:flex;align-items:flex-start;gap:8px;min-width:0;}
 .lot-row-txt{flex:1 1 auto;min-width:0;font-size:13px;overflow-wrap:anywhere;}
@@ -2886,7 +2886,7 @@ table.purch-table .pt-act{display:none;}
 .pt-tools{display:flex;justify-content:flex-end;margin:-2px 0 6px;}
 .pt-edit-tg{font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;padding:5px 12px;border-radius:999px;cursor:pointer;border:1.5px solid var(--accent);color:var(--accent-ink);background:var(--paper);box-shadow:0 2px 0 var(--accent);}
 .pt-edit-tg.on{background:var(--accent);color:var(--accent-text,#fff);}
-/* แถวตัดต้นทุนสต็อกล็อต: เดิมโดนกริด 4 ช่องของฟอร์มเพิ่มล็อต (.lot-row) ทับ = เบี้ยว — ทำเป็นการ์ดย่อยมีมิติ */
+/* แถวตัดต้นทุนสต๊อกล็อต: เดิมโดนกริด 4 ช่องของฟอร์มเพิ่มล็อต (.lot-row) ทับ = เบี้ยว — ทำเป็นการ์ดย่อยมีมิติ */
 .lot-row:has(> .lot-row-top){display:block;margin:0 0 10px;padding:10px;border:1.5px solid var(--card-bd,var(--border));border-radius:16px;background:var(--paper);
   box-shadow:0 3px 0 var(--card-bd,var(--border)),0 10px 18px -14px rgba(16,40,70,.5);}
 .lot-row:has(> .lot-row-top) .lot-row-txt{font-size:15px;font-weight:800;line-height:1.35;}
@@ -3046,7 +3046,7 @@ table.purch-table th{padding:6px;}
 #purchSecBuy .purch-row2{display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
 #purchSecBuy #purchProduct{font-weight:800;font-size:15px;}
 #purchSecBuy .purch-note-row{align-items:end;}
-/* ซื้อ: 💰 เงินค้างสต็อก — แถวสินค้าแบบการ์ด มีแท่งสัดส่วน ตัวเลขเด่น */
+/* ซื้อ: 💰 เงินค้างสต๊อก — แถวสินค้าแบบการ์ด มีแท่งสัดส่วน ตัวเลขเด่น */
 .psv-hero{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#F5A623,#E0446B);box-shadow:0 3px 0 #A8243F;}
 .psv-hero span{font-size:12.5px;font-weight:700;} .psv-hero b{font-size:24px;font-weight:800;line-height:1;}
 .vrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"ic nm v" "ic bar bar";gap:3px 8px;align-items:center;margin-top:6px;padding:7px 10px;border-radius:12px;background:var(--paper);
@@ -3326,6 +3326,50 @@ html[data-theme=neon] .aex-chip.tot b,html[data-theme=neon] .allexp-amount{color
 .rc-note{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important;}
 .rc-note input[type=text]{flex:1;min-width:0;}
 .rc-note label{flex:none;padding:6px 10px;border-radius:999px;border:1.5px solid var(--border);background:var(--paper,#fff);margin:0!important;}
+/* ===== AY เม้นรอบ 10 (10/12/2026) — หน้าตาอย่างเดียว ===== */
+/* หัวการ์ด: คำอธิบายในวงเล็บต่อท้ายหัวข้อบรรทัดเดียวกัน (ทั้งแอป) — ล้นจริงค่อยตกบรรทัดเอง */
+@media (max-width:520px){
+  .card > h3 > .subhint,.card > [id$="Toggle"] h3 > .subhint{order:0;flex-basis:auto;display:inline-block;margin:0 0 0 2px!important;}
+  .card > h3:has(> .subhint) > .chev{order:0;}
+}
+/* Brand fee ตารางรายเดือน: ชิด + แบ่งกลุ่ม (สินค้า | จำนวน fee | เงิน fee | รวม) ด้วยเส้นบาง + รวมโดดเด่นสุด */
+table.fee-ledger th,table.fee-ledger td{padding:3px 5px;}
+table.fee-ledger th:first-child,table.fee-ledger td:first-child{padding-left:2px;padding-right:2px;width:1%;white-space:nowrap;}
+table.fee-ledger th{color:var(--text-dim);font-weight:700;background:none!important;}
+table.fee-ledger .fee-g-start{border-left:1.5px solid color-mix(in srgb,var(--accent-ink) 35%,transparent);}
+table.fee-ledger td.fee-kg-col,table.fee-ledger td.fee-qty-col{color:var(--accent-ink);font-weight:800;}
+table.fee-ledger td.fee-amt-col{color:var(--text);font-weight:600;}
+table.fee-ledger td.fee-sum-col{color:var(--success-ink);font-weight:900;font-size:1.08em;border-left-width:2.5px;}
+table.fee-ledger th.fee-g-start:nth-last-child(3){border-left-width:2.5px;}
+table.fee-ledger td.fee-cum-col{color:var(--text-dim);font-weight:600;}
+table.fee-ledger tr.fee-total-row td,table.fee-ledger tr.fee-total-row td.fee-kg-col{background:var(--paper)!important;}
+table.fee-ledger tr.fee-total-row td.fee-sum-col{font-size:1.15em;}
+/* Brand fee การ์ดยอดโอน (ออกแบบใหม่) */
+.xh2{display:block!important;padding:16px 16px 14px!important;position:relative;overflow:hidden;}
+.xh2::before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 70%);pointer-events:none;}
+.xh-top{display:flex;align-items:center;gap:10px;}
+.xh-ic{width:42px;height:42px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 0 rgba(0,0,0,.18);animation:xhFloat 3.2s ease-in-out infinite;}
+@keyframes xhFloat{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-3px) rotate(4deg);}}
+@media (prefers-reduced-motion:reduce){.xh-ic{animation:none;}}
+.xh-head{min-width:0;}
+.xh-chips{display:flex;gap:5px;margin-top:3px;flex-wrap:nowrap;}
+.xh-chip{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.25);white-space:nowrap;}
+.xh2 .xfer-total-val{margin:8px 0 8px;font-size:34px;line-height:1.1;}
+.xh-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.15);box-shadow:inset 0 1px 2px rgba(0,0,0,.25);}
+.xh-seg{min-width:4px;background:var(--b-mint);}
+.xh-seg[data-tone=sky]{background:var(--b-sky);} .xh-seg[data-tone=pink]{background:var(--b-pink);} .xh-seg[data-tone=lemon]{background:var(--b-lemon);}
+.xh-seg[data-tone=lav]{background:var(--b-lav);} .xh-seg[data-tone=peach]{background:var(--b-peach);} .xh-seg[data-tone=aqua]{background:var(--b-aqua);} .xh-seg[data-tone=lime]{background:var(--b-lime);}
+.xh-split{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;}
+.xh-part{display:flex;flex-direction:column;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.18);}
+.xh-part-lbl{font-size:11px;font-weight:600;white-space:nowrap;}
+.xh-part b{font-size:16px;font-weight:800;}
+/* แจ้งเตือน: หัววันที่เป็นป้ายเข้มตัดกับพื้น + เวลา/ข้อความ/เครื่อง อยู่บรรทัดเดียวกัน */
+.actfeed-day,.dwtile-feed-list .actfeed-day{display:flex;width:fit-content;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:var(--gd-teal)!important;color:#fff!important;border:0!important;box-shadow:0 3px 0 rgba(11,90,80,.35);font-weight:800;}
+.actfeed-day::before{content:"📅";}
+.dwtile-feed-list .dwtile-feed-item{display:flex!important;align-items:center;gap:5px;padding-left:8px!important;padding-right:8px!important;flex-wrap:nowrap;}
+.dwtile-feed-list .dwtile-feed-item > .dwtile-feed-time{flex:none;margin-right:0;}
+.dwtile-feed-list .actfeed-txt{flex:1 1 auto;min-width:0;font-size:12.5px;}
+.dwtile-feed-list .actfeed-dev{flex:none;margin-left:auto;font-size:10.5px;padding:1px 7px;white-space:nowrap;}
 </style>
 </head>
 <body>
@@ -4063,7 +4107,7 @@ html[data-theme=neon] .aex-chip.tot b,html[data-theme=neon] .allexp-amount{color
         </select>
       </div>
       <button class="btn small secondary" id="splashPreviewBtn" style="width:auto;">▶ ดูตัวอย่างหน้าเปิดแอป</button>
-      <div class="small muted" style="margin-top:12px;">เวอร์ชันแอป: <b id="appBuildLabel"></b><br>ซิงก์ข้ามเครื่องล่าสุด: <span id="lastSyncLabel">—</span></div>
+      <div class="small muted" style="margin-top:12px;">เวอร์ชันแอป: <b id="appBuildLabel"></b><br>ซิงค์ข้ามเครื่องล่าสุด: <span id="lastSyncLabel">—</span></div>
     </div>
     <div class="card dash-wide-card">
       <h3>💲 ประวัติราคาขายสินค้า <span class="subhint">รองรับกรอกย้อนหลัง</span></h3>
@@ -4968,6 +5012,54 @@ async function flushOfflineQueue_(){
 window.addEventListener('online', ()=>{ renderOfflineBadge_(); flushOfflineQueue_(); });
 window.addEventListener('offline', renderOfflineBadge_);
 const STORAGE_LIST_TTL = 60000;
+// ---- กันโค้ดแปลกปลอมในรหัสบิลล็อต (id/billId ของ rawLots, lotProductBills, lotTransportBills) ----
+// รหัสที่ระบบสร้างเอง (uid เช่น bill1765...-a1b2c3, lpbill..., ltsf-..., <billId>-0) มีแค่ A-Z a-z 0-9 _ - เสมอ
+// อะไรนอกจากนี้ (เช่น < > " ' ช่องว่าง โค้ด) = ข้อมูลแปลกปลอม → ห้ามเขียนลงระบบ และตอนแสดงผล escape ทุกจุด
+// ตัวลบ (remove) ไม่ถูกบล็อก — ให้ลบรายการที่หลุดเข้ามาออกได้ • ฝั่ง Apps Script ตรวจซ้ำด้วยกฎเดียวกัน (backend/InputGuard.gs)
+const LOT_BILL_ID_RE_ = /^[A-Za-z0-9_-]{1,80}$/;
+const LOT_BILL_KEYS_ = {rawLots:1, lotProductBills:1, lotTransportBills:1};
+function isSafeLotBillId_(v){
+  if(typeof v === 'number') return Number.isFinite(v);
+  return typeof v === 'string' && LOT_BILL_ID_RE_.test(v);
+}
+// คืนรหัสแรกที่ผิดรูปในข้อมูลที่กำลังจะเขียน (ไม่มี = null) — ไล่ทุกชั้น (push/set/nested ซ้อนกี่ชั้นก็ได้/path+value/draws)
+// ข้ามเฉพาะ matchValue/remove (เป็นแค่ตัวค้นหา ไม่ได้เขียนลงข้อมูล) — กฎเดียวกับ backend/InputGuard.gs
+const LOT_ID_FIELDS_ = {id:1, billId:1};
+function lotBillIdScan_(o, depth){
+  if(o == null || typeof o !== 'object' || depth > 12) return null;
+  if(Array.isArray(o)){ for(const x of o){ const b = lotBillIdScan_(x, depth+1); if(b != null) return b; } return null; }
+  for(const f in LOT_ID_FIELDS_){ if(o[f] != null && !isSafeLotBillId_(o[f])) return String(o[f]); }
+  for(const k of Object.keys(o)){
+    if(k === 'matchValue' || k === 'remove' || k === 'matchDefault') continue;
+    const b = lotBillIdScan_(o[k], depth+1); if(b != null) return b;
+  }
+  return null;
+}
+function lotBillIdPathValue_(path, value){
+  const last = Array.isArray(path) && path.length ? path[path.length-1] : (typeof path === 'string' ? path.split('.').pop() : null);
+  if(typeof last === 'string' && LOT_ID_FIELDS_[last] && value != null && typeof value !== 'object' && !isSafeLotBillId_(value)) return String(value);
+  let v = value;
+  if(typeof v === 'string' && /^[\[{]/.test(v.trim())){ try{ v = JSON.parse(v); }catch(e){} }
+  return lotBillIdScan_(v, 0);
+}
+function lotBillIdBlocks_(m, key, rest){
+  if(typeof key !== 'string' || !LOT_BILL_KEYS_[key]) return null;
+  if(m === 'set'){
+    let v = rest[0];
+    if(typeof v === 'string'){ try{ v = JSON.parse(v); }catch(e){ v = null; } }
+    return lotBillIdScan_(v, 0);
+  }
+  if(m === 'patchOps'){
+    for(const op of (Array.isArray(rest[0]) ? rest[0] : [rest[0]])){
+      if(!op || typeof op !== 'object') continue;
+      if(op.path){ const b = lotBillIdPathValue_(op.path, op.value); if(b != null) return b; }
+      const b = lotBillIdScan_(op, 0); if(b != null) return b;
+    }
+    return null;
+  }
+  if(m === 'patchField') return lotBillIdPathValue_(rest[0], rest[1]);
+  return null;
+}
 function wrapStorageForDayRevs_(raw){
   if(!raw || raw.__dayRevWrapped) return raw;
   const stamp = key => {
@@ -4988,6 +5080,11 @@ function wrapStorageForDayRevs_(raw){
         monthLockToastUntil_ = Date.now() + 2500;
         showToast(`🔒 เดือน ${monthLabel_(locked)} ปิดแล้ว — แก้ไม่ได้ (ปลดล็อกได้ที่ ตั้งค่า → ปิดเดือน)`);
         const err = new Error('MonthLocked: ' + locked); err.monthLocked = locked; throw err;
+      }
+      const badBillId = lotBillIdBlocks_(m, key, rest);
+      if(badBillId != null){
+        showToast('⛔ รหัสบิลล็อตมีตัวอักษรแปลกปลอม — ไม่บันทึก (ใช้ได้แค่ A-Z a-z 0-9 _ -)');
+        const err = new Error('BadLotBillId: ' + badBillId.slice(0, 40)); err.badLotBillId = true; throw err;
       }
       if(!offlineFlushing_ && (m === 'patchOps' || m === 'patchField') && (isOffline_() || readOfflineQueue_().length)){
         if(!isOffline_()) await flushOfflineQueue_();
@@ -5221,7 +5318,7 @@ async function writeRootArrayOp_(key, op, setCache){
 
 // ---- Activity log (รายการล่าสุด บนแดชบอร์ด) ----
 // เก็บเป็น root array key เดียวกับ debts/rawLots — แคชในหน่วยความจำแบบเดียวกับ loadRawLots() (โหลดครั้งแรกที่ใช้ค่อยยิงเน็ต)
-// จงใจบันทึกเฉพาะจุดที่มีนัยสำคัญ (ไม่ใช่ทุกการกระทำในแอพ) กันไม่ให้ activityLog บวมและกันความเสี่ยงจากการแตะจุดบันทึกข้อมูลจำนวนมาก
+// จงใจบันทึกเฉพาะจุดที่มีนัยสำคัญ (ไม่ใช่ทุกการกระทำในแอป) กันไม่ให้ activityLog บวมและกันความเสี่ยงจากการแตะจุดบันทึกข้อมูลจำนวนมาก
 let activityLogCache_ = null;
 // บันทึกแยกคีย์ต่อวัน (actlog:YYYY-MM-DD) — ช่องเก็บข้อมูลฝั่ง Sheets รับได้ราว 5 หมื่นตัวอักษรต่อคีย์ ถ้ารวมทุกกิจกรรม
 // ไว้คีย์เดียวจะเต็มภายในไม่กี่วันแล้วบันทึกไม่ได้อีก — 'activityLog' เดิมยังอ่านมารวมแสดงด้วย (ไม่เขียนเพิ่มแล้ว)
@@ -5293,7 +5390,7 @@ function renderActivityFeed_(){
     const dayKey = `${dd}/${mo}/${d.getFullYear()}`;
     const head = dayKey !== lastDay ? `<div class="actfeed-day">${dayKey}</div>` : '';
     lastDay = dayKey;
-    return `${head}<div class="dwtile-feed-item"><span class="dwtile-feed-time" title="${dd}/${mo}/${d.getFullYear()} ${hh}:${mm}">${calIconHTML_(`${d.getFullYear()}-${mo}-${dd}`,'sm')}<b class="num">${hh}:${mm}</b></span>${escapeHtml(e.text)}${e.dev?` <span class="actfeed-dev">📱 ${escapeHtml(e.dev)}</span>`:''}</div>`;
+    return `${head}<div class="dwtile-feed-item"><span class="dwtile-feed-time" title="${dd}/${mo}/${d.getFullYear()} ${hh}:${mm}"><b class="num">${hh}:${mm}</b></span><span class="actfeed-txt">${escapeHtml(e.text)}</span>${e.dev?`<span class="actfeed-dev">📱 ${escapeHtml(e.dev)}</span>`:''}</div>`;
   }).join('');
   const moreBtn = activityLogShownDays_ < activityLogDays_.length ? '<button type="button" class="btn secondary small" id="actFeedMoreBtn" style="margin-top:8px;">ดูย้อนหลังเพิ่ม</button>' : '';
   el.innerHTML = latest.length ? items + moreBtn : '<div class="hint">ยังไม่มีรายการ</div>';
@@ -5484,7 +5581,7 @@ async function renderStats(){
 // ---- Order tab ----
 // #branchSelect (ซ่อน) = แหล่งความจริงของ "รหัสสาขาที่กำลังกรอก" ทุกรหัสรวม T คู่ — โค้ดอื่นทั้งหมดอ่าน/ตั้งค่าตรงนี้ที่เดียว
 // ที่ผู้ใช้เห็นคือ #branchPick (เฉพาะสาขาหลัก ซ่อน T คู่) + สวิตช์ ส่งปกติ|แยกส่ง (#sepSwitch) ที่แค่ตั้งค่า #branchSelect แล้ววาดฟอร์มใหม่
-let orderFormIso_ = null;        // วันที่ที่ฟอร์มวาดล่าสุด — เปลี่ยนวัน = รีเซ็ตกลับสาขาแรกเหมือนเดิม; วันเดิม = คงสาขาที่เลือกไว้ (กันซิงก์ 60 วินาทีเด้งกลับสาขาแรก)
+let orderFormIso_ = null;        // วันที่ที่ฟอร์มวาดล่าสุด — เปลี่ยนวัน = รีเซ็ตกลับสาขาแรกเหมือนเดิม; วันเดิม = คงสาขาที่เลือกไว้ (กันซิงค์ 60 วินาทีเด้งกลับสาขาแรก)
 let orderFormCustomSnap_ = '[]'; // สแนปช็อต customItemsStaged ตอนวาดฟอร์ม ใช้เทียบว่าแก้ค้างอยู่ไหม (orderFormDirty_)
 let orderDraftMem_ = null;       // ร่างตัวเลขที่พิมพ์ค้างต่อรหัสในกลุ่มเดียวกัน {iso, main, drafts:{code:{vals,custom}}} — หน่วยความจำอย่างเดียว ไม่เขียนข้อมูลร้าน
 function renderBranchSelect(){
@@ -5509,7 +5606,7 @@ function renderBranchSelect(){
       (mRare.length ? `<optgroup label="นานๆ สั่งที">${mRare.map(optionHtml).join('')}</optgroup>` : '');
   }
   if(editingCode) sel.value = editingCode;
-  else if(prevCode && orderFormIso_ === currentDate && [...sel.options].some(o=>o.value===prevCode)) sel.value = prevCode; // วันเดิม = คงสาขาเดิม ไม่เด้งไปสาขาแรกตอนซิงก์/วาดใหม่
+  else if(prevCode && orderFormIso_ === currentDate && [...sel.options].some(o=>o.value===prevCode)) sel.value = prevCode; // วันเดิม = คงสาขาเดิม ไม่เด้งไปสาขาแรกตอนซิงค์/วาดใหม่
   renderProductInputs();
 }
 // ตั้งสาขาที่กำลังกรอก (สวิตช์/ดรอปดาวน์ใช้ร่วมกัน) — editingCode ตามกติกาเดียวกับ openBranchForm_: สาขาที่ยังไม่มีออเดอร์ต้องล้างค่าเดิมทิ้ง
@@ -5554,7 +5651,7 @@ function restoreOrderDraft_(code, main){
   return true;
 }
 // วาดส่วนที่ขึ้นกับ "สาขาที่เลือกอยู่": ดรอปดาวน์สาขาหลัก, สวิตช์ ส่งปกติ|แยกส่ง, โทนม่วง+ป้ายคาดขอบ, ข้อความปุ่มบันทึก
-// (จุดซิงก์จุดเดียว — เรียกท้าย renderProductInputs ทุกครั้ง จึงตรงกับ #branchSelect เสมอ)
+// (จุดซิงค์จุดเดียว — เรียกท้าย renderProductInputs ทุกครั้ง จึงตรงกับ #branchSelect เสมอ)
 function renderOrderFormGroup_(code){
   const card = document.getElementById('orderFormCard');
   if(!card) return;
@@ -5655,13 +5752,13 @@ function renderProductInputs(){
   renderCustomItemsSection_();
   orderFormIso_ = currentDate;
   orderFormCustomSnap_ = JSON.stringify(customItemsStaged);
-  renderOrderFormGroup_(code); // ซิงก์ดรอปดาวน์สาขาหลัก/สวิตช์/โทนม่วง/ข้อความปุ่มบันทึก ให้ตรงกับรหัสที่เลือกอยู่เสมอ
-  renderOrderSaveState_();     // สถานะบันทึก (ยังไม่บันทึก/กำลังบันทึก/บันทึกแล้ว/รอส่ง/ล้ม) วาดซ้ำทุกครั้งที่ฟอร์มถูกวาดใหม่ — ซิงก์วาดทับก็ไม่หาย
+  renderOrderFormGroup_(code); // ซิงค์ดรอปดาวน์สาขาหลัก/สวิตช์/โทนม่วง/ข้อความปุ่มบันทึก ให้ตรงกับรหัสที่เลือกอยู่เสมอ
+  renderOrderSaveState_();     // สถานะบันทึก (ยังไม่บันทึก/กำลังบันทึก/บันทึกแล้ว/รอส่ง/ล้ม) วาดซ้ำทุกครั้งที่ฟอร์มถูกวาดใหม่ — ซิงค์วาดทับก็ไม่หาย
 }
 // รายการ+ฟอร์มกรอก "สินค้าอื่นๆ" ที่โผล่ลงมาใต้กริดสินค้าหลักตอนกดปุ่ม "+ อื่นๆ" (ดูคอมเมนต์ที่ renderProductInputs) — สำหรับ
 // สินค้านอกเหนือ 7 รายการหลักที่ไม่มีในแคตตาล็อก (พิมพ์ชื่อ/ราคา/จำนวนเอง) รายการที่เพิ่มจะรวมเข้ายอดบิล/ใบเสร็จของสาขานั้น
 // ตอนกด "บันทึกสาขานี้" — ไม่เกี่ยวกับ Brand Fee (คิดจาก 7 สินค้าหลักตามสูตรคงที่เท่านั้น ของนอกแคตตาล็อกไม่มีหน่วยที่เข้าสูตรได้)
-// และไม่เข้าระบบต้นทุนล็อต/สต็อกใดๆ (เป็นแค่รายการบวกเข้าบิลเฉยๆ) — ถ้าสาขาไหนมีแต่สินค้าอื่นๆ ไม่มีสินค้าหลักเลยแม้แต่
+// และไม่เข้าระบบต้นทุนล็อต/สต๊อกใดๆ (เป็นแค่รายการบวกเข้าบิลเฉยๆ) — ถ้าสาขาไหนมีแต่สินค้าอื่นๆ ไม่มีสินค้าหลักเลยแม้แต่
 // รายการเดียว จุดที่เช็ค "สาขานี้มีออเดอร์วันนี้ไหม" หลายจุดในแอป (ยึดตาม PRODUCTS หลักเป็นหลักมาตั้งแต่แรก) จะยังไม่นับ
 // สาขานั้นว่าบันทึกแล้ว — ต้องมีสินค้าหลักอย่างน้อย 1 รายการคู่กันไปด้วยเสมอ
 function renderCustomItemsSection_(){
@@ -5850,7 +5947,7 @@ const ORDER_SAVING_MIN_MS = 450, ORDER_DONE_MS = 700;
 // ---- ทะเบียนบันทึก/ลบออเดอร์ที่ "รอส่ง" (ออฟไลน์) แยกจากการ์ดสถานะ ----
 // การ์ดถูกล้างได้ (→ สาขาถัดไป/✎/เปลี่ยนสาขา/เปลี่ยนวัน/บันทึกสาขาอื่น) ซึ่งเป็นลำดับปกติของงานออฟไลน์ — แต่คำสั่งในคิวยังต้องไปทับ orders[รหัส]
 // บนเซิร์ฟเวอร์ตอนส่ง ถ้าอีกเครื่องเพิ่งติ๊กจ่ายบิลนั้นระหว่างที่เราออฟไลน์ ต้อง "ไม่เงียบ": ส่งเสร็จแล้วอ่านวันสดตรวจทุกรายการ เตือน+จด log (ไม่เขียน/ไม่ย้อน billingPaid)
-// เก็บลง localStorage ของเครื่อง (คู่กับ karmto_offline_queue — ต่อเครื่อง ไม่ใช่คีย์ storage ไม่ซิงก์ ไม่ต้องสำรอง) กันแอปถูกปิด/เปิดใหม่ระหว่างออฟไลน์แล้วทะเบียนหาย
+// เก็บลง localStorage ของเครื่อง (คู่กับ karmto_offline_queue — ต่อเครื่อง ไม่ใช่คีย์ storage ไม่ซิงค์ ไม่ต้องสำรอง) กันแอปถูกปิด/เปิดใหม่ระหว่างออฟไลน์แล้วทะเบียนหาย
 const QOW_LS = 'karmto.queuedOrderWrites';
 let queuedOrderWrites_ = (()=>{
   try{ const a = JSON.parse(localStorage.getItem(QOW_LS) || '[]'); return Array.isArray(a) ? a.filter(x=>x && typeof x.iso === 'string' && typeof x.code === 'string' && typeof x.qid === 'string') : []; }
@@ -5868,7 +5965,7 @@ function trackQueuedOrderWrite_(iso, code, op, paidAtWrite){
 }
 // หลังคิวออฟไลน์ส่งหมด: อ่านวันสดของทุกวันที่มีรายการรอส่ง — ถ้า billingPaid[รหัส] เป็นจริงแต่ตอนกดยังไม่จ่าย = บิลถูกติ๊กจ่ายระหว่างออฟไลน์
 // แล้วออเดอร์ที่เพิ่งส่งอาจทับ → เตือน (toast + logActivity_ + ขึ้นการ์ดถ้ายังโชว์สาขานั้นอยู่) เคลียร์เฉพาะรายการที่ตรวจได้จริง
-// คิวยังไม่หมด/ออฟไลน์/อ่านวันสดไม่ได้ = คงรายการไว้ตรวจรอบหน้า (ถูกเรียกจาก event karmto-queue-flushed และรอบซิงก์ 60 วินาที) — ห้าม throw
+// คิวยังไม่หมด/ออฟไลน์/อ่านวันสดไม่ได้ = คงรายการไว้ตรวจรอบหน้า (ถูกเรียกจาก event karmto-queue-flushed และรอบซิงค์ 60 วินาที) — ห้าม throw
 async function checkQueuedOrderWrites_(){
   if(orderWriteCheckBusy_ || !queuedOrderWrites_.length) return;
   if(isOffline_() || offlineFlushing_ || readOfflineQueue_().length) return;
@@ -6053,7 +6150,7 @@ function orderSavedCardHtml_(v, st){
     + note + warn + draftWarn
     + `<div class="oss-actions"><button type="button" data-ossedit="1">✎ แก้ไข</button>${nextHtml}</div></div>`;
 }
-// วาดสถานะบันทึกของฟอร์มให้ตรงกับ orderSavedView_ (วาดซ้ำได้ทุกครั้งที่ฟอร์มถูกวาดใหม่ เช่นซิงก์ — สถานะไม่หาย)
+// วาดสถานะบันทึกของฟอร์มให้ตรงกับ orderSavedView_ (วาดซ้ำได้ทุกครั้งที่ฟอร์มถูกวาดใหม่ เช่นซิงค์ — สถานะไม่หาย)
 function renderOrderSaveState_(){
   const card = document.getElementById('orderFormCard');
   const box = document.getElementById('orderSaveState');
@@ -6310,7 +6407,7 @@ async function deleteOrder_(code, btn){
   }
 }
 function refreshOrderTab(){ renderBranchSelect(); renderOrderList(); updateOrderFormAutoFold(); refreshTodayAnomalyCard_(); renderMessages(); renderOrderForecast_(); }
-// ป้ายสติ๊กเกอร์ออเดอร์สำหรับพิมพ์ (ใช้คู่กับแอพ PeriPage) — ไม่มีราคา เพราะจุดประสงค์คือแปะกล่อง/เช็คของตอนแพ็ค ไม่ใช่ใบเสร็จ
+// ป้ายสติ๊กเกอร์ออเดอร์สำหรับพิมพ์ (ใช้คู่กับแอป PeriPage) — ไม่มีราคา เพราะจุดประสงค์คือแปะกล่อง/เช็คของตอนแพ็ค ไม่ใช่ใบเสร็จ
 // เก็บเงิน (อันนั้นมี buildReceiptCardHTML อยู่แล้ว คนละการ์ดกัน) — โชว์สินค้าหลักครบทั้ง 7 ตัวเสมอ (ไม่กรองเฉพาะที่สั่งวันนี้)
 // ตัวที่ไม่ได้สั่ง (qty=0) ให้ช่องจำนวนว่างไว้ + แถวจางลง เอาไว้ให้เห็นครบทุกสินค้าในป้ายเดียวเทียบง่ายว่าตัวไหนไม่ได้สั่งบ้าง
 // ป้ายนี้ใช้ชื่อย่อ "ธงหมูกระทะ" สำหรับสาขา 00 โดยเฉพาะ (ตามที่ขอ) แทนชื่อเต็มจาก branchName() ("ธงหมูกะทะ หลักสี่")
@@ -6460,7 +6557,7 @@ function buildOrderTicketHTML(code, iso, row, cardId){
     </div>`;
   }).join('');
   // สาขา 00 ไม่มีเลขรหัสให้โชว์ใหญ่แบบสาขาอื่น เลยใช้เลย์เอาต์คนละแบบ: ชื่อเต็มคำใหญ่จัดกึ่งกลางทั้งแถว (ไม่ใช่ชิดซ้ายเหมือนสาขา
-  // มีเลข) กันดูเอียง/มีที่ว่างด้านใดด้านหนึ่งเยอะผิดสังเกตุ — วันที่ขึ้นไปอยู่บรรทัดเดียวกับ KARMTO ชิดขวา (ใช้
+  // มีเลข) กันดูเอียง/มีที่ว่างด้านใดด้านหนึ่งเยอะผิดสังเกต — วันที่ขึ้นไปอยู่บรรทัดเดียวกับ KARMTO ชิดขวา (ใช้
   // orderticket-topline เดิมร่วมกับสาขาอื่น) ส่วนบล็อกชื่อใหญ่เหลือแค่ชื่อร้านอย่างเดียว
   const headHtml = code==='00'
     ? `<div class="orderticket-00block">
@@ -7668,7 +7765,7 @@ async function renderWasteRecordList(){
     todays.map(r=>{ const p=PRODUCTS.find(x=>x.id===r.productId); return `<div class="lrow">
       <div class="lname">${p?p.emoji:''} ${p?p.name:r.productId}${r.reason==='claim'?' <span style="color:var(--accent-ink);font-weight:600;">(เคลม)</span>':''}${r.note?` <span style="color:var(--text-faint);font-weight:400;">(${escapeHtml(r.note)})</span>`:''}</div>
       <div class="lin num">${r.qty} ${p?p.unit:''} • ${money(r.estCost)}</div>
-      <button class="iconbtn" data-wastedel="${r.id}" aria-label="ลบรายการนี้">✕</button>
+      <button class="iconbtn" data-wastedel="${escapeHtml(r.id)}" aria-label="ลบรายการนี้">✕</button>
     </div>`; }).join('');
   wrap.querySelectorAll('[data-wastedel]').forEach(btn=>btn.addEventListener('click', async ()=>{
     if(!confirm('ลบรายการของเสียนี้?')) return;
@@ -7828,28 +7925,28 @@ async function renderMonthFee(){
     // เห็นวันที่อยู่ในตาราง พร้อมกรอกหมายเหตุอธิบายได้ (เช่น "น้ำท่วม การจราจรไม่ปกติ") — สะสม (cum) ยังไล่ตามลำดับวันปกติ
     const ledgerRows = allRows.map(r=>{ cum += r.fee.total; return {...r, cum}; });
     const sumOf = f => Math.round(allRows.reduce((a,r)=>a+(r.hasOrders?f(r):0),0)*100)/100;
-    const totalRow = `<tr class="fee-total-row"><td>รวมทั้งเดือน</td>
+    const totalRow = `<tr class="fee-total-row"><td>รวม</td>
           ${PRODUCTS.map(p=>`<td class="num">${sumOf(r=>Number(r.totals[p.id]||0)).toLocaleString('th-TH')}</td>`).join('')}
-          <td class="num fee-kg-col">${sumOf(r=>r.fee.kg).toLocaleString('th-TH')}</td>
-          <td class="num">${sumOf(r=>r.fee.oyster).toLocaleString('th-TH')}</td>
-          <td class="num">${money(sumOf(r=>r.fee.kgAmt))}</td>
-          <td class="num">${money(sumOf(r=>r.fee.oysterAmt))}</td>
-          <td class="num">${money(sumOf(r=>r.fee.total))}</td>
-          <td class="num">${money(cum)}</td><td></td></tr>`;
+          <td class="num fee-kg-col fee-g-start">${sumOf(r=>r.fee.kg).toLocaleString('th-TH')}</td>
+          <td class="num fee-qty-col">${sumOf(r=>r.fee.oyster).toLocaleString('th-TH')}</td>
+          <td class="num fee-amt-col fee-g-start">${money(sumOf(r=>r.fee.kgAmt))}</td>
+          <td class="num fee-amt-col">${money(sumOf(r=>r.fee.oysterAmt))}</td>
+          <td class="num fee-sum-col fee-g-start">${money(sumOf(r=>r.fee.total))}</td>
+          <td class="num fee-cum-col">${money(cum)}</td><td></td></tr>`;
     ledgerEl.innerHTML = `<div class="scrollx"><table class="plain fee-ledger">
-      <tr><th>วันที่</th>${PRODUCTS.map(p=>`<th class="num">${p.emoji}</th>`).join('')}<th class="num fee-kg-col">กก.</th><th class="num">กระปุก</th><th class="num">กก.x5</th><th class="num">กระปุกx3</th><th class="num">รวม</th><th class="num">สะสม</th><th>หมายเหตุ</th></tr>
+      <tr><th>วันที่</th>${PRODUCTS.map(p=>`<th class="num">${p.emoji}</th>`).join('')}<th class="num fee-g-start">กก.</th><th class="num">กระปุก</th><th class="num fee-g-start">กก.x5</th><th class="num">กระปุกx3</th><th class="num fee-g-start">รวม</th><th class="num">สะสม</th><th>หมายเหตุ</th></tr>
       ${ledgerRows.map(r=>{
         const blank = !r.hasOrders;
         const cell = (v)=> blank ? '' : v;
         return `<tr${blank?' style="color:var(--text-faint);"':''}>
           <td><span class="dateic" title="${formatDDMMYYYY(r.iso)}">${calIconHTML_(r.iso,'sm')}</span>${r.noStock ? ` <span class="nostock-tag" data-monthnostock="${r.iso}" title="${escapeHtml('ไม่มีสินค้า (ไม่นับ fee): '+r.noStock)}">📦</span>` : ''}</td>
           ${PRODUCTS.map(p=>`<td class="num num">${cell(r.totals[p.id])}</td>`).join('')}
-          <td class="num num fee-kg-col">${cell(r.fee.kg)}</td>
-          <td class="num num">${cell(r.fee.oyster)}</td>
-          <td class="num num">${cell(money(r.fee.kgAmt))}</td>
-          <td class="num num">${cell(money(r.fee.oysterAmt))}</td>
-          <td class="num num">${cell(money(r.fee.total))}</td>
-          <td class="num num" style="color:var(--accent-ink);font-weight:600;">${money(r.cum)}</td>
+          <td class="num fee-kg-col fee-g-start">${cell(r.fee.kg)}</td>
+          <td class="num fee-qty-col">${cell(r.fee.oyster)}</td>
+          <td class="num fee-amt-col fee-g-start">${cell(money(r.fee.kgAmt))}</td>
+          <td class="num fee-amt-col">${cell(money(r.fee.oysterAmt))}</td>
+          <td class="num fee-sum-col fee-g-start">${cell(money(r.fee.total))}</td>
+          <td class="num fee-cum-col">${money(r.cum)}</td>
           <td>${r.note ? `<button type="button" class="monthfee-note-btn" data-monthfeenote="${r.iso}" title="${escapeHtml(r.note)}" aria-label="ดู/แก้ไขหมายเหตุ">📝</button>` : ''}</td>
         </tr>`;
       }).join('')}
@@ -7874,9 +7971,20 @@ async function renderMonthFee(){
     const maxAmt = Math.max(1, ...PRODUCTS.map(p=>grandTotals[p.id]*(p.id==='p7'?3:5)));
     // AY เม้นรอบ 3: ออกแบบใหม่ — ยอดรวมขึ้นก่อน (การ์ดใหญ่) แล้วไทล์ต่อสินค้า 2 คอลัมน์ มีวงสัดส่วน (ตัวเลขชุดเดิม)
     const shareOf = a => grandTotal>0 ? Math.round(a/grandTotal*100) : 0;
-    sumEl.innerHTML = `<div class="xfer-total xfer-hero">
-        <div><div class="xfer-total-lbl">💸 โอนให้บริษัททวีโชคสิ้นเดือน</div><div class="xfer-total-sub">${formatMonthEnglish_(monthVal)} · ${dataRows.length} วันที่มีออเดอร์</div></div>
+    // AY เม้นรอบ 10: ออกแบบการ์ดยอดรวมใหม่ — ยอดใหญ่ + แถบสัดส่วนสีตรงกับไทล์สินค้า + แยก กก.×฿5 / กระปุก×฿3 (ตัวเลขชุดเดิมจากตาราง ไม่มีสูตรใหม่)
+    const kgAmtSum = sumOf(r=>r.fee.kgAmt), oyAmtSum = sumOf(r=>r.fee.oysterAmt);
+    const kgSum = sumOf(r=>r.fee.kg), oySum = sumOf(r=>r.fee.oyster);
+    const segs = PRODUCTS.map((p,i)=>{ const a = grandTotals[p.id]*(p.id==='p7'?3:5); return a>0 ? `<span class="xh-seg" data-tone="${LT_TONES[i%LT_TONES.length]}" style="flex:${a}" title="${escapeHtml(p.name)} ${money(a)}"></span>` : ''; }).join('');
+    sumEl.innerHTML = `<div class="xfer-total xfer-hero xh2">
+        <div class="xh-top"><span class="xh-ic" aria-hidden="true">💸</span>
+          <div class="xh-head"><div class="xfer-total-lbl">โอนให้บริษัททวีโชคสิ้นเดือน</div>
+            <div class="xh-chips"><span class="xh-chip">📅 ${formatMonthEnglish_(monthVal)}</span><span class="xh-chip">🧾 ${dataRows.length} วันมีออเดอร์</span></div></div></div>
         <div class="xfer-total-val num">${money(grandTotal)}</div>
+        <div class="xh-bar" aria-hidden="true">${segs}</div>
+        <div class="xh-split">
+          <div class="xh-part"><span class="xh-part-lbl">🦐 ${kgSum.toLocaleString('th-TH')} กก. × ฿5</span><b class="num">${money(kgAmtSum)}</b></div>
+          <div class="xh-part"><span class="xh-part-lbl">🦪 ${oySum.toLocaleString('th-TH')} กระปุก × ฿3</span><b class="num">${money(oyAmtSum)}</b></div>
+        </div>
       </div>
       <div class="xfer-list xfer-grid">
       ${PRODUCTS.map((p,i)=>{ const mult = p.id==='p7'?3:5; const amt = grandTotals[p.id]*mult; const sh = shareOf(amt); return `<div class="xfer-row" data-tone="${LT_TONES[i%LT_TONES.length]}">
@@ -9719,41 +9827,41 @@ function renderExpenseList(){
     return `
     <div class="orow billrow" style="flex-direction:column;align-items:stretch;padding:8px 10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div style="cursor:pointer;flex:1;min-width:0;text-align:left;" data-billrowtoggle="${rowKey}">
+        <div style="cursor:pointer;flex:1;min-width:0;text-align:left;" data-billrowtoggle="${escapeHtml(rowKey)}">
           <span class="name">${escapeHtml(e.category)}${e.seller?` — ${escapeHtml(e.seller)}`:''}</span>
         </div>
         <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;"><span class="items num">${money(e.amount)}</span>${paidTagHtml(e.paid, e.paidDate)}</div>
         <div class="acts">
-          <button class="paytoggle ${e.paid?'paid':'unpaid'}" data-exppay="${e.id}" style="padding:5px 9px;font-size:11px;">${e.paid?'จ่ายแล้ว':'รอจ่าย'}</button>
-          <button class="iconbtn" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button>
+          <button class="paytoggle ${e.paid?'paid':'unpaid'}" data-exppay="${escapeHtml(e.id)}" style="padding:5px 9px;font-size:11px;">${e.paid?'จ่ายแล้ว':'รอจ่าย'}</button>
+          <button class="iconbtn" data-billrowtoggle="${escapeHtml(rowKey)}" aria-label="แสดงรายละเอียด">▾</button>
         </div>
       </div>
-      <div class="billrow-body" id="billrowbody-${rowKey}" style="display:${(showDatePicker||fieldEditOpen)?'':'none'};">
+      <div class="billrow-body" id="billrowbody-${escapeHtml(rowKey)}" style="display:${(showDatePicker||fieldEditOpen)?'':'none'};">
         ${fieldEditOpen ? `<div style="margin-top:2px;">
           <label>หมวด</label>
-          <select id="expeditcat-${e.id}">${categoryOptionsForEdit.map(c=>`<option value="${escapeHtml(c)}" ${c===e.category?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select>
+          <select id="expeditcat-${escapeHtml(e.id)}">${categoryOptionsForEdit.map(c=>`<option value="${escapeHtml(c)}" ${c===e.category?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select>
           <label style="margin-top:6px;">จ่ายให้ใคร (ถ้ามี)</label>
-          <select id="expeditpayee-${e.id}" onchange="togglePayeeOther_('expeditpayee-${e.id}','expeditpayeeother-${e.id}')"><option value="">— ไม่ระบุ —</option>${payeeOptionsForEdit.map(s=>`<option value="${escapeHtml(s)}" ${s===(e.seller||'')?'selected':''}>${escapeHtml(s)}</option>`).join('')}</select>
-          <input type="text" id="expeditpayeeother-${e.id}" placeholder="ชื่อ/ร้าน" style="display:${e.seller==='อื่นๆ'?'':'none'};margin-top:6px;">
+          <select id="expeditpayee-${escapeHtml(e.id)}" onchange="togglePayeeOther_(this.id, this.id.replace('expeditpayee-','expeditpayeeother-'))"><option value="">— ไม่ระบุ —</option>${payeeOptionsForEdit.map(s=>`<option value="${escapeHtml(s)}" ${s===(e.seller||'')?'selected':''}>${escapeHtml(s)}</option>`).join('')}</select>
+          <input type="text" id="expeditpayeeother-${escapeHtml(e.id)}" placeholder="ชื่อ/ร้าน" style="display:${e.seller==='อื่นๆ'?'':'none'};margin-top:6px;">
           <label style="margin-top:6px;">รายละเอียด (ถ้ามี)</label>
-          <input type="text" id="expeditnote-${e.id}" value="${escapeHtml(e.note)}" placeholder="เช่น น้ำแข็ง 5 ถุง">
+          <input type="text" id="expeditnote-${escapeHtml(e.id)}" value="${escapeHtml(e.note)}" placeholder="เช่น น้ำแข็ง 5 ถุง">
           <label style="margin-top:6px;">จำนวนเงิน</label>
-          <input type="number" step="1" id="expeditamt-${e.id}" value="${e.amount}">
+          <input type="number" step="1" id="expeditamt-${escapeHtml(e.id)}" value="${e.amount}">
           <div style="display:flex;gap:6px;margin-top:8px;">
-            <button class="btn small" data-expfieldsave="${e.id}" style="width:auto;">บันทึก</button>
+            <button class="btn small" data-expfieldsave="${escapeHtml(e.id)}" style="width:auto;">บันทึก</button>
             <button class="btn small secondary" data-expfieldcancel="1" style="width:auto;">ยกเลิก</button>
           </div>
         </div>` : `<div>
           ${e.note? `<div class="hint" style="margin-top:6px;">หมายเหตุ: ${escapeHtml(e.note)}</div>`:''}
           <div style="display:flex;gap:8px;margin-top:8px;">
-            <button class="iconbtn" data-expedit="${e.id}" aria-label="แก้ไข">✎</button>
-            <button class="iconbtn" data-expdel="${e.id}" aria-label="ลบ">✕</button>
+            <button class="iconbtn" data-expedit="${escapeHtml(e.id)}" aria-label="แก้ไข">✎</button>
+            <button class="iconbtn" data-expdel="${escapeHtml(e.id)}" aria-label="ลบ">✕</button>
           </div>
         </div>`}
         ${showDatePicker ? `<div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="date" id="expdate-${e.id}" value="${lastUsedPayDate}" style="flex:1;">
-          <button class="btn small" data-expconfirm="${e.id}" style="width:auto;">ยืนยัน</button>
-          <button class="btn small secondary" data-expcancel="${e.id}" style="width:auto;">ยกเลิก</button>
+          <input type="date" id="expdate-${escapeHtml(e.id)}" value="${lastUsedPayDate}" style="flex:1;">
+          <button class="btn small" data-expconfirm="${escapeHtml(e.id)}" style="width:auto;">ยืนยัน</button>
+          <button class="btn small secondary" data-expcancel="${escapeHtml(e.id)}" style="width:auto;">ยกเลิก</button>
         </div>` : ''}
       </div>
     </div>`;
@@ -10982,7 +11090,7 @@ async function computeAllExpensePayables(){
     const productBills = await loadLotProductBills();
     productBills.forEach(b=>{ if(!b.paid){ total += Number(b.amount||0); count++; } });
   }catch(e){
-    // โหลดบิลลอตไม่สำเร็จชั่วคราว — ยอมให้ยอดรวมตรงนี้ขาดไปบางส่วนดีกว่าทำให้แดชบอร์ดทั้งหน้าพัง
+    // โหลดบิลล็อตไม่สำเร็จชั่วคราว — ยอมให้ยอดรวมตรงนี้ขาดไปบางส่วนดีกว่าทำให้แดชบอร์ดทั้งหน้าพัง
   }
   return {total, count};
 }
@@ -11120,17 +11228,17 @@ async function renderRecheckHistory_(){
       const stillUnpaid = round.items.filter(it=>it.result==='still_unpaid');
       const rowKey = 'rk-'+round.id;
       return `<div class="card" style="background:var(--surface-2);padding:10px;margin-bottom:8px;">
-        <div style="cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;" data-billrowtoggle="${rowKey}">
+        <div style="cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:8px;" data-billrowtoggle="${escapeHtml(rowKey)}">
           <div>
             <div style="font-weight:600;">${formatRecheckTimestamp_(round.startedAt)} → ${formatRecheckTimestamp_(round.clearedAt)}</div>
             <div class="hint" style="margin-top:2px;">เช็คไป ${round.items.length} บิล — ${stillUnpaid.length} ยังไม่โอนจริง${foundPaid.length?`, <span style="color:var(--accent-ink);">${foundPaid.length} เจอว่าโอนแล้ว</span>`:''}</div>
           </div>
           <span style="color:var(--accent-ink);flex:none;">▾</span>
         </div>
-        <div class="billrow-body" id="billrowbody-${rowKey}" style="display:none;">
+        <div class="billrow-body" id="billrowbody-${escapeHtml(rowKey)}" style="display:none;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <button class="btn small secondary" data-recheckroundcopy="${round.id}" style="width:auto;">📋 คัดลอกสรุปรอบนี้</button>
-            <button class="btn small secondary" data-recheckroundimg="${round.id}" style="width:auto;">🖼️ บันทึกเป็นรูป</button>
+            <button class="btn small secondary" data-recheckroundcopy="${escapeHtml(round.id)}" style="width:auto;">📋 คัดลอกสรุปรอบนี้</button>
+            <button class="btn small secondary" data-recheckroundimg="${escapeHtml(round.id)}" style="width:auto;">🖼️ บันทึกเป็นรูป</button>
           </div>
           ${round.items.map(it=>`<div class="delayrow" style="font-size:12.5px;">
             <div style="text-align:left;">
@@ -12202,7 +12310,7 @@ function showBackupFallbackModal(jsonStr){
   });
   document.getElementById('backupCloseBtn').addEventListener('click', ()=>{ document.body.removeChild(overlay); });
 }
-// root key อื่นๆ นอกจาก settings/days/debts ที่ต้องสำรองด้วย ไม่งั้นกู้คืนจากไฟล์สำรองแล้วสต็อกล็อต/ของเสีย/ประวัติต่างๆ
+// root key อื่นๆ นอกจาก settings/days/debts ที่ต้องสำรองด้วย ไม่งั้นกู้คืนจากไฟล์สำรองแล้วสต๊อกล็อต/ของเสีย/ประวัติต่างๆ
 // จะหายไปทั้งหมด (เดิม exportAllData/importAllData สำรองแค่ 3 ตัวแรกเท่านั้น) — รายชื่อนี้คือทุก root key ที่แอปใช้จริง
 // (grep window.storage.get/set/delete('...') ทั้งไฟล์) นอกเหนือจาก settings/debts ที่มีอยู่แล้ว
 const BACKUP_EXTRA_ROOT_KEYS = ['rawLots','lotProductBills','lotTransportBills','wasteRecords','activityLog','billingRecheckCurrent','billingRecheckHistory','supplierShortfalls','stockFormDraft','stockFormLastSync','closedMonths','slipPayers','compareLots'];
@@ -12459,7 +12567,7 @@ function renderPersonalLists(){
   incWrap.innerHTML = incList.length ? incList.map(e=>`
     <div class="orow">
       <div><div class="name"><b>${escapeHtml(e.person)||'-'}</b> — ${escapeHtml(e.category)}${e.note?` — ${escapeHtml(e.note)}`:''}</div><div class="items num" style="color:var(--success-ink);">+${money(e.amount)}</div></div>
-      <button class="iconbtn" data-pincdel="${e.id}" aria-label="ลบ">✕</button>
+      <button class="iconbtn" data-pincdel="${escapeHtml(e.id)}" aria-label="ลบ">✕</button>
     </div>`).join('') : '<div class="empty">ยังไม่มีรายรับส่วนตัววันนี้</div>';
   incWrap.querySelectorAll('[data-pincdel]').forEach(btn=>btn.addEventListener('click', async ()=>{
     const id = btn.getAttribute('data-pincdel');
@@ -12482,7 +12590,7 @@ function renderPersonalLists(){
   expWrap.innerHTML = expList.length ? expList.map(e=>`
     <div class="orow">
       <div><div class="name"><b>${escapeHtml(e.person)||'-'}</b> — ${escapeHtml(e.category)}${e.note?` — ${escapeHtml(e.note)}`:''}</div><div class="items num" style="color:var(--danger-ink);">-${money(e.amount)}</div></div>
-      <button class="iconbtn" data-pexpdel="${e.id}" aria-label="ลบ">✕</button>
+      <button class="iconbtn" data-pexpdel="${escapeHtml(e.id)}" aria-label="ลบ">✕</button>
     </div>`).join('') : '<div class="empty">ยังไม่มีรายจ่ายส่วนตัววันนี้</div>';
   expWrap.querySelectorAll('[data-pexpdel]').forEach(btn=>btn.addEventListener('click', async ()=>{
     const id = btn.getAttribute('data-pexpdel');
@@ -12703,7 +12811,7 @@ function updatePurchaseUnitLabels(){
 function purchaseCostTotal(entry){ return Number(entry.qty||0)*Number(entry.price||0) + Number(entry.extra||0); }
 function purchaseSellableQty(entry){ return entry.sellableQty!=null && entry.sellableQty!=='' ? Number(entry.sellableQty) : Number(entry.qty||0); }
 function purchaseCostPerUnit(entry){ const sq = purchaseSellableQty(entry); const ct = purchaseCostTotal(entry); return sq>0 ? ct/sq : 0; }
-// เงินที่จ่ายจริงตอนซื้อล็อต (บันทึกไว้ตอนตัดต้นทุนสต็อกล็อต ไม่เปลี่ยนตามการแก้ไขทีหลัง) — ใช้เป็นค่าความจริงตายตัว
+// เงินที่จ่ายจริงตอนซื้อล็อต (บันทึกไว้ตอนตัดต้นทุนสต๊อกล็อต ไม่เปลี่ยนตามการแก้ไขทีหลัง) — ใช้เป็นค่าความจริงตายตัว
 // สำหรับรายการที่เบิกจากล็อต กันแก้ "จำนวนซื้อ" แล้ว "ราคา/หน่วย" เพี้ยนไม่ตรงกับเงินที่จ่ายจริง (ดู purchaseLotLockedPrice_)
 function purchaseLotTotalCost_(entry){ return (entry.lotSettleAllocations||[]).reduce((s,a)=>s+Number(a.cost||0),0); }
 function purchaseHasLotCostBasis_(entry){ return !!(entry && Array.isArray(entry.lotSettleAllocations) && entry.lotSettleAllocations.length); }
@@ -12721,7 +12829,7 @@ async function loadRawLots(){
     catch(e){
       // สำคัญมาก: ต้องแยกให้ออกว่า "ยังไม่เคยมีข้อมูล" (Key not found = คืนค่าว่างได้จริง)
       // กับ "เน็ต/เซิร์ฟเวอร์มีปัญหาชั่วคราว" (ต้อง throw ต่อ ห้ามคืนค่าว่างเด็ดขาด — เพราะถ้าคืน [] แล้วโค้ดที่เรียกเผลอเอาไป push แล้วบันทึกทับ
-      // จะกลายเป็นบันทึกทับข้อมูลลอตทั้งหมดที่มีอยู่จริงบนเซิร์ฟเวอร์ด้วยค่าว่าง/ค่าไม่ครบ — ของหายจริงตามที่เจอ)
+      // จะกลายเป็นบันทึกทับข้อมูลล็อตทั้งหมดที่มีอยู่จริงบนเซิร์ฟเวอร์ด้วยค่าว่าง/ค่าไม่ครบ — ของหายจริงตามที่เจอ)
       const isNotFound = e && e.message && e.message.indexOf('Key not found') === 0;
       if(isNotFound){ rawLotsCache_ = []; }
       else{ throw e; }
@@ -12788,11 +12896,11 @@ function lotRemaining(lot){ return Math.round(Math.max(Number(lot.qtyTotal||0) -
 function lotDrawnQtyAsOf(lot, iso){ const s = (lot.draws||[]).filter(d=>d.date<=iso).reduce((s,d)=>s+Number(d.qtyUsed||0), 0); return Math.round(s*100)/100; }
 function lotRemainingAsOf(lot, iso){ if(lot.buyDate && lot.buyDate>iso) return 0; return Math.round(Math.max(Number(lot.qtyTotal||0) - lotDrawnQtyAsOf(lot, iso), 0)*100)/100; }
 
-// ---- ตัดต้นทุนสต็อกล็อตตามการใช้จริงรายวัน ----
+// ---- ตัดต้นทุนสต๊อกล็อตตามการใช้จริงรายวัน ----
 // เดิม: กดเบิกใช้ล็อตครั้งเดียว = ตัดต้นทุนซื้อเต็มจำนวนทันทีลงวันที่ "ทำเบิก" ทั้งที่ของที่ทำได้อาจถูกใช้/ส่งออเดอร์จริง
 // กระจายไปหลายวันข้างหน้า (เช่น เบิกมา 11 กก. วันนี้ส่งได้แค่ 4 ที่เหลือเก็บไว้ส่งวันต่อๆ ไป) ทำให้ต้นทุนซื้อวันที่เบิกพุ่งสูง
 // ผิดปกติ จำนวน/ราคาไม่ตรงกับที่คาดตอนดูวันนั้นๆ (ทั้งที่ต้นทางยังไม่ได้ส่งบิลมาเลยด้วยซ้ำ) — เปลี่ยนมาเก็บของที่เบิกมา
-// (sellableQty ของแต่ละรอบเบิก) ไว้เป็น "สต็อกรอตัดต้นทุน" แทน โดยรอให้กดยืนยัน "ตัดต้นทุนวันนี้" เองตามจำนวนที่ใช้จริง
+// (sellableQty ของแต่ละรอบเบิก) ไว้เป็น "สต๊อกรอตัดต้นทุน" แทน โดยรอให้กดยืนยัน "ตัดต้นทุนวันนี้" เองตามจำนวนที่ใช้จริง
 // แต่ละวัน (ระบบคำนวณจำนวนแนะนำจากยอดออเดอร์ให้ แก้ได้) ตัดจากรอบเบิกเก่าสุดก่อน (FIFO) ให้ต้นทุนตรงกับของที่ใช้จริง
 // สำคัญ: รอบเบิกเก่าที่บันทึกไว้ก่อนจะมีระบบนี้อาจไม่มี draw.totalCost (ฟิลด์ใหม่) เลย — ถ้าไม่มีให้คำนวณย้อนจากล็อตแทน
 // กันโชว์ "เฉลี่ย ~฿0/กก." ผิดๆ สำหรับรอบเบิกเก่า
@@ -12807,14 +12915,14 @@ function drawCostPerUnit_(draw, lot){
   return totalCost/sellableAfterClaim;
 }
 function drawPendingQty_(draw){
-  // รอบเบิกเก่าก่อนมีระบบตัดต้นทุนสต็อกล็อต (ไม่มีฟิลด์ costedQty เลย) ถือว่าตัดต้นทุนเต็มจำนวนไปแล้วตั้งแต่ตอนเบิก
+  // รอบเบิกเก่าก่อนมีระบบตัดต้นทุนสต๊อกล็อต (ไม่มีฟิลด์ costedQty เลย) ถือว่าตัดต้นทุนเต็มจำนวนไปแล้วตั้งแต่ตอนเบิก
   // (ตามพฤติกรรมเดิมของระบบตอนนั้น) — ไม่งั้นจะโผล่มาเป็น "ค้างตัดต้นทุน" ย้อนหลังหลายเดือนทั้งที่จ่ายจบไปแล้วจริง
   if(draw.costedQty===undefined) return 0;
   // ของที่เคลม/ตัดทิ้งไปแล้ว (claimedQty) ไม่ต้องรอตัดต้นทุนอีก (ตัดไปแล้วผ่านการเคลม ด้วยต้นทุนเฉลี่ยใหม่ข้างบน) เลยต้องหักออก
   // จาก "ค้าง" ด้วย ไม่งั้นค้างตัดต้นทุนจะไม่ตรงกับจำนวนที่เหลือขายได้จริง
   return Math.max(0, Math.round((Number(draw.sellableQty||0) - Number(draw.costedQty||0) - Number(draw.claimedQty||0))*100)/100);
 }
-// รวมสต็อกที่เบิกจากล็อตมาแล้ว (ทุกล็อต/ทุกรอบเบิก) ของสินค้านี้ ที่ยังไม่เคยถูกตัดเป็นต้นทุนซื้อของวันไหนเลย — เป็นก้อนกลาง
+// รวมสต๊อกที่เบิกจากล็อตมาแล้ว (ทุกล็อต/ทุกรอบเบิก) ของสินค้านี้ ที่ยังไม่เคยถูกตัดเป็นต้นทุนซื้อของวันไหนเลย — เป็นก้อนกลาง
 // ไม่ผูกกับวันใดวันหนึ่ง (ของมันอยู่ตรงนั้นจริงๆ ไม่ว่าจะเปิดแอปดูวันไหนอยู่)
 // preloadedLots (ถ้ามี) = ล็อตทั้งหมดที่โหลดมาแล้วจากที่อื่น ส่งเข้ามาเพื่อไม่ต้องยิง loadRawLots() ซ้ำ (เน็ตช้า ยิงซ้ำหลายรอบแล้วรวมกันช้ามาก
 // โดยเฉพาะตอนมีสินค้าหลายตัว — จุดที่เรียกฟังก์ชันนี้วนหลายรอบต้อง loadRawLots() ครั้งเดียวข้างนอกแล้วส่งเข้ามาเสมอ)
@@ -12875,13 +12983,13 @@ async function allocateClaimToDrawsFIFO_(productId, qty, asOfDate, preloadedLots
   }
   return {allocations, allocatedQty: Math.round((Number(qty||0)-Math.max(0,remaining))*100)/100};
 }
-// จำนวนที่บันทึก "ต้นทุนซื้อ" ของสินค้านี้ไว้แล้วในวันที่กำลังดูอยู่ (นับทุกแหล่ง: กรอกมือเอง หรือตัดจากสต็อกล็อตไปแล้วก่อนหน้า)
+// จำนวนที่บันทึก "ต้นทุนซื้อ" ของสินค้านี้ไว้แล้วในวันที่กำลังดูอยู่ (นับทุกแหล่ง: กรอกมือเอง หรือตัดจากสต๊อกล็อตไปแล้วก่อนหน้า)
 // ใช้เทียบกับยอดที่ต้องใช้จริงของวันนี้ กันแนะนำตัดซ้ำ/แนะนำทั้งที่วันนี้บันทึกครบแล้ว
 function purchasedTodayQty_(productId){
   return (dayData.purchases||[]).filter(e=>e.productId===productId).reduce((s,e)=>s+purchaseSellableQty(e),0);
 }
-// เงินทั้งหมดที่ "ค้างอยู่ในสต็อก" (เบิกจากล็อตมาทำไว้ล่วงหน้าแล้ว แต่ยังไม่เคยถูกตัดเป็นต้นทุนซื้อของวันไหนเลย) รวมทุกสินค้า
-// ตัวเลขนี้ไม่ขึ้นกับว่าวันนี้ต้องการสินค้านั้นเพิ่มหรือเปล่า (คนละเงื่อนไขกับการ์ด "ตัดต้นทุนสต็อกล็อตวันนี้" ด้านล่าง)
+// เงินทั้งหมดที่ "ค้างอยู่ในสต๊อก" (เบิกจากล็อตมาทำไว้ล่วงหน้าแล้ว แต่ยังไม่เคยถูกตัดเป็นต้นทุนซื้อของวันไหนเลย) รวมทุกสินค้า
+// ตัวเลขนี้ไม่ขึ้นกับว่าวันนี้ต้องการสินค้านั้นเพิ่มหรือเปล่า (คนละเงื่อนไขกับการ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้" ด้านล่าง)
 // เพื่อให้เห็นยอดเงินที่ "ล่องหน" อยู่ตลอดเวลา แม้บางวันจะไม่มีการ์ดแนะนำให้ตัดขึ้นมาให้เห็นเลยก็ตาม
 async function computeAllPendingStockValue_(){
   const lots = await loadRawLots();
@@ -12908,13 +13016,13 @@ async function renderPendingStockValueCard_(){
   if(items.length===0){ wrap.innerHTML=''; return; }
   wrap.innerHTML = `<div class="card dash-wide-card" style="border-color:var(--accent);">
     <div id="pendingStockValueToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px;">
-      <h3 style="margin:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">💰 เงินค้างสต็อก <span class="subhint">(เบิกมาทำไว้แล้ว ยังไม่ตัดต้นทุน)</span> <span class="num hot-chip acc">${money(totalValue)}</span></h3>
+      <h3 style="margin:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">💰 เงินค้างสต๊อก <span class="subhint">(เบิกมาทำไว้แล้ว ยังไม่ตัดต้นทุน)</span> <span class="num hot-chip acc">${money(totalValue)}</span></h3>
       <span id="pendingStockValueChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">${pendingStockValueOpen?'▾':'▸'}</span>
     </div>
     <div id="pendingStockValueBody" style="display:${pendingStockValueOpen?'':'none'};margin-top:8px;">
       <div class="hint">ของที่เบิกจากล็อตมาทำไว้ล่วงหน้า แต่ยังไม่ถูกตัดเป็นต้นทุนซื้อของวันไหนเลย — ไม่ว่าวันนี้จะมีการ์ดแนะนำให้ตัดขึ้นมาหรือไม่ ยอดนี้จะโชว์ไว้เสมอจนกว่าจะตัดหมด</div>
       <div class="psv-hero"><span>💰 ค้างตัดต้นทุนรวม · ${items.length} สินค้า</span><b class="num">${money(totalValue)}</b></div>
-      ${items.map(it=>`<div class="vrow"><span class="v-ic" aria-hidden="true">${it.p.emoji}</span><span class="v-nm">${it.p.name}<small class="num">${it.qty} ${it.p.unit}</small></span><b class="v-v num">${money(it.value)}</b><span class="v-bar" role="img" aria-label="${totalValue>0?Math.round(it.value/totalValue*100):0}% ของเงินค้างสต็อก"><i style="width:${totalValue>0?Math.max(4,Math.round(it.value/totalValue*100)):0}%"></i></span></div>`).join('')}
+      ${items.map(it=>`<div class="vrow"><span class="v-ic" aria-hidden="true">${it.p.emoji}</span><span class="v-nm">${it.p.name}<small class="num">${it.qty} ${it.p.unit}</small></span><b class="v-v num">${money(it.value)}</b><span class="v-bar" role="img" aria-label="${totalValue>0?Math.round(it.value/totalValue*100):0}% ของเงินค้างสต๊อก"><i style="width:${totalValue>0?Math.max(4,Math.round(it.value/totalValue*100)):0}%"></i></span></div>`).join('')}
     </div>
   </div>`;
   document.getElementById('pendingStockValueToggle').addEventListener('click', ()=>{
@@ -12923,9 +13031,9 @@ async function renderPendingStockValueCard_(){
     document.getElementById('pendingStockValueChevron').textContent = pendingStockValueOpen ? '▾' : '▸';
   });
 }
-// การ์ดนี้เดิมโชว์ทุกวันที่มีสต็อกค้างตัดต้นทุนอยู่ ไม่ว่าจะเปิดดูวันไหน (แม้วันที่บันทึกต้นทุนครบแล้ว หรือวันก่อนจะมีล็อตด้วยซ้ำ)
+// การ์ดนี้เดิมโชว์ทุกวันที่มีสต๊อกค้างตัดต้นทุนอยู่ ไม่ว่าจะเปิดดูวันไหน (แม้วันที่บันทึกต้นทุนครบแล้ว หรือวันก่อนจะมีล็อตด้วยซ้ำ)
 // ทำให้งงว่าทำไมต้องตัดอีก — ตอนนี้เช็คให้ตรงกับ "ความต้องการจริงของวันที่กำลังดูอยู่" เท่านั้น (เหมือนตรรกะเดียวกับ
-// "ยังไม่ได้บันทึกต้นทุนซื้อ" ที่การ์ดแจ้งเตือนใช้) โชว์เฉพาะสินค้าที่วันนี้ยังต้องการเพิ่ม และมีสต็อกให้ตัดได้จริงเท่านั้น
+// "ยังไม่ได้บันทึกต้นทุนซื้อ" ที่การ์ดแจ้งเตือนใช้) โชว์เฉพาะสินค้าที่วันนี้ยังต้องการเพิ่ม และมีสต๊อกให้ตัดได้จริงเท่านั้น
 let lotSettleCardOpen = true; // พับทั้งการ์ดได้ (แยกจาก lotSettleFoldOpen ที่พับแค่กลุ่ม "ถึง order วันนี้แล้ว" ข้างใน) — คงค่าไว้ข้ามการ re-render
 let lotSettleCardsSeq_ = 0;
 let lotTankOpen_ = {};      // ถังของสินค้าไหนกางรายการรอบเบิกอยู่ — คงค่าไว้ข้ามการ re-render (หน่วยความจำเท่านั้น)
@@ -12936,7 +13044,7 @@ const LOT_HOLD_MS = 1000;
 async function computeLotSettleRows_(lots){
   const productIdsWithLots = Array.from(new Set(lots.map(l=>l.productId)));
   // ใช้ "ยอดออเดอร์ดิบของวันนี้" ตรงๆ ไม่ใช่ computeNeededQtyToday() (ที่หักลบของเหลือยกมาออกไปด้วย) — เพราะของเหลือที่ถูกหักไปนั้น
-  // คือก้อนสต็อกเดียวกับที่ค้างตัดต้นทุนอยู่ตรงนี้เป๊ะๆ (ของที่เบิกมาทำไว้เกินออเดอร์วันนั้น = ของเหลือของวันถัดไป) ถ้าไปหักซ้ำอีกที
+  // คือก้อนสต๊อกเดียวกับที่ค้างตัดต้นทุนอยู่ตรงนี้เป๊ะๆ (ของที่เบิกมาทำไว้เกินออเดอร์วันนั้น = ของเหลือของวันถัดไป) ถ้าไปหักซ้ำอีกที
   // จะกลายเป็นยอดที่ "ต้องตัดวันนี้" เหลือ 0 ทั้งที่ของเหลือนั้นแหละที่กำลังจะถูกใช้เติมออเดอร์วันนี้พอดี การ์ดเลยไม่ขึ้นทั้งที่ควรขึ้น
   const rawTotalsToday = shippedTotals_(dayData, currentDate);
   const rows = [];
@@ -12948,9 +13056,9 @@ async function computeLotSettleRows_(lots){
     const neededToday = rawTotalsToday[pid] || 0;
     const boughtToday = purchasedTodayQty_(pid);
     const remainingNeedToday = Math.max(0, Math.round((neededToday - boughtToday)*100)/100);
-    // เดิม: ถ้าวันนี้ไม่ต้องการสินค้านี้เพิ่มแล้ว (remainingNeedToday<=0) จะซ่อนแถวนี้ไปเลย — ปัญหาคือถ้าสต็อกค้างตัดต้นทุนก้อนนี้ไม่มี
+    // เดิม: ถ้าวันนี้ไม่ต้องการสินค้านี้เพิ่มแล้ว (remainingNeedToday<=0) จะซ่อนแถวนี้ไปเลย — ปัญหาคือถ้าสต๊อกค้างตัดต้นทุนก้อนนี้ไม่มี
     // วันไหน "ต้องการเพิ่ม" พอดีเลย (เช่น ลบรายการตัดต้นทุนเดิมทิ้งเพื่อแก้ตัวเลข แล้ววันนั้นไม่มีออเดอร์สินค้านี้ค้างแล้ว) จะไม่มีทาง
-    // ตัดต้นทุนก้อนนี้ได้อีกเลยผ่านหน้านี้ ค้างอยู่ใน "เงินค้างสต็อก" ตลอดไป — เปลี่ยนมาโชว์แถวนี้เสมอถ้ายังมีของค้างตัด แค่ค่าแนะนำ
+    // ตัดต้นทุนก้อนนี้ได้อีกเลยผ่านหน้านี้ ค้างอยู่ใน "เงินค้างสต๊อก" ตลอดไป — เปลี่ยนมาโชว์แถวนี้เสมอถ้ายังมีของค้างตัด แค่ค่าแนะนำ
     // (suggested) จะเป็น 0 ถ้าวันนี้ไม่ได้ต้องการเพิ่ม ให้ผู้ใช้กรอกจำนวนที่จะตัดเองแทน
     const p = PRODUCTS.find(x=>x.id===pid);
     if(!p) continue;
@@ -13029,12 +13137,12 @@ async function renderLotSettleCards_(){
   };
   wrap.innerHTML = `<div class="card dash-wide-card">
     <div id="lotSettleToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-      <h3 style="margin:0;">📦 ตัดต้นทุนสต็อกล็อต</h3>
+      <h3 style="margin:0;">📦 ตัดต้นทุนสต๊อกล็อต</h3>
       <span id="lotSettleChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">${lotSettleCardOpen?'▾':'▸'}</span>
     </div>
     <div id="lotSettleBody" style="display:${lotSettleCardOpen?'':'none'};">
     <div class="hint">ตัวเลขในช่องกรอกเป็นแค่ค่าแนะนำ (เท่าที่ใช้จริงวันนี้ตามออเดอร์) — ระบบไม่ตัดต้นทุนให้เองเด็ดขาด ต้องตรวจสอบจำนวนแล้วกดค้างปุ่มตัด 1 วินาทีเองทุกครั้ง</div>
-    ${currentDate!==todayISO() ? `<div class="hint" style="color:var(--danger-ink);margin-top:4px;">📅 กำลังดูวันที่ ${formatDDMMYYYY(currentDate)} — ตัวเลข "ค้าง" ด้านล่างนับเฉพาะของที่เบิกมาถึงวันนี้เท่านั้น ไม่รวมรอบเบิกของวันหลังจากนี้ที่ยังไม่ตัดต้นทุน (ดูยอดค้างตัดต้นทุนรวมทั้งหมดปัจจุบันได้ที่การ์ด "เงินค้างสต็อก" ด้านบนแทน หรือสลับไปวันปัจจุบันเพื่อตัดต้นทุนรอบเบิกใหม่กว่านี้)</div>` : ''}
+    ${currentDate!==todayISO() ? `<div class="hint" style="color:var(--danger-ink);margin-top:4px;">📅 กำลังดูวันที่ ${formatDDMMYYYY(currentDate)} — ตัวเลข "ค้าง" ด้านล่างนับเฉพาะของที่เบิกมาถึงวันนี้เท่านั้น ไม่รวมรอบเบิกของวันหลังจากนี้ที่ยังไม่ตัดต้นทุน (ดูยอดค้างตัดต้นทุนรวมทั้งหมดปัจจุบันได้ที่การ์ด "เงินค้างสต๊อก" ด้านบนแทน หรือสลับไปวันปัจจุบันเพื่อตัดต้นทุนรอบเบิกใหม่กว่านี้)</div>` : ''}
     ${activeRows.length ? `<div style="margin-top:6px;">${activeRows.map(rowHtml).join('')}</div>` : `<div class="okline">✅ วันนี้ไม่มีสินค้าที่ต้องตัดต้นทุนเพิ่มแล้ว</div>`}
     ${matchedRows.length ? `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);">
       <div id="lotSettleFoldToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
@@ -13444,9 +13552,9 @@ async function confirmLotSettle_(productId, opts = {}){
   if(sellableUnitIsWhole_(productId)) useQty = Math.round(useQty);
   if(useQty<=0){ if(!opts.auto) showToast('กรอกจำนวนที่ใช้วันนี้ก่อน'); return {ok:false}; }
   lotSettleInFlight_ = true;
-  // จับวันที่ไว้ก่อน await ตัวแรกเลย ไม่อ่าน currentDate สดๆ อีกทีหลัง await (โหลดล็อต/confirm()/บันทึกสต็อก) เพราะ
+  // จับวันที่ไว้ก่อน await ตัวแรกเลย ไม่อ่าน currentDate สดๆ อีกทีหลัง await (โหลดล็อต/confirm()/บันทึกสต๊อก) เพราะ
   // ฟังก์ชันนี้กินเวลา (รอเน็ตหลายจุด) ถ้า currentDate เปลี่ยนไปแล้วระหว่างรอ (สลับวันพอดี) การอ่านสดจะเอารายการต้นทุนซื้อ
-  // ที่ตัดจากสต็อกล็อตของวันเดิมไปยัดใส่/บันทึกทับวันใหม่แทนแบบเงียบๆ
+  // ที่ตัดจากสต๊อกล็อตของวันเดิมไปยัดใส่/บันทึกทับวันใหม่แทนแบบเงียบๆ
   const iso = currentDate;
   let lockHeld = false;
   try{
@@ -13461,12 +13569,12 @@ async function confirmLotSettle_(productId, opts = {}){
     let targetQty = useQty;
     if(totalPending < useQty - 0.001){
       // opts.auto: ห้ามใช้ confirm() แบบบล็อกกับการทำงานอัตโนมัติที่ไม่มีคนกดยืนยันเอง — ตัดเท่าที่มีให้เงียบๆ แทน
-      // (สถานการณ์นี้ปกติแค่มีอะไรอื่นไปหักสต็อกค้างตัดไปก่อนแล้วระหว่างที่คำนวณค่าแนะนำกับตอนเขียนจริง ไม่ใช่ความผิดพลาดร้ายแรง)
+      // (สถานการณ์นี้ปกติแค่มีอะไรอื่นไปหักสต๊อกค้างตัดไปก่อนแล้วระหว่างที่คำนวณค่าแนะนำกับตอนเขียนจริง ไม่ใช่ความผิดพลาดร้ายแรง)
       if(opts.auto){
         targetQty = totalPending;
       }else{
         const p = PRODUCTS.find(x=>x.id===productId);
-        const ok = confirm(`สต็อกล็อตที่เบิกมาแล้วของ ${p?p.name:productId} เหลือรอตัดต้นทุนแค่ ${Math.round(totalPending*100)/100} ${p?p.unit:''} แต่กำลังจะตัดต้นทุน ${useQty}\n\nกด OK เพื่อตัดเท่าที่มี (${Math.round(totalPending*100)/100}) หรือ ยกเลิกเพื่อกลับไปแก้ตัวเลข`);
+        const ok = confirm(`สต๊อกล็อตที่เบิกมาแล้วของ ${p?p.name:productId} เหลือรอตัดต้นทุนแค่ ${Math.round(totalPending*100)/100} ${p?p.unit:''} แต่กำลังจะตัดต้นทุน ${useQty}\n\nกด OK เพื่อตัดเท่าที่มี (${Math.round(totalPending*100)/100}) หรือ ยกเลิกเพื่อกลับไปแก้ตัวเลข`);
         if(!ok) return {ok:false};
         targetQty = totalPending;
       }
@@ -13504,7 +13612,7 @@ async function confirmLotSettle_(productId, opts = {}){
       const cost = take*it.cpu;
       // ปัด 2 ตำแหน่งทศนิยมให้ตรงกับ draw.costedQty ด้านบน (ไม่ปัดเป็นจำนวนเต็ม) — เดิม Math.round(take) ปัดเป็นเลขเต็ม
       // ทำให้ sellableQty ที่บันทึกไว้ในรายการต้นทุนซื้อเพี้ยนไปจาก take จริงที่ไปบวกเข้า draw.costedQty แล้ว (เช่น take=2.4
-      // แต่บันทึก sellableQty=2) purchasedTodayQty_() ที่รวม sellableQty จึงนับคลาดเคลื่อนจากสต็อกจริงที่ถูกตัดไปแล้ว
+      // แต่บันทึก sellableQty=2) purchasedTodayQty_() ที่รวม sellableQty จึงนับคลาดเคลื่อนจากสต๊อกจริงที่ถูกตัดไปแล้ว
       const sellableTake = Math.round(take*100)/100;
       // totalQty/take ตรงนี้เป็นหน่วย "ทำได้" (sellableQty) เสมอ — เท่ากับหน่วยซื้อ(กก.)พอดีสำหรับสินค้าส่วนใหญ่
       // แต่บางสินค้า (เช่น หอยนางรม p7 หรือปูจืดที่ผ่านการแกะ/ตัดแต่งจนน้ำหนักดิบกับที่ทำได้ไม่เท่ากัน) ต้องคำนวณ
@@ -13531,14 +13639,14 @@ async function confirmLotSettle_(productId, opts = {}){
           id: uid('pu'), productId, seller: lot ? lot.seller : '',
           qty: rawQtyRounded, price: Math.round((cost/rawQtyRounded)*10000)/10000, extra:0,
           sellableQty: sellableTake,
-          note: `ตัดต้นทุนจากสต็อกล็อตตามที่ใช้จริงวันนี้ (${lotLabel})`,
+          note: `ตัดต้นทุนจากสต๊อกล็อตตามที่ใช้จริงวันนี้ (${lotLabel})`,
           paid:true, fromLot:true, lotSettle:true, lotSettleAllocations: [{lotId:it.lotId, drawId:it.drawId, qty:Math.round(take*100)/100, cost:Math.round(cost*100)/100}]
         });
       }
       remaining -= take;
     }
-    if(newEntries.length===0){ if(!opts.auto) showToast('ไม่มีสต็อกล็อตให้ตัดต้นทุน'); return {ok:false}; }
-    // ตัดสต็อกล็อต (costedQty ของแต่ละรอบเบิกที่เกี่ยวข้อง) แบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps nested set เฉพาะรอบ
+    if(newEntries.length===0){ if(!opts.auto) showToast('ไม่มีสต๊อกล็อตให้ตัดต้นทุน'); return {ok:false}; }
+    // ตัดสต๊อกล็อต (costedQty ของแต่ละรอบเบิกที่เกี่ยวข้อง) แบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps nested set เฉพาะรอบ
     // เบิกที่แตะไปจริง ในคำขอเดียว) แทนโหลด rawLots ทั้งก้อนมาแก้แล้วเขียนทับทั้งอาเรย์ — กันเผลอทับการเปลี่ยนแปลงของ
     // รอบเบิก/ล็อตอื่นที่ไม่เกี่ยวข้องเลย ถ้ามีคนบันทึกอย่างอื่นของล็อตคาบเกี่ยวกันพอดี
     const rawLotsOps = touchedDraws.map(t=>({matchField:'id', matchValue:t.lotId, nested:{field:'draws', matchField:'id', matchValue:t.drawId, set:{costedQty:t.newCostedQty}}}));
@@ -13551,8 +13659,8 @@ async function confirmLotSettle_(productId, opts = {}){
       if(iso===currentDate) dayData = fresh;
     }catch(e){
       if(rawLotsSaved){
-        // สต็อกล็อตถูกบันทึกว่าตัดต้นทุนไปแล้วบนเซิร์ฟเวอร์ แต่ฝั่ง client เห็น error ตอนบันทึกรายการต้นทุนซื้อคู่กัน — ก่อนจะ
-        // เข้าใจว่า "พังจริง" แล้วคืนสถานะสต็อกล็อตกลับ ต้องเช็คก่อนว่า newEntries ที่เพิ่งพยายามบันทึกไปจริงๆ ไปถึงเซิร์ฟเวอร์
+        // สต๊อกล็อตถูกบันทึกว่าตัดต้นทุนไปแล้วบนเซิร์ฟเวอร์ แต่ฝั่ง client เห็น error ตอนบันทึกรายการต้นทุนซื้อคู่กัน — ก่อนจะ
+        // เข้าใจว่า "พังจริง" แล้วคืนสถานะสต๊อกล็อตกลับ ต้องเช็คก่อนว่า newEntries ที่เพิ่งพยายามบันทึกไปจริงๆ ไปถึงเซิร์ฟเวอร์
         // หรือเปล่า (withApiTimeout ไม่ได้ยกเลิก request จริง ถ้า Apps Script แค่ตอบช้า คำขอนี้อาจสำเร็จบนเซิร์ฟเวอร์จริงๆ ก็ได้
         // ทั้งที่ client เห็นเป็น error) — ถ้า revert ไปทั้งที่จริงบันทึกสำเร็จแล้ว จะกลายเป็นข้อมูลเสียหายจริง (มีรายการต้นทุน
         // ซื้อบันทึกไว้แล้ว แต่ costedQty ของรอบเบิกถูกดึงกลับไปเป็นค่าเดิม ไม่ตรงกันแบบไม่มีใครรู้) — เช็คด้วย id ที่สร้างฝั่ง
@@ -13570,14 +13678,14 @@ async function confirmLotSettle_(productId, opts = {}){
           dayCache_[iso] = normalized;
           writeDayToLocalStorage_(iso, normalized);
           if(iso===currentDate) dayData = normalized;
-          if(!opts.suppressSuccessToast) showToast('ตัดต้นทุนวันนี้แล้ว (บันทึกสำเร็จจริง แค่ตอบกลับช้า — ไม่ได้คืนสถานะสต็อกล็อตกลับ)');
+          if(!opts.suppressSuccessToast) showToast('ตัดต้นทุนวันนี้แล้ว (บันทึกสำเร็จจริง แค่ตอบกลับช้า — ไม่ได้คืนสถานะสต๊อกล็อตกลับ)');
           if(iso===currentDate){ renderPurchaseList(); renderPurchaseGroups(); }
           await renderAllExpenseList();
           if(!opts.skipRerender) await renderLotSettleCards_();
           await renderPendingStockValueCard_(); await renderLotList();
           return {ok:true, productId, p: PRODUCTS.find(x=>x.id===productId), targetQty};
         }
-        // สต็อกล็อตถูกบันทึกว่าตัดต้นทุนไปแล้วบนเซิร์ฟเวอร์ แต่รายการต้นทุนซื้อคู่กันยืนยันแล้วว่าไม่ได้บันทึกจริง — คืนสต็อกล็อตกลับสภาพเดิม
+        // สต๊อกล็อตถูกบันทึกว่าตัดต้นทุนไปแล้วบนเซิร์ฟเวอร์ แต่รายการต้นทุนซื้อคู่กันยืนยันแล้วว่าไม่ได้บันทึกจริง — คืนสต๊อกล็อตกลับสภาพเดิม
         // (เจาะจงแค่รอบเบิกที่แตะไปเท่านั้น ไม่ใช่เขียนทับทั้งอาเรย์แบบเดิม)
         try{
           // คืนเฉพาะส่วนที่รอบนี้บวกไป (ค่าปัจจุบันสด − delta) ไม่ใช่ตั้งกลับเป็นค่าเดิมตรงๆ — กันลบงานที่เครื่องอื่นเพิ่งตัดไประหว่างนั้น
@@ -13592,10 +13700,10 @@ async function confirmLotSettle_(productId, opts = {}){
           await writeRootArrayOp_('rawLots', revertOps, arr=>{rawLotsCache_=arr;});
           showToast('ตัดต้นทุนไม่สำเร็จ (เน็ตมีปัญหา?) ลองใหม่อีกครั้ง');
         }catch(revertErr){
-          // เคสนี้ต้นทุนสต็อกล็อตถูกตัดไปแล้วจริง (costedQty เพิ่มแล้ว) แต่ไม่มีรายการต้นทุนซื้อคู่กันบันทึกไว้เลย — ข้อมูลไม่ตรงกัน
+          // เคสนี้ต้นทุนสต๊อกล็อตถูกตัดไปแล้วจริง (costedQty เพิ่มแล้ว) แต่ไม่มีรายการต้นทุนซื้อคู่กันบันทึกไว้เลย — ข้อมูลไม่ตรงกัน
           // จริง ไม่ใช่แค่ UI ยังไม่รีเฟรช ใช้ alert() แบบต้องกดรับทราบแทน toast ที่หายไปเองใน 1.6 วินาที (เหมือน loadForDate ด้านบน)
           // เพราะถ้าพลาด toast ไปจะเข้าใจผิดว่าตัดสำเร็จปกติ ทั้งที่จริงมีเงิน/ต้นทุนก้อนนี้หายไปจากรายการต้นทุนซื้อเงียบๆ
-          alert('⚠️ ตัดต้นทุนไม่สำเร็จ และคืนสถานะสต็อกล็อตไม่สำเร็จด้วย (เน็ตมีปัญหา?)\n\nตอนนี้สต็อกล็อตถูกบันทึกว่าตัดต้นทุนไปแล้ว แต่ "รายการต้นทุนซื้อ" ของยอดนี้ไม่ได้ถูกบันทึกจริง — ตัวเลขไม่ตรงกัน\n\nอย่าเพิ่งกดตัดต้นทุนซ้ำ เพราะจะกลายเป็นตัดซ้ำสองรอบ — ให้ลองรีเฟรชหน้านี้ แล้วเช็คที่การ์ด "ล็อตที่มีอยู่" กับ "ตัดต้นทุนสต็อกล็อตวันนี้" อีกครั้งก่อน ถ้ายังไม่ตรงให้แก้ "จำนวนที่ทำได้" ของรอบเบิกนั้นลงชั่วคราวแล้วปรับกลับขึ้น (จะรีเซ็ตค้างตัดต้นทุนให้) แล้วค่อยตัดใหม่ทีเดียว');
+          alert('⚠️ ตัดต้นทุนไม่สำเร็จ และคืนสถานะสต๊อกล็อตไม่สำเร็จด้วย (เน็ตมีปัญหา?)\n\nตอนนี้สต๊อกล็อตถูกบันทึกว่าตัดต้นทุนไปแล้ว แต่ "รายการต้นทุนซื้อ" ของยอดนี้ไม่ได้ถูกบันทึกจริง — ตัวเลขไม่ตรงกัน\n\nอย่าเพิ่งกดตัดต้นทุนซ้ำ เพราะจะกลายเป็นตัดซ้ำสองรอบ — ให้ลองรีเฟรชหน้านี้ แล้วเช็คที่การ์ด "ล็อตที่มีอยู่" กับ "ตัดต้นทุนสต๊อกล็อตวันนี้" อีกครั้งก่อน ถ้ายังไม่ตรงให้แก้ "จำนวนที่ทำได้" ของรอบเบิกนั้นลงชั่วคราวแล้วปรับกลับขึ้น (จะรีเซ็ตค้างตัดต้นทุนให้) แล้วค่อยตัดใหม่ทีเดียว');
         }
       }else{
         showToast('ตัดต้นทุนไม่สำเร็จ (เน็ตมีปัญหา?) ลองใหม่อีกครั้ง');
@@ -14039,7 +14147,7 @@ async function addLot(){
     });
     // เดิม toast ตอน error บอกว่า "ข้อมูลที่กรอกไว้ยังอยู่ ยังไม่หาย" ทุกครั้งไม่ว่าจะพังตรงจุดไหนในลำดับบันทึก 3 ขั้นนี้
     // (ล็อต → บิลสินค้า → บิลขนส่ง) ถ้า rawLots สำเร็จไปแล้วแต่ขั้นถัดไปพัง ของจริงถูกบันทึกไปแล้วบนเซิร์ฟเวอร์ แต่ toast
-    // บอกให้ "กดบันทึกอีกครั้ง" — เพราะ billId สุ่มใหม่ทุกครั้ง กดซ้ำจะสร้างล็อต/สต็อกซ้ำสอง (ของจริงไม่ได้มี 2 เท่า)
+    // บอกให้ "กดบันทึกอีกครั้ง" — เพราะ billId สุ่มใหม่ทุกครั้ง กดซ้ำจะสร้างล็อต/สต๊อกซ้ำสอง (ของจริงไม่ได้มี 2 เท่า)
     // ตอนนี้ถ้าขั้นหลังพัง จะลบส่วนที่เพิ่งบันทึกไปแล้วออกก่อน (ด้วย billId เดียวกัน) กันกดซ้ำแล้วซ้ำสอง — เขียนแต่ละขั้น
     // แบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps push) แทนโหลดทั้งก้อนมาต่อท้ายเองแล้วเขียนทับทั้งอาเรย์ ไม่ต้องโหลด rawLots
     // มาก่อนด้วยซ้ำเพราะล็อตใหม่ทุกตัวมี id ไม่ซ้ำกับของเดิมอยู่แล้ว (ผูกกับ billId ที่สุ่มใหม่)
@@ -14075,7 +14183,7 @@ async function addLot(){
       throw stepErr;
     }
     // ล็อต/บิลที่สำคัญบันทึกสำเร็จแล้วจริงตรงนี้ — "จำผู้ขายล่าสุด" เป็นแค่ความสะดวก ถ้าพังไม่ควรทำให้ทั้งฟอร์มดูเหมือน
-    // บันทึกไม่สำเร็จ (เดี๋ยวคนกดบันทึกซ้ำ ได้ล็อต/สต็อกซ้ำสองแบบเดียวกับปัญหาข้างบน) เลยกันพังแยกไว้ต่างหาก ไม่ throw ต่อ
+    // บันทึกไม่สำเร็จ (เดี๋ยวคนกดบันทึกซ้ำ ได้ล็อต/สต๊อกซ้ำสองแบบเดียวกับปัญหาข้างบน) เลยกันพังแยกไว้ต่างหาก ไม่ throw ต่อ
     settings.lastLotSeller = seller;
     try{ await writeSettingsFieldPath_(['lastLotSeller'], seller); }catch(_){}
     lotFormRows = [{rid: ++lotFormRowSeq, productId:'p4', qty:'', price:''}];
@@ -14167,7 +14275,7 @@ async function renderLotList(preloadedLots){
       lots = await loadRawLots();
       if(lots.length===0){ wrap.innerHTML = '<div class="empty">ยังไม่มีล็อตวัตถุดิบ</div>'; return; }
     }catch(e){
-      wrap.innerHTML = '<div class="empty">โหลดข้อมูลลอตไม่สำเร็จ (เน็ตมีปัญหา?) ลองรีเฟรชหน้าใหม่ — ข้อมูลไม่ได้หาย แค่โหลดไม่ขึ้น</div>';
+      wrap.innerHTML = '<div class="empty">โหลดข้อมูลล็อตไม่สำเร็จ (เน็ตมีปัญหา?) ลองรีเฟรชหน้าใหม่ — ข้อมูลไม่ได้หาย แค่โหลดไม่ขึ้น</div>';
       return;
     }
     try{ await ensureLotBillRecords(lots); }catch(e){ /* เงียบไว้ เหมือนทาง preloadedLots — error ของ ensure ห้ามทำให้รายการล็อตหาย */ }
@@ -14195,7 +14303,7 @@ async function renderLotList(preloadedLots){
       <select id="multiLotProduct">${activeProductIds.map(pid=>{
         const p = PRODUCTS.find(x=>x.id===pid);
         const remainTotal = Math.round(lots.filter(l=>l.productId===pid && lotRemaining(l)>0).reduce((s,l)=>s+lotRemaining(l),0)*100)/100;
-        return `<option value="${pid}" data-remain="${remainTotal}">${p?p.emoji+' '+p.name:pid} (เหลือ ${remainTotal} กก.)</option>`;
+        return `<option value="${escapeHtml(pid)}" data-remain="${remainTotal}">${p?p.emoji+' '+p.name:escapeHtml(pid)} (เหลือ ${remainTotal} กก.)</option>`;
       }).join('')}</select>
     </div>
     <div class="grid7" style="margin-top:8px;">
@@ -14238,14 +14346,14 @@ async function renderLotList(preloadedLots){
       const itemOpen = lotItemFoldOpenIds.has(lot.id) || hasActiveSubState;
       return `<div style="padding:12px 0;border-top:1px solid var(--border-soft);${closed?'opacity:0.55;':''}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div data-lotitemtoggle="${lot.id}" style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;cursor:pointer;">
+          <div data-lotitemtoggle="${escapeHtml(lot.id)}" style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;cursor:pointer;">
             <span class="chev-x" style="font-size:12px;color:var(--text-faint);flex:none;">${itemOpen?'▾':'▸'}</span>
             <span>${p.emoji} ${p.name}</span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex:none;">
             <span style="font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;background:${closed?'var(--surface-3)':'var(--accent-soft)'};color:${closed?'var(--text-faint)':'var(--accent-ink)'};">${closed?'ใช้หมดแล้ว':`เหลือ ${remain} กก.`}</span>
-            <button class="iconbtn lb-x" data-lotedit="${lot.id}" aria-label="แก้ไขล็อตนี้" style="width:26px;height:26px;font-size:12px;">✏️</button>
-            <button class="iconbtn lb-x" data-lotdel="${lot.id}" aria-label="ลบสินค้านี้ในบิล" style="width:26px;height:26px;font-size:12px;">✕</button>
+            <button class="iconbtn lb-x" data-lotedit="${escapeHtml(lot.id)}" aria-label="แก้ไขล็อตนี้" style="width:26px;height:26px;font-size:12px;">✏️</button>
+            <button class="iconbtn lb-x" data-lotdel="${escapeHtml(lot.id)}" aria-label="ลบสินค้านี้ในบิล" style="width:26px;height:26px;font-size:12px;">✕</button>
           </div>
         </div>
         ${itemOpen ? `
@@ -14260,70 +14368,70 @@ async function renderLotList(preloadedLots){
             // (ซ่อนไปเลยจะดูเหมือนล็อตหาย งงกว่า) แค่กดไม่ได้ + มีคำอธิบายสั้นๆ ว่าทำไม
             const notYetBought = String(currentDate) < String(lot.buyDate);
             if(notYetBought) return `<button class="btn small secondary" disabled title="ล็อตนี้ซื้อวันที่ ${formatDDMMYYYY(lot.buyDate)} — ย้อนหลังไปเบิกก่อนวันซื้อไม่ได้" style="width:auto;flex:none;padding:5px 12px;font-size:12.5px;opacity:0.45;cursor:not-allowed;">🔻 เบิกใช้ (ยังไม่ถึงวันซื้อ)</button>`;
-            return `<button class="btn small secondary" data-lotdraw="${lot.id}" style="width:auto;flex:none;padding:5px 12px;font-size:12.5px;">🔻 เบิกใช้</button>`;
+            return `<button class="btn small secondary" data-lotdraw="${escapeHtml(lot.id)}" style="width:auto;flex:none;padding:5px 12px;font-size:12.5px;">🔻 เบิกใช้</button>`;
           })()}
         </div>
         ${lot.note?`<div style="font-size:11.5px;color:var(--text-faint);margin-top:3px;">📝 ${escapeHtml(lot.note)}</div>`:''}
         ${editOpen? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--surface-3);">
           <div class="grid7">
-            <div><label>จำนวนซื้อทั้งหมด (กก.)</label><input type="number" step="0.01" id="lotEditQty-${lot.id}" value="${lot.qtyTotal}"></div>
-            <div><label>ราคาต่อกก.</label><input type="number" step="0.01" id="lotEditPrice-${lot.id}" value="${lot.pricePerKg}"></div>
+            <div><label>จำนวนซื้อทั้งหมด (กก.)</label><input type="number" step="0.01" id="lotEditQty-${escapeHtml(lot.id)}" value="${lot.qtyTotal}"></div>
+            <div><label>ราคาต่อกก.</label><input type="number" step="0.01" id="lotEditPrice-${escapeHtml(lot.id)}" value="${lot.pricePerKg}"></div>
           </div>
           <div class="grid7" style="margin-top:8px;">
-            <div><label>วันที่ซื้อ</label><input type="date" id="lotEditDate-${lot.id}" value="${lot.buyDate}"></div>
-            <div><label>หมายเหตุ</label><input type="text" id="lotEditNote-${lot.id}" value="${escapeHtml(lot.note||'')}"></div>
+            <div><label>วันที่ซื้อ</label><input type="date" id="lotEditDate-${escapeHtml(lot.id)}" value="${lot.buyDate}"></div>
+            <div><label>หมายเหตุ</label><input type="text" id="lotEditNote-${escapeHtml(lot.id)}" value="${escapeHtml(lot.note||'')}"></div>
           </div>
           <div style="display:flex;gap:6px;margin-top:8px;">
-            <button class="btn small" data-loteditsave="${lot.id}" style="width:auto;">บันทึกการแก้ไข</button>
-            <button class="btn small secondary" data-loteditcancel="${lot.id}" style="width:auto;">ยกเลิก</button>
+            <button class="btn small" data-loteditsave="${escapeHtml(lot.id)}" style="width:auto;">บันทึกการแก้ไข</button>
+            <button class="btn small secondary" data-loteditcancel="${escapeHtml(lot.id)}" style="width:auto;">ยกเลิก</button>
           </div>
         </div>` : ''}
         ${drawOpen? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:var(--surface-3);">
           <div class="grid7">
             <div><label>ใช้ไปกี่กก.วันนี้ (เบิก)</label>
               <div style="display:flex;gap:6px;">
-                <input type="number" step="0.01" id="lotDrawQty-${lot.id}" placeholder="0" style="flex:1;">
-                <button type="button" class="iconbtn" data-lotdrawallbtn="${lot.id}" aria-label="เบิกทั้งล็อต" title="เบิกทั้งล็อต (เหลือ ${remain} กก.)" style="flex:none;">📥</button>
+                <input type="number" step="0.01" id="lotDrawQty-${escapeHtml(lot.id)}" placeholder="0" style="flex:1;">
+                <button type="button" class="iconbtn" data-lotdrawallbtn="${escapeHtml(lot.id)}" aria-label="เบิกทั้งล็อต" title="เบิกทั้งล็อต (เหลือ ${remain} กก.)" style="flex:none;">📥</button>
               </div>
             </div>
-            <div><label>ทำได้ทั้งหมด (${purchaseSellUnit(lot.productId)})</label><input type="number" step="${sellableUnitIsWhole_(lot.productId)?'1':'0.01'}" id="lotDrawSellable-${lot.id}" placeholder="0"></div>
+            <div><label>ทำได้ทั้งหมด (${purchaseSellUnit(lot.productId)})</label><input type="number" step="${sellableUnitIsWhole_(lot.productId)?'1':'0.01'}" id="lotDrawSellable-${escapeHtml(lot.id)}" placeholder="0"></div>
           </div>
-          <div id="lotDrawOverdrawWarn-${lot.id}" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger-ink);font-size:12px;font-weight:600;"></div>
+          <div id="lotDrawOverdrawWarn-${escapeHtml(lot.id)}" style="display:none;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger-ink);font-size:12px;font-weight:600;"></div>
           <div class="hint" style="margin-top:4px;">ช่อง "ทำได้ทั้งหมด" คือจำนวนที่แปรรูปได้จากของที่เบิกมา ไม่ใช่จำนวนที่ขายได้จริงวันนี้${LEFTOVER_IDS.includes(lot.productId)?' — ถ้าทำเสร็จแล้วขายไม่หมด ส่วนที่เหลือให้ไปกรอกที่แท็บ "ของเหลือค้าง" แยกต่างหาก (เช่น เบิก 15 ทำได้ 14.5 ขายจริง 14 เหลือ 0.5 → กรอกเหลือ 0.5 ที่นั่น)':''}</div>
-          <input type="text" id="lotDrawNote-${lot.id}" placeholder="หมายเหตุ (ถ้ามี)" style="margin-top:6px;font-size:12.5px;">
+          <input type="text" id="lotDrawNote-${escapeHtml(lot.id)}" placeholder="หมายเหตุ (ถ้ามี)" style="margin-top:6px;font-size:12.5px;">
           <div style="display:flex;gap:6px;margin-top:8px;">
-            <button class="btn small" data-lotdrawconfirm="${lot.id}" style="width:auto;">บันทึกการเบิก</button>
-            <button class="btn small secondary" data-lotdrawcancel="${lot.id}" style="width:auto;">ยกเลิก</button>
+            <button class="btn small" data-lotdrawconfirm="${escapeHtml(lot.id)}" style="width:auto;">บันทึกการเบิก</button>
+            <button class="btn small secondary" data-lotdrawcancel="${escapeHtml(lot.id)}" style="width:auto;">ยกเลิก</button>
           </div>
         </div>` : ''}
         ${draws.length ? `<div style="margin-top:8px;">
-          <div data-lothistorytoggle="${lot.id}" style="cursor:pointer;font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:4px;">
-            <span id="lotHistoryChevron-${lot.id}">${historyOpen?'▾':'▸'}</span><span>ประวัติการเบิก (${draws.length} ครั้ง)</span>
+          <div data-lothistorytoggle="${escapeHtml(lot.id)}" style="cursor:pointer;font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:4px;">
+            <span id="lotHistoryChevron-${escapeHtml(lot.id)}">${historyOpen?'▾':'▸'}</span><span>ประวัติการเบิก (${draws.length} ครั้ง)</span>
           </div>
-          <div id="lotHistoryBody-${lot.id}" style="display:${historyOpen?'':'none'};margin-top:6px;padding-left:12px;border-left:2px solid var(--border-soft);">
+          <div id="lotHistoryBody-${escapeHtml(lot.id)}" style="display:${historyOpen?'':'none'};margin-top:6px;padding-left:12px;border-left:2px solid var(--border-soft);">
             ${draws.slice().reverse().map(d=>{
               const editing = lotDrawEditId===d.id;
               if(editing){
                 return `<div style="margin:6px 0;padding:8px;border-radius:8px;background:var(--surface-3);">
                   <div class="grid7">
-                    <div><label>ใช้ไปกี่กก. (เบิก)</label><input type="number" step="0.01" id="lotDrawEditQty-${d.id}" value="${d.qtyUsed}"></div>
-                    <div><label>ทำได้ทั้งหมด (${purchaseSellUnit(lot.productId)})</label><input type="number" step="${sellableUnitIsWhole_(lot.productId)?'1':'0.01'}" id="lotDrawEditSellable-${d.id}" value="${d.sellableQty}"></div>
+                    <div><label>ใช้ไปกี่กก. (เบิก)</label><input type="number" step="0.01" id="lotDrawEditQty-${escapeHtml(d.id)}" value="${d.qtyUsed}"></div>
+                    <div><label>ทำได้ทั้งหมด (${purchaseSellUnit(lot.productId)})</label><input type="number" step="${sellableUnitIsWhole_(lot.productId)?'1':'0.01'}" id="lotDrawEditSellable-${escapeHtml(d.id)}" value="${d.sellableQty}"></div>
                   </div>
                   <div class="grid7" style="margin-top:6px;">
-                    <div><label>วันที่เบิก</label><input type="date" id="lotDrawEditDate-${d.id}" value="${d.date}" min="${lot.buyDate}"></div>
-                    <div><label>เคลมไปแล้ว <span class="subhint">(แก้ตรงนี้ถ้าตัวเลขผิด)</span></label><input type="number" step="0.01" min="0" id="lotDrawEditClaimed-${d.id}" value="${d.claimedQty||0}"></div>
+                    <div><label>วันที่เบิก</label><input type="date" id="lotDrawEditDate-${escapeHtml(d.id)}" value="${d.date}" min="${lot.buyDate}"></div>
+                    <div><label>เคลมไปแล้ว <span class="subhint">(แก้ตรงนี้ถ้าตัวเลขผิด)</span></label><input type="number" step="0.01" min="0" id="lotDrawEditClaimed-${escapeHtml(d.id)}" value="${d.claimedQty||0}"></div>
                   </div>
-                  <input type="text" id="lotDrawEditNote-${d.id}" value="${escapeHtml(d.note)}" placeholder="หมายเหตุ" style="margin-top:6px;font-size:12px;">
+                  <input type="text" id="lotDrawEditNote-${escapeHtml(d.id)}" value="${escapeHtml(d.note)}" placeholder="หมายเหตุ" style="margin-top:6px;font-size:12px;">
                   <div style="display:flex;gap:6px;margin-top:6px;">
-                    <button class="btn small" data-lotdraweditsave="${d.id}" data-lotid="${lot.id}" style="width:auto;">บันทึก</button>
+                    <button class="btn small" data-lotdraweditsave="${escapeHtml(d.id)}" data-lotid="${escapeHtml(lot.id)}" style="width:auto;">บันทึก</button>
                     <button class="btn small secondary" data-lotdraweditcancel="1" style="width:auto;">ยกเลิก</button>
                   </div>
                 </div>`;
               }
               return `<div style="font-size:12px;color:var(--text-dim);margin-bottom:3px;display:flex;align-items:center;gap:6px;">
                 <span style="flex:1;">${formatDDMMYYYY(d.date)} • ใช้ ${d.qtyUsed} กก. → ได้ ${d.sellableQty} ${purchaseSellUnit(lot.productId)} (${money(d.qtyUsed*costPerKg)})${d.costedQty!==undefined?` • ตัดต้นทุนแล้ว ${d.costedQty}/${d.sellableQty}`:' • (รอบเบิกเก่า ไม่มีฟิลด์ตัดต้นทุน)'}${Number(d.claimedQty||0)>0?` • เคลมไปแล้ว ${d.claimedQty}`:''}${d.note?` — ${escapeHtml(d.note)}`:''}</span>
-                <button class="iconbtn" data-lotdrawedit="${d.id}" aria-label="แก้ไขรอบเบิกนี้" style="width:22px;height:22px;font-size:11px;flex:none;">✏️</button>
-                <button class="iconbtn" data-lotdrawdel="${d.id}" data-lotid="${lot.id}" aria-label="ลบรอบเบิกนี้" style="width:22px;height:22px;font-size:11px;flex:none;">✕</button>
+                <button class="iconbtn" data-lotdrawedit="${escapeHtml(d.id)}" aria-label="แก้ไขรอบเบิกนี้" style="width:22px;height:22px;font-size:11px;flex:none;">✏️</button>
+                <button class="iconbtn" data-lotdrawdel="${escapeHtml(d.id)}" data-lotid="${escapeHtml(lot.id)}" aria-label="ลบรอบเบิกนี้" style="width:22px;height:22px;font-size:11px;flex:none;">✕</button>
               </div>`;
             }).join('')}
           </div>
@@ -14331,15 +14439,16 @@ async function renderLotList(preloadedLots){
         ` : ''}
       </div>`;
     }).join('');
-    return `<div class="card lot-bill${lotBillEditOn_.has(bid)?' lb-edit':''}" data-lotbill="${bid}" style="background:var(--surface-2);padding:14px;margin-bottom:10px;">
+    return `<div class="card lot-bill${lotBillEditOn_.has(bid)?' lb-edit':''}" data-lotbill="${escapeHtml(bid)}" style="background:var(--surface-2);padding:14px;margin-bottom:10px;">
       <div class="lb-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
         <div class="lb-who" style="text-align:left;flex:1;min-width:0;">
+          ${isSafeLotBillId_(bid) ? '' : `<div class="lb-badid" role="alert" style="font-size:11.5px;font-weight:700;color:var(--danger-ink);margin-bottom:3px;">⚠ รหัสบิลนี้มีตัวอักษรแปลกปลอม — ตรวจ/ลบบิลนี้ แล้วบันทึกใหม่</div>`}
           <div style="font-weight:700;font-size:14.5px;">${escapeHtml(head.seller)||'ไม่ระบุผู้ขาย'}${head.sellerNote?` <span style="font-weight:400;color:var(--text-faint);">(${escapeHtml(head.sellerNote)})</span>`:''}</div>
           <div style="font-size:12px;color:var(--text-faint);margin-top:2px;">${formatDDMMYYYY(head.buyDate)} • ${rows.length} รายการ • รวม ${money(billTotal)}${transportTotal?` (สินค้า ${money(productTotal)}+ขนส่ง ${money(transportTotal)})`:''}</div>
         </div>
         <div class="lb-acts" style="display:flex;gap:6px;flex:none;align-items:center;">
-          <button class="btn small secondary lb-del" data-lotbilldel="${bid}" style="width:auto;flex:none;padding:5px 10px;font-size:12px;">🗑️ ลบบิล</button>
-          <button type="button" class="pt-edit-tg lb-edit-tg" data-lotbilledit="${bid}" aria-pressed="${lotBillEditOn_.has(bid)?'true':'false'}">${lotBillEditOn_.has(bid)?'✓ เสร็จ':'✏️ แก้ไข'}</button>
+          <button class="btn small secondary lb-del" data-lotbilldel="${escapeHtml(bid)}" style="width:auto;flex:none;padding:5px 10px;font-size:12px;">🗑️ ลบบิล</button>
+          <button type="button" class="pt-edit-tg lb-edit-tg" data-lotbilledit="${escapeHtml(bid)}" aria-pressed="${lotBillEditOn_.has(bid)?'true':'false'}">${lotBillEditOn_.has(bid)?'✓ เสร็จ':'✏️ แก้ไข'}</button>
         </div>
       </div>
       ${rowsHtml}
@@ -14354,11 +14463,11 @@ async function renderLotList(preloadedLots){
     const head = rows[0];
     const billOpen = lotDepletedBillOpenIds.has(bid);
     return `<div style="border-top:1px solid var(--border-soft);">
-      <div class="lrow" data-lotbilltoggle="${bid}" style="cursor:pointer;padding:8px 0;">
-        <span id="lotBillChevron-${bid}" style="font-size:12px;color:var(--text-faint);flex:none;">${billOpen?'▾':'▸'}</span>
+      <div class="lrow" data-lotbilltoggle="${escapeHtml(bid)}" style="cursor:pointer;padding:8px 0;">
+        <span id="lotBillChevron-${escapeHtml(bid)}" style="font-size:12px;color:var(--text-faint);flex:none;">${billOpen?'▾':'▸'}</span>
         <div class="lname" style="width:auto;flex:1;color:var(--text-dim);">${formatDDMMYYYY(head.buyDate)} • ${escapeHtml(head.seller)||'ไม่ระบุผู้ขาย'}${head.sellerNote?` (${escapeHtml(head.sellerNote)})`:''}</div>
       </div>
-      <div id="lotBillDetail-${bid}" style="display:${billOpen?'':'none'};">${renderBillCard(bid)}</div>
+      <div id="lotBillDetail-${escapeHtml(bid)}" style="display:${billOpen?'':'none'};">${renderBillCard(bid)}</div>
     </div>`;
   }).join('');
   const depletedHtml = depletedBillIds.length ? `<div class="card" style="background:var(--surface-2);padding:10px 12px;margin-bottom:10px;">
@@ -14487,7 +14596,7 @@ async function renderLotList(preloadedLots){
     if(lot && qtyEl) qtyEl.value = lotRemaining(lot);
   }));
   wrap.querySelectorAll('input[id^="lotDrawQty-"]').forEach(inp=>inp.addEventListener('input', ()=>{
-    // เปลี่ยนจำนวนหลังจาก "ติดอาวุธ" เตือนเกินสต็อกไปแล้ว ต้องถอนอาวุธอัตโนมัติ กันเผลอกดยืนยันซ้ำด้วยตัวเลขที่แก้ไปแล้ว
+    // เปลี่ยนจำนวนหลังจาก "ติดอาวุธ" เตือนเกินสต๊อกไปแล้ว ต้องถอนอาวุธอัตโนมัติ กันเผลอกดยืนยันซ้ำด้วยตัวเลขที่แก้ไปแล้ว
     const lotId = inp.id.slice('lotDrawQty-'.length);
     const confirmBtn = wrap.querySelector(`[data-lotdrawconfirm="${lotId}"]`);
     if(confirmBtn && confirmBtn.dataset.armed==='1'){
@@ -14527,7 +14636,7 @@ async function renderLotList(preloadedLots){
     // เพิ่มปุ่มลบเฉพาะรอบเบิกนี้ตรงๆ แทน
     const costedQty = Number(d.costedQty||0);
     if(costedQty>0.001){
-      const ok = confirm(`รอบเบิกนี้ถูกตัดต้นทุนไปแล้วบางส่วน/ทั้งหมด (${costedQty} หน่วย) การลบรอบเบิกนี้จะไม่ลบรายการต้นทุนซื้อที่บันทึกไปแล้ว — รายการนั้นจะกลายเป็นอ้างอิงถึงรอบเบิกที่ไม่มีอยู่แล้ว (ถ้าอยากลบให้ครบ แนะนำไปลบที่รายการต้นทุนซื้อของวันนั้นในการ์ด "รายการต้นทุนซื้อวันนี้" แทน — กดลบตรงนั้นจะคืนสถานะสต็อกล็อตให้อัตโนมัติ)\n\nยืนยันจะลบรอบเบิกนี้ต่อไหม?`);
+      const ok = confirm(`รอบเบิกนี้ถูกตัดต้นทุนไปแล้วบางส่วน/ทั้งหมด (${costedQty} หน่วย) การลบรอบเบิกนี้จะไม่ลบรายการต้นทุนซื้อที่บันทึกไปแล้ว — รายการนั้นจะกลายเป็นอ้างอิงถึงรอบเบิกที่ไม่มีอยู่แล้ว (ถ้าอยากลบให้ครบ แนะนำไปลบที่รายการต้นทุนซื้อของวันนั้นในการ์ด "รายการต้นทุนซื้อวันนี้" แทน — กดลบตรงนั้นจะคืนสถานะสต๊อกล็อตให้อัตโนมัติ)\n\nยืนยันจะลบรอบเบิกนี้ต่อไหม?`);
       if(!ok) return;
     } else {
       if(!confirm('ลบรอบเบิกนี้ทิ้งใช่ไหม?')) return;
@@ -14631,16 +14740,16 @@ async function renderLotList(preloadedLots){
     drawId = uid('drw');
     const costPerKg = lotCostPerKg(lot);
     const totalCost = Math.round(qtyUsed*costPerKg*100)/100;
-    // สำคัญ: เบิกมา = ทำเป็นสต็อกไว้เฉยๆ ก่อน "ยังไม่ตัดต้นทุนซื้อทันที" (costedQty:0) เพราะของที่ทำได้วันนี้
+    // สำคัญ: เบิกมา = ทำเป็นสต๊อกไว้เฉยๆ ก่อน "ยังไม่ตัดต้นทุนซื้อทันที" (costedQty:0) เพราะของที่ทำได้วันนี้
     // อาจถูกใช้/ส่งจริงกระจายไปหลายวันข้างหน้า ถ้าตัดต้นทุนเต็มจำนวนในวันที่เบิกจะทำให้ต้นทุนซื้อวันนั้นพุ่งผิดปกติ
-    // ไม่ตรงกับของที่ใช้จริงวันนั้น — ต้นทุนจะถูกตัดทีหลังผ่านการ์ด "ตัดต้นทุนสต็อกล็อตวันนี้" ตามจำนวนที่ใช้จริงแต่ละวันแทน
+    // ไม่ตรงกับของที่ใช้จริงวันนั้น — ต้นทุนจะถูกตัดทีหลังผ่านการ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้" ตามจำนวนที่ใช้จริงแต่ละวันแทน
     // เพิ่มรอบเบิกนี้แบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps nested push บนอาเรย์ draws ของล็อตนี้โดยตรง) แทนโหลด rawLots
     // ทั้งก้อนมาต่อท้ายเองแล้วเขียนทับทั้งอาเรย์
     const updated = await writeRootArrayOp_('rawLots', {matchField:'id', matchValue:id, nested:{field:'draws', push:{id:drawId, date:currentDate, qtyUsed, sellableQty, note, totalCost, costedQty:0}}}, arr=>{rawLotsCache_=arr;});
     logActivity_(`เบิก${lotLabel_(id)} ใช้ ${qtyUsed} ได้ขาย ${sellableQty} — วันที่ ${formatDDMMYYYY(currentDate)}`);
     await autoFillLeftoverIfNeeded(lot.productId); // ถ้าเบิกเกินยอดออเดอร์วันนี้ เติมของเหลือให้อัตโนมัติเลย ไม่ต้องไปกดที่หน้าของเหลือเอง
     lotDrawOpenId = null;
-    showToast('บันทึกการเบิกใช้แล้ว — ยังไม่ตัดต้นทุนซื้อ ไปกดยืนยัน "ตัดต้นทุนสต็อกล็อตวันนี้" ตามจำนวนที่ใช้จริงแต่ละวันแทน');
+    showToast('บันทึกการเบิกใช้แล้ว — ยังไม่ตัดต้นทุนซื้อ ไปกดยืนยัน "ตัดต้นทุนสต๊อกล็อตวันนี้" ตามจำนวนที่ใช้จริงแต่ละวันแทน');
     renderPurchaseList(); renderPurchaseGroups(); await renderAllExpenseList(); await renderLotSettleCards_(); await renderPendingStockValueCard_();
     renderLotList(updated);
     } catch(e){
@@ -14657,7 +14766,7 @@ async function renderLotList(preloadedLots){
           if(alreadySaved){
             await autoFillLeftoverIfNeeded(freshLot.productId);
             lotDrawOpenId = null;
-            showToast('บันทึกการเบิกใช้สำเร็จจริง (แค่ตอบกลับช้า) — ยังไม่ตัดต้นทุนซื้อ ไปกดยืนยัน "ตัดต้นทุนสต็อกล็อตวันนี้" ตามจำนวนที่ใช้จริงแต่ละวันแทน');
+            showToast('บันทึกการเบิกใช้สำเร็จจริง (แค่ตอบกลับช้า) — ยังไม่ตัดต้นทุนซื้อ ไปกดยืนยัน "ตัดต้นทุนสต๊อกล็อตวันนี้" ตามจำนวนที่ใช้จริงแต่ละวันแทน');
             renderPurchaseList(); renderPurchaseGroups(); await renderAllExpenseList(); await renderLotSettleCards_(); await renderPendingStockValueCard_();
             renderLotList(freshLots);
           }
@@ -14713,7 +14822,7 @@ async function renderLotList(preloadedLots){
         if(sellableUnitIsWhole_(productId)) sellableTotal = Math.round(sellableTotal);
         const note = document.getElementById('multiLotNote').value.trim();
         if(qtyUsedTotal<=0 || sellableTotal<=0){ showToast('กรอกจำนวนที่ใช้รวมและที่ได้รวมให้ครบ'); return; }
-        // หักเบิก (ใช้ไป) แบบเต็มลอต: FIFO — ตัดล็อตที่ซื้อมาก่อนสุดให้หมดก่อน แล้วค่อยไล่ไปล็อตถัดไปจนครบยอดที่เบิก
+        // หักเบิก (ใช้ไป) แบบเต็มล็อต: FIFO — ตัดล็อตที่ซื้อมาก่อนสุดให้หมดก่อน แล้วค่อยไล่ไปล็อตถัดไปจนครบยอดที่เบิก
         // ตัดล็อตที่ "ยังไม่ถึงวันที่ซื้อ" (buyDate หลังวันที่กำลังเบิก) ออกจากการจัดสรรเสมอ — เหมือนกับเบิกทีละล็อต
         // (data-lotdrawconfirm) ที่เช็คเงื่อนไขนี้อยู่แล้ว แต่เบิกรวมหลายล็อตเดิมไม่เช็ค ทำให้เผลอสร้างรอบเบิกย้อนหลัง
         // ผูกกับล็อตที่ "ซื้อทีหลัง" วันที่กำลังเบิกได้ (ของยังไม่มีอยู่จริง ณ วันนั้น) ข้อมูลไม่ตรงกับความเป็นจริง
@@ -14751,7 +14860,7 @@ async function renderLotList(preloadedLots){
             sellableAssigned += a.sellable;
           }
         });
-        // เหมือนกับเบิกทีละล็อต: บันทึกเป็นสต็อกไว้ก่อน ยังไม่ตัดต้นทุนซื้อทันที — ไปตัดทีหลังผ่านการ์ด "ตัดต้นทุนสต็อกล็อตวันนี้"
+        // เหมือนกับเบิกทีละล็อต: บันทึกเป็นสต๊อกไว้ก่อน ยังไม่ตัดต้นทุนซื้อทันที — ไปตัดทีหลังผ่านการ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้"
         // เพิ่มรอบเบิกของแต่ละล็อตที่แบ่งไปแบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps nested push หลายล็อตในคำขอเดียว) แทน
         // โหลด rawLots ทั้งก้อนมาต่อท้ายเองแล้วเขียนทับทั้งอาเรย์
         const rawLotsOps = allocations.map(a=>{
@@ -14823,44 +14932,44 @@ async function renderLotTransportList(){
     const rowKey = 'lottrans-'+b.id;
     return `<div class="branchbill billrow" style="padding:8px 10px;">
       <div class="toprow">
-        <div class="left" data-billrowtoggle="${rowKey}" style="cursor:pointer;"><div class="n">${escapeHtml(b.payee)||'ไม่ระบุผู้รับ'}${b.note?` (${escapeHtml(b.note)})`:''}</div></div>
+        <div class="left" data-billrowtoggle="${escapeHtml(rowKey)}" style="cursor:pointer;"><div class="n">${escapeHtml(b.payee)||'ไม่ระบุผู้รับ'}${b.note?` (${escapeHtml(b.note)})`:''}</div></div>
         <div class="amtcol">
           <div class="amt num">${money(b.amount)}</div>${paidTagHtml(b.paid, b.paidDate)}
           ${b.paid && b.paidAmount!=null && billPaidDiffHtml({transferAmount:b.paidAmount, billedAmount:b.amount}, b.amount) ? `<div style="color:var(--text-faint);font-size:11.5px;">${billPaidDiffHtml({transferAmount:b.paidAmount, billedAmount:b.amount}, b.amount).replace(/^ /,'')}</div>`:''}
         </div>
-        <div class="acts2"><button class="paytoggle ${b.paid?'paid':'unpaid'}" data-lottranspay="${b.id}">${b.paid?'จ่ายแล้ว':'รอจ่าย'}</button><button class="iconbtn" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button></div>
+        <div class="acts2"><button class="paytoggle ${b.paid?'paid':'unpaid'}" data-lottranspay="${escapeHtml(b.id)}">${b.paid?'จ่ายแล้ว':'รอจ่าย'}</button><button class="iconbtn" data-billrowtoggle="${escapeHtml(rowKey)}" aria-label="แสดงรายละเอียด">▾</button></div>
       </div>
-      <div class="billrow-body" id="billrowbody-${rowKey}" style="display:${(showDatePicker||fieldEditOpen)?'':'none'};">
+      <div class="billrow-body" id="billrowbody-${escapeHtml(rowKey)}" style="display:${(showDatePicker||fieldEditOpen)?'':'none'};">
         <div class="hint" style="margin-top:6px;">${formatDDMMYYYY(b.buyDate)} • ${b.productLabel||''}</div>
         ${fieldEditOpen ? `<div style="margin-top:8px;">
           <label>ยอดบิล</label>
-          <input type="number" step="1" id="lottransamt-${b.id}" value="${b.amount}">
+          <input type="number" step="1" id="lottransamt-${escapeHtml(b.id)}" value="${b.amount}">
           <label style="margin-top:6px;">ผู้รับ (ถ้ามี)</label>
-          <select id="lottranspayee-${b.id}">
+          <select id="lottranspayee-${escapeHtml(b.id)}">
             <option value="">— ไม่ระบุ —</option>
             ${settings.purchaseSellers.map(s=>`<option value="${escapeHtml(s)}" ${s===b.payee?'selected':''}>${escapeHtml(s)}</option>`).join('')}
           </select>
           <label style="margin-top:6px;">ความคิดเห็น/หมายเหตุ (ถ้ามี)</label>
-          <input type="text" id="lottransnote-${b.id}" value="${escapeHtml(b.note)}" placeholder="เช่น ค่าขนส่งเที่ยวพิเศษ">
+          <input type="text" id="lottransnote-${escapeHtml(b.id)}" value="${escapeHtml(b.note)}" placeholder="เช่น ค่าขนส่งเที่ยวพิเศษ">
           <div style="display:flex;gap:6px;margin-top:6px;">
-            <button class="btn small" data-lottransfieldsave="${b.id}" style="width:auto;">บันทึก</button>
+            <button class="btn small" data-lottransfieldsave="${escapeHtml(b.id)}" style="width:auto;">บันทึก</button>
             <button class="btn small secondary" data-lottransfieldcancel="1" style="width:auto;">ยกเลิก</button>
           </div>
         </div>` : `<div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="iconbtn" data-lottransedit="${b.id}" aria-label="แก้ไข">✎</button>
-          <button class="iconbtn" data-lottransdel="${b.id}" aria-label="ลบรายการนี้">✕</button>
+          <button class="iconbtn" data-lottransedit="${escapeHtml(b.id)}" aria-label="แก้ไข">✎</button>
+          <button class="iconbtn" data-lottransdel="${escapeHtml(b.id)}" aria-label="ลบรายการนี้">✕</button>
         </div>`}
         ${showDatePicker ? `<div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="date" id="lottransdate-${b.id}" value="${lastUsedPayDate}" style="flex:1;">
+          <input type="date" id="lottransdate-${escapeHtml(b.id)}" value="${lastUsedPayDate}" style="flex:1;">
         </div>
         <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
           <label style="flex:none;">จ่ายจริง</label>
-          <input type="number" step="1" id="lottranspaidamt-${b.id}" value="${b.amount}" placeholder="${b.amount}" style="flex:1;">
+          <input type="number" step="1" id="lottranspaidamt-${escapeHtml(b.id)}" value="${b.amount}" placeholder="${b.amount}" style="flex:1;">
         </div>
         <div class="hint" style="margin-top:4px;">ถ้าจ่ายไม่ตรงยอดบิล (ขาด/เกิน) แก้ตัวเลขช่อง "จ่ายจริง" ให้ตรงกับที่จ่ายจริงได้เลย ระบบจะคำนวณส่วนต่างให้อัตโนมัติ</div>
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <button class="btn small" data-lottransconfirm="${b.id}" style="width:auto;">ยืนยัน</button>
-          <button class="btn small secondary" data-lottranscancel="${b.id}" style="width:auto;">ยกเลิก</button>
+          <button class="btn small" data-lottransconfirm="${escapeHtml(b.id)}" style="width:auto;">ยืนยัน</button>
+          <button class="btn small secondary" data-lottranscancel="${escapeHtml(b.id)}" style="width:auto;">ยกเลิก</button>
         </div>` : ''}
       </div>
     </div>`;
@@ -14982,40 +15091,40 @@ async function renderLotProductBillList(){
     const rowKey = 'lotprod-'+b.id;
     return `<div class="branchbill billrow" style="padding:8px 10px;">
       <div class="toprow">
-        <div class="left" data-billrowtoggle="${rowKey}" style="cursor:pointer;"><div class="n">${escapeHtml(b.seller)||'ไม่ระบุผู้ขาย'}${b.sellerNote?` (${escapeHtml(b.sellerNote)})`:''}</div></div>
+        <div class="left" data-billrowtoggle="${escapeHtml(rowKey)}" style="cursor:pointer;"><div class="n">${escapeHtml(b.seller)||'ไม่ระบุผู้ขาย'}${b.sellerNote?` (${escapeHtml(b.sellerNote)})`:''}</div></div>
         <div class="amtcol">
           <div class="amt num">${money(b.amount)}</div>${paidTagHtml(b.paid, b.paidDate)}
           ${b.paid && b.paidAmount!=null && billPaidDiffHtml({transferAmount:b.paidAmount, billedAmount:b.amount}, b.amount) ? `<div style="color:var(--text-faint);font-size:11.5px;">${billPaidDiffHtml({transferAmount:b.paidAmount, billedAmount:b.amount}, b.amount).replace(/^ /,'')}</div>`:''}
         </div>
-        <div class="acts2"><button class="paytoggle ${b.paid?'paid':'unpaid'}" data-lotprodpay="${b.id}">${b.paid?'จ่ายแล้ว':'รอจ่าย'}</button><button class="iconbtn" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button></div>
+        <div class="acts2"><button class="paytoggle ${b.paid?'paid':'unpaid'}" data-lotprodpay="${escapeHtml(b.id)}">${b.paid?'จ่ายแล้ว':'รอจ่าย'}</button><button class="iconbtn" data-billrowtoggle="${escapeHtml(rowKey)}" aria-label="แสดงรายละเอียด">▾</button></div>
       </div>
-      <div class="billrow-body" id="billrowbody-${rowKey}" style="display:${(showDatePicker||fieldEditOpen)?'':'none'};">
+      <div class="billrow-body" id="billrowbody-${escapeHtml(rowKey)}" style="display:${(showDatePicker||fieldEditOpen)?'':'none'};">
         <div class="hint" style="margin-top:6px;">${formatDDMMYYYY(b.buyDate)} • ${b.productLabel||''}</div>
         ${b.note? `<div class="hint" style="margin-top:4px;">💬 ${escapeHtml(b.note)}</div>`:''}
         ${fieldEditOpen ? `<div style="margin-top:8px;">
           <label>ยอดบิล</label>
-          <input type="number" step="1" id="lotprodamt-${b.id}" value="${b.amount}">
+          <input type="number" step="1" id="lotprodamt-${escapeHtml(b.id)}" value="${b.amount}">
           <label style="margin-top:6px;">ความคิดเห็น/หมายเหตุ (ถ้ามี)</label>
-          <input type="text" id="lotprodnote-${b.id}" value="${escapeHtml(b.note)}" placeholder="เช่น ราคาพิเศษเพราะซื้อเยอะ">
+          <input type="text" id="lotprodnote-${escapeHtml(b.id)}" value="${escapeHtml(b.note)}" placeholder="เช่น ราคาพิเศษเพราะซื้อเยอะ">
           <div style="display:flex;gap:6px;margin-top:6px;">
-            <button class="btn small" data-lotprodfieldsave="${b.id}" style="width:auto;">บันทึก</button>
+            <button class="btn small" data-lotprodfieldsave="${escapeHtml(b.id)}" style="width:auto;">บันทึก</button>
             <button class="btn small secondary" data-lotprodfieldcancel="1" style="width:auto;">ยกเลิก</button>
           </div>
         </div>` : `<div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="iconbtn" data-lotprodedit="${b.id}" aria-label="แก้ไข">✎</button>
-          <button class="iconbtn" data-lotproddel="${b.id}" aria-label="ลบรายการนี้">✕</button>
+          <button class="iconbtn" data-lotprodedit="${escapeHtml(b.id)}" aria-label="แก้ไข">✎</button>
+          <button class="iconbtn" data-lotproddel="${escapeHtml(b.id)}" aria-label="ลบรายการนี้">✕</button>
         </div>`}
         ${showDatePicker ? `<div style="display:flex;gap:6px;margin-top:8px;">
-          <input type="date" id="lotproddate-${b.id}" value="${lastUsedPayDate}" style="flex:1;">
+          <input type="date" id="lotproddate-${escapeHtml(b.id)}" value="${lastUsedPayDate}" style="flex:1;">
         </div>
         <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
           <label style="flex:none;">จ่ายจริง</label>
-          <input type="number" step="1" id="lotprodpaidamt-${b.id}" value="${b.amount}" placeholder="${b.amount}" style="flex:1;">
+          <input type="number" step="1" id="lotprodpaidamt-${escapeHtml(b.id)}" value="${b.amount}" placeholder="${b.amount}" style="flex:1;">
         </div>
         <div class="hint" style="margin-top:4px;">ถ้าจ่ายไม่ตรงยอดบิล (ขาด/เกิน) แก้ตัวเลขช่อง "จ่ายจริง" ให้ตรงกับที่จ่ายจริงได้เลย ระบบจะคำนวณส่วนต่างให้อัตโนมัติ</div>
         <div style="display:flex;gap:6px;margin-top:6px;">
-          <button class="btn small" data-lotprodconfirm="${b.id}" style="width:auto;">ยืนยัน</button>
-          <button class="btn small secondary" data-lotprodcancel="${b.id}" style="width:auto;">ยกเลิก</button>
+          <button class="btn small" data-lotprodconfirm="${escapeHtml(b.id)}" style="width:auto;">ยืนยัน</button>
+          <button class="btn small secondary" data-lotprodcancel="${escapeHtml(b.id)}" style="width:auto;">ยกเลิก</button>
         </div>` : ''}
       </div>
     </div>`;
@@ -15403,7 +15512,7 @@ async function addPurchase(){
     if(!currentRow){ showToast('กรอกสินค้า จำนวนซื้อ และราคาให้ครบ'); return; }
     const existing = dayData.purchases.find(x=>x.id===purchEditingId);
     // รายการเบิกจากล็อต: ช่อง "สินค้า"/"จำนวนที่ทำได้" ถูกปิดไว้ไม่ให้แก้อยู่แล้ว (startEditPurchase) แต่กันเผื่อไว้อีกชั้น —
-    // บังคับใช้ค่าเดิมเสมอ ไม่ให้หลุดไปเปลี่ยน productId/sellableQty ซึ่งผูกกับบัญชีสต็อกล็อต/costedQty ของรอบเบิกอยู่
+    // บังคับใช้ค่าเดิมเสมอ ไม่ให้หลุดไปเปลี่ยน productId/sellableQty ซึ่งผูกกับบัญชีสต๊อกล็อต/costedQty ของรอบเบิกอยู่
     const finalProductId = existing.fromLot ? existing.productId : currentRow.productId;
     const finalSellableQty = existing.fromLot ? existing.sellableQty : currentRow.sellableQty;
     // รายการที่มีเงินที่จ่ายจริงจากล็อตผูกอยู่ (lotSettleAllocations) — คำนวณราคา/หน่วยจากเงินจริง ÷ จำนวนซื้อที่บันทึกเสมอ
@@ -15621,11 +15730,11 @@ function renderShortfallList(list){
       return `<div class="orow billrow" style="flex-direction:column;align-items:stretch;padding:8px 10px;${x.settled?'opacity:0.55;':''}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div class="name">📦${escapeHtml(x.product)} — ${b?escapeHtml(branchDisplayName(b)):x.branchCode} <span style="color:var(--text-faint);">(${escapeHtml(x.seller||'-')})</span></div>
-          <div class="acts"><button class="iconbtn" data-shortfalldel="${x.id}" aria-label="ลบ">✕</button></div>
+          <div class="acts"><button class="iconbtn" data-shortfalldel="${escapeHtml(x.id)}" aria-label="ลบ">✕</button></div>
         </div>
         <div class="items" style="margin-top:2px;">สั่ง ${x.ordered} ได้รับ ${x.received} • ขาด ${Math.round((x.ordered-x.received)*100)/100} • ${formatDDMMYYYY(x.date)}${x.note?` • ${escapeHtml(x.note)}`:''}</div>
         <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;">
-          <input type="checkbox" data-shortfallsettle="${x.id}" ${x.settled?'checked':''}> หักแล้ว
+          <input type="checkbox" data-shortfallsettle="${escapeHtml(x.id)}" ${x.settled?'checked':''}> หักแล้ว
           <span class="num" style="margin-left:auto;">${money(x.value)}</span>
         </label>
       </div>`;
@@ -15697,7 +15806,7 @@ function startEditPurchase(id){
   document.getElementById('purchSellable').value = e.sellableQty!=null ? e.sellableQty : '';
   document.getElementById('purchNote').value = e.note||'';
   // รายการที่เบิกจากล็อต (fromLot) — ห้ามแก้ "สินค้า" กับ "จำนวนที่ทำได้" เพราะสองช่องนี้ผูกกับรอบเบิก/ยอดตัดต้นทุนของล็อตอยู่
-  // (เปลี่ยนแล้วบัญชีสต็อกล็อตจะเพี้ยน) แก้ได้แค่ จำนวนซื้อ/ราคา/ค่าใช้จ่ายเพิ่ม/ผู้ขาย/หมายเหตุ — พอสำหรับแก้ตัวเลขพิมพ์ผิด
+  // (เปลี่ยนแล้วบัญชีสต๊อกล็อตจะเพี้ยน) แก้ได้แค่ จำนวนซื้อ/ราคา/ค่าใช้จ่ายเพิ่ม/ผู้ขาย/หมายเหตุ — พอสำหรับแก้ตัวเลขพิมพ์ผิด
   const lockLotFields = !!e.fromLot;
   document.getElementById('purchProduct').disabled = lockLotFields;
   document.getElementById('purchSellable').disabled = lockLotFields;
@@ -15710,7 +15819,7 @@ function startEditPurchase(id){
   if(lotEditHint) lotEditHint.textContent = lockLotFields
     ? (hasLotCostBasisOnOpen
         ? '📦 รายการนี้เบิกจากล็อตวัตถุดิบ — แก้ได้แค่ "จำนวนซื้อ" (ราคา/หน่วยคำนวณจากเงินที่จ่ายจริงให้อัตโนมัติ แก้เองไม่ได้ กันเพี้ยนจากยอดที่จ่ายจริง)'
-        : '📦 รายการนี้เบิกจากล็อตวัตถุดิบ — แก้ได้เฉพาะจำนวนซื้อ/ราคา/ค่าใช้จ่ายเพิ่ม/ผู้ขาย/หมายเหตุ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ เพราะผูกกับสต็อกล็อตอยู่)')
+        : '📦 รายการนี้เบิกจากล็อตวัตถุดิบ — แก้ได้เฉพาะจำนวนซื้อ/ราคา/ค่าใช้จ่ายเพิ่ม/ผู้ขาย/หมายเหตุ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ เพราะผูกกับสต๊อกล็อตอยู่)')
     : '';
   document.getElementById('addPurchaseBtn').textContent = '💾 บันทึกการแก้ไข';
   renderPurchStagedList();
@@ -15760,7 +15869,7 @@ function renderPurchaseList(){
         <td class="num"><div class="pt-main">${hasSellPrice ? moneyP(e.productId, sellPrice) : '-'}</div></td>
         <td class="num" style="color:${profitColor};"><div class="pt-main">${hasSellPrice ? moneyP(e.productId, profitTotal) : '-'}</div><div class="pt-sub" style="color:${profitColor};">${hasSellPrice ? moneyP(e.productId, profitPerUnit)+'<small>/หน่วย</small>' : ''}</div></td>
         <td><span class="badge-delay" style="${e.fromLot?'background:var(--accent-soft);color:var(--accent-ink);':(e.paid?'background:var(--success-soft);color:var(--success-ink);':'')}">${e.fromLot?'จากล็อต':(e.paid?'จ่ายแล้ว':'รอจ่าย')}</span></td>
-        <td class="pt-act"><div style="display:flex;gap:4px;">${isCustom ? '' : `<button class="iconbtn" data-purchedit="${e.id}" aria-label="แก้ไข">✎</button>`}<button class="iconbtn" data-purchdel="${e.id}" aria-label="ลบรายการนี้">✕</button>${(e.billId && billIdCounts[e.billId]>1) ? `<button class="iconbtn" data-purchdelbill="${e.billId}" aria-label="ลบทั้งบิล" title="ลบทั้งบิล (${billIdCounts[e.billId]} รายการ)">🗑️</button>` : ''}</div></td>
+        <td class="pt-act"><div style="display:flex;gap:4px;">${isCustom ? '' : `<button class="iconbtn" data-purchedit="${escapeHtml(e.id)}" aria-label="แก้ไข">✎</button>`}<button class="iconbtn" data-purchdel="${escapeHtml(e.id)}" aria-label="ลบรายการนี้">✕</button>${(e.billId && billIdCounts[e.billId]>1) ? `<button class="iconbtn" data-purchdelbill="${escapeHtml(e.billId)}" aria-label="ลบทั้งบิล" title="ลบทั้งบิล (${billIdCounts[e.billId]} รายการ)">🗑️</button>` : ''}</div></td>
       </tr>`;
     }).join('')}
   </table></div>
@@ -15778,7 +15887,7 @@ function renderPurchaseList(){
     const p = PRODUCTS.find(x=>x.id===entry.productId);
     const displayName = entry.customName || (p?p.name:'');
     const confirmMsg = entry.fromLot
-      ? `ลบรายการต้นทุนซื้อ ${displayName} นี้? (ของจะกลับไปเป็น "ค้างตัดต้นทุน" ในสต็อกล็อตเหมือนเดิม ไม่ได้ลบรอบเบิก)`
+      ? `ลบรายการต้นทุนซื้อ ${displayName} นี้? (ของจะกลับไปเป็น "ค้างตัดต้นทุน" ในสต๊อกล็อตเหมือนเดิม ไม่ได้ลบรอบเบิก)`
       : `ลบรายการต้นทุนซื้อ ${displayName} นี้?`;
     if(!confirm(confirmMsg)) return;
     const iso = currentDate;
@@ -15789,12 +15898,12 @@ function renderPurchaseList(){
       showToast('ลบไม่สำเร็จ (เน็ตมีปัญหา?) ลองใหม่อีกครั้ง');
       return;
     }
-    // ถ้าขั้นตอนคืนสถานะสต็อกล็อตด้านล่างพังจริงๆ (แม้ลองซ้ำแล้ว) ต้องไม่ให้ toast "ลบแล้ว" ท้ายฟังก์ชัน (6976 เดิม) ทับ
+    // ถ้าขั้นตอนคืนสถานะสต๊อกล็อตด้านล่างพังจริงๆ (แม้ลองซ้ำแล้ว) ต้องไม่ให้ toast "ลบแล้ว" ท้ายฟังก์ชัน (6976 เดิม) ทับ
     // ข้อความเตือนไปเงียบๆ — ผู้ใช้ต้องเห็นว่ามีปัญหาจริง ไม่ใช่เห็นแค่ "ลบแล้ว" เหมือนทุกอย่างปกติดี ทั้งที่ยังค้างอยู่
     let reversalWarned = false;
     if(entry && entry.lotSettle && Array.isArray(entry.lotSettleAllocations)){
-      // รายการนี้คือ "ตัดต้นทุน" จากสต็อกล็อต (อาจครอบคลุมหลายรอบเบิก/หลายล็อต) — ลบแล้วต้องคืนสถานะ costedQty ให้แต่ละ
-      // รอบเบิกที่เกี่ยวข้อง ไม่ใช่ลบรอบเบิกทิ้ง เพราะของยังอยู่ในสต็อกเหมือนเดิม แค่ยังไม่ถูกตัดเป็นต้นทุนซื้อ — เขียนแบบ
+      // รายการนี้คือ "ตัดต้นทุน" จากสต๊อกล็อต (อาจครอบคลุมหลายรอบเบิก/หลายล็อต) — ลบแล้วต้องคืนสถานะ costedQty ให้แต่ละ
+      // รอบเบิกที่เกี่ยวข้อง ไม่ใช่ลบรอบเบิกทิ้ง เพราะของยังอยู่ในสต๊อกเหมือนเดิม แค่ยังไม่ถูกตัดเป็นต้นทุนซื้อ — เขียนแบบ
       // ล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps nested set เฉพาะรอบเบิกที่เกี่ยวข้อง ในคำขอเดียว) แทนโหลด rawLots ทั้งก้อน
       // มาแก้แล้วเขียนทับทั้งอาเรย์ — ถ้ามีหลาย allocation ชี้ไปรอบเบิกเดียวกัน (ไม่ควรเกิดปกติ) รวมยอดหักก่อนค่อยส่ง 1 op
       try{
@@ -15828,7 +15937,7 @@ function renderPurchaseList(){
         await renderLotList(); await renderLotSettleCards_(); await renderPendingStockValueCard_();
       }catch(e){
         reversalWarned = true;
-        showToast('ลบต้นทุนซื้อสำเร็จ แต่คืนสถานะสต็อกล็อตไม่สำเร็จแม้ลองซ้ำแล้ว (เน็ตมีปัญหา?) — ล็อตนี้อาจขึ้นแจ้งเตือน "ขาดต้นทุน" ให้กดเติมใหม่ทีหลัง ไม่ใช่บั๊กซ้ำ แค่กำลังคืนสภาพให้ครบ ลองรีเฟรชแล้วเช็คที่การ์ด "ตัดต้นทุนสต็อกล็อตวันนี้" อีกครั้ง');
+        showToast('ลบต้นทุนซื้อสำเร็จ แต่คืนสถานะสต๊อกล็อตไม่สำเร็จแม้ลองซ้ำแล้ว (เน็ตมีปัญหา?) — ล็อตนี้อาจขึ้นแจ้งเตือน "ขาดต้นทุน" ให้กดเติมใหม่ทีหลัง ไม่ใช่บั๊กซ้ำ แค่กำลังคืนสภาพให้ครบ ลองรีเฟรชแล้วเช็คที่การ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้" อีกครั้ง');
       }
     }else if(entry && entry.fromLot && typeof entry.fromLot === 'string'){
       // รูปแบบเก่า (ก่อนปรับระบบตัดต้นทุนรายวัน): 1 รายการต้นทุนซื้อ = 1 รอบเบิกเต็มจำนวน ผูกกับล็อตตรงๆ ด้วย id เดียวกับรอบเบิก
@@ -15838,7 +15947,7 @@ function renderPurchaseList(){
         await renderLotList();
       }catch(e){
         reversalWarned = true;
-        showToast('ลบต้นทุนซื้อสำเร็จ แต่ลบประวัติเบิกลอตไม่สำเร็จ (เน็ตมีปัญหา?) — ลอตนี้อาจยังโชว์ว่าเบิกไปแล้วอยู่ ลองรีเฟรชแล้วลบใหม่');
+        showToast('ลบต้นทุนซื้อสำเร็จ แต่ลบประวัติเบิกล็อตไม่สำเร็จ (เน็ตมีปัญหา?) — ล็อตนี้อาจยังโชว์ว่าเบิกไปแล้วอยู่ ลองรีเฟรชแล้วลบใหม่');
       }
     }
     if(purchEditingId===id){
@@ -15854,13 +15963,13 @@ function renderPurchaseList(){
       renderPurchStagedList();
     }
     renderPurchaseList();
-    if(!reversalWarned) showToast('ลบแล้ว'); // ถ้าเตือนปัญหาคืนสถานะสต็อกล็อตไปแล้วด้านบน อย่าทับด้วย toast "ลบแล้ว" เฉยๆ ให้ดูเหมือนไม่มีอะไรผิดปกติ
+    if(!reversalWarned) showToast('ลบแล้ว'); // ถ้าเตือนปัญหาคืนสถานะสต๊อกล็อตไปแล้วด้านบน อย่าทับด้วย toast "ลบแล้ว" เฉยๆ ให้ดูเหมือนไม่มีอะไรผิดปกติ
     renderAllExpenseList(); // ไม่ต้องรอ (fire-and-forget) กันปุ่มสถานะรู้สึกหน่วง — มี sequence guard กันผลลัพธ์เก่าทับใหม่อยู่แล้ว
     renderPurchaseGroups();
     logActivity_(`ลบต้นทุนซื้อ ${displayName} ${entry.qty}×${entry.price} — วันที่ ${formatDDMMYYYY(iso)}`);
   }));
   // ลบทั้งบิล (ทุกรายการที่มี billId เดียวกัน) ในคำขอเดียว — บิลจากฟอร์มนี้ไม่ใช่รายการเบิกจากล็อต/ตัดต้นทุนล็อตเลย จึง
-  // ไม่ต้องมีลอจิกคืนสถานะสต็อกล็อตเหมือน data-purchdel ด้านบน (นั่นมีไว้สำหรับรายการ fromLot/lotSettle เท่านั้น)
+  // ไม่ต้องมีลอจิกคืนสถานะสต๊อกล็อตเหมือน data-purchdel ด้านบน (นั่นมีไว้สำหรับรายการ fromLot/lotSettle เท่านั้น)
   wrap.querySelectorAll('[data-purchdelbill]').forEach(btn=>btn.addEventListener('click', async ()=>{
     const billId = btn.getAttribute('data-purchdelbill');
     const items = dayData.purchases.filter(x=>x.billId===billId);
@@ -15905,14 +16014,14 @@ function renderPurchaseGroups(){
     const rowKey = 'pg-'+seller.replace(/[^a-zA-Z0-9ก-๙]/g,'');
     return `<div class="branchbill billrow pg-row" style="padding:8px 10px;">
       <div class="toprow">
-        <div class="left" data-billrowtoggle="${rowKey}" style="cursor:pointer;"><div class="n">${escapeHtml(seller)}</div></div>
+        <div class="left" data-billrowtoggle="${escapeHtml(rowKey)}" style="cursor:pointer;"><div class="n">${escapeHtml(seller)}</div></div>
         <div class="amtcol"><div class="amt num">${money(total)}</div>${paidTagHtml(info.paid, info.paidDate)}</div>
         <div class="acts2">
           <button class="paytoggle ${info.paid?'paid':'unpaid'}" data-grouppay="${escapeHtml(seller)}">${info.paid?'จ่ายแล้ว':'รอจ่าย'}</button>
-          <button class="iconbtn chev-x" data-billrowtoggle="${rowKey}" aria-label="แสดงรายละเอียด">▾</button>
+          <button class="iconbtn chev-x" data-billrowtoggle="${escapeHtml(rowKey)}" aria-label="แสดงรายละเอียด">▾</button>
         </div>
       </div>
-      <div class="billrow-body" id="billrowbody-${rowKey}" style="display:${showDatePicker?'':'none'};">
+      <div class="billrow-body" id="billrowbody-${escapeHtml(rowKey)}" style="display:${showDatePicker?'':'none'};">
         <div class="pg-items" data-nofold="1">${itemsText}</div>
         <div style="display:flex;gap:6px;margin-top:8px;align-items:center;">
           <label style="flex:none;">ค่าใช้จ่ายเพิ่มเติม(+/-)</label>
@@ -16845,7 +16954,7 @@ async function renderBranchDetail(code, precomputedAgg, containerId){
       const paidDate = dateInput.value || todayISO();
       lastUsedPayDate = paidDate;
       // แถวบิลอื่นๆ ของสาขานี้ที่ยังไม่ยืนยัน เรนเดอร์ไว้ตั้งแต่แรกเริ่มด้วย lastUsedPayDate ตอนนั้น (ไม่เรนเดอร์ลิสต์ใหม่
-      // ทั้งก้อนตอนยืนยันแต่ละบิล กันจอกระพริบ — ดูคอมเมนต์ markBranchBillPaidInPlace_ ด้านบน) ต้องซิงก์ค่า input วันที่ของ
+      // ทั้งก้อนตอนยืนยันแต่ละบิล กันจอกระพริบ — ดูคอมเมนต์ markBranchBillPaidInPlace_ ด้านบน) ต้องซิงค์ค่า input วันที่ของ
       // แถวอื่นด้วยมือ ไม่งั้นบิลถัดไปจะยังโชว์วันที่เดิมที่เรนเดอร์ไว้ตั้งแต่แรก ดูเหมือนไม่ล็อกตามตั้งแต่บิลที่ 2 เป็นต้นไป
       wrap.querySelectorAll('input[type="date"][id^="quickpaydate-"]').forEach(inp=>{
         if(inp !== dateInput) inp.value = paidDate;
@@ -16960,8 +17069,8 @@ function computeDayGaps_(iso, d, prevDay, lotProductIds){
   PRODUCTS.forEach(p=>{
     const qty = totals[p.id]||0;
     if(qty<=0) return;
-    // สินค้าที่มีล็อตอยู่ (lotProductIds) ห้ามหักของเหลือยกมาออกตรงนี้ — เหตุผลเดียวกับที่แก้ในการ์ด "ตัดต้นทุนสต็อกล็อตวันนี้"
-    // ก่อนหน้านี้: ของเหลือยกมาของสินค้ากลุ่มนี้คือก้อนสต็อกเดียวกับที่เบิกจากล็อตมาเกินออเดอร์วันก่อน ถ้าหักซ้ำอีกที
+    // สินค้าที่มีล็อตอยู่ (lotProductIds) ห้ามหักของเหลือยกมาออกตรงนี้ — เหตุผลเดียวกับที่แก้ในการ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้"
+    // ก่อนหน้านี้: ของเหลือยกมาของสินค้ากลุ่มนี้คือก้อนสต๊อกเดียวกับที่เบิกจากล็อตมาเกินออเดอร์วันก่อน ถ้าหักซ้ำอีกที
     // ยอด "ต้องการ" จะเหลือ 0 ทั้งที่จริงมีออเดอร์เต็มจำนวน พอไปเทียบกับยอดต้นทุนที่บันทึกจริง (ซึ่งอิงยอดออเดอร์ดิบ)
     // เลยเข้าใจผิดว่า "ซื้อเกิน" หรือ "ซื้อไม่มีออเดอร์รองรับ" ทั้งที่จริงตรงกันเป๊ะ
     if(LEFTOVER_IDS.includes(p.id) && !lotProductIds.has(p.id)){
@@ -16977,11 +17086,11 @@ function computeDayGaps_(iso, d, prevDay, lotProductIds){
   (d.purchases||[]).forEach(e=>{ if(e.customName) return; purchasedByProduct[e.productId] = (purchasedByProduct[e.productId]||0) + purchaseSellableQty(e); });
   const missingParts = []; const mismatchParts = []; const unexpectedParts = [];
   Object.entries(neededByProduct).forEach(([pid, needed])=>{
-    // สินค้าที่มีล็อตวัตถุดิบ: ตั้งใจให้ตัดต้นทุนเหลื่อมวันได้ (ระบบ "ค้างตัดต้นทุน") — รายการต้นทุนซื้อจากการตัดสต็อกล็อต
+    // สินค้าที่มีล็อตวัตถุดิบ: ตั้งใจให้ตัดต้นทุนเหลื่อมวันได้ (ระบบ "ค้างตัดต้นทุน") — รายการต้นทุนซื้อจากการตัดสต๊อกล็อต
     // จะถูกบันทึกลงวันที่กดยืนยันจริง ไม่ใช่วันที่เบิก/วันที่มีออเดอร์ เทียบ "ต้องการวันนี้" กับ "บันทึกวันนี้" ตรงๆ แบบนี้
     // จึงใช้ไม่ได้กับกลุ่มนี้เลย (จะขึ้นเตือน "ขาด" ทุกวันที่มีออเดอร์สินค้ากลุ่มนี้ ทั้งที่ตัดต้นทุนตามทันจริงอยู่แล้ว แค่
     // คนละวันกับวันที่มีออเดอร์ และแก้ให้หายด้วยการตัดต้นทุนย้อนหลังให้ตรงวันเดิมก็ไม่ได้อยู่แล้ว) ความค้างจริงของกลุ่มนี้
-    // เช็คที่ computeLotStaleGaps_ แทน (นับอายุของสต็อกที่ค้างตัดจริง ไม่ผูกกับวันใดวันหนึ่ง)
+    // เช็คที่ computeLotStaleGaps_ แทน (นับอายุของสต๊อกที่ค้างตัดจริง ไม่ผูกกับวันใดวันหนึ่ง)
     if(lotProductIds.has(pid)) return;
     const p = PRODUCTS.find(x=>x.id===pid);
     const bought = purchasedByProduct[pid];
@@ -17049,8 +17158,8 @@ async function computeDataGaps(){
   const today = todayISO();
   // สินค้าที่มีล็อตวัตถุดิบเหลืออยู่ — ถ้ายังไม่ได้ "เบิกใช้" วันนั้น ให้เตือนแบบเบิกจากล็อต ไม่ใช่เตือนแบบซื้อใหม่ (กันสับสนว่าซื้อไปแล้วทำไมยังเตือน)
   const rawLots = await loadRawLots();
-  // ใช้ "เคยมีล็อตของสินค้านี้ไหม" (ไม่สนว่าล็อตนั้นเบิกหมดแล้วหรือยัง) ให้ตรงกับเกณฑ์เดียวกับการ์ด "ตัดต้นทุนสต็อกล็อตวันนี้" (renderLotSettleCards_)
-  // เดิมใช้ lotRemaining(l)>0 ซึ่งพลาดกรณีล็อตเบิกหมดแล้ว (remaining=0) แต่ของเหลือยกมายังเป็นก้อนสต็อกจากล็อตอยู่ดี เลยยังโดนหักซ้ำผิดๆ
+  // ใช้ "เคยมีล็อตของสินค้านี้ไหม" (ไม่สนว่าล็อตนั้นเบิกหมดแล้วหรือยัง) ให้ตรงกับเกณฑ์เดียวกับการ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้" (renderLotSettleCards_)
+  // เดิมใช้ lotRemaining(l)>0 ซึ่งพลาดกรณีล็อตเบิกหมดแล้ว (remaining=0) แต่ของเหลือยกมายังเป็นก้อนสต๊อกจากล็อตอยู่ดี เลยยังโดนหักซ้ำผิดๆ
   const lotProductIds = new Set(rawLots.map(l=>l.productId));
   // เช็คทุกวันที่มีข้อมูลจริง ไม่จำกัดแค่ 14 วันล่าสุด — เดิมจำกัดไว้เพื่อความเร็ว แต่จริงๆ ข้อมูลของวันอื่นๆ
   // ถูกโหลดแคชไว้แล้วจาก computeBranchAggregates() ที่ทำงานก่อนหน้านี้ในหน้าแดชบอร์ด จึงแทบไม่เสียเวลาเพิ่ม
@@ -17064,7 +17173,7 @@ async function computeDataGaps(){
     const prevDay = dayMap[addDaysISO(iso,-1)];
     gaps.push(...computeDayGaps_(iso, d, prevDay, lotProductIds));
   }
-  // เช็คสต็อกที่เบิกจากล็อตมาแล้วแต่ค้างไม่ได้ตัดต้นทุนนานผิดปกติ (ระบบตัดต้นทุนล็อตรายวันต้องกดยืนยันเอง — ถ้าลืมกด
+  // เช็คสต๊อกที่เบิกจากล็อตมาแล้วแต่ค้างไม่ได้ตัดต้นทุนนานผิดปกติ (ระบบตัดต้นทุนล็อตรายวันต้องกดยืนยันเอง — ถ้าลืมกด
   // ของจะค้างเงียบๆ ไม่มีใครรู้ ไม่เหมือนเมื่อก่อนที่ตัดต้นทุนให้อัตโนมัติทันทีตอนเบิก) แจ้งเตือนถ้าค้างเกิน 5 วัน
   const staleGaps = computeLotStaleGaps_(rawLots, today);
   gaps.push(...staleGaps);
@@ -17123,7 +17232,7 @@ async function computeLotCostedQtyAudit_(rawLots, dayMap){
     if(recorded < costed - 0.05){
       const missing = Math.round((costed-recorded)*100)/100;
       problems.push({type:'missing', lotId:lot.id, drawId:draw.id, productId:lot.productId, drawDate:draw.date, costed, recorded, missing,
-        text:`${p.emoji}${p.name}: รอบเบิกวันที่ ${formatDDMMYYYY(draw.date)} ขึ้นว่าตัดต้นทุนไปแล้ว ${costed} ${p.unit} แต่หารายการต้นทุนซื้อที่บันทึกจริงรองรับได้แค่ ${recorded} ${p.unit} (ขาดไป ${missing} ${p.unit}) — อาจเกิดจากบันทึกไม่สำเร็จระหว่างตัดต้นทุน ต้นทุนส่วนนี้อาจยังไม่ถูกบันทึกเป็นรายจ่ายจริง ควรตรวจสอบและบันทึกต้นทุนซื้อเพิ่มเอง`});
+        text:`${p.emoji}${p.name}: รอบเบิกวันที่ ${escapeHtml(formatDDMMYYYY(String(draw.date||'')))} ขึ้นว่าตัดต้นทุนไปแล้ว ${costed} ${p.unit} แต่หารายการต้นทุนซื้อที่บันทึกจริงรองรับได้แค่ ${recorded} ${p.unit} (ขาดไป ${missing} ${p.unit}) — อาจเกิดจากบันทึกไม่สำเร็จระหว่างตัดต้นทุน ต้นทุนส่วนนี้อาจยังไม่ถูกบันทึกเป็นรายจ่ายจริง ควรตรวจสอบและบันทึกต้นทุนซื้อเพิ่มเอง`});
     }else if(recorded > costed + 0.05){
       // บันทึกต้นทุนซื้อไว้เกินกว่าที่ตัดต้นทุนจริง — เกิดจากรายการต้นทุนซื้อของรอบเบิกเดียวกันถูกสร้างซ้ำ (เช่น กดปุ่ม
       // "เติมต้นทุนที่ขาด" ซ้ำสองครั้งพอดีจังหวะที่แบนเนอร์ยังไม่ทันรีเฟรช) เดิมไม่เคยตรวจสอบทิศทางนี้เลย เงินซื้อวัตถุดิบ
@@ -17131,7 +17240,7 @@ async function computeLotCostedQtyAudit_(rawLots, dayMap){
       const excess = Math.round((recorded-costed)*100)/100;
       const entries = (entriesByDraw.get(key)||[]).map(en=>`${formatDDMMYYYY(en.iso)} (${en.qty} ${p.unit})`).join(', ');
       problems.push({type:'duplicate', lotId:lot.id, drawId:draw.id, productId:lot.productId, drawDate:draw.date, costed, recorded, excess,
-        text:`${p.emoji}${p.name}: รอบเบิกวันที่ ${formatDDMMYYYY(draw.date)} ตัดต้นทุนจริงแค่ ${costed} ${p.unit} แต่มีรายการต้นทุนซื้อบันทึกไว้รวม ${recorded} ${p.unit} (เกินไป ${excess} ${p.unit}) — น่าจะมีรายการซ้ำ เช็คที่รายการต้นทุนซื้อวันที่: ${entries} แล้วลบรายการที่ซ้ำออก 1 รายการ`});
+        text:`${p.emoji}${p.name}: รอบเบิกวันที่ ${escapeHtml(formatDDMMYYYY(String(draw.date||'')))} ตัดต้นทุนจริงแค่ ${costed} ${p.unit} แต่มีรายการต้นทุนซื้อบันทึกไว้รวม ${recorded} ${p.unit} (เกินไป ${excess} ${p.unit}) — น่าจะมีรายการซ้ำ เช็คที่รายการต้นทุนซื้อวันที่: ${entries} แล้วลบรายการที่ซ้ำออก 1 รายการ`});
     }
   });
   return problems;
@@ -17147,7 +17256,7 @@ async function computeLotUncoveredNeedGaps_(iso, d, lots, prevDay){
   const totals = shippedTotals_(d, iso);
   const lotProductIds = Array.from(new Set(lots.map(l=>l.productId)));
   // หักจำนวนที่บันทึก "ต้นทุนซื้อวันนี้" ไว้ตรงๆ แล้วออกก่อนเทียบกับของในล็อต — สินค้ากลุ่มนี้ซื้อเป็นล็อตได้เหมือนสินค้าปกติ
-  // ด้วย (ไม่ได้ผ่านการเบิก/ตัดสต็อกล็อตเสมอไป) ถ้าบันทึกต้นทุนซื้อไว้แล้วจริงตรงๆ ถือว่าครอบคลุมแล้ว ไม่ควรเตือนซ้ำว่า
+  // ด้วย (ไม่ได้ผ่านการเบิก/ตัดสต๊อกล็อตเสมอไป) ถ้าบันทึกต้นทุนซื้อไว้แล้วจริงตรงๆ ถือว่าครอบคลุมแล้ว ไม่ควรเตือนซ้ำว่า
   // "ของในล็อตไม่พอ" ทั้งที่มีรายการต้นทุนอยู่แล้วในตาราง (บั๊กที่ผู้ใช้เจอ: มีของครบแล้วแต่ยังขึ้นเตือนว่าล็อตมีของ 0)
   const purchasedByProduct = {};
   (d.purchases||[]).forEach(e=>{ if(e.customName) return; purchasedByProduct[e.productId] = (purchasedByProduct[e.productId]||0) + purchaseSellableQty(e); });
@@ -17174,7 +17283,7 @@ async function computeLotUncoveredNeedGaps_(iso, d, lots, prevDay){
   }
   return gaps;
 }
-// แยกเช็ค "สต็อกล็อตค้างตัดต้นทุนนานผิดปกติ" ออกมาเช่นกัน (ไม่ผูกกับวันใดวันหนึ่งในประวัติ แต่เป็นสถานะ ณ ตอนนี้เทียบกับวันนี้จริงๆ เสมอ)
+// แยกเช็ค "สต๊อกล็อตค้างตัดต้นทุนนานผิดปกติ" ออกมาเช่นกัน (ไม่ผูกกับวันใดวันหนึ่งในประวัติ แต่เป็นสถานะ ณ ตอนนี้เทียบกับวันนี้จริงๆ เสมอ)
 function computeLotStaleGaps_(rawLots, today){
   const gaps = [];
   const staleThresholdDays = 5;
@@ -17193,7 +17302,7 @@ function computeLotStaleGaps_(rawLots, today){
   Object.entries(staleByProduct).forEach(([pid, info])=>{
     const p = PRODUCTS.find(x=>x.id===pid);
     if(!p) return;
-    gaps.push({iso: today, type:'lot-stale', text:`${p.emoji}${p.name}: มีสต็อกล็อตที่เบิกมาแล้ว ${Math.round(info.pend*100)/100} ${p.unit} ค้างไม่ได้ตัดต้นทุนมา ${info.maxAge} วันแล้ว — เช็คที่การ์ด "ตัดต้นทุนสต็อกล็อตวันนี้" ว่าลืมกดยืนยัน หรือของหายไปโดยไม่รู้ตัวหรือเปล่า`, tab:'purchase'});
+    gaps.push({iso: today, type:'lot-stale', text:`${p.emoji}${p.name}: มีสต๊อกล็อตที่เบิกมาแล้ว ${Math.round(info.pend*100)/100} ${p.unit} ค้างไม่ได้ตัดต้นทุนมา ${info.maxAge} วันแล้ว — เช็คที่การ์ด "ตัดต้นทุนสต๊อกล็อตวันนี้" ว่าลืมกดยืนยัน หรือของหายไปโดยไม่รู้ตัวหรือเปล่า`, tab:'purchase'});
   });
   return gaps;
 }
@@ -17217,7 +17326,7 @@ async function computeLotOverdueSoldGaps_(rawLots, today, todayDayData){
     if(overdueSoldQty<=0.001) continue;
     const p = PRODUCTS.find(x=>x.id===pid);
     if(!p) continue;
-    gaps.push({iso: today, type:'lot-overdue-sold', productId:pid, text:`${p.emoji}${p.name}: ขายออกไปแล้ว ${overdueSoldQty} ${p.unit} (เหลือจริง ${Math.max(0,onHand)} ${p.unit} น้อยกว่าที่ค้างตัดต้นทุนอยู่ ${pendingQty} ${p.unit}) แต่ยังไม่ถูกตัดต้นทุนให้ — ไปที่แท็บ "ต้นทุนซื้อ" การ์ด "ตัดต้นทุนสต็อกล็อต" กดขยาย "ไม่ด่วน" แล้วกด ✅ ตัด เองได้เลย (ไม่ตัดอัตโนมัติให้ ต้องยืนยันเองเสมอ กันตัดต้นทุนของเก่าปนกับยอดวันนี้โดยไม่รู้ตัว)`, tab:'purchase'});
+    gaps.push({iso: today, type:'lot-overdue-sold', productId:pid, text:`${p.emoji}${p.name}: ขายออกไปแล้ว ${overdueSoldQty} ${p.unit} (เหลือจริง ${Math.max(0,onHand)} ${p.unit} น้อยกว่าที่ค้างตัดต้นทุนอยู่ ${pendingQty} ${p.unit}) แต่ยังไม่ถูกตัดต้นทุนให้ — ไปที่แท็บ "ต้นทุนซื้อ" การ์ด "ตัดต้นทุนสต๊อกล็อต" กดขยาย "ไม่ด่วน" แล้วกด ✅ ตัด เองได้เลย (ไม่ตัดอัตโนมัติให้ ต้องยืนยันเองเสมอ กันตัดต้นทุนของเก่าปนกับยอดวันนี้โดยไม่รู้ตัว)`, tab:'purchase'});
   }
   return gaps;
 }
@@ -17260,7 +17369,7 @@ async function renderPurchaseGapsToday_(){
     const costedAuditProblems = await computeLotCostedQtyAudit_(rawLots);
     if(mySeq !== purchaseGapsSeq_) return;
     gaps = gaps.concat(costedAuditProblems.map(pr=>({iso, type: pr.type==='duplicate' ? 'lot-costed-duplicate' : 'lot-costed-orphan', text: pr.text, tab:'purchase', lotId:pr.lotId, drawId:pr.drawId})));
-    // แจ้งเตือน "สต็อกค้างตัดต้นทุนนาน" อิงสถานะ ณ ตอนนี้จริงๆ เสมอ ไม่ใช่ของวันที่กำลังดูย้อนหลัง — โชว์เฉพาะตอนดูวันนี้จริงๆ
+    // แจ้งเตือน "สต๊อกค้างตัดต้นทุนนาน" อิงสถานะ ณ ตอนนี้จริงๆ เสมอ ไม่ใช่ของวันที่กำลังดูย้อนหลัง — โชว์เฉพาะตอนดูวันนี้จริงๆ
     // เท่านั้น กันสับสน (ต่างจาก costedQty audit ด้านบนตรงที่อันนี้ความหมายผูกกับ "วันนี้" จริงๆ)
     if(iso===todayISO()){
       gaps = gaps.concat(computeLotStaleGaps_(rawLots, iso));
@@ -17297,7 +17406,7 @@ async function renderPurchaseGapsToday_(){
         const isLotCostIntegrity = g.type==='lot-costed-orphan' || g.type==='lot-costed-duplicate';
         return `<div style="margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <span style="flex:1 1 auto;">🔔 ${g.text}</span>
-        ${g.type==='lot-costed-orphan' ? `<button class="btn small" data-backfilllotcost="${g.lotId}|${g.drawId}" style="width:auto;flex:none;">🔧 เติมต้นทุนที่ขาด</button>` : ''}
+        ${g.type==='lot-costed-orphan' ? `<button class="btn small" data-backfilllotcost="${escapeHtml(g.lotId)}|${escapeHtml(g.drawId)}" style="width:auto;flex:none;">🔧 เติมต้นทุนที่ขาด</button>` : ''}
         ${isLotCostIntegrity ? '' : `<button type="button" class="gap-dismiss-btn" data-dismissgap="${escapeHtml(gapDismissKey_(g))}" aria-label="ปิดการแจ้งเตือนนี้" title="ปิดไว้ก่อน (ถ้ายังไม่ได้แก้จริง จะกลับมาเตือนอีกทีหลังรีเฟรช/เปลี่ยนวันที่)">✕</button>`}
       </div>`;
       }).join('')}
@@ -18769,6 +18878,8 @@ const GSEC_LABELS = {
   noti:{'🔔':'ข้อมูลไม่ครบ','🕓':'ล่าสุด'},
   settings:{'🔐':'รหัส','🔒':'ปิดเดือน','📱':'เครื่อง','✨':'แสดงผล','💲':'ราคา','⏰':'อายุของ','🧾':'ข้อมูลบิล','🏪':'สาขา','🚚':'ผู้ขาย','👤':'เจ้าหนี้','💾':'สำรอง'},
 };
+// ป้ายลัดตามคำในหัวข้อ (ใช้เมื่อไอคอนซ้ำกันหลายการ์ด เช่น 📂 ในตั้งค่า หรือหัวข้อไม่มีไอคอน)
+const GSEC_BYTEXT = {settings:{'หมวดรายจ่ายกิจการ':'📂 หมวดรายจ่าย','รายชื่อประเภทหนี้':'📂 ประเภทหนี้','หมวดรายรับ/รายจ่ายส่วนตัว':'📂 หมวดส่วนตัว'}, order:{'ข้อความส่ง':'💬 ข้อความ'}};
 const GSEC_NOLEAD = {billing:{'จับคู่ยอดโอน':'🔗 จับคู่'}, leftover:{'เหลือรับเข้า':'📥 รับเข้า','ของเหลือที่ต้องเก็บ':'📤 ต้องเก็บ'}, debts:{'เพิ่มหนี้ใหม่':'➕ เพิ่มหนี้'}};
 function gsecLabelFor_(tab, card){
   if(card.classList.contains('cmd-center')) return '🧭 วันนี้';
@@ -18780,15 +18891,34 @@ function gsecLabelFor_(tab, card){
   if(!t) return null;
   const parts = t.split(' '); const first = parts[0];
   const isEmoji = !/^[A-Za-z0-9ก-๙]/.test(first);
+  const byText = (GSEC_BYTEXT[tab]||{});
+  const body = isEmoji ? parts.slice(1).join(' ') : t;
+  for(const k of Object.keys(byText)) if(body.startsWith(k)) return byText[k];
   if(isEmoji){
     const nm = (GSEC_LABELS[tab]||{})[first];
     if(nm) return `${first} ${nm}`;
-    const rest = (parts[1]||'').slice(0,9);
+    const rest = gsecShort_(parts[1]||'');
     return rest ? `${first} ${rest}` : first;
   }
   const nl = (GSEC_NOLEAD[tab]||{});
   for(const k of Object.keys(nl)) if(t.startsWith(k)) return nl[k];
-  return t.slice(0,9);
+  return gsecShort_(t);
+}
+// ย่อป้ายลัดให้สั้น "ตัดที่รอยต่อคำเท่านั้น" — เดิมตัด 9 ตัวอักษรตรงๆ ทำคำไทยขาดกลางคำ ("ข้อความส่", "หมวดรายจ่") AY: ตัวสะกดเพี้ยน
+function gsecShort_(s, max){
+  s = String(s||'').trim(); max = max || 12;
+  if(s.length <= max) return s;
+  try{
+    if(typeof Intl !== 'undefined' && Intl.Segmenter){
+      let out = '';
+      for(const seg of new Intl.Segmenter('th', {granularity:'word'}).segment(s)){
+        if(out && (out + seg.segment).length > max) break;
+        out += seg.segment;
+      }
+      return out.trim() || s;
+    }
+  }catch(e){}
+  return s; // ไม่มีตัวตัดคำ = แสดงเต็ม ดีกว่าตัดกลางคำ
 }
 function gsecSetTop_(){
   const w = document.getElementById('dwhStickyWrap');
@@ -18900,7 +19030,7 @@ async function switchTab(name){
     // สลับหน้าแล้วเริ่มที่บนสุดเสมอ (เรียกซ้ำหน้าเดิมตอนเปลี่ยนวัน/รีเฟรช ไม่เลื่อน)
     try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; const m=document.querySelector('.dash-wide-main'); if(m) m.scrollTop=0; }catch(e){}
   }
-  // sidebar หลักของแอพใช้ปุ่มเดียวกับที่ผูก data-tab ไว้อยู่แล้ว (บรรทัดบน) — เอาไอคอน/ชื่อจากปุ่มที่กำลัง active
+  // sidebar หลักของแอปใช้ปุ่มเดียวกับที่ผูก data-tab ไว้อยู่แล้ว (บรรทัดบน) — เอาไอคอน/ชื่อจากปุ่มที่กำลัง active
   // มาโชว์เป็นหัวข้อในส่วน header ที่ใช้ร่วมกันทุกแท็บ กันไม่ต้องมีตารางชื่อแท็บแยกอีกชุดที่อาจหลุดไม่ตรงกัน
   const activeNavBtn = document.querySelector('.dash-wide-nav [data-tab="'+name+'"]');
   const dwhTitleEl = document.getElementById('dwhTitle');
@@ -19167,7 +19297,7 @@ function calOutsideClickHandler(e){
   if(!popup.contains(e.target) && e.target.id!=='calBtn'){ closeCalPopup(); }
 }
 // ---- ติ๊กยืนยัน "วันนี้กรอกครบแล้ว" บนปฏิทิน (AY กดเอง ระบบไม่ตัดสินให้) ----
-// เก็บที่ day.dayConfirmed = {at, by} ด้วย patchField/deleteKey ฟิลด์เดียว (ซิงก์ข้ามเครื่อง) — ไม่แตะยอด/ต้นทุน/บิล/สต๊อก/ล็อต
+// เก็บที่ day.dayConfirmed = {at, by} ด้วย patchField/deleteKey ฟิลด์เดียว (ซิงค์ข้ามเครื่อง) — ไม่แตะยอด/ต้นทุน/บิล/สต๊อก/ล็อต
 let calDayMap_ = {};
 let calPickIso_ = null; // วันที่เลือกในปฏิทิน (แตะครั้งแรก = เลือก, แตะซ้ำ/ปุ่ม "เปิดวันนั้น" = ไปวันนั้น)
 const calFootLoading_ = new Set();
@@ -19390,10 +19520,10 @@ function setDateNavControlsDisabled_(disabled){
   const todayBtn = document.getElementById('dwhTodayBtn');
   if(todayBtn) todayBtn.style.opacity = disabled ? '0.55' : '';
 }
-// ซิงก์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
+// ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-10.2';
+const APP_BUILD = '2026-12-10.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -19415,7 +19545,7 @@ function userBusy_(){
   const a = document.activeElement;
   if(a && (a.tagName==='TEXTAREA' || a.tagName==='SELECT' || (a.tagName==='INPUT' && !['button','checkbox','radio','submit'].includes(a.type)))) return true;
   if(editingCode) return true;
-  // กำลังบันทึกออเดอร์ / ตัวเลขที่พิมพ์ค้างยังไม่บันทึก (รวมร่างอีกฝั่งของสวิตช์ ส่งปกติ|แยกส่ง) — ซิงก์/รีโหลด build ใหม่ห้ามวาดทับหรือทิ้ง
+  // กำลังบันทึกออเดอร์ / ตัวเลขที่พิมพ์ค้างยังไม่บันทึก (รวมร่างอีกฝั่งของสวิตช์ ส่งปกติ|แยกส่ง) — ซิงค์/รีโหลด build ใหม่ห้ามวาดทับหรือทิ้ง
   if(orderSaving_ || (orderSavedView_ && orderSavedView_.phase === 'saving')) return true;
   if(orderDraftMem_ && orderDraftMem_.iso === currentDate && Object.keys(orderDraftMem_.drafts||{}).length) return true;
   const po = document.getElementById('panel-order');
@@ -19690,7 +19820,7 @@ function applyDailyExpenseRoutine_(){
     if(amtEl) amtEl.value = '';
     if(noteEl) noteEl.value = '';
   }
-  // ตั้งค่าตรงๆ ด้านบนไม่ยิง onchange — ซิงก์ช่องพิมพ์ชื่อเองของ "จ่ายให้ใคร" ให้ซ่อนตามเสมอ (ไม่งั้นค้างโชว์จากที่เลือกไว้ก่อนหน้า)
+  // ตั้งค่าตรงๆ ด้านบนไม่ยิง onchange — ซิงค์ช่องพิมพ์ชื่อเองของ "จ่ายให้ใคร" ให้ซ่อนตามเสมอ (ไม่งั้นค้างโชว์จากที่เลือกไว้ก่อนหน้า)
   togglePayeeOther_('expPayee', 'expPayeeOther');
   if(window.syncIceQtyField_) window.syncIceQtyField_();
   renderExpGoods_();
@@ -21809,7 +21939,7 @@ function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง
   // (ดูเป็นครั้งคราว ไม่ใช่ทุกวัน) พับไว้ก่อนกันจอรกตั้งแต่เปิดแท็บมา กดกางดูได้เองเมื่อต้องการ
-  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'สรุปรวมรายปี', 'สรุปต้นทุนรายเดือน', 'สรุปรายเดือน', 'สรุปยอดโอนบริษัทสิ้นเดือน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
+  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'สรุปรวมรายปี', 'สรุปต้นทุนรายเดือน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
   document.querySelectorAll('.panel .card').forEach(card=>{
     if(card.dataset.noCollapse) return; // การ์ดที่มีปุ่มกดบ่อยๆ แล้วเนื้อหาเปลี่ยนตลอด (เช่นเบิกล็อต) กันพับ/กางเองมั่ว
     const h3 = card.querySelector('h3');

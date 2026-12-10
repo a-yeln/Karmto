@@ -49,3 +49,13 @@ folder watcher on the owner's PC (`tools/line-watcher/`) posts `{image: base64, 
 (real JPEG/PNG header, ≤ 5 MB, ≤ 1,500/day, MD5 de-dup), parked in the Drive folder "Karmto LINE Intake", processed by
 the same 1-minute trigger and then permanently deleted. Slips go to `lineInbox:`; order photos become text drafts in
 `lineOrders:YYYY-MM-DD` that the app turns into chips on the order page (tap = fill the form only, the owner saves).
+
+## InputGuard.gs
+
+Rejects any write to `rawLots` / `lotProductBills` / `lotTransportBills` whose `id`, `billId`
+(or a draw's `id`) contains anything other than `A-Z a-z 0-9 _ -` (max 80 chars, numbers allowed),
+so nobody can plant HTML/script inside a lot bill code by calling `/exec` directly. Remove ops
+are never blocked (so a planted entry can still be deleted). `index.html` applies the same rule
+before sending (`lotBillIdBlocks_`) and escapes these ids everywhere they are shown.
+Install: add the file, then in `doPost` right after the AuthGuard line add
+`var bad = karmtoInputDenied_(e); if (bad) return bad;` and deploy a new version (steps at the top of the file).

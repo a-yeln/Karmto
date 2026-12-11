@@ -3257,6 +3257,14 @@ html[data-theme=neon] #messagesArea > #copyAllMsgBtn{color:var(--accent-text,#0A
 .orderticket-numhead .orderticket-name{font-size:27px;font-weight:700;line-height:1.1;}
 .orderticket-numhead .orderticket-name.ot-br{font-size:17px;font-weight:500;}
 .orderticket-numhead .orderticket-code{margin:0 6px!important;}
+/* 11/12 AY: หัวป้ายบาลานซ์ — รหัสชิดกลุ่มขวา ฝั่งชื่อได้ที่เต็ม ไม่เหลือช่องว่างระหว่างชื่อกับรหัส */
+.orderticket-numhead{grid-template-columns:minmax(0,1fr) auto auto!important;column-gap:10px!important;}
+.orderticket-numhead .orderticket-code{margin:0!important;}
+/* 11/12 AY: บีบระยะแถวป้าย PeriPage (กลัวพิมพ์แล้วยาวเกินกระดาษแข็งที่แปะ) — ขนาดตัวหนังสือเท่าเดิม */
+.orderticket-rows{gap:2px!important;}
+.orderticket-row{padding:3px 10px!important;line-height:1.15;}
+.orderticket-emoji{font-size:24px;}
+.orderticket-head{margin-bottom:6px!important;}
 .orderticket-00block .orderticket-topline{width:100%;margin:0;padding:0;}
 /* (8) 💬 ข้อความส่ง: หัวการ์ดแบบแถบแชท + กางไว้เสมอ */
 .card > .msgc-head{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px 10px!important;border-radius:16px;border:0!important;background:var(--gd-teal,linear-gradient(135deg,#0E8A78,#0B6E8C))!important;box-shadow:0 4px 0 color-mix(in srgb,#0B6E8C 60%,#000)!important;}
@@ -6428,7 +6436,11 @@ function fitOneLine_(root, sel, minPx){
     el.style.fontSize = ''; el.style.whiteSpace = 'nowrap'; el.style.textOverflow = 'clip';
     let fs = parseFloat(getComputedStyle(el).fontSize) || 16, guard = 0;
     el.classList.remove('fit-wrap');
-    while(el.scrollWidth > el.clientWidth - 1 && fs > (minPx||10) && guard++ < 40){ fs -= 0.5; el.style.fontSize = fs + 'px'; } // รอบ 9: เผื่อ 1px กันฟอนต์/ธีมขยับทีหลังแล้วล้น
+    // 11/12 แก้บั๊ก: เดิมเช็ค "scrollWidth > clientWidth - 1" ซึ่งเป็นจริงเสมอกับกล่องเต็มแถว (scrollWidth = clientWidth) → ย่อทุกป้ายจนเล็กสุด
+    // ทั้งที่ข้อความสั้นพอดีอยู่แล้ว (AY: "ชื่อยาวให้ลดเฉพาะสาขานั้น ไม่ใช่ทุกสาขา") — ตอนนี้ย่อเฉพาะที่ล้นจริง แล้วเผื่ออีก 0.5px กันฟอนต์ขยับทีหลัง
+    const startFs = fs;
+    while(el.scrollWidth > el.clientWidth && fs > (minPx||10) && guard++ < 60){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    if(fs < startFs && fs > (minPx||10)){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
     // รอบ 7: ย่อจนสุดแล้วยังไม่พอ → ขึ้นบรรทัดใหม่ (ข้อความครบ) ดีกว่าโดนตัดหาย
     if(el.scrollWidth > el.clientWidth + 0.5) el.classList.add('fit-wrap');
   });
@@ -6612,7 +6624,7 @@ function buildDayTotalTicketHTML(iso, orders){
 }
 // ความกว้างล็อกตายตัวไว้ (ไม่ตามความกว้างจอเหมือน renderOffscreenReceipt) เพราะป้ายนี้จะไปพิมพ์ลงกระดาษสติ๊กเกอร์จริงที่ขนาด
 // คงที่เสมอ ไม่ว่าจะกดจากมือถือจอเล็กหรือเดสก์ท็อปจอกว้าง ต้องได้สัดส่วนเดียวกันทุกใบ
-function renderOffscreenOrderTicket(code, row, iso, width){
+async function renderOffscreenOrderTicket(code, row, iso, width){
   const wrapper = document.createElement('div');
   wrapper.style.position = 'fixed';
   wrapper.style.left = '-9999px';
@@ -6620,6 +6632,7 @@ function renderOffscreenOrderTicket(code, row, iso, width){
   wrapper.style.width = (width || 380) + 'px';
   wrapper.innerHTML = buildOrderTicketHTML(code, iso, row);
   document.body.appendChild(wrapper);
+  try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(_){}
   fitOneLine_(wrapper, '.ot-fit', 10);
   return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(wrapper))));
 }
@@ -19523,7 +19536,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-10.3';
+const APP_BUILD = '2026-12-11.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

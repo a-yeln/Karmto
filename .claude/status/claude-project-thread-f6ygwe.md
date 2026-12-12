@@ -1,5 +1,5 @@
 # claude/project-thread-f6ygwe
-อัปเดต: 2026-12-12 · PR PeriPage (เปิดแล้ว รอ AY ยืนยันภาพก่อน merge) · APP_BUILD = '2026-12-12.3' · เทส 108/108 + money-guard ผ่าน + security-guard ผ่าน
+อัปเดต: 2026-12-12 · PR #211 (เปิดแล้ว รอ AY ยืนยันภาพก่อน merge) · APP_BUILD = '2026-12-12.3' · เทส 108/108 + money-guard ผ่าน + security-guard ผ่าน
 ## ทำเสร็จ
 - PR #209 merged: ช่องกรอกในรูปเป็นตัวเลขเต็ม, หัว ORDER ใบรวมไม่ขาด
 - PR #210 merged: รูปบิลมุมมนพื้นโปร่งใส คืนสไตล์บิลเดิม (AY ยืนยันภาพ)

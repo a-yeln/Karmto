@@ -1,7 +1,7 @@
 const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
 
 // 12/12 AY: "บิลมีพื้นหลัง เลข0ไม่เต็ม บิลปริ้นคำขาด" — รูปที่บันทึก/ส่งพิมพ์ (html2canvas) ต้อง
-// (1) บิลพื้นขาวล้วน ไม่มีกรอบ/เงา (2) ช่องกรอก (ค่าใช้จ่ายเพิ่มเติม/เคลม) เป็นตัวหนังสือ "0" เต็มตัว ไม่ใช่กล่อง input ที่ตัวเลขโดนตัด
+// (1) รอบ 2: รูปบิลมุมมนพื้นโปร่งใส (ไม่มีพื้นขาวโผล่หลังมุม) สไตล์บิลเดิม (2) ช่องกรอก (ค่าใช้จ่ายเพิ่มเติม/เคลม) เป็นตัวหนังสือ "0" เต็มตัว ไม่ใช่กล่อง input ที่ตัวเลขโดนตัด
 // (3) หัว ORDER ใบรวมไม่โดนตัดเหลือ ORDE — ทั้งหมดแตะแค่สำเนาที่ใช้วาดรูป หน้าจอจริง/ข้อมูลไม่เปลี่ยน
 const TODAY = '2026-12-12';
 const orders = {};
@@ -35,25 +35,17 @@ const orders = {};
   check('ช่องที่มีค่า 120 → รูปเป็น "120"', !r.e05.input && r.e05.txt === '120', r.e05);
   check('สำเนารูปติดคลาส snap-export; หน้าจอจริงยังเป็นช่องกรอกเหมือนเดิม', r.cls && r.liveInput && !r.liveCls, r);
 
-  // สไตล์บิลตอนส่งออก = พื้นขาว ไม่มีกรอบ/เงา (ทุกธีมบิล ยกเว้นนีออนพื้นมืด)
-  const st = await page.evaluate(() => {
-    const out = {};
-    for (const [bill, theme] of [['', ''], ['theme', ''], ['theme', 'mermaid'], ['theme', 'sea'], ['theme', 'neon']]) {
-      const h = document.documentElement;
-      bill ? h.setAttribute('data-bill', bill) : h.removeAttribute('data-bill');
-      theme ? h.setAttribute('data-theme', theme) : h.removeAttribute('data-theme');
-      const rc = document.getElementById('receiptcard-03'); rc.classList.add('snap-export');
-      const cs = getComputedStyle(rc);
-      out[(bill || 'classic') + '/' + (theme || 'macaron')] = { bg: cs.backgroundColor, img: cs.backgroundImage, bt: cs.borderTopWidth, sh: cs.boxShadow, id: getComputedStyle(rc.querySelector('.idblock') || rc).backgroundColor };
-      rc.classList.remove('snap-export');
-    }
-    document.documentElement.removeAttribute('data-bill'); document.documentElement.removeAttribute('data-theme');
-    return out;
-  });
-  const white = s => s.bg === 'rgb(255, 255, 255)' && s.img === 'none' && s.bt === '0px' && s.sh === 'none';
-  check('บิลคลาสสิก: ส่งออกพื้นขาวล้วน ไม่มีกรอบ/เงา/พื้นครีม', white(st['classic/macaron']) && st['classic/macaron'].id === 'rgb(255, 255, 255)', st['classic/macaron']);
-  check('บิลตามธีม macaron/mermaid/sea: พื้นขาวล้วน', white(st['theme/macaron']) && white(st['theme/mermaid']) && white(st['theme/sea']), st);
-  check('บิลธีมนีออน (พื้นมืด ตัวหนังสือสว่าง) คงพื้นเดิม ไม่กลายเป็นขาว', st['theme/neon'].bg !== 'rgb(255, 255, 255)', st['theme/neon']);
+  // รอบ 2 (AY: "ไม่ได้บอกว่าเอาพื้นขาว มันมีพื้นขาวโผล่มา บิลต้องเป็นมุมมน"): รูปบิล = พื้นโปร่งใส ไม่เติมขอบขาว, สไตล์บิลเดิม
+  const t = await page.evaluate(() => ({ bill: snapOpts_(2, true).backgroundColor, ticket: snapOpts_(3).backgroundColor,
+    srcBill: [saveReceiptAsImage, saveAllReceiptsAsImages].map(f => f.toString()).join('\n'),
+    rc: (() => { const cs = getComputedStyle(document.getElementById('receiptcard-03')); return { bg: cs.backgroundColor, r: cs.borderTopLeftRadius }; })() }));
+  check('รูปบิลใช้พื้นโปร่งใส (มุมมน ไม่มีสี่เหลี่ยมขาวหลังมุม)', t.bill === null && /snapOpts_\(2, true\)/.test(t.srcBill) && !/printFlat_/.test(t.srcBill), t.bill);
+  check('ป้าย PeriPage ยังพื้นขาวทึบ (เครื่องพิมพ์ความร้อน กันมุมดำ)', t.ticket === '#ffffff');
+  check('การ์ดบิลยังพื้นครีม + มุมมนเหมือนเดิม', t.rc.bg === 'rgb(255, 253, 249)' && t.rc.r !== '0px', t.rc);
+  await page.emulateMedia({ media: 'print' });
+  const pr = await page.evaluate(() => { const cs = getComputedStyle(document.getElementById('receiptcard-03')); return { r: cs.borderTopLeftRadius, bt: cs.borderTopWidth }; });
+  await page.emulateMedia({ media: 'screen' });
+  check('ตอนพิมพ์: บิลยังมุมมน มีกรอบ (ไม่ตัดเป็นเหลี่ยม)', pr.r !== '0px' && pr.bt !== '0px', pr);
 
   // ใบรวม ORDER (13 สาขา = รหัส 2 หลัก กว้างสุด) ไม่โดนตัด
   for (const w of [320, 380]) {

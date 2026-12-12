@@ -85,7 +85,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
   // (8) ปุ่มวันที่แบบปฏิทินยาว
   const cw = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = calWideHTML_('2026-12-06'); return { head: d.querySelector('.calwide > b').textContent, date: d.querySelector('.calwide > i').textContent, sun: d.querySelector('.calwide').classList.contains('sun') }; });
-  check('ปุ่มวันที่: แถบแดงบอกวัน + กล่องวันที่', cw.head === 'วันอาทิตย์' && cw.date === '06/12/2026' && cw.sun, cw);
+  check('ปุ่มวันที่: แถบแดงบอกวัน + กล่องวันที่', cw.head === 'Sunday' && cw.date === '06/12/2026' && cw.sun, cw);
 
   check('ทั้งหมดนี้ไม่เขียนข้อมูลร้าน', await page.evaluate(() => window.__writes.filter(x => !/^(dayRevs|actlog:|lotProductBills$)/.test(x.key)).length === 0),
     await page.evaluate(() => window.__writes.map(x => x.key)));

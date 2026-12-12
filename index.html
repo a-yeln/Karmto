@@ -559,7 +559,14 @@ table.plain td.num{text-align:right;}
   .receipt,.receipt *{visibility:visible;}
   .receipt{position:absolute;top:0;left:0;width:100%;max-width:none;margin:0;border-radius:0;border:none;border-top:none;box-shadow:none;}
   .receipt .idblock{background:none;border-color:#ccc;}
-}.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .receipt{background:#fff!important;}
+  .receipt input{border:none!important;background:none!important;box-shadow:none!important;padding:0!important;}
+}
+/* 12/12 AY "บิลมีพื้นหลัง": รูปบิลที่บันทึก/ส่งพิมพ์ = พื้นขาวล้วน ไม่มีกรอบ/เงา/พื้นครีม (ธีมนีออนพื้นมืดคงเดิม ไม่งั้นตัวหนังสือขาวหาย) */
+html:not([data-bill=theme][data-theme=neon]) .receipt.snap-export{background:#fff!important;border:none!important;box-shadow:none!important;}
+html:not([data-bill=theme][data-theme=neon]) .receipt.snap-export .idblock{background:#fff!important;}
+html:not([data-bill=theme][data-theme=neon]) .receipt.snap-export::before{display:none!important;}
+.receipt.snap-export .snap-val{display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;}.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .dash-metric{background:var(--surface-2);border:1px solid var(--border-soft);box-shadow:var(--dash-wide-shadow);border-radius:14px;padding:12px;}
 .dash-metric .dm-label{font-size:11.5px;color:var(--text-faint);margin-bottom:4px;}
 .dash-metric .dm-value{font-size:21px;font-weight:600;}
@@ -4322,6 +4329,24 @@ function printFlat_(src){
     return c;
   }catch(e){ return src; }
 }
+// 12/12 AY: "เลข0ไม่เต็ม / บิลมีพื้นหลัง" — ตอนแปลงเป็นรูป (html2canvas) ช่องกรอก <input> วาดออกมาเพี้ยน (ตัวเลขโดนตัดเหลือขีดครึ่งตัว)
+// → ในสำเนาที่ใช้วาดรูป (ไม่แตะหน้าจอจริง/ไม่แตะข้อมูล) เปลี่ยนช่องกรอกทุกช่องเป็นตัวหนังสือธรรมดา (ว่าง = ค่าในช่อง placeholder เช่น "0")
+// และติดคลาส snap-export ให้บิลเป็นพื้นขาวล้วน ไม่มีกรอบ/เงา (ใช้ร่วมกันทุกจุดที่บันทึกรูป)
+function snapOpts_(scale){
+  return {backgroundColor:PRINT_BG_, scale, onclone:(doc)=>{
+    try{
+      doc.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, select').forEach(el=>{
+        let v = el.tagName==='SELECT' ? ((el.options[el.selectedIndex]||{}).text||'') : String(el.value||'');
+        if(v===''){ const ph = el.getAttribute('placeholder') || ''; v = /^-?[\d.,]+$/.test(ph) ? ph : ''; } // ว่าง = ใช้ placeholder เฉพาะที่เป็นตัวเลข (เช่น "0") ไม่เอาคำแนะนำอย่าง "เช่น 50" ไปโชว์ในรูป
+        if(el.type==='number' && v!=='' && isFinite(Number(v))) v = Number(v).toLocaleString('th-TH');
+        const sp = doc.createElement('span');
+        sp.className = 'snap-val'; sp.textContent = v;
+        el.replaceWith(sp);
+      });
+      doc.querySelectorAll('.receipt').forEach(r=>r.classList.add('snap-export'));
+    }catch(e){ /* วาดแบบเดิมต่อได้ */ }
+  }};
+}
 const ensureHtml2Canvas_ = ()=>ensureLib_('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
 const ensureTesseract_ = ()=>ensureLib_('Tesseract', 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
 const ensureJSZip_ = ()=>ensureLib_('JSZip', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
@@ -6615,7 +6640,7 @@ function buildDayTotalTicketHTML(iso, orders){
   return `
     <div class="orderticket orderticket-total" id="orderticket-total">
       <div class="orderticket-head"><div class="orderticket-numhead">
-        <div class="orderticket-left"><div class="orderticket-saxa">ORDER</div></div>
+        <div class="orderticket-left"><div class="orderticket-saxa ot-fit">ORDER</div></div>
         <div class="orderticket-code">${entries.length}<small>สาขา</small></div>
         <div class="orderticket-right"><div class="orderticket-kicker">🦀 KARMTO</div><div class="orderticket-date">${formatDDMMYYYY(iso)}</div></div>
       </div></div>
@@ -6652,7 +6677,7 @@ async function saveOrderTicketAsImage(code){
     // สี่เหลี่ยมทึบทั้งผืนทับมุมโค้งของการ์ด (border-radius) ด้วย ทำให้เห็น "มุมขาว" เป็นเหลี่ยมโผล่พ้นเส้นขอบโค้งออกมาตอน
     // เปิดดูบนพื้นหลังที่ไม่ใช่สีขาว (เช่น แกลเลอรี/แอปแชร์โหมดมืด) — scale สูงกว่าใบเสร็จปกติด้วย (ตัวหนังสือใหญ่/หนา พิมพ์
     // ความละเอียดสูงจะคมชัดกว่าตอนย่อลงกระดาษสติ๊กเกอร์จริง)
-    const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:3}));
+    const canvas = printFlat_(await html2canvas(node, snapOpts_(3)));
     const blob = await canvasToBlobAsync(canvas);
     if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
     const fileName = `order-${code}-${currentDate}.png`;
@@ -6690,7 +6715,7 @@ async function saveAllOrderTicketsAsImages(){
     try{
       wrapper = await renderOffscreenOrderTicket(code, row, currentDate, 380);
       const node = wrapper.querySelector('.orderticket');
-      const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:3})); // ดูคอมเมนต์ที่ saveOrderTicketAsImage เรื่องมุมขาว
+      const canvas = printFlat_(await html2canvas(node, snapOpts_(3))); // ดูคอมเมนต์ที่ saveOrderTicketAsImage เรื่องมุมขาว
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.push({code, fileName:`order-${code}-${currentDate}.png`, blob});
     }catch(e){ /* ข้ามสาขานี้ไป ทำใบที่เหลือต่อ */ }
@@ -6703,8 +6728,10 @@ async function saveAllOrderTicketsAsImages(){
     wrapper.innerHTML = buildDayTotalTicketHTML(currentDate, dayData.orders);
     document.body.appendChild(wrapper);
     try{
+      try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(_){}
+      fitOneLine_(wrapper, '.ot-fit', 10); // 12/12 AY "บิลปริ้นคำขาด": หัว ORDER ใบรวมโดนตัดเหลือ ORDE — ย่อให้พอดีช่องแบบใบรายสาขา
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-      const canvas = printFlat_(await html2canvas(wrapper.querySelector('.orderticket'), {backgroundColor:PRINT_BG_, scale:3}));
+      const canvas = printFlat_(await html2canvas(wrapper.querySelector('.orderticket'), snapOpts_(3)));
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.unshift({code:'total', fileName:`order-00-total-${currentDate}.png`, blob});
     }catch(e){ /* ใบรวมพลาดก็ยังส่งใบรายสาขาได้ตามปกติ */ }
@@ -8639,7 +8666,7 @@ async function saveReceiptAsImage(code){
   if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
   showToast('กำลังสร้างรูปภาพ…');
   try{
-    const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2}));
+    const canvas = printFlat_(await html2canvas(node, snapOpts_(2)));
     canvas.toBlob(async (blob)=>{
       if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
       const fileName = `bill-${code}-${currentDate}.png`;
@@ -8698,7 +8725,7 @@ async function saveAllReceiptsAsImages(){
     try{
       wrapper = await renderOffscreenReceipt(code, receiptWidth);
       const node = wrapper.querySelector('.receipt');
-      const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2}));
+      const canvas = printFlat_(await html2canvas(node, snapOpts_(2)));
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.push({code, fileName: `bill-${code}-${currentDate}.png`, blob});
     }catch(e){ /* ข้ามบิลสาขานี้ไป ทำใบที่เหลือต่อ */ }
@@ -9731,7 +9758,7 @@ async function toggleBranchDetailReceipt(iso, code){
     if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
     showToast('กำลังสร้างรูปภาพ…');
     try{
-      const canvas = printFlat_(await html2canvas(node, {backgroundColor:PRINT_BG_, scale:2}));
+      const canvas = printFlat_(await html2canvas(node, snapOpts_(2)));
       canvas.toBlob(blob=>{
         if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
         const url = URL.createObjectURL(blob);
@@ -19536,7 +19563,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-11.1';
+const APP_BUILD = '2026-12-12.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

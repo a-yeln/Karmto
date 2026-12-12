@@ -6698,6 +6698,30 @@ async function saveOrderTicketAsImage(code){
     if(wrapper) wrapper.remove();
   }
 }
+// ต่อป้ายหลายใบเป็นรูปยาวรูปเดียว (บนลงล่าง) พื้นขาวทึบ + เส้นประให้ตัดกระดาษระหว่างใบ — ย่อลงอัตโนมัติถ้าใหญ่เกินที่
+// iPhone วาดได้ (Safari จำกัดพื้นที่ canvas ~16.7 ล้านพิกเซล เกินแล้วได้รูปว่าง)
+function stitchTickets_(cs){
+  const W = Math.max(...cs.map(c=>c.width));
+  const gap = Math.round(W * 0.04);
+  const H = cs.reduce((a,c)=>a + c.height, 0) + gap * (cs.length - 1);
+  const f = Math.min(1, Math.sqrt(16000000 / (W * H)));
+  const out = document.createElement('canvas');
+  out.width = Math.floor(W * f); out.height = Math.floor(H * f);
+  const g = out.getContext('2d', {alpha:false});
+  g.fillStyle = PRINT_BG_; g.fillRect(0, 0, out.width, out.height);
+  let y = 0;
+  cs.forEach((c, i)=>{
+    g.drawImage(c, Math.round((W - c.width) / 2 * f), Math.round(y * f), Math.round(c.width * f), Math.round(c.height * f));
+    y += c.height;
+    if(i < cs.length - 1){
+      const ly = Math.round((y + gap / 2) * f);
+      g.save(); g.strokeStyle = '#9a9a9a'; g.lineWidth = Math.max(1, Math.round(3 * f)); g.setLineDash([18 * f, 12 * f]);
+      g.beginPath(); g.moveTo(gap * f, ly); g.lineTo(out.width - gap * f, ly); g.stroke(); g.restore();
+      y += gap;
+    }
+  });
+  return out;
+}
 async function saveAllOrderTicketsAsImages(){
   const entries = Object.entries(dayData.orders).filter(([c,row])=>orderRowHasOrder_(row));
   if(entries.length===0){ showToast('ยังไม่มีออเดอร์วันนี้'); return; }
@@ -6708,16 +6732,22 @@ async function saveAllOrderTicketsAsImages(){
   entries.sort(branchEntrySortSeparateLast_);
   showToast(`กำลังสร้างรูปภาพ ${entries.length} ใบ…`);
   const files = [];
+  // 12/12 AY: "PeriPage ทำให้บิลต่อกันเป็นใบเดียว … แยกแค่ 2 ใบ" — ป้ายทุกสาขาต่อกันเป็นรูปยาวรูปเดียว (ปริ้นต่อเนื่องทีเดียว)
+  // + ใบรวม ORDER อีก 1 รูป (ไม่เอาใบรวมไปต่อในรูปสาขา) — ทีละใบยังกด 🏷️ ที่แถวสาขาได้เหมือนเดิม
+  const canvases = [];
   for(const [code,row] of entries){
     let wrapper;
     try{
       wrapper = await renderOffscreenOrderTicket(code, row, currentDate, 380);
       const node = wrapper.querySelector('.orderticket');
-      const canvas = printFlat_(await html2canvas(node, snapOpts_(3))); // ดูคอมเมนต์ที่ saveOrderTicketAsImage เรื่องมุมขาว
-      const blob = await canvasToBlobAsync(canvas);
-      if(blob) files.push({code, fileName:`order-${code}-${currentDate}.png`, blob});
+      canvases.push(printFlat_(await html2canvas(node, snapOpts_(3)))); // ดูคอมเมนต์ที่ saveOrderTicketAsImage เรื่องมุมขาว
     }catch(e){ /* ข้ามสาขานี้ไป ทำใบที่เหลือต่อ */ }
     finally{ if(wrapper) wrapper.remove(); }
+  }
+  if(canvases.length===0){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
+  {
+    const blob = await canvasToBlobAsync(stitchTickets_(canvases));
+    if(blob) files.push({code:'branches', fileName:`order-01-branches-${canvases.length}-${currentDate}.png`, blob});
   }
   if(files.length===0){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
   {
@@ -6739,7 +6769,7 @@ async function saveAllOrderTicketsAsImages(){
     const shareFiles = files.map(f=>new File([f.blob], f.fileName, {type:'image/png'}));
     if(navigator.canShare && navigator.canShare({files:shareFiles})){
       await navigator.share({files:shareFiles, title:`ออเดอร์วันที่ ${currentDate}`});
-      showToast(`แชร์รูปออเดอร์แยก ${files.length} ใบแล้ว`);
+      showToast(`แชร์รูปแล้ว: ป้ายทุกสาขารวมรูปเดียว (${canvases.length} สาขา) + ใบรวมออเดอร์`);
       return;
     }
   }catch(shareErr){ /* เครื่อง/เบราว์เซอร์ไม่รองรับแชร์หลายไฟล์ ไปใช้วิธี zip แทน */ }
@@ -6755,7 +6785,7 @@ async function saveAllOrderTicketsAsImages(){
     a.href = url; a.download = zipName;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(`บันทึกรูปออเดอร์แยก ${files.length} ใบใน ${zipName} แล้ว (แตกไฟล์ zip เพื่อดูรูปแยกแต่ละใบ)`);
+    showToast(`บันทึก ${files.length} รูปใน ${zipName} แล้ว (ป้ายทุกสาขารวมรูปเดียว + ใบรวมออเดอร์)`);
   }catch(e){
     showToast('รวมไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง');
   }
@@ -19561,7 +19591,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-12.2';
+const APP_BUILD = '2026-12-12.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

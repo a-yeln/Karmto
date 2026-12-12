@@ -557,15 +557,11 @@ table.plain td.num{text-align:right;}
 @media print{
   body *{visibility:hidden;}
   .receipt,.receipt *{visibility:visible;}
-  .receipt{position:absolute;top:0;left:0;width:100%;max-width:none;margin:0;border-radius:0;border:none;border-top:none;box-shadow:none;}
+  /* 12/12 AY "บิลต้องเป็นมุมมน": พิมพ์ก็คงการ์ดมุมมน+กรอบ+พื้นครีมเหมือนบนจอ (เดิมตัดมุมเหลี่ยม/เอากรอบออก) */
+  .receipt{position:absolute;top:0;left:0;width:100%;max-width:none;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .receipt .idblock{background:none;border-color:#ccc;}
-  .receipt{background:#fff!important;}
   .receipt input{border:none!important;background:none!important;box-shadow:none!important;padding:0!important;}
 }
-/* 12/12 AY "บิลมีพื้นหลัง": รูปบิลที่บันทึก/ส่งพิมพ์ = พื้นขาวล้วน ไม่มีกรอบ/เงา/พื้นครีม (ธีมนีออนพื้นมืดคงเดิม ไม่งั้นตัวหนังสือขาวหาย) */
-html:not([data-bill=theme][data-theme=neon]) .receipt.snap-export{background:#fff!important;border:none!important;box-shadow:none!important;}
-html:not([data-bill=theme][data-theme=neon]) .receipt.snap-export .idblock{background:#fff!important;}
-html:not([data-bill=theme][data-theme=neon]) .receipt.snap-export::before{display:none!important;}
 .receipt.snap-export .snap-val{display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;}.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .dash-metric{background:var(--surface-2);border:1px solid var(--border-soft);box-shadow:var(--dash-wide-shadow);border-radius:14px;padding:12px;}
 .dash-metric .dm-label{font-size:11.5px;color:var(--text-faint);margin-bottom:4px;}
@@ -4486,9 +4482,11 @@ function printFlat_(src){
 }
 // 12/12 AY: "เลข0ไม่เต็ม / บิลมีพื้นหลัง" — ตอนแปลงเป็นรูป (html2canvas) ช่องกรอก <input> วาดออกมาเพี้ยน (ตัวเลขโดนตัดเหลือขีดครึ่งตัว)
 // → ในสำเนาที่ใช้วาดรูป (ไม่แตะหน้าจอจริง/ไม่แตะข้อมูล) เปลี่ยนช่องกรอกทุกช่องเป็นตัวหนังสือธรรมดา (ว่าง = ค่าในช่อง placeholder เช่น "0")
-// และติดคลาส snap-export ให้บิลเป็นพื้นขาวล้วน ไม่มีกรอบ/เงา (ใช้ร่วมกันทุกจุดที่บันทึกรูป)
-function snapOpts_(scale){
-  return {backgroundColor:PRINT_BG_, scale, onclone:(doc)=>{
+// ใช้ร่วมกันทุกจุดที่บันทึกรูป. 12/12 รอบ 2 (AY: "ไม่ได้บอกว่าเอาพื้นขาว มันมีพื้นขาวโผล่มา บิลต้องเป็นมุมมน"):
+// transparent=true (รูปบิล) = พื้นหลังโปร่งใส ไม่เติมขอบขาว → มุมการ์ดมนจริง ไม่มีสี่เหลี่ยมขาวโผล่หลังมุม; สไตล์บิล (ครีม/กรอบ) คงเดิม
+// ป้าย PeriPage ยังพื้นขาวทึบ (printFlat_) เพราะส่งเข้าเครื่องพิมพ์ความร้อน — จุดโปร่งใสเคยออกมาเป็นมุมดำ (รอบ 4/9)
+function snapOpts_(scale, transparent){
+  return {backgroundColor:transparent ? null : PRINT_BG_, scale, onclone:(doc)=>{
     try{
       doc.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, select').forEach(el=>{
         let v = el.tagName==='SELECT' ? ((el.options[el.selectedIndex]||{}).text||'') : String(el.value||'');
@@ -8822,7 +8820,7 @@ async function saveReceiptAsImage(code){
   if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
   showToast('กำลังสร้างรูปภาพ…');
   try{
-    const canvas = printFlat_(await html2canvas(node, snapOpts_(2)));
+    const canvas = await html2canvas(node, snapOpts_(2, true));
     canvas.toBlob(async (blob)=>{
       if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
       const fileName = `bill-${code}-${currentDate}.png`;
@@ -8881,7 +8879,7 @@ async function saveAllReceiptsAsImages(){
     try{
       wrapper = await renderOffscreenReceipt(code, receiptWidth);
       const node = wrapper.querySelector('.receipt');
-      const canvas = printFlat_(await html2canvas(node, snapOpts_(2)));
+      const canvas = await html2canvas(node, snapOpts_(2, true));
       const blob = await canvasToBlobAsync(canvas);
       if(blob) files.push({code, fileName: `bill-${code}-${currentDate}.png`, blob});
     }catch(e){ /* ข้ามบิลสาขานี้ไป ทำใบที่เหลือต่อ */ }
@@ -9914,7 +9912,7 @@ async function toggleBranchDetailReceipt(iso, code){
     if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
     showToast('กำลังสร้างรูปภาพ…');
     try{
-      const canvas = printFlat_(await html2canvas(node, snapOpts_(2)));
+      const canvas = await html2canvas(node, snapOpts_(2, true));
       canvas.toBlob(blob=>{
         if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
         const url = URL.createObjectURL(blob);
@@ -19738,7 +19736,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-12.1';
+const APP_BUILD = '2026-12-12.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

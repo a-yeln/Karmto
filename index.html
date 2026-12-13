@@ -3517,6 +3517,25 @@ html[data-theme=neon] :is(.out-seg.sm,.aex-seg) .tab{color:#C9CCEA!important;} h
 .aex-right .allexp-amount{font-size:15px!important;}
 .aex-right .paytoggle{min-width:0!important;padding:5px 9px!important;font-size:12px!important;}
 .aex-sum{margin-bottom:6px!important;}
+/* รอบ 12 หัวการ์ดลูกเล่น (AY เลือกแบบ 4 คลื่นทะเล+ฟอง และแบบ 5 ขอบเรืองแสงเต้น) — ตัวหนังสือไม่เปลี่ยนสี ลวดลายอยู่หลังตัวหนังสือ */
+.card > h3.h3-fx-wave,.card > h3.h3-fx-glow{overflow:hidden;isolation:isolate;}
+.card > h3.h3-fx-wave > *,.card > h3.h3-fx-glow > *{position:relative;z-index:1;}
+.card > h3.h3-fx-wave::after{content:'';position:absolute;z-index:0;left:0;right:0;bottom:0;height:46%;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(circle at 12% 30%,rgba(255,255,255,.95) 0 2.5px,transparent 3px),
+    radial-gradient(circle at 34% 60%,rgba(255,255,255,.9) 0 2px,transparent 2.5px),
+    radial-gradient(circle at 63% 25%,rgba(255,255,255,.95) 0 3px,transparent 3.5px),
+    radial-gradient(circle at 86% 55%,rgba(255,255,255,.9) 0 2px,transparent 2.5px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 10 Q15 0 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%2366C7E8'/%3E%3C/svg%3E") repeat-x 0 100%/120px 100%;
+  animation:h3Wave_ 7s linear infinite;}
+@keyframes h3Wave_{from{background-position:0 0,0 0,0 0,0 0,0 100%;}to{background-position:0 -40px,0 -30px,0 -46px,0 -36px,120px 100%;}}
+.card > h3.h3-fx-glow{animation:h3Glow_ 2.4s ease-in-out infinite;border-color:color-mix(in srgb,var(--danger) 70%,var(--card-bd,var(--border)))!important;}
+@keyframes h3Glow_{0%,100%{box-shadow:0 3px 0 color-mix(in srgb,var(--danger) 55%,#000 15%),0 0 0 0 color-mix(in srgb,var(--danger) 0%,transparent);}50%{box-shadow:0 3px 0 color-mix(in srgb,var(--danger) 55%,#000 15%),0 0 14px 2px color-mix(in srgb,var(--danger) 45%,transparent);}}
+@media (prefers-reduced-motion:reduce){.card > h3.h3-fx-wave::after,.card > h3.h3-fx-glow{animation:none;}}
+/* รอบ 12 (AY: "มีไอคอนวันที่ชำระด้วย") — ปุ่มจ่ายแล้วมีไอคอนปฏิทินเล็กของวันที่จ่าย แบบเดียวกับไอคอนวันที่ซื้อทางซ้าย */
+.aex-right .paytoggle.paid{display:inline-flex!important;align-items:center;gap:5px;padding:3px 9px 3px 3px!important;}
+.aex-pcal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:26px;height:28px;border-radius:7px;background:#fff;color:#0B5A3A;line-height:1;box-shadow:inset 0 0 0 1.5px currentColor;}
+.aex-pcal b{font-size:12px;font-weight:800;color:inherit;} .aex-pcal i{font-style:normal;font-size:7px;font-weight:800;letter-spacing:.3px;margin-top:1px;color:inherit;}
 .yr-ring-in span{white-space:nowrap;max-width:none!important;font-size:8px;}
 #cmpCard .cmp-day-cw{flex:1 1 auto;min-width:0;} #cmpCard .cmp-day-cw .calwide{width:100%;} #cmpCard .cmp-day .calwide > b{padding:4px 6px 3px!important;letter-spacing:0!important;}
 /* รอบ 11: กันธีมอื่นทับสีช่องสรุปกำไรรายวัน / ชื่อสาขาในบิล (ธีมนีออน) / ป้ายวันอาทิตย์หัวจอ */
@@ -3713,11 +3732,11 @@ html[data-theme=neon] .dwh-wd.sun{color:#FF9DB3!important;}
           <div id="plSummary" class="loading">กำลังโหลด…</div>
         </div>
         <div class="card dash-wide-card yr-card">
-          <h3 class="h3-withsel">📅 สรุปรวมรายปี <select id="yearSummaryInput" class="h3sel" aria-label="เลือกปี"></select></h3>
+          <h3 class="h3-withsel h3-fx-wave">📅 สรุปรวมรายปี <select id="yearSummaryInput" class="h3sel" aria-label="เลือกปี"></select></h3>
           <div id="yearSummary" class="loading">กำลังโหลด…</div>
         </div>
         <div class="card dash-wide-card">
-          <h3 class="h3-withsel h3-outf"><span class="h3-t">⚠️ สาขาที่ต้องติดตามด่วน</span><span class="dash-outstanding-filter" id="dashOutstandingFilter"><button data-outfilter="unpaid" class="active">⏳ รอจ่าย</button><button data-outfilter="paid">✅ โอนแล้ว</button><button data-outfilter="all">📋 ทั้งหมด</button></span></h3>
+          <h3 class="h3-withsel h3-outf h3-fx-glow"><span class="h3-t">⚠️ สาขาที่ต้องติดตามด่วน</span><span class="dash-outstanding-filter" id="dashOutstandingFilter"><button data-outfilter="unpaid" class="active">⏳ รอจ่าย</button><button data-outfilter="paid">✅ โอนแล้ว</button><button data-outfilter="all">📋 ทั้งหมด</button></span></h3>
           <div id="dashTopOutstanding" class="loading">กำลังโหลด…</div>
           <select id="dashBranchSelect" style="display:none;"></select>
           <div id="dashBranchDetail" class="empty" style="margin-top:10px;"></div>
@@ -4557,6 +4576,10 @@ const DEFAULT_BRANCHES = [
   {code:'16S', area:'', label:'สาขา 16(แยกส่ง)', separate:true, billName:'', billAddr:'', billTax:''},
 ];
 const DEFAULT_EXPENSE_CATEGORIES = ['น้ำแข็ง','ค่าแรง','ค่าเดินทาง/น้ำมัน','ค่าส่ง/ลาล่า','ซ่อมบำรุง','อื่นๆ'];
+// รอบ 12 (AY: "มีอิโมจิด้วย แข็งกับส่ง") — อิโมจินำหน้าหมวดรายจ่ายกิจการ แสดงผลอย่างเดียว (ค่าที่เก็บยังเป็นชื่อหมวดเดิม)
+const EXP_CAT_EMOJI_ = {'น้ำแข็ง':'🧊','ค่าแรง':'👷','ค่าเดินทาง/น้ำมัน':'⛽','ค่าส่ง/ลาล่า':'🛵','ซ่อมบำรุง':'🔧','อื่นๆ':'📌'};
+function expCatEmoji_(cat){ const c=String(cat||''); if(EXP_CAT_EMOJI_[c]) return EXP_CAT_EMOJI_[c]; if(/แข็ง/.test(c)) return '🧊'; if(/ส่ง|ลาล่า|ขนส่ง/.test(c)) return '🛵'; if(/แรง/.test(c)) return '👷'; if(/น้ำมัน|เดินทาง/.test(c)) return '⛽'; if(/ซ่อม/.test(c)) return '🔧'; return '💸'; }
+function expCatLabel_(cat){ return expCatEmoji_(cat)+' '+String(cat||''); }
 const DEFAULT_DEBT_OWNERS = ['ก้ามโต','WJ','AY'];
 const DEFAULT_DEBT_TYPES = ['เงินกู้','บัตรเครดิต','อื่นๆ'];
 const DEFAULT_PERSONAL_INCOME_CATEGORIES = ['เงินเดือน','รายได้เสริม','อื่นๆ'];
@@ -10022,7 +10045,7 @@ function renderExpenseList(){
     <div class="orow billrow" style="flex-direction:column;align-items:stretch;padding:8px 10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="cursor:pointer;flex:1;min-width:0;text-align:left;" data-billrowtoggle="${escapeHtml(rowKey)}">
-          <span class="name">${escapeHtml(e.category)}${e.seller?` — ${escapeHtml(e.seller)}`:''}</span>
+          <span class="name">${escapeHtml(expCatLabel_(e.category))}${e.seller?` — ${escapeHtml(e.seller)}`:''}</span>
         </div>
         <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;"><span class="items num">${money(e.amount)}</span>${paidTagHtml(e.paid, e.paidDate)}</div>
         <div class="acts">
@@ -11072,7 +11095,7 @@ async function buildAllExpenseRows_(){
     const d = dayMap[iso];
     (d.expenses||[]).forEach(e=>{
       const delay = e.paid ? null : Math.round((new Date(today)-new Date(iso))/86400000);
-      rows.push({iso, label:(e.category||'')+(e.note?` — ${e.note}`:''), amount:e.amount, paid:e.paid, paidDate:e.paidDate||null, delay, seller:e.seller||'', type:'exp', key:`exp:${iso}:${e.id}`, expId:e.id});
+      rows.push({iso, label:expCatLabel_(e.category)+(e.note?` — ${e.note}`:''), amount:e.amount, paid:e.paid, paidDate:e.paidDate||null, delay, seller:e.seller||'', type:'exp', key:`exp:${iso}:${e.id}`, expId:e.id});
     });
     // รวมรายการซื้อของทุกสินค้าที่เป็นผู้ขายเดียวกันในวันเดียวกัน (+ ค่าใช้จ่ายเพิ่มเติมบิล) ให้เป็น "บิลเดียว" หนึ่งแถว
     // เพราะโอนเงินตามยอดบิลจริงทีเดียว ไม่ได้แยกโอนเป็นรายสินค้า
@@ -11186,7 +11209,7 @@ async function renderAllExpenseList(skipReload){
           </div>
           <div class="aex-right">
             <span class="allexp-amount num">${money(r.amount)}</span>
-            <button class="paytoggle ${r.paid?'paid':'unpaid'}" data-allexppay="${escapeHtml(r.key)}">${r.paid?(r.paidDate?`จ่ายแล้ว ${escapeHtml(r.paidDate.slice(8,10)+'/'+r.paidDate.slice(5,7))}`:'จ่ายแล้ว'):`ค้าง ${r.delay} วัน`}</button>
+            <button class="paytoggle ${r.paid?'paid':'unpaid'}" data-allexppay="${escapeHtml(r.key)}"${r.paid&&r.paidDate?` title="จ่ายวันที่ ${escapeHtml(formatDDMMYYYY(r.paidDate))}"`:''}>${r.paid?(r.paidDate?`<span class="aex-pcal" aria-hidden="true"><b class="num">${Number(r.paidDate.slice(8,10))}</b><i>${ENGLISH_MONTHS[Number(r.paidDate.slice(5,7))-1].slice(0,3).toUpperCase()}</i></span>จ่ายแล้ว`:'จ่ายแล้ว'):`ค้าง ${r.delay} วัน`}</button>
           </div>
         </div>
         ${editing ? `<div style="display:flex;gap:6px;margin-top:8px;">
@@ -19736,7 +19759,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-13.1';
+const APP_BUILD = '2026-12-13.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -20903,7 +20926,7 @@ function sfExpCardHtml_(iso){
   const list = sfExpDayList_(iso);
   const listHtml = list===null ? `<div class="hint">กำลังโหลดรายจ่ายของวันนี้…</div>`
     : (list.length ? `<div style="margin-top:4px;">${list.map(e=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-top:1px dashed var(--border);">
-        <span style="min-width:0;overflow-wrap:anywhere;">${sfEsc(e.category)}${e.seller?` <span style="color:var(--text-dim);">(${sfEsc(e.seller)})</span>`:''}${e.note?` <span style="color:var(--text-faint);">· ${sfEsc(e.note)}</span>`:''}</span>
+        <span style="min-width:0;overflow-wrap:anywhere;">${sfEsc(expCatLabel_(e.category))}${e.seller?` <span style="color:var(--text-dim);">(${sfEsc(e.seller)})</span>`:''}${e.note?` <span style="color:var(--text-faint);">· ${sfEsc(e.note)}</span>`:''}</span>
         <span style="flex:none;font-weight:600;">${money(Number(e.amount)||0)}${e.paid?' ✅':''}</span></div>`).join('')}
         <div style="text-align:right;font-size:12px;color:var(--text-dim);margin-top:2px;">รวม ${list.length} รายการ <b>${money(list.reduce((s,e)=>s+(Number(e.amount)||0),0))}</b></div></div>`
       : `<div class="hint">ยังไม่มีรายจ่ายของวันนี้</div>`);

@@ -74,10 +74,10 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const kg = document.querySelector('#monthLedger .fee-kg-col');
     const sum = document.getElementById('monthProductSummary');
     const first = sum && sum.firstElementChild;
-    return { bg: kg ? getComputedStyle(kg).backgroundImage : 'x', heroFirst: !!(first && first.classList.contains('xfer-hero')), rings: sum ? sum.querySelectorAll('.xfer-grid .xfer-ring').length : 0, empty: sum ? /ยังไม่มีข้อมูล/.test(sum.textContent) : true };
+    return { bg: kg ? getComputedStyle(kg).backgroundImage : 'x', heroFirst: !!(first && first.classList.contains('xfer-hero')), rings: sum ? sum.querySelectorAll('.fpb .fpb-li').length : 0, empty: sum ? /ยังไม่มีข้อมูล/.test(sum.textContent) : true };
   });
   check('Fee: คอลัมน์ กก. ไม่มีพื้น', fee.bg === 'none', fee);
-  check('Fee: สรุปยอดโอน = ยอดรวมใหญ่ก่อน + การ์ดวงแหวน', fee.empty || (fee.heroFirst && fee.rings > 0), fee);
+  check('Fee: สรุปยอดโอน = ยอดรวมใหญ่ก่อน + แท่งแยกสินค้า (รอบ 13 แทนการ์ดวงแหวน)', fee.empty || (fee.heroFirst && fee.rings > 0), fee);
   check('Fee: ไม่ล้นจอ 420px', !(await over()));
   await page.screenshot({ path: __dirname + '/../test-results/ay-round3-fee.png', fullPage: true });
 

@@ -3517,6 +3517,25 @@ html[data-theme=neon] :is(.out-seg.sm,.aex-seg) .tab{color:#C9CCEA!important;} h
 .aex-right .allexp-amount{font-size:15px!important;}
 .aex-right .paytoggle{min-width:0!important;padding:5px 9px!important;font-size:12px!important;}
 .aex-sum{margin-bottom:6px!important;}
+/* รอบ 13: Fee แยกสินค้าแบบ C2 — แท่งพาสเทลไล่เฉด */
+.fpb{margin-top:12px;padding:12px;border-radius:16px;background:var(--paper,var(--surface));border:1.5px solid var(--card-bd,var(--border));}
+.fpb-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+.fpb-badge{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:linear-gradient(135deg,#FFD6E2,#D6E8FF);box-shadow:0 3px 0 rgba(0,0,0,.08);}
+.fpb-t{font-size:15.5px;font-weight:800;color:var(--text);white-space:nowrap;}
+.fpb-chip{margin-left:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap;}
+.fpb-bar{height:30px;border-radius:12px;position:relative;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.06),0 6px 14px -8px rgba(0,0,0,.3);}
+.fpb-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 55%);}
+.fpb-ticks{position:relative;height:20px;font-size:14px;margin-top:2px;}
+.fpb-ticks span{position:absolute;transform:translateX(-50%);line-height:20px;}
+.fpb-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:4px;}
+@media (max-width:400px){.fpb-legend{grid-template-columns:minmax(0,1fr);}}
+.fpb-li{display:flex;align-items:center;gap:7px;min-width:0;}
+.fpb-li i{flex:none;width:12px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);}
+.fpb-n{display:flex;flex-direction:column;min-width:0;line-height:1.25;}
+.fpb-n b{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fpb-n small{font-size:11px;color:var(--text-dim);white-space:nowrap;}
+.fpb-v{margin-left:auto;font-size:14.5px;font-weight:800;color:var(--text);white-space:nowrap;}
+.fpb-li.zero{opacity:.55;}
 /* รอบ 12 หัวการ์ดลูกเล่น (AY เลือกแบบ 4 คลื่นทะเล+ฟอง และแบบ 5 ขอบเรืองแสงเต้น) — ตัวหนังสือไม่เปลี่ยนสี ลวดลายอยู่หลังตัวหนังสือ */
 .card > h3.h3-fx-wave,.card > h3.h3-fx-glow{overflow:hidden;isolation:isolate;}
 .card > h3.h3-fx-wave > *,.card > h3.h3-fx-glow > *{position:relative;z-index:1;}
@@ -8203,20 +8222,31 @@ async function renderMonthFee(){
         <div><div class="xfer-total-lbl">💸 โอนให้บริษัททวีโชคสิ้นเดือน</div><div class="xfer-total-sub">${formatMonthEnglish_(monthVal)} · ${dataRows.length} วันที่มีออเดอร์</div></div>
         <div class="xfer-total-val num">${money(grandTotal)}</div>
       </div>
-      <div class="xfer-list xfer-grid">
-      ${PRODUCTS.map((p,i)=>{ const mult = p.id==='p7'?3:5; const amt = grandTotals[p.id]*mult; const sh = shareOf(amt); return `<div class="xfer-row" data-tone="${LT_TONES[i%LT_TONES.length]}">
-        <span class="xfer-ring" style="--p:${sh}" aria-hidden="true"><span class="xfer-ic">${p.emoji}</span></span>
-        <div class="xfer-main"><div class="xfer-name">${escapeHtml(p.name)}</div>
-          <div class="xfer-calc num">${grandTotals[p.id].toLocaleString('th-TH')} ${escapeHtml(p.unit)} × ฿${mult}</div>
-          <div class="xfer-amt num">${money(amt)} <small>${sh}%</small></div></div>
-      </div>`; }).join('')}
-      </div>`;
+      ${feeProdBarHtml_(grandTotals, grandTotal)}`;
   }catch(e){
     ledgerEl.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</div>';
     sumEl.innerHTML = '';
   }
 }
 
+// รอบ 13 (AY เลือกแบบ C2 "ชอบอันนี้") — Fee แยก 7 สินค้า = แท่งเดียวสีพาสเทลไล่เฉดต่อกัน + อิโมจิใต้ช่วง + ตารางสีด้านล่าง
+// ตัวเลขชุดเดิม (จำนวน × ฿5 / หอยนางรม × ฿3) แสดงผลอย่างเดียว ไม่เขียนข้อมูล
+const FEE_PASTEL_ = ['#FFB8C8','#FFC9B0','#FFE3A3','#D9F2B0','#B8EBD8','#B9DCFF','#D6C6FF'];
+function feeProdBarHtml_(grandTotals, grandTotal){
+  const items = PRODUCTS.map(p=>{ const mult = p.id==='p7'?3:5; return {p, mult, qty:grandTotals[p.id]||0, amt:(grandTotals[p.id]||0)*mult}; })
+    .sort((a,b)=>b.amt-a.amt).map((it,i)=>Object.assign(it,{col:FEE_PASTEL_[i%FEE_PASTEL_.length]}));
+  const tot = items.reduce((t,it)=>t+it.amt,0);
+  let acc = 0; const stops = [], ticks = [];
+  items.filter(it=>it.amt>0).forEach(it=>{ const a = acc/tot*100, b = (acc+it.amt)/tot*100, m = (a+b)/2; acc += it.amt; stops.push(`${it.col} ${m.toFixed(1)}%`); ticks.push(`<span style="left:${m.toFixed(1)}%" title="${escapeHtml(it.p.name)}">${it.p.emoji}</span>`); });
+  const grad = stops.length>1 ? `linear-gradient(90deg,${stops.join(',')})` : (stops.length ? stops[0].split(' ')[0] : 'var(--surface-2)');
+  const share = a => grandTotal>0 ? Math.round(a/grandTotal*100) : 0;
+  return `<div class="fpb">
+    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true">🧾</span><span class="fpb-t">แยกตามสินค้า</span><span class="fpb-chip">${items.filter(it=>it.amt>0).length} สินค้า</span></div>
+    <div class="fpb-bar" style="background:${grad}" role="img" aria-label="สัดส่วน Brand Fee ตามสินค้า"></div>
+    <div class="fpb-ticks" aria-hidden="true">${ticks.join('')}</div>
+    <div class="fpb-legend">${items.map(it=>`<div class="fpb-li${it.amt>0?'':' zero'}"><i style="background:${it.col}"></i><span class="fpb-n"><b>${it.p.emoji} ${escapeHtml(it.p.name)}</b><small class="num">${it.qty.toLocaleString('th-TH')} ${escapeHtml(it.p.unit)} × ฿${it.mult} · ${share(it.amt)}%</small></span><span class="fpb-v num">${money(it.amt)}</span></div>`).join('')}</div>
+  </div>`;
+}
 // ---- Billing tab ----
 let payDateEditingCode = null;
 let lastUsedPayDate = todayISO();
@@ -19759,7 +19789,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-13.2';
+const APP_BUILD = '2026-12-14.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

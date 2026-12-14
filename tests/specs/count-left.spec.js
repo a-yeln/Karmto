@@ -94,7 +94,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForSelector('#dashLeftCard .dl-cols', { timeout: 8000 });
   const dl = await page.evaluate(() => ({ h: document.querySelector('#dashLeftCard .dl-col.cooked .dl-h').textContent, raw: document.querySelector('#dashLeftCard .dl-col.raw').textContent.replace(/\s+/g, ' '), ck: document.querySelector('#dashLeftCard .dl-col.cooked').textContent.replace(/\s+/g, ' ') }));
   check('การ์ด 📦: คอลัมน์ 2 ชื่อ "เหลือสต๊อก"', /เหลือสต๊อก/.test(dl.h), dl.h);
-  check('การ์ด 📦: ส่วนต่าง จด−ระบบ (ปูจืด −7.5, กุ้งแช่ −2)', /จด 12\.5 ต่าง −7\.5/.test(dl.raw) && /จด 0 ต่าง −2/.test(dl.ck), dl);
+  check('การ์ด 📦: เลขใหญ่ = ที่จด + ระบบ/ส่วนต่าง (ปูจืด 12.5 ระบบ 20 −7.5, กุ้งแช่ 0 ระบบ 2 −2)', /ปูจืด ?12\.5 ?กก\. ?🖥️ ระบบ 20 · ต่าง −7\.5/.test(dl.raw) && /0 ?.*🖥️ ระบบ 2 · ต่าง −2/.test(dl.ck), dl);
 
   // 🧭 เช็คลิสต์ 8 ขั้น: ขั้น "จดเหลือ" ติ๊กแล้ว (วันนี้จดไว้) + แตะแล้วเปิดแท็บจดเหลือ
   await page.evaluate(async () => { await renderWorkflowJourney_(); });

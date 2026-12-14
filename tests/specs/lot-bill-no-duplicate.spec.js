@@ -164,7 +164,7 @@ const lt = (billId, over) => Object.assign({ id: 'lt' + (NOW - 6 * 24 * 3600 * 1
   {
     const page = await open(dupStore());
     const r = await page.evaluate(async () => {
-      await switchTab('dashboard');
+      await switchTab('dashboard'); if (!document.getElementById('cmdCenter').classList.contains('open')) dashToolOpen_('today');
       const w0 = window.__writes.length;
       await renderTodayCommand_();
       const box = document.getElementById('cmdLotDup');
@@ -191,7 +191,7 @@ const lt = (billId, over) => Object.assign({ id: 'lt' + (NOW - 6 * 24 * 3600 * 1
     const none = await page.evaluate(async () => {
       window.__store.lotProductBills = [{ id: 'a', billId: 'x1', buyDate: '2026-11-24' }]; window.__store.lotTransportBills = [];
       lotProductBillsCache_ = null; lotTransportBillsCache_ = null;
-      await switchTab('dashboard'); await renderTodayCommand_();
+      await switchTab('dashboard'); if (!document.getElementById('cmdCenter').classList.contains('open')) dashToolOpen_('today'); await renderTodayCommand_(); await new Promise(r => setTimeout(r, 700));
       return !!document.getElementById('cmdLotDup');
     });
     check('10 no duplicates → no badge', none === false);
@@ -310,7 +310,7 @@ const lt = (billId, over) => Object.assign({ id: 'lt' + (NOW - 6 * 24 * 3600 * 1
       lotTransportBills: [lt('g1', { id: 'e' }), lt('g1', { id: 'f' }), lt('g4', { id: 'g' })] });
     const r = await page.evaluate(async () => {
       const st = lotBillDupStats_(window.__store.lotProductBills, window.__store.lotTransportBills);
-      await switchTab('dashboard'); await renderTodayCommand_();
+      await switchTab('dashboard'); if (!document.getElementById('cmdCenter').classList.contains('open')) dashToolOpen_('today'); await renderTodayCommand_(); await new Promise(r => setTimeout(r, 700));
       const box = document.getElementById('cmdLotDup');
       return { st, text: box ? box.textContent : '' };
     });
@@ -335,7 +335,7 @@ const lt = (billId, over) => Object.assign({ id: 'lt' + (NOW - 6 * 24 * 3600 * 1
       const m = await p.evaluate(async ({ theme, mode }) => {
         if (theme) document.documentElement.setAttribute('data-theme', theme); else document.documentElement.removeAttribute('data-theme');
         document.documentElement.setAttribute('data-tmode', mode);
-        await switchTab('dashboard'); await renderTodayCommand_();
+        await switchTab('dashboard'); if (!document.getElementById('cmdCenter').classList.contains('open')) dashToolOpen_('today'); await renderTodayCommand_(); await new Promise(r => setTimeout(r, 700));
         const box = document.getElementById('cmdLotDup'); box.scrollIntoView({ block: 'center' });
         const chip = box.querySelector('.cmd-chip'); const cs = getComputedStyle(chip);
         const txt = getComputedStyle(box.querySelector('.cmd-txt'));

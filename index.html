@@ -3573,6 +3573,86 @@ html[data-theme=neon] .pd-insight .pdi-worst b,html[data-theme=neon] .pd-insight
 html[data-theme=neon] .pd-insight .pdi-avg b{color:#9CCBFF!important;} html[data-theme=neon] .pd-insight .pdi-loss b{color:#FFD36B!important;}
 html[data-theme=neon] .dwh-wd.sun{color:#FF9DB3!important;}
 /* ===== /รอบ 11 ===== */
+/* ===== รอบ 13 (เม้นหน้าจำลอง 13/12) ===== */
+/* แท็บเครื่องมือแดชบอร์ด: 🧭 วันนี้ ซ่อนการ์ดจนกว่าจะแตะ + จุดแดงนับเรื่องด่วน; ไม่มี ✕ */
+.dtool-x{display:none!important;}
+.psec-bar .dtool-chip[data-dtool=today]{color:#0E5E74;background:linear-gradient(135deg,#E0F6FF,#E8FFF6);}
+.psec-bar .dtool-chip[data-dtool=today].on{background:linear-gradient(135deg,#1C9CC0,#21B28C);box-shadow:0 3px 0 #0E6E88;}
+.dtool-red{font-style:normal;position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#E0344B;color:#fff!important;font-size:10.5px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(224,52,75,.5);animation:dtoolRed_ 1.6s ease-in-out infinite;}
+@keyframes dtoolRed_{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.psec-bar .dtool-chip{overflow:visible;}
+/* ทำเอง vs ซื้อ: แท็บชิดกัน + ป้ายวันที่อยู่บรรทัดเดียวกัน (จอแคบมาก ป้ายวันที่ตกไปขวาบรรทัดล่าง) */
+.cmp-head .cmp-note{display:none;}
+.cmp-toprow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:6px 0 8px;}
+.cmp-toprow .cmp-tabs{margin:0!important;gap:3px!important;flex:0 0 auto;}
+.cmp-toprow .cmp-chip{padding:5px 8px!important;font-size:12px!important;gap:3px!important;}
+.cmp-toprow .cmp-nav.cn2{margin:0 0 0 auto!important;gap:4px!important;flex:0 0 auto;}
+.cmp-toprow .cn2 .cn-arr{width:28px!important;height:28px!important;min-width:28px!important;font-size:19px!important;background:linear-gradient(145deg,#FF8A9A,#E0344B)!important;box-shadow:0 2px 0 #A61E33,inset 0 1px 0 rgba(255,255,255,.4)!important;}
+.cmp-toprow .cn2 .cn-arr:disabled{background:#F1D6DB!important;box-shadow:none!important;}
+.cmp-toprow .cn2 .cn-pill{min-height:0!important;padding:0!important;gap:0!important;flex:0 0 auto!important;}
+.cmp-toprow .cn2 .cn-today{height:28px;padding:0 9px!important;font-size:12px!important;}
+.calmini{display:inline-flex;align-items:stretch;border:1.5px solid #E0344B;border-radius:9px;overflow:hidden;background:#fff;line-height:1;box-shadow:0 2px 0 rgba(224,52,75,.35);animation:calFlip_ .45s cubic-bezier(.3,.7,.4,1.2);}
+.calmini b{display:flex;align-items:center;padding:0 5px;background:linear-gradient(180deg,#FF6B7F,#E0344B);color:#fff!important;font-size:10px;font-weight:800;letter-spacing:.3px;}
+.calmini.sun b{background:#9E2141;}
+.calmini i{font-style:normal;padding:5px 7px;font-size:14px;font-weight:800;color:#1F2B33;}
+.calmini b{animation:calBand_ 3s ease-in-out infinite;}
+@keyframes calFlip_{0%{transform:perspective(200px) rotateX(-80deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes calBand_{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+html[data-theme=neon] .calmini{background:#1B1D35;} html[data-theme=neon] .calmini i{color:#F2F4FF;}
+@media (prefers-reduced-motion:reduce){.calmini,.calmini b,.dtool-red{animation:none;}}
+/* เทรนด์ Brand fee: ตัวเลขมีสี ป้ายวันที่เลือกเด่น + ฟองลอยตามเมาส์ */
+#dashTrend .tr-total b{background:linear-gradient(90deg,#7C3AED,#DB2777);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
+#dashTrend .tr-grid > div{background:#fff!important;border:1.5px solid #D9E3F0;box-shadow:0 2px 0 rgba(0,0,0,.05);}
+#dashTrend .tr-grid > div:first-child b{color:#1D5FC2;} #dashTrend .tr-grid > div:last-child b{color:#C2410C;}
+html[data-theme=neon] #dashTrend .tr-grid > div{background:#1B1D35!important;border-color:#3A3D6A;} html[data-theme=neon] #dashTrend .tr-grid > div:first-child b{color:#9CCBFF;} html[data-theme=neon] #dashTrend .tr-grid > div:last-child b{color:#FFB36B;}
+#trendSelectedValue:empty{display:none;}
+.tr-sel{display:flex!important;align-items:center;gap:10px;padding:6px 12px;margin-bottom:6px!important;border-radius:14px;background:#fff;border:1.5px solid #C9B8FF;box-shadow:0 3px 0 rgba(124,58,237,.15);}
+.tr-sel-amt{font-size:20px;font-weight:800;background:linear-gradient(90deg,#7C3AED,#DB2777);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;}
+.tr-sel-cmp{margin-left:auto;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;} .tr-sel-cmp small{font-size:10px;font-weight:700;}
+.tr-sel-cmp.up{background:#DDF7EA;color:#0B5A3A;} .tr-sel-cmp.down{background:#FFE4E8;color:#9A1F38;}
+html[data-theme=neon] .tr-sel{background:#1B1D35;border-color:#5A4FA8;}
+.tr-tip{position:absolute;z-index:4;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:4px 9px;border-radius:10px;background:#1F2B33;color:#fff;pointer-events:none;box-shadow:0 6px 14px rgba(0,0,0,.25);white-space:nowrap;line-height:1.15;}
+.tr-tip[hidden]{display:none;} .tr-tip small{font-size:10px;color:#C9D6DC;font-weight:700;} .tr-tip b{font-size:13px;font-weight:800;color:#FFD27A;}
+/* กำไรรายวัน: หัวข้อแถบไล่สีมีลูกเล่น + แถบรายละเอียดใหม่ + ช่องสรุปพื้นขาวไม่กลืนการ์ด */
+.card > h3.h3-fx-pd{background:linear-gradient(110deg,#4B3BC4,#1F6FB8 55%,#0E7F66)!important;border-color:transparent!important;color:#fff!important;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;}
+.card > h3.h3-fx-pd .h3-t{color:#fff!important;text-shadow:0 1px 0 rgba(0,0,0,.18);white-space:nowrap;}
+.card > h3.h3-fx-pd .pl-legend{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#33444C!important;font-size:11px;font-weight:700;white-space:nowrap;}
+.card > h3.h3-fx-pd::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 45%,transparent 60%);background-size:250% 100%;animation:pdShine_ 4s linear infinite;pointer-events:none;border-radius:inherit;}
+.card > h3.h3-fx-pd{position:relative;overflow:hidden;}
+@keyframes pdShine_{0%{background-position:150% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.card > h3.h3-fx-pd::after{animation:none;}}
+@media (max-width:400px){.card > h3.h3-fx-pd{gap:5px;} .card > h3.h3-fx-pd .pl-legend{font-size:10px;padding:2px 6px;gap:3px;} .card > h3.h3-fx-pd .pl-legend i{width:8px;height:8px;margin-left:3px;}}
+.pd-tip .dateic,.pd-tip .dateic .num{color:inherit;}
+#pdInfo.pdx{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;margin:0 0 8px;padding:8px 12px;border-radius:16px;background:#fff!important;border:1.5px solid #CBD8F2!important;box-shadow:0 3px 0 rgba(40,70,140,.10);}
+.pdx .pdx-cal .calicon{width:36px;height:34px;} .pdx .pdx-cal .calicon b{font-size:8.5px;line-height:10px;} .pdx .pdx-cal .calicon i{font-size:15px;line-height:20px;}
+.pdx .pdx-main,.pdx .pdx-avg{display:flex;flex-direction:column;line-height:1.1;min-width:0;}
+#pdInfo.pdx small{font-size:10.5px;font-weight:700;color:#55636B;}
+#pdInfo.pdx .pdx-main b{font-size:20px;font-weight:800;} #pdInfo.pdx .pdx-main b.pos{color:#0B7A4F;} #pdInfo.pdx .pdx-main b.neg{color:#B4232F;}
+#pdInfo.pdx .pdx-avg b{font-size:14px;font-weight:800;color:#6B4A00;}
+.pdx .pdx-vs{margin-left:auto;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;} .pdx .pdx-vs.up{background:#DDF7EA;color:#0B5A3A;} .pdx .pdx-vs.down{background:#FFE4E8;color:#9A1F38;}
+.pdx .pdx-none{font-size:13px;color:#55636B;}
+html[data-theme=neon] #pdInfo.pdx{background:#1B1D35!important;border-color:#3A3D6A!important;} html[data-theme=neon] #pdInfo.pdx small{color:#C9CCEA;} html[data-theme=neon] #pdInfo.pdx .pdx-main b.pos{color:#6EF0B0;} html[data-theme=neon] #pdInfo.pdx .pdx-main b.neg{color:#FF9DB3;} html[data-theme=neon] #pdInfo.pdx .pdx-avg b{color:#FFD36B;}
+.pd-insight .pdi{background:#fff!important;border:1.5px solid #D9E3F0!important;border-top-width:4px!important;box-shadow:0 3px 8px rgba(30,60,90,.08)!important;}
+.pd-insight .pdi-best{border-top-color:#22B37A!important;} .pd-insight .pdi-worst{border-top-color:#E0476A!important;} .pd-insight .pdi-avg{border-top-color:#3B82F6!important;} .pd-insight .pdi-loss{border-top-color:#F0B429!important;}
+html[data-theme=neon] .pd-insight .pdi{background:#1B1D35!important;border-color:#3A3D6A!important;}
+/* สรุปรวมรายปี: วงกลมน้ำมีคลื่น + กล่องยอด/ชิปพื้นขาวไม่จม */
+.yr-ring.yr-water{position:relative;overflow:hidden;background:#fff!important;border:3px solid #7C6CF0;box-sizing:border-box;}
+.yr-water .yr-ring-in{position:relative;z-index:2;background:transparent!important;}
+.yr-water .yr-ring-in b{color:#1F2B33;text-shadow:0 1px 0 rgba(255,255,255,.8);} .yr-water .yr-ring-in span{color:#33444C!important;font-weight:700;}
+.yrw-w{position:absolute;z-index:1;left:-50%;width:200%;height:200%;top:calc(100% - var(--p) * 1%);border-radius:42%;pointer-events:none;}
+.yrw-a{background:rgba(90,184,242,.75);animation:yrWave_ 6s linear infinite;}
+.yrw-b{background:rgba(126,227,201,.6);border-radius:40%;top:calc(100% - var(--p) * 1% + 4px);animation:yrWave_ 9s linear infinite reverse;}
+@keyframes yrWave_{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.yrw-w{animation:none;}}
+.yr-hero{background:#fff!important;border:1.5px solid #CFC6FA;box-shadow:0 4px 12px rgba(90,70,200,.10);}
+.yr-hero.down{border-color:#F6B9C6;}
+.yr-chips .yr-chip{background:#fff!important;border:1.5px solid #D9E3F0;color:#33444C!important;box-shadow:0 2px 0 rgba(0,0,0,.05);}
+.yr-chips .yr-chip b{color:#1F2B33!important;} .yr-chips .yr-chip.good{border-color:#8FD9B6;color:#0B5A3A!important;} .yr-chips .yr-chip.bad{border-color:#F0A0B0;color:#9A1F38!important;}
+html[data-theme=neon] .yr-hero,html[data-theme=neon] .yr-chips .yr-chip,html[data-theme=neon] .yr-ring.yr-water{background:#1B1D35!important;} html[data-theme=neon] .yr-chips .yr-chip,html[data-theme=neon] .yr-chips .yr-chip b,html[data-theme=neon] .yr-water .yr-ring-in b{color:#F2F4FF!important;text-shadow:none;} html[data-theme=neon] .yr-water .yr-ring-in span{color:#C9CCEA!important;}
+/* การ์ด 📦 ของเหลือ: ตัวเลขใหญ่ = ที่จดเอง, บรรทัดเล็ก = ระบบ */
+.dl-tile .dl-none{font-size:12px!important;color:#8A5A00!important;font-weight:700;}
+.dl-cnt.sys{color:#55636B;}
+/* ===== /รอบ 13 ===== */
 </style>
 </head>
 <body>
@@ -3720,13 +3800,13 @@ html[data-theme=neon] .dwh-wd.sun{color:#FF9DB3!important;}
         </div>
 
   <div class="panel active" id="panel-dashboard">
-        <div class="cmd-center" id="cmdCenter" aria-label="ศูนย์บัญชาการวันนี้"></div>
+        <div class="cmd-center dtool-card" id="cmdCenter" aria-label="ศูนย์บัญชาการวันนี้"></div>
         <div class="cmd-center dtool-card" id="cmpCard" aria-label="ตัวเทียบทำเองกับซื้อ"></div>
         <div class="cmd-center dtool-card" id="dashLeftCard" aria-label="ของเหลือ: เหลือดิบกับเหลือ"></div>
         <div class="wf-journey" id="wfJourney" aria-label="เช็คลิสต์งานประจำวัน"></div>
         <div class="dash-wide-bento">
-          <div class="dwtile hero success pf-tile" data-tone="mint" id="dashProfitCardWide"><div class="pf2-top"><span class="dm-label"><span aria-hidden="true">📈</span> <span class="pf2-gt">กำไรวันนี้</span> <small>ประมาณการ</small></span><span class="pf2-chip" id="dashMarginChip" hidden></span></div><div class="pf2-main"><div class="dm-value num" id="dashProfitTodayWide">฿0</div><div class="pf2-rev">จากยอดขาย <b class="num" id="dashProfitRevWide">฿0</b></div></div><div id="dashCostBreakdownWide" class="pf2-split"></div></div>
-          <div class="dwtile hero success rev-tile" data-tone="lemon"><button type="button" class="dwtile-note-btn" id="dashDayNoteBtn" aria-label="เพิ่ม/แก้ไขหมายเหตุวันนี้" title="เพิ่ม/แก้ไขหมายเหตุวันนี้">📝</button><div class="dm-label">💵 ยอดขายประมาณการ</div><div class="rev-row"><div class="dm-value num" id="dashRevenueWide">฿0</div><span class="rev-delta" id="dashRevDelta" hidden></span></div><div class="rev-spark" id="dashRevSpark" aria-hidden="true"></div><div id="dashDayNoteText" class="hint" style="margin-top:6px;display:none;white-space:pre-wrap;"></div></div>
+          <div class="dwtile hero success pf-tile" data-tone="mint" id="dashProfitCardWide"><div class="pf2-top"><span class="dm-label"><span aria-hidden="true">📈</span> <span class="pf2-gt">กำไรวันนี้</span></span><span class="pf2-chip" id="dashMarginChip" hidden></span></div><div class="pf2-main"><div class="dm-value num" id="dashProfitTodayWide">฿0</div><div class="pf2-rev">จากยอดขาย <b class="num" id="dashProfitRevWide">฿0</b></div></div><div id="dashCostBreakdownWide" class="pf2-split"></div></div>
+          <div class="dwtile hero success rev-tile" data-tone="lemon"><button type="button" class="dwtile-note-btn" id="dashDayNoteBtn" aria-label="เพิ่ม/แก้ไขหมายเหตุวันนี้" title="เพิ่ม/แก้ไขหมายเหตุวันนี้">📝</button><div class="dm-label">💵 ยอดขายวันนี้</div><div class="rev-row"><div class="dm-value num" id="dashRevenueWide">฿0</div><span class="rev-delta" id="dashRevDelta" hidden></span></div><div class="rev-spark" id="dashRevSpark" aria-hidden="true"></div><div id="dashDayNoteText" class="hint" style="margin-top:6px;display:none;white-space:pre-wrap;"></div></div>
           <div class="dwtile chart">
             <div class="dm-label" style="margin-bottom:4px;">🏷️ เทรนด์ Brand fee 14 วันล่าสุด</div>
             <div id="trendSelectedValue" class="hint" style="min-height:16px;margin-bottom:4px;"></div>
@@ -3740,7 +3820,7 @@ html[data-theme=neon] .dwh-wd.sun{color:#FF9DB3!important;}
           <div class="dwtile kpi danger wide2" data-tone="pink" data-action="jumpLongestOverdue"><span class="kpi-ic" aria-hidden="true">⏳</span><div class="dm-label">ค้างโอน</div><div class="dm-value num" id="dashUnpaidWide">0</div><div class="kpi-sub" id="kpiUnpaidSub">&nbsp;</div><div class="kpi-bar" aria-hidden="true"><i id="kpiUnpaidBar"></i></div></div>
         </div>
         <div class="card dash-wide-card pd-card">
-          <h3>📊 กำไรรายวัน <span class="pl-legend" style="margin-left:auto;"><i class="pd-sw-bar"></i>กำไรสุทธิ <i class="pd-sw-line"></i>เฉลี่ย 7 วัน</span></h3>
+          <h3 class="h3-fx-pd"><span class="h3-t">📊 กำไรรายวัน</span><span class="pl-legend"><i class="pd-sw-bar"></i>กำไร <i class="pd-sw-line"></i>เฉลี่ย 7 วัน</span></h3>
           <div id="pdInfo" class="hint"></div>
           <div id="profitDailyChart" class="loading">กำลังโหลด…</div>
           <div id="pdInsight" class="pd-insight"></div>
@@ -11071,7 +11151,8 @@ async function renderYearSummary(){
     const bestM = act.length ? act.reduce((a,b)=>b.netProfit>a.netProfit?b:a) : null;
     const worstM = act.length ? act.reduce((a,b)=>b.netProfit<a.netProfit?b:a) : null;
     const winM = act.filter(m=>m.netProfit>0).length;
-    const ring = marginPct===null ? '' : `<div class="yr-ring" style="--p:${Math.max(0,Math.min(100,marginPct))}"><div class="yr-ring-in"><b class="num">${marginPct}%</b><span title="กำไรสุทธิ ÷ ยอดขาย">กำไร/ยอดขาย</span></div></div>`;
+    // รอบ 13 (AY: "ให้เป็นเหมือนคลื่นน้ำ") — วงกลมน้ำ: ระดับน้ำ = % กำไร/ยอดขาย คลื่นเคลื่อนไหว
+    const ring = marginPct===null ? '' : `<div class="yr-ring yr-water" style="--p:${Math.max(0,Math.min(100,marginPct))}"><span class="yrw-w yrw-a" aria-hidden="true"></span><span class="yrw-w yrw-b" aria-hidden="true"></span><div class="yr-ring-in"><b class="num">${marginPct}%</b><span title="กำไรสุทธิ ÷ ยอดขาย">กำไร/ยอดขาย</span></div></div>`;
     const costRows = [['🛒','ต้นทุนซื้อ (COGS) รวมทั้งปี',r.cogsTotal,'#5AB8F2,#7C6CF0'],['💸','รายจ่ายกิจการอื่นๆ รวมทั้งปี',r.expenseTotal,'#F5A623,#F2B705'],['🏷️','Brand fee รวมทั้งปี',r.feeTotal,'#F28CC0,#C27BEA'],['🗑️','ของเสีย/เคลม รวมทั้งปี (ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ)',r.wasteTotal,'#FFB37A,#F05A8B']];
     el.innerHTML = `
       <div class="yr-hero ${r.netProfit>=0?'up':'down'}">
@@ -17831,6 +17912,7 @@ async function renderTodayCommand_(){
   c.aging.filter(a=>!a.red).forEach(a=>rows.push({sev:'amber', go:'leftover', today:true, text:`${a.p.emoji} ${a.p.name} ค้าง ${a.qty} ${a.p.unit} ครบอายุพรุ่งนี้ — ขายก่อน`, act:'ดู'}));
   if(c.spikes.length){ const s0 = c.spikes[0]; rows.push({sev:'amber', go:'noti', text:`ราคาซื้อพุ่ง ${c.spikes.length} รายการ — ล่าสุด ${escapeHtml(s0.name)} +${s0.pct}%`, sub:`${formatDDMMYYYY(s0.iso)} ฿${s0.price} เทียบเฉลี่ย ฿${s0.avg}`, act:'ดู'}); }
   const reds = rows.filter(r=>r.sev==='red').length;
+  if(cmdReds_ !== reds){ cmdReds_ = reds; document.querySelectorAll('[data-dtool="today"]').forEach(b=>{ let i = b.querySelector('.dtool-red'); if(reds > 0){ if(!i){ i = document.createElement('i'); i.className = 'dtool-red'; i.setAttribute('aria-hidden','true'); b.appendChild(i); } i.textContent = reds; } else if(i) i.remove(); }); }
   const lg = c.leftGapDays || [], LG_MAX = 6;
   const gapHtml = lg.length ? `<div class="cmd-gapdays" id="cmdLeftGaps"><div class="cmd-gaphead"><span class="cmd-dot amber"></span><span class="cmd-txt">📦 ยังไม่จดของเหลือ ${lg.length} วัน<small>แตะวันที่ เพื่อไปจด</small></span></div>
       <div class="cmd-chips">${lg.slice(0,LG_MAX).map(iso=>`<button type="button" class="cmd-chip num" data-leftgap="${escapeHtml(iso)}">${escapeHtml(formatDDMMYYYY(iso).slice(0,5))}</button>`).join('')}${lg.length>LG_MAX?`<button type="button" class="cmd-chip more" data-cmdgo="noti" data-cmdtoday="0">+${lg.length-LG_MAX}</button>`:''}</div></div>` : '';
@@ -18262,7 +18344,7 @@ function cmpDayNavHtml_(iso){
   const today = todayISO(), diff = daysBetweenISO(iso, today);
   const rel = diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : `${diff} days ago`;
   return `<div class="cmp-nav cn2"><button type="button" class="cn-arr" data-cmpday="-1" aria-label="วันก่อนหน้า">‹</button>
-    <label class="cn-pill cmp-day cmp-day-cw" title="${formatDDMMYYYY(iso)}"><span class="cn-txt">${calWideHTML_(iso, rel)}</span><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></label>
+    <label class="cn-pill cmp-day cmp-day-cw" title="${formatDDMMYYYY(iso)} · ${rel}"><span class="cn-txt">${calMiniRowHTML_(iso)}</span><input type="date" id="cmpDate" value="${iso}" max="${today}" aria-label="เลือกวันที่"></label>
     <button type="button" class="cn-arr" data-cmpday="1" aria-label="วันถัดไป"${iso >= today ? ' disabled' : ''}>›</button>${iso !== today ? `<button type="button" class="cn-today" data-cmptoday aria-label="กลับไปวันนี้">วันนี้</button>` : ''}</div>`;
 }
 function cmpPagerHtml_(attr, unit, ic, label, sub, atEnd){
@@ -18389,14 +18471,14 @@ function cmpPaint_(){
   else if(view === 'left') body = cmpLeftViewHtml_();
   else{
     const mt = cmpMonthTotals_(cmpData_.lots, iso.slice(0,7));
-    body = `${cmpDayNavHtml_(iso)}
-    ${CMP_PIDS.map(cmpProdHtml_).join('')}
+    body = `${CMP_PIDS.map(cmpProdHtml_).join('')}
     <div class="cmp-monthline" data-cmpmonthline>${cmpMonthLabel_(iso.slice(0,7))}: ทำเองประหยัดรวม ${mt ? cmpSavingHtml_(mt.total) + ` <span class="cmp-hint">นับ ${mt.days} วัน</span>` : '— <span class="cmp-hint">ยังไม่มีวันที่บันทึก</span>'}</div>`;
   }
   el.innerHTML = `<div class="cmp-card">
-    <div class="cmp-head"><h3>🧮 ทำเอง vs ซื้อ</h3><button type="button" class="cmp-x" data-cmpclose aria-label="ปิดตัวเทียบ">✕</button><span class="cmp-note">ตัวเลขลองคิด ไม่กระทบต้นทุน/บิล/สต๊อกจริง</span></div>
-    ${tabs}${body}
+    <div class="cmp-head"><h3>🧮 ทำเอง vs ซื้อ <span class="ihelp" role="button" tabindex="0" aria-label="คำอธิบาย" aria-expanded="false" data-cmpnote>i</span></h3><span class="hint hint-fold cmp-note">ตัวเลขลองคิด ไม่กระทบต้นทุน/บิล/สต๊อกจริง</span></div>
+    ${view === 'day' || !view ? `<div class="cmp-toprow">${tabs}${cmpDayNavHtml_(iso)}</div>` : tabs}${body}
   </div>`;
+  { const ib = el.querySelector('[data-cmpnote]'), nt = el.querySelector('.cmp-note'); if(ib && nt) ib._ihelpHint = nt; }
   cmpWire_(el);
 }
 // ปรับเฉพาะส่วนผลลัพธ์/ช่องที่เชื่อมกัน ตอนพิมพ์ (ไม่วาดทั้งการ์ดใหม่ — ไม่ให้เคอร์เซอร์หลุด)
@@ -18771,13 +18853,18 @@ async function renderProfitDailyChart_(){
     const info = document.getElementById('pdInfo');
     // รอบ 11 (AY: "กดแล้วรายละเอียดโชว์ให้เด่น สวยงาม" + "ให้มีโชว์ตามเมาส์ด้วย") — แตะ/ชี้แท่ง = ฟองรายละเอียดลอยเหนือแท่งนั้น + แถบรายละเอียดเด่นบนกราฟ
     const wrap = el.querySelector('.pd-wrap'); const tip = document.createElement('div'); tip.className = 'pd-tip'; tip.hidden = true; wrap.appendChild(tip);
-    const tipHtml = i => vals[i]===null ? `<span class="pdt-d">${dateIconHTML_(days[i])}</span><span class="pdt-n">ไม่มีข้อมูล</span>`
-      : `<span class="pdt-d">${dateIconHTML_(days[i])}</span><span class="pdt-r"><small>กำไร</small><b class="num ${vals[i]<0?'neg':'pos'}">${money(vals[i])}</b></span><span class="pdt-r"><small>เฉลี่ย 7 วัน</small><b class="num avg">${money(ma[i]||0)}</b></span>`;
+    // รอบ 13 (AY: "มีไอคอนวันที่แล้วก็เอาตัววันที่ออก ซ้ำซ้อน / ตัวเลขสีขาวพื้นขาว") — ไอคอนวันที่อย่างเดียว สีเดิมของไอคอน
+    const tipHtml = i => vals[i]===null ? `<span class="pdt-d">${calIconHTML_(days[i],'sm')}</span><span class="pdt-n">ไม่มีข้อมูล</span>`
+      : `<span class="pdt-d">${calIconHTML_(days[i],'sm')}</span><span class="pdt-r"><small>กำไร</small><b class="num ${vals[i]<0?'neg':'pos'}">${money(vals[i])}</b></span><span class="pdt-r"><small>เฉลี่ย 7 วัน</small><b class="num avg">${money(ma[i]||0)}</b></span>`;
+    // แถบรายละเอียดวันที่เลือก (ออกแบบใหม่): ไอคอนวันที่ | กำไรตัวใหญ่ | เฉลี่ย 7 วัน | ป้ายเทียบเฉลี่ย
+    const infoHtml = i => { if(vals[i]===null) return `<span class="pdx-cal">${calIconHTML_(days[i])}</span><span class="pdx-none">ไม่มีข้อมูลวันนี้</span>`;
+      const m = ma[i], d = (m!==null && m!==undefined && m!==0) ? Math.round((vals[i]-m)/Math.abs(m)*100) : null;
+      return `<span class="pdx-cal">${calIconHTML_(days[i])}</span><span class="pdx-main"><small>กำไรสุทธิ</small><b class="num ${vals[i]<0?'neg':'pos'}">${money(vals[i])}</b></span><span class="pdx-avg"><small>เฉลี่ย 7 วัน</small><b class="num">${money(m||0)}</b></span>${d===null?'':`<span class="pdx-vs ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`}`; };
     const showPd = (r, pinned)=>{
       const i = Number(r.getAttribute('data-pdi'));
       el.querySelectorAll('.pd-bar').forEach(b=>b.classList.remove('sel'));
       const bar = r.previousElementSibling; if(bar && bar.classList.contains('pd-bar')) bar.classList.add('sel');
-      if(pinned){ info.className = 'hint pd-info-on'; info.innerHTML = tipHtml(i); }
+      if(pinned){ info.className = 'pd-info-on pdx'; info.innerHTML = infoHtml(i); }
       tip.innerHTML = tipHtml(i); tip.hidden = false;
       const wr = wrap.getBoundingClientRect(), rr = r.getBoundingClientRect();
       const cx = rr.left + rr.width/2 - wr.left;
@@ -18788,6 +18875,7 @@ async function renderProfitDailyChart_(){
       r.addEventListener('mouseenter', ()=>showPd(r, false));
     });
     wrap.addEventListener('mouseleave', ()=>{ tip.hidden = true; });
+    { const hits = el.querySelectorAll('[data-pdi]'), last = hits[hits.length-1]; if(last){ const i = Number(last.getAttribute('data-pdi')); info.className = 'pd-info-on pdx'; info.innerHTML = infoHtml(i); } }
     sc.addEventListener('scroll', ()=>{ tip.hidden = true; }, {passive:true});
   }catch(e){ el.className='empty'; el.innerHTML='โหลดกราฟไม่สำเร็จ'; }
 }
@@ -18925,12 +19013,26 @@ async function renderDashboard(){
   }).join('')}</div>`;
   // มือถือ/แท็บเล็ตกด hover ไม่ได้ — แตะแท่งแล้วโชว์ตัวเลขค้างไว้เหนือกราฟ (ไม่ใช้ toast เพราะหายเร็วเกินไป สังเกตยาก)
   const selectedValueEl = document.getElementById('trendSelectedValue');
+  // รอบ 13 (AY: "ข้อมูลที่แสดงไม่มีความโดดเด่น / ชี้แล้วไม่มีรายละเอียดโชว์ตามเมาส์ / แต่งสีตัวเลขหน่อย ทื่อเกิน")
+  // แตะ = ป้ายเด่นค้างไว้เหนือกราฟ (ไอคอนวันที่ + ยอดตัวใหญ่สีไล่ + เทียบเฉลี่ย 14 วัน) • ชี้ = ฟองลอยเหนือแท่งตามเมาส์
+  const trendCard_ = t => { const d = feeAvg14 > 0 ? Math.round((t.fee - feeAvg14) / feeAvg14 * 100) : null;
+    return `${calIconHTML_(t.iso,'sm')}<b class="num tr-sel-amt">${money(t.fee)}</b>${d === null ? '' : `<span class="tr-sel-cmp ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% <small>เทียบเฉลี่ย</small></span>`}`; };
+  const chartEl = trendEl.querySelector('.trendchart');
+  const tip = document.createElement('div'); tip.className = 'tr-tip'; tip.hidden = true; if(chartEl){ chartEl.style.position = 'relative'; chartEl.appendChild(tip); }
+  const showTip = el => { if(!chartEl) return; const t = trendData[Number(el.getAttribute('data-tbaridx'))];
+    tip.innerHTML = `<small class="num">${formatDDMMYYYY(t.iso).slice(0,5)}</small><b class="num">${money(t.fee)}</b>`; tip.hidden = false;
+    const cr = chartEl.getBoundingClientRect(), br = el.getBoundingClientRect(), bar = el.querySelector('.tbar').getBoundingClientRect();
+    const x = Math.min(Math.max(br.left - cr.left + br.width/2, tip.offsetWidth/2), cr.width - tip.offsetWidth/2);
+    tip.style.left = x + 'px'; tip.style.top = Math.max(0, bar.top - cr.top - tip.offsetHeight - 6) + 'px'; };
   trendEl.querySelectorAll('[data-tbaridx]').forEach(el=>{
+    el.addEventListener('mouseenter', ()=>showTip(el));
+    el.addEventListener('mouseleave', ()=>{ tip.hidden = true; });
     el.addEventListener('click', ()=>{
       const t = trendData[Number(el.getAttribute('data-tbaridx'))];
-      selectedValueEl.innerHTML = `<b style="color:var(--accent-ink);">${formatDDMMYYYY(t.iso)}: ${money(t.fee)}</b>`;
+      selectedValueEl.className = 'tr-sel'; selectedValueEl.innerHTML = trendCard_(t);
       trendEl.querySelectorAll('.tbar').forEach(bar=>bar.style.opacity = '0.45');
       el.querySelector('.tbar').style.opacity = '1';
+      showTip(el);
     });
   });
 
@@ -19190,15 +19292,16 @@ function gsecSetTop_(){
   document.documentElement.style.setProperty('--psec-top', h + 'px');
 }
 // ---- แท็บเครื่องมือบนแดชบอร์ด (AY เม้นรอบ 4): 🧮 ทำเอง vs ซื้อ / 📦 ของเหลือ — อยู่ข้างชิป "🧭 วันนี้" ----
-let dashToolOn_ = null;
+let dashToolOn_ = null; var cmdReds_ = 0;
 function dashToolOpen_(which){
   dashToolOn_ = (which && which === dashToolOn_) ? null : (which || null);
-  const cmp = document.getElementById('cmpCard'), left = document.getElementById('dashLeftCard');
+  const cmp = document.getElementById('cmpCard'), left = document.getElementById('dashLeftCard'), cmd = document.getElementById('cmdCenter');
+  if(cmd) cmd.classList.toggle('open', dashToolOn_ === 'today');
   if(cmp) cmp.classList.toggle('open', dashToolOn_ === 'cmp');
   if(left) left.classList.toggle('open', dashToolOn_ === 'left');
   document.querySelectorAll('[data-dtool]').forEach(b=>{ const on = b.getAttribute('data-dtool') === dashToolOn_; b.classList.toggle('on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); });
   if(dashToolOn_ === 'left') renderDashLeftCard_();
-  const card = dashToolOn_ === 'cmp' ? cmp : (dashToolOn_ === 'left' ? left : null);
+  const card = dashToolOn_ === 'cmp' ? cmp : (dashToolOn_ === 'left' ? left : (dashToolOn_ === 'today' ? cmd : null));
   if(card){ gsecSetTop_(); requestAnimationFrame(()=>{
     const bar = document.querySelector('#panel-dashboard > .psec-bar[data-gsec]');
     const off = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--psec-top'))||0) + (bar ? bar.offsetHeight : 0) + 10;
@@ -19206,9 +19309,9 @@ function dashToolOpen_(which){
   }); }
 }
 function dashToolChipsHtml_(){
-  return [['cmp','🧮','ทำเอง/ซื้อ'],['left','📦','ของเหลือ']].map(([k, ic, t])=>{
-    const on = dashToolOn_ === k;
-    return `<button type="button" class="dtool-chip${on ? ' on' : ''}" data-dtool="${k}" aria-expanded="${on}"><span aria-hidden="true">${ic}</span>${t}<i class="dtool-x" aria-hidden="true">✕</i></button>`;
+  return [['today','🧭','วันนี้'],['cmp','🧮','ทำเอง/ซื้อ'],['left','📦','ของเหลือ']].map(([k, ic, t])=>{
+    const on = dashToolOn_ === k, red = k === 'today' && cmdReds_ > 0;
+    return `<button type="button" class="dtool-chip${on ? ' on' : ''}" data-dtool="${k}" aria-expanded="${on}"${red ? ` aria-label="วันนี้ — ด่วน ${cmdReds_} เรื่อง"` : ''}><span aria-hidden="true">${ic}</span>${t}${red ? `<i class="dtool-red" aria-hidden="true">${cmdReds_}</i>` : ''}</button>`;
   }).join('');
 }
 // การ์ด 📦 ของเหลือ: เหลือดิบ = วัตถุดิบล็อตคงเหลือ ณ วันที่ดู / เหลือ = ของเหลือปลายวันที่จดไว้ของวันนั้น — อ่านอย่างเดียว ไม่เขียนอะไร
@@ -19216,7 +19319,7 @@ let dashLeftSeq_ = 0;
 async function renderDashLeftCard_(){
   const el = document.getElementById('dashLeftCard'); if(!el || !el.classList.contains('open')) return;
   const seq = ++dashLeftSeq_, iso = currentDate;
-  const head = `<div class="cmp-head"><h3>📦 ของเหลือ <span class="dateic-only">${calIconHTML_(iso,'sm')}</span></h3><button type="button" class="cmp-x" data-dlclose aria-label="ปิด">✕</button></div>`;
+  const head = `<div class="cmp-head"><h3>📦 ของเหลือ <span class="dateic-only">${calIconHTML_(iso,'sm')}</span></h3></div>`;
   el.innerHTML = `<div class="cmd-card">${head}<div class="loading">กำลังโหลด…</div></div>`;
   let lots = [];
   try{ lots = await loadRawLots(); }catch(e){ if(seq===dashLeftSeq_) el.innerHTML = `<div class="cmd-card">${head}<div class="empty">โหลดข้อมูลล็อตไม่สำเร็จ ลองใหม่อีกครั้ง</div></div>`; return; }
@@ -19226,17 +19329,20 @@ async function renderDashLeftCard_(){
   const r2 = n => Math.round(Number(n)*100)/100;
   // 📝 ตัวเลขที่จดเอง (countLeft) โชว์ใต้ตัวเลขระบบพร้อมส่วนต่าง = จด − ระบบ — ดูอย่างเดียว ไม่แก้ตัวเลขระบบ
   const cnt = cleanCountLeft_(dayData && dayData.countLeft);
-  const cntLine = (c, sys, u) => { if(c == null) return ''; const df = r2(c - (Number(sys)||0));
-    return `<span class="dl-cnt${Math.abs(df) < 0.005 ? ' ok' : ''}">📝 จด <b class="num">${r2(c)}</b> ${Math.abs(df) < 0.005 ? '✓ ตรง' : `ต่าง <b class="num">${df > 0 ? '+' : '−'}${r2(Math.abs(df))}</b> ${escapeHtml(u)}`}</span>`; };
-  const tile = (p, q, u, c) => `<button type="button" class="dl-tile" data-dlgo><span class="dl-ic">${p.emoji}</span><span class="dl-nm">${escapeHtml(p.name)}</span><b class="num">${r2(q)}</b><small>${escapeHtml(u)}</small>${cntLine(c, q, u)}</button>`;
+  // รอบ 13 (AY: "ระบบจริงโชว์จากที่ระบบคำนวณ ไม่ใช่ที่เราจดเอง / เหลือดิบโชว์จากระบบค้างหลายเดือน ไม่ได้โชว์ที่จดเหลือจริง")
+  // ตัวเลขใหญ่ = ที่จดเอง (นับจริง) • บรรทัดเล็ก = ระบบคำนวณ + ส่วนต่าง • ยังไม่จด = ขึ้น "ยังไม่จด" แล้วโชว์ตัวเลขระบบไว้ดูเทียบ
+  const sysLine = (c, sys, u) => { const sy = r2(Number(sys)||0); if(c == null) return `<span class="dl-cnt sys">🖥️ ระบบ <b class="num">${sy}</b> ${escapeHtml(u)}</span>`;
+    const df = r2(c - sy);
+    return `<span class="dl-cnt${Math.abs(df) < 0.005 ? ' ok' : ''}">🖥️ ระบบ <b class="num">${sy}</b> ${Math.abs(df) < 0.005 ? '✓ ตรง' : `· ต่าง <b class="num">${df > 0 ? '+' : '−'}${r2(Math.abs(df))}</b>`}</span>`; };
+  const tile = (p, q, u, c) => `<button type="button" class="dl-tile${c == null ? ' nocount' : ''}" data-dlgo><span class="dl-ic">${p.emoji}</span><span class="dl-nm">${escapeHtml(p.name)}</span>${c == null ? '<b class="dl-none">ยังไม่จด</b>' : `<b class="num">${r2(c)}</b><small>${escapeHtml(u)}</small>`}${sysLine(c, q, u)}</button>`;
   const rawP = PRODUCTS.filter(p=>raw[p.id] > 0 || cnt.raw[p.id] != null), loP = PRODUCTS.filter(p=>LEFTOVER_IDS.includes(p.id) && (Number(lo[p.id]||0) > 0 || cnt.stock[p.id] != null));
   const loRecorded = Object.keys(lo).length > 0;
   el.innerHTML = `<div class="cmd-card">${head}
     <div class="dl-cols">
-      <div class="dl-col raw"><div class="dl-h">🧊 เหลือดิบ <small>ล็อตยังไม่เบิก</small></div>${rawP.length ? rawP.map(p=>tile(p, raw[p.id]||0, 'กก.', cnt.raw[p.id])).join('') : '<div class="dl-empty">ไม่มีล็อตค้าง</div>'}</div>
-      <div class="dl-col cooked"><div class="dl-h">📦 เหลือสต๊อก <small>ปลายวันที่จดไว้</small></div>${loP.length ? loP.map(p=>tile(p, lo[p.id]||0, p.unit, cnt.stock[p.id])).join('') : `<div class="dl-empty">${loRecorded ? 'ไม่มีของเหลือ' : 'ยังไม่จดของเหลือวันนี้'}</div>`}</div>
+      <div class="dl-col raw"><div class="dl-h">🧊 เหลือดิบ <small>ที่จดเอง</small></div>${rawP.length ? rawP.map(p=>tile(p, raw[p.id]||0, 'กก.', cnt.raw[p.id])).join('') : '<div class="dl-empty">ไม่มีล็อตค้าง</div>'}</div>
+      <div class="dl-col cooked"><div class="dl-h">📦 เหลือสต๊อก <small>ที่จดเอง</small></div>${loP.length ? loP.map(p=>tile(p, lo[p.id]||0, p.unit, cnt.stock[p.id])).join('') : `<div class="dl-empty">${loRecorded ? 'ไม่มีของเหลือ' : 'ยังไม่จดของเหลือวันนี้'}</div>`}</div>
     </div>
-    <div class="dl-foot">ตัวเลขใหญ่ = ระบบ • 📝 = ที่จดเอง • ดูอย่างเดียว</div></div>`;
+    <div class="dl-foot">ตัวเลขใหญ่ = ที่จดเอง (แท็บ 📝 จดเหลือ) • 🖥️ = ระบบคำนวณ • ดูอย่างเดียว</div></div>`;
   requestAnimationFrame(()=>fitOneLine_(el, '.dl-nm, .dl-cnt', 8));
 }
 function buildGlobalSecBar_(tab){
@@ -19261,7 +19367,7 @@ function buildGlobalSecBar_(tab){
   }
   const prevOn = bar.querySelector('button[data-gi].on'); const prevLb = prevOn ? prevOn.textContent : '';
   bar._cards = items.map(x=>x.c); bar.hidden = false; panel.classList.add('has-gsec');
-  bar.innerHTML = items.map((x,i)=>`<button type="button" data-gi="${i}" class="${(prevLb ? x.lb===prevLb : i===0) ? 'on' : ''}">${escapeHtml(x.lb)}</button>${tab==='dashboard' && i===0 ? dashToolChipsHtml_() : ''}`).join('');
+  bar.innerHTML = (tab==='dashboard' ? dashToolChipsHtml_() : '') + items.map((x,i)=>`<button type="button" data-gi="${i}" class="${(prevLb ? x.lb===prevLb : (tab!=='dashboard' && i===0)) ? 'on' : ''}">${escapeHtml(x.lb)}</button>`).join('');
   gsecSetTop_();
 }
 let gsecRaf_ = 0;
@@ -19387,6 +19493,11 @@ function calWideHTML_(iso, extra){
   const [y,m,d] = String(iso).split('-').map(Number), wd = new Date(Date.UTC(y,m-1,d)).getUTCDay();
   // รอบ 11 (AY: "ภาษาอังกฤษ สีขาว") — หัวแดงเป็นชื่อวันภาษาอังกฤษตัวขาวทุกจุด
   return `<span class="calwide${wd===0?' sun':''}"><b>${WEEKDAY_LONG_EN[wd]}${extra?` · ${escapeHtml(extra)}`:''}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
+}
+// รอบ 13 (AY: "ย้ายวันที่ไปขวาบรรทัดบน สั้นลง แถบแดงแคบลง ทำให้เป็นโมชั่น") — ป้ายวันที่แนวนอน: แถบแดงชื่อวันสั้น | วัน/เดือน (พลิกเข้าเมื่อเปลี่ยนวัน)
+function calMiniRowHTML_(iso){
+  const [y,m,d] = String(iso).split('-').map(Number), wd = new Date(Date.UTC(y,m-1,d)).getUTCDay();
+  return `<span class="calmini${wd===0?' sun':''}" data-k="${escapeHtml(iso)}"><b>${WEEKDAY_LONG_EN[wd].slice(0,3)}</b><i class="num">${formatDDMMYYYY(iso).slice(0,5)}</i></span>`;
 }
 function dateIconHTML_(iso){ return `<span class="dateic">${calIconHTML_(iso,'sm')}<span class="num">${formatDDMMYYYY(iso)}</span></span>`; }
 function updateWeekdayBadge_(iso){
@@ -19789,7 +19900,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-14.1';
+const APP_BUILD = '2026-12-14.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

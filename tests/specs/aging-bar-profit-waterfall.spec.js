@@ -14,7 +14,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const page = await openApp(browser, { store, date: T, viewport: { width: 420, height: 1000 } });
   await page.route(/fonts\./, r => r.abort());
   await page.clock.setFixedTime(new Date(T + 'T10:00:00+07:00'));
-  await page.evaluate(async () => { window.__writes.length = 0; await switchTab('dashboard'); await new Promise(r => setTimeout(r, 900)); });
+  await page.evaluate(async () => { window.__writes.length = 0; await switchTab('dashboard'); dashToolOpen_('today'); await new Promise(r => setTimeout(r, 900)); });
 
   const a = await page.evaluate(async () => {
     const c = await computeTodayCommand_();

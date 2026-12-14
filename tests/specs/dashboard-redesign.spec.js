@@ -35,7 +35,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Brand-fee trend: total header + 2 stat cells + gradient bars', tr.head && tr.cells === 2 && /linear-gradient/.test(tr.bg), tr);
 
   const pd = await page.evaluate(() => ({ info: document.getElementById('pdInfo').textContent.trim(), ins: document.querySelectorAll('#pdInsight .pdi').length, txt: document.getElementById('pdInsight').textContent }));
-  check('Daily-profit: description removed, insight chips shown (best / worst / 7-day avg / loss days)', pd.info === '' && pd.ins >= 3 && /ดีสุด/.test(pd.txt) && /แย่สุด/.test(pd.txt), pd);
+  check('Daily-profit: description removed, insight chips shown (best / worst / 7-day avg / loss days)', !/ตัวเลขลองคิด|คำอธิบาย/.test(pd.info) && pd.ins >= 3 && /ดีสุด/.test(pd.txt) && /แย่สุด/.test(pd.txt), pd);
 
   const sels = await page.evaluate(() => ['plMonthInput', 'yearSummaryInput'].map(id => { const s = document.getElementById(id), h = s.closest('h3'); const title = h.getBoundingClientRect(), sr = s.getBoundingClientRect(); return { id, tag: s.tagName, inH3: !!h, sameLine: sr.top >= title.top - 2 && sr.bottom <= title.bottom + 2, opt: s.options[0] ? s.options[0].textContent : '', val: s.value }; }));
   check('Month + year dropdowns sit on the same line as their headings', sels.every(x => x.tag === 'SELECT' && x.inH3 && x.sameLine), sels);

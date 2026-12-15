@@ -40,6 +40,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const s0 = await page.waitForFunction(() => document.querySelector('[data-cmpsave="p4"]').classList.contains('fg-off'), null, { timeout: 8000 }).then(() => true, () => false);
   check('ตัวเทียบ: ยังไม่กรอก = ปุ่มบันทึกเทา', s0);
   const w0 = await writes();
+  await page.$eval('[data-cmpsave="p4"]', b => b.scrollIntoView({ block: 'center' }));
   await page.click('[data-cmpsave="p4"]', { force: true }); await page.waitForTimeout(300);
   check('ตัวเทียบ: กดปุ่มเทา = ไม่เขียนอะไร', (await writes()) === w0);
   await page.fill('[data-cmpself="p4"]', '2');
@@ -51,6 +52,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(100);
   check('จดเหลือ: ยังไม่กรอก = เทา', await page.waitForFunction(() => document.querySelector('[data-clsave]').classList.contains('fg-off'), null, { timeout: 8000 }).then(() => true, () => false));
   const w1 = await writes();
+  // เลื่อนปุ่มมากลางจอก่อนกดแบบ force — ไม่งั้นพิกัดอาจตกที่ปุ่ม ⚡ แถบล่าง (เปิดหน้าค้นหาบังทั้งจอ)
+  await page.$eval('[data-clsave]', b => b.scrollIntoView({ block: 'center' }));
   await page.click('[data-clsave]', { force: true }); await page.waitForTimeout(300);
   check('จดเหลือ: กดเทา = ไม่เขียน', (await writes()) === w1);
   await page.fill('[data-cleft="raw|p4"]', '7');

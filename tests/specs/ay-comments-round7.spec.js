@@ -66,8 +66,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(1500);
   await page.evaluate(() => { if (document.getElementById('msgCardBody').style.display === 'none') document.getElementById('msgCardToggle').click(); });
   await page.waitForTimeout(600);
-  const mg = await page.evaluate(() => { const b = [...document.querySelectorAll('#messagesArea .msgblock')].filter(e => e.offsetParent && !e.classList.contains('open')); return b.length < 2 ? null : { same: Math.abs(b[0].getBoundingClientRect().top - b[1].getBoundingClientRect().top) < 2, n: b.length }; });
-  check('ข้อความส่ง: ตาราง 2 คอลัมน์ (กล่องแรกกับกล่องสองอยู่แถวเดียวกัน)', mg && mg.same, mg);
+  // รอบ 14: การ์ดข้อความเปลี่ยนเป็นหัวแชทลอยเรียงแถวเดียว (แทนตาราง 2 คอลัมน์)
+  const mg = await page.evaluate(() => { const h = [...document.querySelectorAll('#messagesArea .mcx-head')]; return h.length < 2 ? null : { same: h.every(x => Math.abs(x.getBoundingClientRect().top - h[0].getBoundingClientRect().top) < 8), n: h.length }; });
+  check('ข้อความส่ง: หัวแชทคนรับเรียงแถวเดียว (รอบ 14)', mg && mg.same && mg.n === 5, mg);
 
   check('ทั้งหมดนี้ไม่เขียนข้อมูลร้าน', await page.evaluate(() => window.__writes.filter(x => !/^(dayRevs|actlog:)/.test(x.key)).length === 0), await page.evaluate(() => window.__writes.map(x => x.key)));
   await page.screenshot({ path: '/tmp/r7-dash.png' });

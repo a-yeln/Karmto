@@ -3536,6 +3536,104 @@ html[data-theme=neon] :is(.out-seg.sm,.aex-seg) .tab{color:#C9CCEA!important;} h
 .fpb-n small{font-size:11px;color:var(--text-dim);white-space:nowrap;}
 .fpb-v{margin-left:auto;font-size:14.5px;font-weight:800;color:var(--text);white-space:nowrap;}
 .fpb-li.zero{opacity:.55;}
+/* รอบ 14: ฟอร์มบันทึกต้นทุนซื้อกระชับ — ตัวเลข 3 ช่องบรรทัดเดียว, ทำได้+หมายเหตุบรรทัดเดียว, ปุ่มช่วยไอคอนเล็กข้างปุ่มบันทึก */
+.purch-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px;}
+.purch-g2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;margin-top:6px;}
+.purch-g3 > div,.purch-g2b > div{min-width:0;margin:0;}
+.purch-g3 label,.purch-g2b label{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.purch-g3 input,.purch-g2b input{padding-left:8px!important;padding-right:8px!important;min-width:0;width:100%;}
+.purch-g3 .purch-qty-wrap input{padding-right:34px!important;}
+.purch-g3 .purch-fill-btn{width:28px!important;height:28px!important;right:4px!important;font-size:13px!important;}
+#purchSecBuy .purch-actrow,#customPurchFormArea .purch-actrow{display:flex;align-items:stretch;gap:6px;margin-top:8px;}
+#purchSecBuy .purch-actrow .purch-tabs{flex-direction:row!important;gap:6px!important;align-self:stretch!important;padding:0!important;}
+#purchSecBuy .purch-actrow .purch-tab{min-width:0!important;width:52px;height:46px!important;padding:2px 4px!important;border-radius:14px!important;}
+#purchSecBuy .purch-actrow .purch-tab .pt-ic{font-size:16px;} #purchSecBuy .purch-actrow .purch-tab .pt-lb{font-size:10px;}
+#purchSecBuy .purch-actrow #addPurchaseBtn{flex:1 1 auto;margin:0!important;min-height:46px;}
+#purchSecBuy input::placeholder,#customPurchFormArea input::placeholder{color:var(--text-dim);opacity:1;}
+/* รอบ 14: หัวข้อแบบ H2 (ป้ายนูน + วงสีพาสเทล) + ยอดรวมไล่สีแบบ H1, กล่อง G3 */
+.fpb-head{padding:7px 10px;border-radius:14px;background:var(--paper,#fff);border:2px solid #F3D3E0;box-shadow:0 4px 0 #F3D3E0;}
+.fpb-badge{width:32px!important;height:32px!important;border-radius:50%!important;background:conic-gradient(#FFB8C8,#FFE3A3,#B8EBD8,#B9DCFF,#D6C6FF,#FFB8C8)!important;box-shadow:none!important;}
+.fpb-badge span{width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;}
+.fpb-tot{margin-left:auto;font-size:21px;font-weight:800;white-space:nowrap;background:linear-gradient(90deg,#D0466E,#6A4CE8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+html[data-theme=neon] .fpb-head{background:#1E1A38;border-color:#5A3E7A;box-shadow:0 4px 0 #3A2858;}
+html[data-theme=neon] .fpb-tot{background:linear-gradient(90deg,#FF9DB8,#B9A8FF);-webkit-background-clip:text;background-clip:text;}
+.fpt-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:78px;gap:6px;margin-top:4px;}
+.fpt{border-radius:16px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;position:relative;overflow:hidden;min-width:0;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 6px 14px -10px rgba(60,40,90,.45);}
+.fpt.t1{grid-column:span 4;grid-row:span 2;} .fpt.t2{grid-column:span 2;grid-row:span 2;} .fpt.t3{grid-column:span 2;} .fpt.t6{grid-column:span 3;}
+.fpt .wm{position:absolute;right:-10px;bottom:-16px;font-size:72px;line-height:1;opacity:.16;transform:rotate(-12deg);pointer-events:none;}
+.fpt .wm-img{width:86px;height:86px;object-fit:cover;border-radius:50%;opacity:.18;}
+.fpt.t1 .wm{font-size:128px;right:-14px;bottom:-28px;} .fpt.t1 .wm-img{width:150px;height:150px;}
+.fpt .n{position:relative;font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fpt .v{position:relative;font-weight:800;font-size:18px;line-height:1.1;white-space:nowrap;-webkit-background-clip:text;background-clip:text;color:transparent;}
+.fpt.t1 .v{font-size:30px;}
+.fpt .d{position:relative;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fpt .rk{position:absolute;bottom:7px;right:7px;font-size:10px;font-weight:800;background:rgba(255,255,255,.88);color:#7A2440;border-radius:999px;padding:1px 7px;}
+.fpt .spark{position:absolute;left:62%;top:26%;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #FFD0DC;animation:fptTw_ 2s ease-in-out infinite;}
+.fpt .spark.s2{left:82%;top:58%;animation-delay:.8s;}
+@keyframes fptTw_{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.fpt .spark{animation:none;}}
+.fpt[data-ftone="0"]{background:linear-gradient(135deg,#FFEAF0,#FFF1E8);color:#7A2440;} .fpt[data-ftone="0"] .v{background-image:linear-gradient(90deg,#B02E57,#B04A14);}
+.fpt[data-ftone="1"]{background:linear-gradient(135deg,#E8F4FF,#F0EBFF);color:#2B3A80;} .fpt[data-ftone="1"] .v{background-image:linear-gradient(90deg,#1F4FC0,#5A2FC4);}
+.fpt[data-ftone="2"]{background:linear-gradient(135deg,#FFF8E1,#FFF0E0);color:#6E4A00;} .fpt[data-ftone="2"] .v{background-image:linear-gradient(90deg,#8A5A00,#A6470A);}
+.fpt[data-ftone="3"]{background:linear-gradient(135deg,#E6FBF2,#E6F7FA);color:#0B5A47;} .fpt[data-ftone="3"] .v{background-image:linear-gradient(90deg,#066B52,#0B6278);}
+.fpt[data-ftone="4"]{background:linear-gradient(135deg,#F5EEFF,#FFEEF8);color:#5A2380;} .fpt[data-ftone="4"] .v{background-image:linear-gradient(90deg,#6128C4,#A02A72);}
+.fpt[data-ftone="5"]{background:linear-gradient(135deg,#F1FCE6,#E8FBEF);color:#2F5A0B;} .fpt[data-ftone="5"] .v{background-image:linear-gradient(90deg,#2F6A08,#086A3E);}
+.fpt[data-ftone="6"]{background:linear-gradient(135deg,#FFF0EA,#FFEAF1);color:#7A3320;} .fpt[data-ftone="6"] .v{background-image:linear-gradient(90deg,#A23A18,#A42C4A);}
+.fpt.zero{filter:saturate(.25);} .fpt.zero .wm{opacity:.08;}
+/* รอบ 14: การ์ดข้อความส่ง = หัวแชทลอย (K) ติดกันแบบ J + วงแหวนคัดลอกแล้ว + ฟองข้อความ + ปุ่มไอคอน + ประวัติการแก้ */
+#messagesArea .mcx-top{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-width:0;width:100%;grid-column:1/-1;justify-self:stretch;}
+.mcx-ring{flex:none;width:58px;height:58px;border-radius:50%;background:conic-gradient(#06C755 calc(var(--p,0)*1%),var(--surface-3,#E3EAEE) 0);display:grid;place-items:center;transition:background .4s;}
+.mcx-ring > div{width:44px;height:44px;border-radius:50%;background:var(--paper,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;}
+.mcx-ring b{font-size:15px;font-weight:800;color:var(--text);} .mcx-ring small{font-size:8.5px;color:var(--text-dim);font-weight:700;}
+.mcx-heads{flex:1 1 auto;min-width:0;display:flex;gap:4px;justify-content:center;}
+.mcx-head{position:relative;flex:0 1 48px;min-width:0;height:58px;padding:0;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;animation:mcxBob_ 2.6s ease-in-out infinite;font-family:inherit;}
+.mcx-head .mh-ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--c-sky,#E2F1FF);border:3px solid var(--paper,#fff);box-shadow:0 7px 12px -7px rgba(0,0,0,.45);transition:transform .2s;}
+.mcx-head[data-msgtone=pink] .mh-ic{background:var(--c-pink,#FFE1EC);} .mcx-head[data-msgtone=lemon] .mh-ic{background:var(--c-lemon,#FFF4C2);}
+.mcx-head[data-msgtone=mint] .mh-ic{background:var(--c-mint,#DDF7EA);} .mcx-head[data-msgtone=lav] .mh-ic{background:var(--c-lav,#EEE6FF);}
+.mcx-head em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--text-dim);white-space:nowrap;}
+.mcx-head.on .mh-ic{border-color:#06C755;transform:scale(1.1);box-shadow:0 0 0 3px color-mix(in srgb,#06C755 25%,transparent),0 7px 12px -7px rgba(0,0,0,.45);}
+.mcx-head.on em{color:var(--text);}
+.mcx-head.ok::after{content:'✓';position:absolute;right:2px;top:26px;width:16px;height:16px;border-radius:50%;background:#06C755;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--paper,#fff);}
+.mcx-head.ed::before{content:'';position:absolute;left:4px;top:2px;width:9px;height:9px;border-radius:50%;background:#F08A3E;box-shadow:0 0 0 2px var(--paper,#fff);}
+@keyframes mcxBob_{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.mcx-all{flex:none;width:52px;height:58px;border-radius:16px;border:none;background:linear-gradient(180deg,#0A8442,#056330);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:20px;box-shadow:0 4px 0 #034A24,0 8px 14px -8px rgba(6,120,52,.6);cursor:pointer;font-family:inherit;}
+.mcx-all small{font-size:10px;font-weight:800;}
+.mcx-all:active{transform:translateY(2px);box-shadow:0 2px 0 #034A24;}
+.mcx-all.copied{background:linear-gradient(180deg,#0E6E3C,#09522C);}
+#messagesArea .mcx-panel{grid-column:1/-1;margin:0;border-radius:18px;padding:10px 12px 12px;}
+#messagesArea .mcx-panel .mb-head{display:flex!important;flex-wrap:nowrap;align-items:center;gap:8px;cursor:default;grid-template-areas:none;}
+#messagesArea .mcx-panel .mb-ic{width:32px;height:32px;font-size:17px;border-radius:10px;flex:none;}
+#messagesArea .mcx-panel .mb-head .tag{flex:1 1 auto;min-width:0;}
+#messagesArea .mcx-panel .mb-head .iconbtn{width:30px;height:30px;}
+@media (max-width:440px){
+  #messagesArea .mcx-top{gap:5px;}
+  .mcx-ring{width:48px;height:48px;} .mcx-ring > div{width:37px;height:37px;} .mcx-ring b{font-size:13px;} .mcx-ring small{font-size:7.5px;}
+  .mcx-heads{gap:1px;justify-content:space-between;}
+  .mcx-head{flex:1 1 0;height:52px;} .mcx-head .mh-ic{width:34px;height:34px;font-size:16px;border-width:2px;}
+  .mcx-head em{font-size:9.5px;} .mcx-head.ok::after{top:21px;right:0;width:14px;height:14px;font-size:9px;}
+  .mcx-all{width:44px;height:50px;border-radius:14px;font-size:17px;} .mcx-all small{font-size:9px;}
+  #messagesArea .mcx-panel{padding:9px 10px 10px;}
+  #messagesArea .mcx-panel .mb-head{gap:6px;}
+  #messagesArea .mcx-panel .mcx-acts{gap:3px;}
+  #messagesArea .mcx-panel .mb-head .iconbtn{width:28px;height:28px;}
+}
+#messagesArea .mcx-panel .mb-head .tag{margin:0;}
+.mcx-edchip{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:#FFE2CC;color:#8A3A00;}
+.mcx-acts{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none;}
+.mcx-histbtn{position:relative;} .mcx-histbtn i{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:999px;background:#F08A3E;color:#2A1405;font-style:normal;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 3px;}
+.mcx-histbtn.on{outline:2px solid #F08A3E;}
+.mcx-bubble{position:relative;margin-top:8px;background:#8CABD9;border-radius:16px;padding:10px;}
+#messagesArea .mcx-bubble .msgtext{margin:0;background:#fff!important;color:#1F2B33!important;border-radius:16px 16px 16px 4px;padding:9px 12px;box-shadow:0 3px 8px -5px rgba(0,0,0,.35);white-space:pre-wrap;}
+html[data-theme=neon] .mcx-bubble{background:#2A3260;}
+.mcx-edit{width:100%;min-height:140px;font-family:inherit;font-size:13px;background:var(--surface-2);border:1.5px solid var(--border);color:var(--text);border-radius:12px;padding:8px;}
+.mcx-editacts{display:flex;gap:6px;margin-top:6px;} .mcx-editacts .btn{width:auto;}
+.mcx-hist{margin-top:8px;border-radius:14px;background:var(--surface-2);border:1.5px dashed #F2C49E;padding:8px 10px;}
+.mcx-hist-h{font-size:12.5px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.mcx-hrow{border-top:1px solid var(--border-soft);padding:4px 0;} .mcx-hrow:first-of-type{border-top:none;}
+.mcx-hrow summary{cursor:pointer;font-size:12.5px;color:var(--text);}
+.mcx-hdiff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:4px;}
+.mcx-hdiff small{font-size:10.5px;font-weight:800;color:var(--text-dim);} .mcx-hdiff pre{margin:2px 0 0;font-size:11px;white-space:pre-wrap;background:var(--paper,#fff);color:var(--text);border-radius:8px;padding:6px;max-height:180px;overflow:auto;}
+@media (prefers-reduced-motion:reduce){.mcx-head{animation:none;}}
 /* รอบ 12 หัวการ์ดลูกเล่น (AY เลือกแบบ 4 คลื่นทะเล+ฟอง และแบบ 5 ขอบเรืองแสงเต้น) — ตัวหนังสือไม่เปลี่ยนสี ลวดลายอยู่หลังตัวหนังสือ */
 .card > h3.h3-fx-wave,.card > h3.h3-fx-glow{overflow:hidden;isolation:isolate;}
 .card > h3.h3-fx-wave > *,.card > h3.h3-fx-glow > *{position:relative;z-index:1;}
@@ -4014,39 +4112,42 @@ html[data-theme=neon] .yr-hero,html[data-theme=neon] .yr-chips .yr-chip,html[dat
       </div>
       <div id="purchLeftoverHint" class="hint" style="margin-top:-4px;margin-bottom:6px;"></div>
       <div id="purchLotEditHint" class="hint" style="color:var(--accent-ink);"></div>
-      <div class="grid7">
+      <!-- รอบ 14 (AY: "จัดองค์ประกอบใหม่ อย่าใช้พื้นที่เยอะ อะไรจับใส่บรรทัดเดียวกันได้ ให้การ์ดสั้น") — ตัวเลขสั้นๆ 3 ช่องบรรทัดเดียว, ทำได้+หมายเหตุบรรทัดเดียว, ปุ่มช่วยเป็นไอคอนเล็กข้างปุ่มบันทึก -->
+      <div class="purch-g3">
         <div><label>จำนวนซื้อ (<span id="purchBuyUnitLabel">กก.</span>)</label><div class="purch-qty-wrap"><input type="number" step="0.01" id="purchQty" placeholder="0"><button type="button" class="purch-fill-btn" id="purchFillOrderBtn" title="ดึงยอดออเดอร์ของวันนี้" aria-label="ดึงยอดออเดอร์ของสินค้านี้ของวันนี้">📋</button></div></div>
-        <div><label>ราคาซื้อ/หน่วย</label><input type="number" step="0.01" id="purchPrice" placeholder="0"></div>
-      </div>
-      <div class="grid7" style="margin-top:8px;">
+        <div><label>ราคา/หน่วย</label><input type="number" step="0.01" id="purchPrice" placeholder="0"></div>
         <div><label>ค่าใช้จ่ายเพิ่ม</label><input type="number" step="1" id="purchExtra" placeholder="0"></div>
-        <div><label>จำนวนที่ทำได้ (<span id="purchSellUnitLabel">กก.</span>)</label><input type="number" step="0.01" id="purchSellable" placeholder="เท่ากับจำนวนซื้อ"></div>
       </div>
-      <div id="purchMarginHint" class="purch-margin" style="display:none;"></div>
-      <div class="purch-note-row">
-        <div class="purch-tabs" role="group" aria-label="ตัวช่วยบิล">
-          <button type="button" class="purch-tab" id="purchAddToStageBtn" title="บิลนี้มีหลายรายการ — พักรายการนี้ไว้แล้วกรอกรายการถัดไป"><span class="pt-ic" aria-hidden="true">➕</span><span class="pt-lb">เพิ่มในบิล</span></button>
-          <button type="button" class="purch-tab" id="customPurchToggleBtn" title="สินค้านอกแคตตาล็อก 7 รายการหลัก"><span class="pt-ic" aria-hidden="true">✚</span><span class="pt-lb">อื่นๆ</span></button>
-        </div>
+      <div class="purch-g2b">
+        <div><label>ทำได้ (<span id="purchSellUnitLabel">กก.</span>)</label><input type="number" step="0.01" id="purchSellable" placeholder="= ที่ซื้อ"></div>
         <div class="field purch-note-field"><label for="purchNote">หมายเหตุ</label><input type="text" id="purchNote" placeholder="เช่น ซื้อที่พี่ฝน"></div>
       </div>
+      <div id="purchMarginHint" class="purch-margin" style="display:none;"></div>
       <div id="purchStagedList"></div>
-      <button class="btn" id="addPurchaseBtn" style="margin-top:10px;">+ บันทึกต้นทุนซื้อ</button>
+      <div class="purch-actrow">
+        <div class="purch-tabs" role="group" aria-label="ตัวช่วยบิล">
+          <button type="button" class="purch-tab" id="purchAddToStageBtn" title="บิลนี้มีหลายรายการ — พักรายการนี้ไว้แล้วกรอกรายการถัดไป" aria-label="เพิ่มในบิล"><span class="pt-ic" aria-hidden="true">➕</span><span class="pt-lb">ในบิล</span></button>
+          <button type="button" class="purch-tab" id="customPurchToggleBtn" title="สินค้านอกแคตตาล็อก 7 รายการหลัก" aria-label="สินค้าอื่นๆ"><span class="pt-ic" aria-hidden="true">✚</span><span class="pt-lb">อื่นๆ</span></button>
+        </div>
+      <button class="btn" id="addPurchaseBtn">+ บันทึกต้นทุนซื้อ</button>
+      </div>
       <div>
         <div id="customPurchFormArea" style="display:none;margin-top:12px;padding-top:10px;border-top:2px dashed var(--card-bd,var(--border));">
           <div class="hint">สำหรับสินค้านอกเหนือ 7 รายการหลัก (เช่นที่เพิ่มไว้ในออเดอร์ผ่านปุ่ม "+ อื่นๆ") — บันทึกแล้วจะรวมเข้าตารางต้นทุนซื้อวันนี้ด้านล่างเลย ไม่แก้ไขได้ทีหลัง ถ้าพิมพ์ผิดให้ลบแล้วบันทึกใหม่</div>
           <div id="customPurchQuickPicks" style="margin-top:8px;"></div>
-          <div class="field" style="margin-top:8px;"><label>ชื่อสินค้า</label><input type="text" id="customPurchName" placeholder="เช่น กุ้งเผา"></div>
-          <div class="field"><label>ผู้ขาย/แหล่งซื้อ</label><select id="customPurchSeller"></select></div>
-          <div class="grid7">
+          <div class="purch-row2" style="margin-top:8px;">
+            <div class="field"><label>ชื่อสินค้า</label><input type="text" id="customPurchName" placeholder="เช่น กุ้งเผา"></div>
+            <div class="field"><label>ผู้ขาย/แหล่งซื้อ</label><select id="customPurchSeller"></select></div>
+          </div>
+          <div class="purch-g3">
             <div><label>จำนวนซื้อ</label><input type="number" step="0.01" id="customPurchQty" placeholder="0"></div>
-            <div><label>ราคาซื้อ/หน่วย (ต้นทุน)</label><input type="number" step="0.01" id="customPurchPrice" placeholder="0"></div>
-          </div>
-          <div class="grid7" style="margin-top:8px;">
+            <div><label>ต้นทุน/หน่วย</label><input type="number" step="0.01" id="customPurchPrice" placeholder="0"></div>
             <div><label>ค่าใช้จ่ายเพิ่ม</label><input type="number" step="1" id="customPurchExtra" placeholder="0"></div>
-            <div><label>ราคาขาย/หน่วย <span class="subhint">(ใส่ถ้าอยากให้คำนวณกำไรในตาราง)</span></label><input type="number" step="0.01" id="customPurchSellPrice" placeholder="0"></div>
           </div>
-          <div class="field" style="margin-top:8px;"><label>หมายเหตุ</label><input type="text" id="customPurchNote" placeholder="เช่น ซื้อที่พี่ฝน"></div>
+          <div class="purch-g2b">
+            <div><label>ราคาขาย/หน่วย</label><input type="number" step="0.01" id="customPurchSellPrice" placeholder="ไม่ใส่ก็ได้" title="ใส่ถ้าอยากให้คำนวณกำไรในตาราง"></div>
+            <div class="field purch-note-field"><label>หมายเหตุ</label><input type="text" id="customPurchNote" placeholder="เช่น ซื้อที่พี่ฝน"></div>
+          </div>
           <button class="btn" id="addCustomPurchaseBtn" style="margin-top:10px;">+ บันทึกต้นทุนซื้อสินค้าอื่นๆ</button>
         </div>
       </div>
@@ -4866,6 +4967,8 @@ const fgSig_ = scope => fgFields_(scope).map(f=>f.type === 'checkbox' || f.type 
 function fgFilled_(scope, plain){
   // ฟอร์มออเดอร์: รายการ "+ อื่นๆ" ที่กดเพิ่มแล้วไม่เหลือช่องกรอก (อยู่ใน customItemsStaged) — มีอย่างน้อย 1 รายการ = กรอกแล้ว
   if(scope.querySelector('#customItemsSection') && customItemsStaged.length) return true;
+  // รอบ 14 (AY: "มีสินค้าเพิ่มในบิลแล้ว ปุ่มบันทึกต้องไม่กลับเป็นเทา") — มีรายการพักไว้ในบิลอย่างน้อย 1 = บันทึกได้
+  if(scope.querySelector('#purchStagedList') && purchStagedRows.length) return true;
   const ns = scope.getAttribute('data-fg-needsel'), need = fgOwn_(scope, '[data-fg-need]' + (ns ? ',' + ns : ''));
   if(need.length) return need.some(f=>String(f.value).trim() !== '' && !(f.type === 'number' && Number(f.value) === 0 && f.hasAttribute('data-fg-nz')));
   return fgFields_(scope).filter(f=>f.matches(FG_TEXT_) && !f.readOnly).some(f=>{ const v = String(f.value).trim(); return v !== '' && (plain || v !== String(f.defaultValue).trim()); });
@@ -7582,94 +7685,98 @@ async function renderMessages(){
   const area = document.getElementById('messagesArea');
   const MSG_SEP = '\n\n————————————————————\n\n'; // คั่นระหว่างส่วนตอน "คัดลอกทั้งหมด" — เอาเฉพาะเนื้อหา ไม่รวมหัวข้อ/แท็ก
   const copyAllText = blocks.map(b=>b.text).join(MSG_SEP);
-  area.innerHTML = `<button class="btn secondary" id="copyAllMsgBtn" style="margin-bottom:12px;">📋 คัดลอกทั้งหมด (${blocks.length} ส่วน)</button>` +
+  // รอบ 14 (AY: "เอาหัวแชทลอยแบบ K แต่ติดกันแบบ J เนื้อหาตกแต่งใหม่ ปุ่มใช้ไอคอน หากแก้ไขให้มีประวัติการแก้")
+  // แถวบน = วงแหวน "คัดลอกแล้ว n/5" + หัวกลมคนรับติดกันลอยขึ้นลง (✓ = คัดลอกวันนี้แล้ว, จุดส้ม = แก้ข้อความแล้ว) + ปุ่มคัดลอกทั้งหมด
+  // แตะหัวไหน = โชว์ข้อความของคนนั้นเป็นฟองแชทข้างล่าง ปุ่มทั้งหมดเป็นไอคอน
+  // สถานะ "คัดลอกแล้ว" จำในเครื่องนี้เฉพาะวันนั้น (localStorage) ไม่เขียนข้อมูลร้าน
+  const MB_IC = {all:'📊', mahkard:'🛵', monk:'🐟', phat:'🦀', debt:'💳'};
+  const MB_SHORT = {all:'สรุป', mahkard:'ม๊ะก๊าด', monk:'มนต์', phat:'พัฒน์', debt:'หนี้'};
+  const copied = msgCopiedGet_(currentDate);
+  if(!blocks.some(b=>b.tag===msgSel_)) msgSel_ = 'all';
+  const nCopied = blocks.filter(b=>copied.includes(b.tag)).length;
+  const pct = Math.round(nCopied/blocks.length*100);
+  const allLbl = `คัดลอกทั้งหมด (${blocks.length} ส่วน)`;
+  area.innerHTML = `<div class="mcx-top">
+      <div class="mcx-ring" style="--p:${pct}" title="คัดลอกแล้ว ${nCopied} จาก ${blocks.length}"><div><b class="num">${nCopied}/${blocks.length}</b><small>คัดลอก</small></div></div>
+      <div class="mcx-heads" role="tablist" aria-label="เลือกข้อความ">${blocks.map((b,i)=>`<button type="button" role="tab" class="mcx-head${b.tag===msgSel_?' on':''}${copied.includes(b.tag)?' ok':''}${b.edited?' ed':''}" data-mhead="${i}" data-msgtone="${LT_TONES[i%LT_TONES.length]}" aria-selected="${b.tag===msgSel_}" aria-label="${escapeHtml(b.label)}" title="${escapeHtml(b.label)}" style="animation-delay:${(i*0.25).toFixed(2)}s"><span class="mh-ic" aria-hidden="true">${MB_IC[b.tag]||'💬'}</span><em>${MB_SHORT[b.tag]||''}</em></button>`).join('')}</div>
+      <button type="button" class="mcx-all" id="copyAllMsgBtn" aria-label="${allLbl}" title="${allLbl}"><span aria-hidden="true">📋</span><small>ทั้งหมด</small></button>
+    </div>` +
     blocks.map((b,i)=>{
-      const open = !!msgBlockOpen[b.tag];
-      const MB_IC = {all:'📊', mahkard:'🛵', monk:'🐟', phat:'🦀', debt:'💳'};
-      return `<div class="msgblock${open?' open':''}" data-msgtone="${LT_TONES[i%LT_TONES.length]}">
-      <div class="mb-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;" data-msgblocktoggle="${i}">
+      const sel = b.tag===msgSel_;
+      return `<div class="msgblock mcx-panel open" data-msgtone="${LT_TONES[i%LT_TONES.length]}" data-mtag="${b.tag}"${sel?'':' hidden'}>
+      <div class="mb-head" data-msgblocktoggle="${i}">
         <span class="mb-ic" aria-hidden="true">${MB_IC[b.tag]||'💬'}</span>
-        <span class="tag ${b.cat || b.tag}">${b.label}${b.edited?' <span style="opacity:0.75;">(แก้ไขแล้ว)</span>':''}</span>
-        <div style="display:flex;align-items:center;gap:6px;flex:none;">
+        <span class="tag ${b.cat || b.tag}">${b.label}${b.edited?' <span class="mcx-edchip">แก้ไขแล้ว</span>':''}</span>
+        <div class="mcx-acts">
           <button class="iconbtn" data-copy="${i}" aria-label="คัดลอกข้อความส่วนนี้" title="คัดลอกข้อความ">📋</button>
-          <button class="iconbtn" data-msgedit="${i}" aria-label="แก้ไขข้อความนี้" title="แก้ไขข้อความ">✎</button>
+          <button class="iconbtn" data-msgedit="${i}" aria-label="แก้ไขข้อความนี้" title="แก้ไขข้อความ">✏️</button>
+          <button class="iconbtn mcx-histbtn" data-msghist="${i}" aria-label="ประวัติการแก้" title="ประวัติการแก้" hidden>🕘<i class="num"></i></button>
+          ${b.edited?`<button class="iconbtn" data-msgreset="${i}" aria-label="รีเซ็ตเป็นข้อความอัตโนมัติ" title="รีเซ็ตเป็นข้อความอัตโนมัติ">↺</button>`:''}
           <span hidden id="msgblockchevron-${i}"></span>
         </div>
       </div>
-      <div id="msgblockbody-${i}" style="display:${open?'':'none'};margin-top:6px;">
+      <div id="msgblockbody-${i}">
         ${b.tag==='debt' && debtSeparateRows.length ? `<div class="msg-seg" role="group" aria-label="รวมสาขาแยกส่ง"><button type="button" data-debtsep="1" class="${debtIncludeSep?'on':''}"><span class="ms-ic" aria-hidden="true">🔗</span><span class="ms-t">รวมแยกส่ง</span><span class="ms-n num">+${debtSeparateRows.length}</span></button><button type="button" data-debtsep="0" class="${debtIncludeSep?'':'on'}"><span class="ms-ic" aria-hidden="true">✂️</span><span class="ms-t">ไม่รวม</span></button></div>` : ''}
-        <pre class="msgtext" id="msgview-${i}">${escapeHtml(b.text)}</pre>
+        <div class="mcx-bubble"><pre class="msgtext" id="msgview-${i}">${escapeHtml(b.text)}</pre></div>
         <div id="msgeditwrap-${i}" style="display:none;margin-top:6px;">
-          <textarea id="msgeditarea-${i}" style="width:100%;min-height:120px;font-family:inherit;font-size:13px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;">${escapeHtml(b.text)}</textarea>
-          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-            <button class="btn small" data-msgsave="${i}" style="width:auto;">บันทึก</button>
-            <button class="btn small secondary" data-msgcancel="${i}" style="width:auto;">ยกเลิก</button>
-            ${b.edited?`<button class="btn small secondary" data-msgreset="${i}" style="width:auto;">รีเซ็ตเป็นข้อความอัตโนมัติ</button>`:''}
+          <textarea id="msgeditarea-${i}" class="mcx-edit">${escapeHtml(b.text)}</textarea>
+          <div class="mcx-editacts">
+            <button class="btn small" data-msgsave="${i}" aria-label="บันทึกข้อความ" title="บันทึก">💾 บันทึก</button>
+            <button class="btn small secondary" data-msgcancel="${i}" aria-label="ยกเลิก" title="ยกเลิก">✕</button>
           </div>
         </div>
+        <div class="mcx-hist" id="msghist-${i}" hidden></div>
       </div>
     </div>`;
     }).join('');
+  const markCopied = (tags)=>{ msgCopiedAdd_(currentDate, tags); };
+  const selectBlock = (i)=>{ msgSel_ = blocks[i].tag; area.querySelectorAll('.mcx-panel').forEach((p,j)=>{ p.hidden = j!==i; }); area.querySelectorAll('[data-mhead]').forEach((h,j)=>{ h.classList.toggle('on', j===i); h.setAttribute('aria-selected', String(j===i)); }); };
+  area.querySelectorAll('[data-mhead]').forEach(h=>h.addEventListener('click', ()=>selectBlock(Number(h.getAttribute('data-mhead')))));
   area.querySelectorAll('[data-debtsep]').forEach(btn=>btn.addEventListener('click', ()=>{
     try{ localStorage.setItem('karmto_debtMsgSep', btn.getAttribute('data-debtsep')); localStorage.setItem('karmto_debtMsgSepDay', currentDate); }catch(e){}
     renderMessages();
   }));
-  area.querySelectorAll('[data-msgblocktoggle]').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      const idx = el.getAttribute('data-msgblocktoggle');
-      const tag = blocks[Number(idx)].tag;
-      const body = document.getElementById(`msgblockbody-${idx}`);
-      const chevron = document.getElementById(`msgblockchevron-${idx}`);
-      const open = body.style.display !== 'none';
-      body.style.display = open ? 'none' : '';
-      chevron.textContent = open ? '▸' : '▾';
-      msgBlockOpen[tag] = !open;
-      const mbk = el.closest('.msgblock'); if(mbk) mbk.classList.toggle('open', !open);
-    });
-  });
+  const copyText_ = async (t)=>{ try{ await navigator.clipboard.writeText(t); } catch(err){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } };
   document.getElementById('copyAllMsgBtn').addEventListener('click', async (e)=>{
     const btn = e.currentTarget;
     logActivity_(`คัดลอกข้อความส่งทั้งหมด — วันที่ ${formatDDMMYYYY(currentDate)}`);
     markWorkflow_('supplierMsgAt'); // ขั้น "สั่งของ" ของเช็คลิสต์วันนี้ — คัดลอกทั้งหมดรวมข้อความสั่งม๊ะก๊าดอยู่แล้ว
-    try{ await navigator.clipboard.writeText(copyAllText); }
-    catch(err){ const ta=document.createElement('textarea'); ta.value=copyAllText; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
-    const original = `📋 คัดลอกทั้งหมด (${blocks.length} ส่วน)`;
-    btn.textContent='คัดลอกแล้ว ✓'; btn.style.background='var(--success-soft)'; btn.style.color='var(--success-ink)'; btn.style.borderColor='var(--success)';
-    setTimeout(()=>{ btn.textContent=original; btn.style.background=''; btn.style.color=''; btn.style.borderColor=''; }, 1500);
+    await copyText_(copyAllText);
+    markCopied(blocks.map(b=>b.tag));
+    btn.classList.add('copied'); btn.setAttribute('aria-label', 'คัดลอกแล้ว ✓');
+    setTimeout(()=>{ renderMessages(); }, 900);
   });
   area.querySelectorAll('[data-copy]').forEach(btn=>{
     btn.addEventListener('click', async (e)=>{
-      e.stopPropagation(); // ปุ่มนี้อยู่ในแถวหัวข้อที่มี toggle พับ/กางผูกอยู่ทั้งแถว (data-msgblocktoggle) — กันไม่ให้กดคัดลอกแล้วพับ/กางไปด้วย
+      e.stopPropagation();
       const idx = Number(btn.getAttribute('data-copy'));
       logActivity_(`คัดลอกข้อความส่ง (${blocks[idx].tag||'ส่วนที่ '+(idx+1)}) — วันที่ ${formatDDMMYYYY(currentDate)}`);
       if(blocks[idx].tag==='mahkard') markWorkflow_('supplierMsgAt'); // ขั้น "สั่งของ" ติ๊กเมื่อคัดลอกข้อความสั่งม๊ะก๊าด
-      try{ await navigator.clipboard.writeText(blocks[idx].text); }
-      catch(err){ const ta=document.createElement('textarea'); ta.value=blocks[idx].text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
-      const original = btn.textContent;
+      await copyText_(blocks[idx].text);
+      markCopied([blocks[idx].tag]);
       btn.textContent='✅'; btn.classList.add('copied');
-      setTimeout(()=>{ btn.textContent=original; btn.classList.remove('copied'); }, 1500);
+      const head = area.querySelector(`[data-mhead="${idx}"]`); if(head) head.classList.add('ok');
+      const n = blocks.filter(b=>msgCopiedGet_(currentDate).includes(b.tag)).length;
+      const ring = area.querySelector('.mcx-ring'); if(ring){ ring.style.setProperty('--p', Math.round(n/blocks.length*100)); const bb = ring.querySelector('b'); if(bb) bb.textContent = `${n}/${blocks.length}`; }
+      setTimeout(()=>{ btn.textContent='📋'; btn.classList.remove('copied'); }, 1500);
     });
   });
   area.querySelectorAll('[data-msgedit]').forEach(btn=>btn.addEventListener('click', (e)=>{
-    e.stopPropagation(); // อยู่ในแถวหัวข้อที่มี toggle พับ/กางผูกทั้งแถวเหมือนปุ่มคัดลอก (data-msgblocktoggle) — กันกดแก้ไขแล้วพับ/กางไปด้วย
-    const idx = btn.getAttribute('data-msgedit');
-    const tag = blocks[Number(idx)].tag;
-    // ปุ่มนี้ย้ายมาอยู่แถวหัวข้อแล้ว กดได้แม้ส่วนนั้นยังพับอยู่ — ต้องกางให้เห็นฟอร์มแก้ไขที่อยู่ในตัวเนื้อหาด้วยเสมอ
-    msgBlockOpen[tag] = true;
-    { const mbk = btn.closest('.msgblock'); if(mbk) mbk.classList.add('open'); }
-    document.getElementById(`msgblockbody-${idx}`).style.display = '';
-    document.getElementById(`msgblockchevron-${idx}`).textContent = '▾';
-    document.getElementById(`msgview-${idx}`).style.display = 'none';
+    e.stopPropagation();
+    const idx = Number(btn.getAttribute('data-msgedit'));
+    selectBlock(idx);
+    document.getElementById(`msgview-${idx}`).closest('.mcx-bubble').style.display = 'none';
     document.getElementById(`msgeditwrap-${idx}`).style.display = '';
   }));
   area.querySelectorAll('[data-msgcancel]').forEach(btn=>btn.addEventListener('click', ()=>{
     const idx = btn.getAttribute('data-msgcancel');
-    document.getElementById(`msgview-${idx}`).style.display = '';
+    document.getElementById(`msgview-${idx}`).closest('.mcx-bubble').style.display = '';
     document.getElementById(`msgeditwrap-${idx}`).style.display = 'none';
   }));
   area.querySelectorAll('[data-msgsave]').forEach(btn=>btn.addEventListener('click', async ()=>{
     const idx = Number(btn.getAttribute('data-msgsave'));
     const tag = blocks[idx].tag;
+    const before = blocks[idx].text;
     const newText = document.getElementById(`msgeditarea-${idx}`).value;
     const iso = currentDate;
     const res = await window.storage.patchField('day:'+iso, ['messageOverrides', tag], newText);
@@ -7677,25 +7784,61 @@ async function renderMessages(){
     dayCache_[iso] = fresh;
     writeDayToLocalStorage_(iso, fresh);
     if(iso===currentDate) dayData = fresh;
+    if(before !== newText) await msgHistPush_(iso, tag, 'edit', before, newText);
     showToast('บันทึกข้อความแล้ว');
     logActivity_(`แก้ไขข้อความส่ง (${tag}) — วันที่ ${formatDDMMYYYY(iso)}`);
     renderMessages();
   }));
-  area.querySelectorAll('[data-msgreset]').forEach(btn=>btn.addEventListener('click', async ()=>{
+  area.querySelectorAll('[data-msgreset]').forEach(btn=>btn.addEventListener('click', async (e)=>{
+    e.stopPropagation();
     const idx = Number(btn.getAttribute('data-msgreset'));
     const tag = blocks[idx].tag;
     const iso = currentDate;
+    const before = blocks[idx].text;
     const res = await window.storage.patchOps('day:'+iso, [{path:['messageOverrides', tag], deleteKey:true}], false);
     const fresh = normalizeDay_(JSON.parse(res.value));
     dayCache_[iso] = fresh;
     writeDayToLocalStorage_(iso, fresh);
     if(iso===currentDate) dayData = fresh;
+    await msgHistPush_(iso, tag, 'reset', before, blocks[idx].autoText);
     logActivity_(`รีเซ็ตข้อความส่งเป็นแบบอัตโนมัติ (${tag}) — วันที่ ${formatDDMMYYYY(iso)}`);
     showToast('รีเซ็ตเป็นข้อความอัตโนมัติแล้ว');
     renderMessages();
   }));
+  // ประวัติการแก้ (อ่านอย่างเดียว) — โหลดทีหลังไม่บล็อกการวาด
+  const histIso = currentDate;
+  msgHistLoad_(histIso).then(list=>{
+    if(histIso !== currentDate || !area.isConnected) return;
+    blocks.forEach((b,i)=>{
+      const rows = list.filter(h=>h && h.tag===b.tag).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
+      const hb = area.querySelector(`[data-msghist="${i}"]`), box = document.getElementById(`msghist-${i}`);
+      if(!hb || !box || !rows.length) return;
+      hb.hidden = false; hb.querySelector('i').textContent = rows.length;
+      box.innerHTML = `<div class="mcx-hist-h">🕘 ประวัติการแก้ข้อความนี้ (${rows.length})</div>` + rows.map(h=>{
+        const t = new Date(h.at); const hm = isNaN(t) ? '' : `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+        return `<details class="mcx-hrow"><summary><b class="num">${hm}</b> · ${escapeHtml(h.dev||'')} · ${h.kind==='reset'?'↺ รีเซ็ต':'✏️ แก้ไข'}</summary><div class="mcx-hdiff"><div><small>ก่อน</small><pre>${escapeHtml(String(h.before||''))}</pre></div><div><small>หลัง</small><pre>${escapeHtml(String(h.after||''))}</pre></div></div></details>`;
+      }).join('');
+      hb.addEventListener('click', (e)=>{ e.stopPropagation(); selectBlock(i); box.hidden = !box.hidden; hb.classList.toggle('on', !box.hidden); });
+    });
+  }).catch(()=>{});
 }
-
+// รอบ 14: สถานะ "คัดลอกแล้ว" ของการ์ดข้อความ — จำในเครื่องเฉพาะวันนั้น (ไม่ขึ้นเซิร์ฟเวอร์)
+let msgSel_ = 'all';
+function msgCopiedGet_(iso){ try{ const v = JSON.parse(localStorage.getItem('karmto_msgCopied')||'{}'); return v && v.d===iso && Array.isArray(v.t) ? v.t : []; }catch(e){ return []; } }
+function msgCopiedAdd_(iso, tags){ try{ const cur = msgCopiedGet_(iso); tags.forEach(t=>{ if(!cur.includes(t)) cur.push(t); }); localStorage.setItem('karmto_msgCopied', JSON.stringify({d:iso, t:cur})); }catch(e){} }
+// รอบ 14: ประวัติการแก้ข้อความส่ง — คีย์แยกต่อวัน msgHist:YYYY-MM-DD (อาเรย์ {id,tag,kind,at,dev,before,after}) เพิ่มทีละรายการแบบ patch (push)
+// ตัดข้อความยาวเกิน 1500 ตัว (ก่อน+หลัง ≤3000 ต่อรายการ ≈ แก้ได้ ~14 ครั้ง/วันก่อนเตือนขนาดคีย์)กันคีย์บวม; ถ้าบันทึกประวัติไม่สำเร็จ ข้อความที่แก้ยังบันทึกแล้ว แค่เตือน
+const MSG_HIST_PREFIX = 'msgHist:';
+async function msgHistLoad_(iso){
+  try{ const r = await window.storage.get(MSG_HIST_PREFIX+iso); const v = JSON.parse(r.value); return Array.isArray(v) ? v : []; }
+  catch(e){ return []; }
+}
+async function msgHistPush_(iso, tag, kind, before, after){
+  const cut = t => { t = String(t==null?'':t); return t.length>1500 ? t.slice(0,1500)+'…' : t; };
+  const entry = {id: uid('mh'), tag, kind, at: new Date().toISOString(), dev: deviceName_(), before: cut(before), after: cut(after)};
+  try{ await writeRootArrayOp_(MSG_HIST_PREFIX+iso, {push: entry}, ()=>{}); }
+  catch(e){ showToast('บันทึกประวัติการแก้ไม่สำเร็จ (ข้อความที่แก้บันทึกแล้ว)'); }
+}
 // ---- Leftover tab ----
 // สูตรกลาง (ใช้ทั้งหน้าของเหลือ และตอนเติมอัตโนมัติจากฟอร์มซื้อ/เบิกล็อต ให้เป็นสูตรเดียวกัน กันตัวเลขไม่ตรงกัน)
 // ของเหลือที่ต้องเก็บวันนี้ = (ของเหลือที่ยกมาจากเมื่อวาน + ที่ซื้อ/ทำได้เพิ่มวันนี้) - ยอดออเดอร์วันนี้
@@ -8314,17 +8457,32 @@ async function renderMonthFee(){
 const FEE_PASTEL_ = ['#FFB8C8','#FFC9B0','#FFE3A3','#D9F2B0','#B8EBD8','#B9DCFF','#D6C6FF'];
 function feeProdBarHtml_(grandTotals, grandTotal){
   const items = PRODUCTS.map(p=>{ const mult = p.id==='p7'?3:5; return {p, mult, qty:grandTotals[p.id]||0, amt:(grandTotals[p.id]||0)*mult}; })
-    .sort((a,b)=>b.amt-a.amt).map((it,i)=>Object.assign(it,{col:FEE_PASTEL_[i%FEE_PASTEL_.length]}));
+    .sort((a,b)=>b.amt-a.amt).map((it,i)=>Object.assign(it,{col:FEE_PASTEL_[i%FEE_PASTEL_.length], rank:i}));
   const tot = items.reduce((t,it)=>t+it.amt,0);
   let acc = 0; const stops = [], ticks = [];
   items.filter(it=>it.amt>0).forEach(it=>{ const a = acc/tot*100, b = (acc+it.amt)/tot*100, m = (a+b)/2; acc += it.amt; stops.push(`${it.col} ${m.toFixed(1)}%`); ticks.push(`<span style="left:${m.toFixed(1)}%" title="${escapeHtml(it.p.name)}">${it.p.emoji}</span>`); });
   const grad = stops.length>1 ? `linear-gradient(90deg,${stops.join(',')})` : (stops.length ? stops[0].split(' ')[0] : 'var(--surface-2)');
   const share = a => grandTotal>0 ? Math.round(a/grandTotal*100) : 0;
+  // รอบ 14 (AY เลือก G3 "เริ่ดๆๆ") — กล่องตามยอด: พาสเทลอ่อน รูปสินค้าตัวใหญ่จางๆ เอียงมุมกล่อง ตัวเลขไล่สี 2 เฉด มีจำนวน × อัตรา และ %
+  // ขนาดกล่องตามอันดับ (ไม่ใช่สัดส่วนเป๊ะ) เพื่อให้ตัวหนังสือไม่ล้นบนมือถือ: อันดับ 1 ใหญ่ 4×2, อันดับ 2 สูง 2×2, 3-5 = 2 ช่อง, 6-7 = 3 ช่อง
+  const TM_SPAN = ['t1','t2','t6','t6','t3','t3','t3'];
+  const FPT_SHORT = {p3:'ตัดปาก', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
+  const tiles = items.map((it,i)=>{
+    const img = (productImages_ && productImages_[it.p.id]) || '';
+    const wm = img ? `<img class="wm wm-img" src="${escapeHtml(img)}" alt="" aria-hidden="true">` : `<span class="wm" aria-hidden="true">${it.p.emoji}</span>`;
+    const sh = share(it.amt);
+    return `<div class="fpt ${TM_SPAN[i]||'t6'}${it.amt>0?'':' zero'}" data-ftone="${i}">${wm}${i===0&&it.amt>0?'<span class="spark" aria-hidden="true"></span><span class="spark s2" aria-hidden="true"></span>':''}
+      ${i===0&&it.amt>0?`<span class="rk num">อันดับ 1 · ${sh}%</span>`:''}
+      <span class="n" title="${escapeHtml(it.p.name)}">${it.p.emoji} ${escapeHtml(FPT_SHORT[it.p.id]||it.p.name)}</span>
+      <span class="v num">${money(it.amt)}</span>
+      <span class="d num" title="${it.qty.toLocaleString('th-TH')} ${escapeHtml(it.p.unit)} × ฿${it.mult}">${(TM_SPAN[i]==='t3'||TM_SPAN[i]==='t2') ? `${sh}% · ${it.qty.toLocaleString('th-TH')} ${it.p.id==='p7'?'กป.':escapeHtml(it.p.unit)}` : `${it.qty.toLocaleString('th-TH')} ${escapeHtml(it.p.unit)} × ฿${it.mult}${i===0?'':` · ${sh}%`}`}</span>
+    </div>`;
+  }).join('');
   return `<div class="fpb">
-    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true">🧾</span><span class="fpb-t">แยกตามสินค้า</span><span class="fpb-chip">${items.filter(it=>it.amt>0).length} สินค้า</span></div>
+    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true"><span>🧾</span></span><span class="fpb-t">แยกตามสินค้า</span><b class="fpb-tot num">${money(grandTotal)}</b></div>
     <div class="fpb-bar" style="background:${grad}" role="img" aria-label="สัดส่วน Brand Fee ตามสินค้า"></div>
     <div class="fpb-ticks" aria-hidden="true">${ticks.join('')}</div>
-    <div class="fpb-legend">${items.map(it=>`<div class="fpb-li${it.amt>0?'':' zero'}"><i style="background:${it.col}"></i><span class="fpb-n"><b>${it.p.emoji} ${escapeHtml(it.p.name)}</b><small class="num">${it.qty.toLocaleString('th-TH')} ${escapeHtml(it.p.unit)} × ฿${it.mult} · ${share(it.amt)}%</small></span><span class="fpb-v num">${money(it.amt)}</span></div>`).join('')}</div>
+    <div class="fpt-grid">${tiles}</div>
   </div>`;
 }
 // ---- Billing tab ----
@@ -12645,7 +12803,7 @@ function showBackupFallbackModal(jsonStr){
 // (grep window.storage.get/set/delete('...') ทั้งไฟล์) นอกเหนือจาก settings/debts ที่มีอยู่แล้ว
 const BACKUP_EXTRA_ROOT_KEYS = ['rawLots','lotProductBills','lotTransportBills','wasteRecords','activityLog','billingRecheckCurrent','billingRecheckHistory','supplierShortfalls','stockFormDraft','stockFormLastSync','closedMonths','slipPayers','compareLots'];
 // คีย์ที่แยกเก็บทีละชิ้น (ต้อง list ตาม prefix) — ประวัติกิจกรรม, ผลรีเช็คบิล, รอบรีเช็คที่ปิดแล้ว, รูปสินค้า
-const BACKUP_PREFIXES = ['actlog:','rchkm:','rchk:','productImage:','lineInbox:','backorders:','compareUses:','stockFormDraft:'];
+const BACKUP_PREFIXES = ['actlog:','rchkm:','rchk:','productImage:','lineInbox:','backorders:','compareUses:','stockFormDraft:','msgHist:'];
 async function exportAllData(){
   let payload;
   try{
@@ -13085,7 +13243,7 @@ async function autofillPurchasePrice(){
       const entries = (d.purchases||[]).filter(e=>e.productId===pid && e.seller===seller);
       if(entries.length){
         const latest = entries[entries.length-1];
-        priceInput.placeholder = `${latest.price} (ราคาล่าสุดเมื่อ ${formatDDMMYYYY(iso)})`;
+        priceInput.placeholder = `${latest.price}`; priceInput.title = `ราคาล่าสุด ${latest.price} เมื่อ ${formatDDMMYYYY(iso)}`;
         priceInput.value = latest.price;
         priceInput.dataset.autofilled = '1';
         return;
@@ -15765,7 +15923,7 @@ function advancePurchProduct_(fromPid){
   setTimeout(()=>sel.classList.remove('purch-advanced'), 2000);
   const p = PRODUCTS.find(x=>x.id===nx);
   setTimeout(()=>showToast(`➡️ ต่อไป: ${p.emoji} ${p.name} — เช็คชื่อสินค้าก่อนกรอก`), 1700);
-  const q = document.getElementById('purchQty'); if(q) q.placeholder = `จำนวน ${p.name}`;
+  const q = document.getElementById('purchQty'); if(q){ q.placeholder = '0'; q.title = `จำนวน ${p.name}`; }
   return true;
 }
 async function addPurchToStage(){
@@ -19900,7 +20058,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-14.2';
+const APP_BUILD = '2026-12-15.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

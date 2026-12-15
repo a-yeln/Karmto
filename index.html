@@ -7827,14 +7827,14 @@ let msgSel_ = 'all';
 function msgCopiedGet_(iso){ try{ const v = JSON.parse(localStorage.getItem('karmto_msgCopied')||'{}'); return v && v.d===iso && Array.isArray(v.t) ? v.t : []; }catch(e){ return []; } }
 function msgCopiedAdd_(iso, tags){ try{ const cur = msgCopiedGet_(iso); tags.forEach(t=>{ if(!cur.includes(t)) cur.push(t); }); localStorage.setItem('karmto_msgCopied', JSON.stringify({d:iso, t:cur})); }catch(e){} }
 // รอบ 14: ประวัติการแก้ข้อความส่ง — คีย์แยกต่อวัน msgHist:YYYY-MM-DD (อาเรย์ {id,tag,kind,at,dev,before,after}) เพิ่มทีละรายการแบบ patch (push)
-// ตัดข้อความยาวเกิน 3000 ตัวกันคีย์บวม; ถ้าบันทึกประวัติไม่สำเร็จ ข้อความที่แก้ยังบันทึกแล้ว แค่เตือน
+// ตัดข้อความยาวเกิน 1500 ตัว (ก่อน+หลัง ≤3000 ต่อรายการ ≈ แก้ได้ ~14 ครั้ง/วันก่อนเตือนขนาดคีย์)กันคีย์บวม; ถ้าบันทึกประวัติไม่สำเร็จ ข้อความที่แก้ยังบันทึกแล้ว แค่เตือน
 const MSG_HIST_PREFIX = 'msgHist:';
 async function msgHistLoad_(iso){
   try{ const r = await window.storage.get(MSG_HIST_PREFIX+iso); const v = JSON.parse(r.value); return Array.isArray(v) ? v : []; }
   catch(e){ return []; }
 }
 async function msgHistPush_(iso, tag, kind, before, after){
-  const cut = t => { t = String(t==null?'':t); return t.length>3000 ? t.slice(0,3000)+'…' : t; };
+  const cut = t => { t = String(t==null?'':t); return t.length>1500 ? t.slice(0,1500)+'…' : t; };
   const entry = {id: uid('mh'), tag, kind, at: new Date().toISOString(), dev: deviceName_(), before: cut(before), after: cut(after)};
   try{ await writeRootArrayOp_(MSG_HIST_PREFIX+iso, {push: entry}, ()=>{}); }
   catch(e){ showToast('บันทึกประวัติการแก้ไม่สำเร็จ (ข้อความที่แก้บันทึกแล้ว)'); }

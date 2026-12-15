@@ -23,7 +23,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Buy form card is compact (fits one 844px screen)', card.h < 640, card);
   const rows = await page.evaluate(() => { const t = id => Math.round(document.getElementById(id).getBoundingClientRect().top); return { prod: t('purchProduct'), seller: t('purchSeller'), qty: t('purchQty'), price: t('purchPrice'), extra: t('purchExtra'), sell: t('purchSellable') }; });
   // รอบ 7 (AY: ชื่อสินค้าหาย) — สินค้าเต็มแถว ผู้ขายแถวถัดไป
-  check('Product full row, seller below; qty + price share a row; extra + sellable share a row', rows.prod < rows.seller && rows.qty === rows.price && rows.extra === rows.sell, rows);
+  check('Product full row, seller below; qty + price + extra share a row (รอบ 14 กระชับ); sellable next row', rows.prod < rows.seller && rows.qty === rows.price && rows.price === rows.extra && rows.sell > rows.qty, rows);
   const txt = await page.evaluate(() => document.getElementById('panel-purchase').textContent);
   check('Descriptions removed (oyster note, "ซื้อวันต่อวัน" hint, expense subhint/footer)', !txt.includes('หอยนางรมซื้อเป็น กก.') && !txt.includes('ซื้อวันต่อวัน (ม๊ะก๊าด') && !txt.includes('ไม่ใช่การซื้อสินค้า') && !txt.includes('ดูและเปลี่ยนสถานะจ่าย/รอจ่ายได้ที่การ์ด'));
 

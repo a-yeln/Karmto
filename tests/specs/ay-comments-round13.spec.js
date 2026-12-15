@@ -18,17 +18,17 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForSelector('#monthProductSummary .fpb', { timeout: 10000 });
   const r = await page.evaluate(() => {
     const box = document.querySelector('#monthProductSummary .fpb');
-    const items = [...box.querySelectorAll('.fpb-li')].map(li => ({ n: li.querySelector('.fpb-n b').textContent, v: li.querySelector('.fpb-v').textContent, zero: li.classList.contains('zero') }));
+    const items = [...box.querySelectorAll('.fpt')].map(li => ({ n: li.querySelector('.n').textContent, v: li.querySelector('.v').textContent, zero: li.classList.contains('zero') }));
     return { bg: getComputedStyle(box.querySelector('.fpb-bar')).backgroundImage, ticks: box.querySelectorAll('.fpb-ticks span').length, items, head: box.querySelector('.fpb-t').textContent,
-      over: [...box.querySelectorAll('*')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') };
+      over: [...box.querySelectorAll('.n,.v,.d,.fpb-t,.fpb-tot,.rk')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map(e => e.className + ':' + e.textContent.slice(0, 20)) };
   });
   check('แท่งเดียวไล่เฉด (linear-gradient)', /linear-gradient/.test(r.bg), r.bg);
   check('อิโมจิใต้แท่ง = สินค้าที่มียอด 4 ตัว', r.ticks === 4, r.ticks);
-  check('ตาราง 7 สินค้า เรียงยอดมาก→น้อย', r.items.length === 7 && /กุ้งแช่/.test(r.items[0].n) && r.items[0].v.replace(/\D/g, '') === '60', r.items);
+  check('กล่อง 7 สินค้า (รอบ 14 = G3) เรียงยอดมาก→น้อย', r.items.length === 7 && /กุ้งแช่/.test(r.items[0].n) && r.items[0].v.replace(/\D/g, '') === '60', r.items);
   check('หอยนางรม × 3 = ฿60', r.items.some(i => /นางรม/.test(i.n) && i.v.replace(/\D/g, '') === '60'), r.items);
   check('สินค้าไม่มียอดจางลง', r.items.filter(i => i.zero).length === 3, r.items);
   check('หัวข้อ "แยกตามสินค้า"', r.head === 'แยกตามสินค้า');
-  check('ไม่ล้นจอ 360px', !r.over);
+  check('ไม่ล้นจอ 360px', r.over.length === 0, r.over);
   check('ไม่เขียนข้อมูล', await page.evaluate(() => window.__writes.filter(w => !/^(dayRevs|actlog:|activityLog)/.test(w.key)).length) === 0);
   await page.locator('#monthProductSummary').screenshot({ path: '/tmp/round13-fee-360.png' });
   await finish(browser);

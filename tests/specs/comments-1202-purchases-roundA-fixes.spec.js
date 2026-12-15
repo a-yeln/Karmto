@@ -112,7 +112,7 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
     check('Purchase list = real table on mobile (header shown, table rows, scrolls inside its box, no page overflow)', cards.n === 2 && !cards.headerHidden && cards.rowDisplay === 'table-row' && !cards.overflow, cards);
 
     const btn = await page.evaluate(() => ['purchAddToStageBtn', 'customPurchToggleBtn'].map(id => { const b = document.getElementById(id), r = b.getBoundingClientRect(); return { id, w: Math.round(r.width), h: Math.round(r.height), txt: b.textContent.replace(/\s+/g, ' ').trim(), ic: !!b.querySelector('.pt-ic') }; }));
-    check('Helper buttons redesigned: icon over short label, tap target >= 44px, text still "เพิ่มในบิล" / "อื่นๆ"', btn.every(b => b.h >= 44 && b.w >= 52 && b.ic) && /เพิ่มในบิล/.test(btn[0].txt) && /อื่นๆ/.test(btn[1].txt), btn);
+    check('Helper buttons redesigned: icon over short label, tap target >= 44px, text "ในบิล" / "อื่นๆ" (รอบ 14 ย่อชื่อ)', btn.every(b => b.h >= 44 && b.w >= 52 && b.ic) && /ในบิล/.test(btn[0].txt) && /อื่นๆ/.test(btn[1].txt), btn);
 
     // ฟอร์มของขาด / ล็อต: เปิดการ์ด แล้ววัด
     const forms = await page.evaluate(async () => {

@@ -20,7 +20,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const out = {}; for (const t of ['', 'mermaid', 'sea', 'neon']) { if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
       const cs = getComputedStyle(document.documentElement); out[t || 'macaron'] = ['--success', '--success-soft', '--success-ink', '--c-mint'].map(v => hue(cs.getPropertyValue(v).trim())); }
     document.documentElement.removeAttribute('data-theme'); return out; });
-  check('ไม่เน้นเขียว: --success/--c-mint ทุกธีมไม่ใช่โทนเขียว (hue 70-175)', Object.values(hues).every(a => a.every(h => h === null || h < 70 || h > 175)), hues);
+  // AY 16/12: "แค่บอกไม่เน้นเขียว ไม่ใช่ไม่เอาเลย" — สีสถานะ (--success) ต้องยังเป็นเขียวแยกจากฟ้า/เหลือง (ไม่โดนเปลี่ยนเหมารวม)
+  check('สีสถานะ --success ทุกธีมยังเป็นโทนเขียว (แยกจากสีอื่นได้)', Object.values(hues).every(a => a[0] !== null && a[0] >= 70 && a[0] <= 175), hues);
 
   // (1) แดชบอร์ด 420 + 1024
   await page.evaluate(async () => { await switchTab('dashboard'); });
@@ -77,6 +78,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('จอคอม 1280: ตารางสาขาย้ายมาคอลัมน์ซ้าย ไม่ล้น', bg.left && !bg.over, bg);
   await page.setViewportSize({ width: 420, height: 900 }); await page.waitForTimeout(400);
   check('มือถือ: ตารางสาขากลับที่เดิม', await page.evaluate(() => !document.querySelector('.dk-l #branchGridCard')));
+  // (6) ทำเอง vs ซื้อ: ป้ายวันที่ตัวเต็ม (AY: "Wed 16/12" → "ตัวเต็ม")
+  const cm = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = calMiniRowHTML_('2026-12-16'); return d.textContent; });
+  check('ป้ายวันที่ตัวเทียบ = Wednesday 16/12/2026', /Wednesday/.test(cm) && /16\/12\/2026/.test(cm), cm);
   const w = await page.evaluate(() => window.__writes.filter(x => !/^actlog:/.test(x.key)).map(x => x.op + ':' + x.key));
   check('ทั้งหมดนี้ไม่เขียนข้อมูลร้าน', w.length === 0, w);
   await finish(browser);

@@ -80,7 +80,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('มือถือ: ตารางสาขากลับที่เดิม', await page.evaluate(() => !document.querySelector('.dk-l #branchGridCard')));
   // (6) ทำเอง vs ซื้อ: ป้ายวันที่ตัวเต็ม (AY: "Wed 16/12" → "ตัวเต็ม")
   const cm = await page.evaluate(() => { const d = document.createElement('div'); d.innerHTML = calMiniRowHTML_('2026-12-16'); return d.textContent; });
-  check('ป้ายวันที่ตัวเทียบ = Wednesday 16/12/2026', /Wednesday/.test(cm) && /16\/12\/2026/.test(cm), cm);
+  check('ป้ายวันที่ตัวเทียบ = WED 16/12/2026 (AY รอบ 16 ตอบ "WED")', /WED/.test(cm) && /16\/12\/2026/.test(cm), cm);
   const w = await page.evaluate(() => window.__writes.filter(x => !/^actlog:/.test(x.key)).map(x => x.op + ':' + x.key));
   check('ทั้งหมดนี้ไม่เขียนข้อมูลร้าน', w.length === 0, w);
   await finish(browser);

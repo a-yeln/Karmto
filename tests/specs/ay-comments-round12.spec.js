@@ -43,7 +43,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const w = document.querySelector('.yr-card > h3'), g = [...document.querySelectorAll('.card > h3')].find(h => /สาขาที่ต้องติดตามด่วน/.test(h.textContent));
     return { wave: w && w.classList.contains('h3-fx-wave') && getComputedStyle(w, '::after').animationName, glow: g && g.classList.contains('h3-fx-glow') && getComputedStyle(g).animationName };
   });
-  check('หัวการ์ดรายปี = คลื่นทะเล, ติดตามด่วน = เรืองแสง', fx.wave === 'h3Wave_' && fx.glow === 'h3Glow_', fx);
+  check('หัวการ์ดรายปี = คลื่นทะเล, ติดตามด่วน = เรืองแสง', /^h3Wave/.test(fx.wave) && fx.glow === 'h3Glow_', fx);
 
   check('ทั้งหมดนี้ไม่เขียนข้อมูล', await page.evaluate(() => window.__writes.filter(w => !/^(dayRevs|actlog:|activityLog)/.test(w.key)).length) === 0);
   await finish(browser);

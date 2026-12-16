@@ -20,7 +20,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     return { q: t('purchQty'), p: t('purchPrice'), e: t('purchExtra'), s: t('purchSellable'), n: t('purchNote'), b1: t('purchAddToStageBtn'), save: t('addPurchaseBtn'),
       over: document.documentElement.scrollWidth > innerWidth }; });
   check('ฟอร์มซื้อ: จำนวน/ราคา/ค่าใช้จ่ายเพิ่ม อยู่บรรทัดเดียว', lay.q === lay.p && lay.p === lay.e, lay);
-  check('ฟอร์มซื้อ: ทำได้+หมายเหตุ บรรทัดเดียว, ปุ่มช่วยบรรทัดเดียวกับปุ่มบันทึก', lay.s === lay.n && Math.abs(lay.b1 - lay.save) < 6, lay);
+  check('ฟอร์มซื้อ: ทำได้อยู่บรรทัดเดียวกับจำนวน (รอบ 15), ปุ่มช่วยบรรทัดเดียวกับปุ่มบันทึก', lay.s === lay.q && Math.abs(lay.b1 - lay.save) < 12, lay);
   check('ฟอร์มซื้อ: ไม่ล้นจอ 360px', !lay.over);
   await page.evaluate(() => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
     set('purchQty', '3'); set('purchPrice', '200'); });

@@ -3774,6 +3774,100 @@ html[data-theme=neon] .yr-hero,html[data-theme=neon] .yr-chips .yr-chip,html[dat
 .dl-tile .dl-none{font-size:12px!important;color:#8A5A00!important;font-weight:700;}
 .dl-cnt.sys{color:#55636B;}
 /* ===== /รอบ 13 ===== */
+/* ===== รอบ 15 (16/12) คอมเมนต์ AY บนหน้าตัวอย่าง ===== */
+/* KPI 6 ช่อง "3-3 สวยกว่า" — จอแท็บเล็ต/คอมเรียงแถวละ 3 เหมือนมือถือ (เดิมแถวละ 2 + ช่องกว้าง 2 ช่อง) */
+@media (min-width:768px){
+  html body .dash-wide-bento{grid-template-columns:repeat(6,minmax(0,1fr));}
+  html body .dash-wide-bento > .dwtile.hero{grid-column:span 3;}
+  html body .dash-wide-bento > .dwtile.chart{grid-column:1/-1;grid-row:auto;}
+  html body .dash-wide-bento > .dwtile.kpi.kpi{grid-column:span 2;}
+}
+/* การ์ดสรุปรายปี "พื้นหลังหาย" — คืนพื้นไล่สีพาสเทล ม่วง→ฟ้า→ชมพู (ไม่ใช้เขียว) */
+.yr-hero{background:linear-gradient(135deg,#EEE8FF 0%,#DDF0FC 55%,#FFE3EE 100%)!important;}
+.yr-hero.down{background:linear-gradient(135deg,#FFEBDD 0%,#FFE0EA 100%)!important;}
+.yr-hero-l>b{background-image:linear-gradient(90deg,#4B33B8,#1F5F9E 60%,#A8246A)!important;}
+.yr-hero-l>span{color:#4A4F6A;}
+html[data-theme=neon] .yr-hero-l>span{color:#C9CCEA;}
+/* วงกำไร/ยอดขาย "คลื่นแบบน้ำกระเซ็น" — ผิวน้ำเป็นคลื่นจริงไหลสวนกัน 2 ชั้น + หยดน้ำกระเด็นขึ้นจากผิวน้ำ */
+.yr-water .yrw-w{left:0;right:0;width:auto;height:calc(var(--p) * 1% + 9px);top:auto;bottom:0;border-radius:0;transform:none;}
+.yr-water .yrw-a{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'%3E%3Cpath d='M0 5 C10 0 20 0 30 5 S50 10 60 5 V10 H0Z' fill='%235AB8F2'/%3E%3C/svg%3E") repeat-x 0 0/60px 10px,linear-gradient(#5AB8F2,#5AB8F2) no-repeat 0 9px/100% 100%;opacity:.85;animation:yrSlide_ 2.6s linear infinite;}
+.yr-water .yrw-b{height:calc(var(--p) * 1% + 12px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='10' viewBox='0 0 44 10'%3E%3Cpath d='M0 5 C7 1 15 1 22 5 S37 9 44 5 V10 H0Z' fill='%23B9A8F5'/%3E%3C/svg%3E") repeat-x 0 0/44px 10px,linear-gradient(#B9A8F5,#B9A8F5) no-repeat 0 9px/100% 100%;opacity:.6;animation:yrSlideB_ 3.4s linear infinite;}
+@keyframes yrSlide_{from{background-position:0 0,0 9px}to{background-position:60px 0,0 9px}}
+@keyframes yrSlideB_{from{background-position:44px 0,0 9px}to{background-position:0 0,0 9px}}
+.yrw-d{position:absolute;z-index:1;width:5px;height:6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5AB8F2;bottom:calc(var(--p) * 1% + 2px);left:var(--x);opacity:0;pointer-events:none;animation:yrDrop_ 2.2s ease-out infinite;animation-delay:var(--dl,0s);}
+@keyframes yrDrop_{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:.95}45%{transform:translate(var(--dx,4px),-15px) scale(1);opacity:.95}80%{transform:translate(calc(var(--dx,4px) * 1.6),2px) scale(.7);opacity:0}100%{opacity:0}}
+html[data-theme=neon] .yr-water .yrw-d{background:#22E4FF;}
+@media (prefers-reduced-motion:reduce){.yr-water .yrw-w,.yrw-d{animation:none;}.yrw-d{display:none;}}
+/* หัวการ์ดคลื่น "ขอคลื่นที่ธรรมชาติ" — คลื่นโค้งไม่เท่ากัน 2 ชั้น ไหลคนละความเร็ว + ฟองลอยขึ้น (เดิมคลื่นซ้ำถี่เท่ากันดูแข็ง) */
+.card > h3.h3-fx-wave::after{height:52%;opacity:.55;
+  background:
+    radial-gradient(circle at 12% 70%,rgba(255,255,255,.95) 0 2.5px,transparent 3px),
+    radial-gradient(circle at 41% 80%,rgba(255,255,255,.9) 0 2px,transparent 2.5px),
+    radial-gradient(circle at 67% 75%,rgba(255,255,255,.95) 0 3px,transparent 3.5px),
+    radial-gradient(circle at 88% 85%,rgba(255,255,255,.9) 0 2px,transparent 2.5px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='24' viewBox='0 0 170 24'%3E%3Cpath d='M0 14 C22 8 46 7 70 12 S118 20 140 15 S158 10 170 14 V24 H0Z' fill='%23B9A8F5'/%3E%3C/svg%3E") repeat-x 0 100%/170px 78%,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='24' viewBox='0 0 240 24'%3E%3Cpath d='M0 12 C30 4 52 3 84 9 S140 19 172 13 S212 20 240 12 V24 H0Z' fill='%2366C7E8'/%3E%3C/svg%3E") repeat-x 0 100%/240px 100%;
+  animation:h3WaveN_ 9s linear infinite;}
+@keyframes h3WaveN_{
+  0%{background-position:0 0,0 0,0 0,0 0,0 100%,0 100%;}
+  50%{background-position:4px -22px,-3px -18px,3px -26px,-4px -20px,-85px 100%,120px 100%;}
+  100%{background-position:0 -44px,0 -36px,0 -52px,0 -40px,-170px 100%,240px 100%;}
+}
+.fee-xfer-card > #monthProductSummary > .fpb{margin-top:0;}
+.fpb-head .fpb-tw{min-width:0;display:flex;flex-direction:column;gap:1px;}
+.fpb-head .fpb-t{white-space:normal;line-height:1.25;text-align:left;font-size:clamp(13px,3.7vw,15.5px);} .fpb-head .fpb-tm{white-space:nowrap;}
+@media (max-width:400px){.fpb-head .fpb-tot{font-size:19px!important;} .fpb-head{gap:6px!important;padding:6px 8px!important;}}
+.fpb-head .fpb-paren{font-size:12px;font-weight:700;color:var(--text-dim);white-space:nowrap;}
+.fpb-head .fpb-sub{font-size:11px;font-weight:700;color:var(--text-dim);}
+.fpb-head .fpb-tot{margin-left:auto;flex:none;}
+/* รอบ 15 ฟอร์มซื้อแบบ D (AY เม้นบนหน้าเลือกแบบ) — พาสเทลฟ้า/เหลือง/ชมพู/ม่วง ไม่ใช้เขียว */
+.purch-prod-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+.purch-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0 8px;}
+.purch-tile{appearance:none;border:2px solid var(--border-soft,#D9E3F0);background:var(--paper,#fff);border-radius:13px;padding:4px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;box-shadow:0 3px 0 #D6DFF0;transition:transform .15s,box-shadow .15s;font-family:inherit;color:var(--text);min-height:50px;}
+.purch-tile .pt-e{font-size:21px;line-height:1.1;}
+.purch-tile .pt-n{font-size:9.5px;font-weight:800;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;color:var(--text-dim);}
+.purch-tile.on{background:linear-gradient(160deg,#FFF1C9,#FFDDE8);border-color:#F0A3BE;transform:translateY(-3px);box-shadow:0 6px 0 #E6A9C0;}
+.purch-tile.on .pt-n{color:#7A2348;}
+.purch-tile:disabled{opacity:.45;cursor:not-allowed;}
+.purch-tile.pt-pop{animation:ptPop_ .7s ease-out;} @keyframes ptPop_{0%{transform:translateY(0) scale(.9)}45%{transform:translateY(-7px) scale(1.12)}100%{transform:translateY(-3px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.purch-tile.pt-pop{animation:none;}}
+.purch-selrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.purch-seller-f{flex:1 1 auto;min-width:0;}
+.purch-livetot{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;padding:4px 10px;border-radius:12px;background:linear-gradient(135deg,#E6F1FF,#F2E9FF);box-shadow:0 3px 0 #CBD7F2;}
+.purch-livetot span{font-size:10.5px;font-weight:800;color:#3A4A78;}
+.purch-livetot b{font-size:19px;font-weight:800;color:#2A3A8C;white-space:nowrap;}
+.purch-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:8px;}
+.ppad{border-radius:14px;padding:5px 6px 3px;min-width:0;background:linear-gradient(160deg,#E8F4FF,#F2ECFF);box-shadow:0 4px 0 #C8D4F0;color:#22315E;}
+.ppad.pp-p{background:linear-gradient(160deg,#FFF4D6,#FFE9DC);box-shadow:0 4px 0 #EAD2A8;color:#5A3A00;}
+.ppad.pp-x{background:linear-gradient(160deg,#FFE6EE,#FFEFF6);box-shadow:0 4px 0 #EFC0D0;color:#7A2348;}
+.ppad.pp-s{background:linear-gradient(160deg,#EEE8FF,#E6F1FF);box-shadow:0 4px 0 #CFC6F0;color:#3B2A80;}
+.ppad label{display:block;font-size:10.5px!important;font-weight:800;color:inherit!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:clip;}
+#purchSecBuy .ppad input{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;height:32px!important;min-height:0!important;font-size:19px!important;font-weight:800;color:inherit;width:100%;max-width:none!important;}
+#purchSecBuy .ppad input::placeholder{color:inherit;opacity:.5;}
+.ppad .purch-qty-wrap{position:relative;}
+#purchSecBuy .ppad.pp-q input{padding-right:24px!important;}
+#purchSecBuy .ppad .purch-fill-btn{width:22px!important;height:22px!important;right:0!important;font-size:11px!important;}
+.purch-note1{margin:0 0 4px!important;}
+#purchSecBuy .purch-note1 input{width:100%;max-width:none!important;}
+#purchSecBuy .purch-actrow .purch-tabs{flex:1 1 auto!important;display:flex!important;}
+#purchSecBuy .purch-actrow .purch-tab{flex:1 1 0!important;width:auto!important;height:48px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:4px;background:var(--paper,#fff)!important;border:2px solid #D6DFF0!important;box-shadow:0 3px 0 #D6DFF0!important;color:var(--text)!important;}
+#purchSecBuy .purch-actrow .purch-tab .pt-ic{font-size:18px!important;font-weight:800;line-height:1;color:#2A5FA8;}
+#purchSecBuy .purch-actrow .purch-tab .pt-lb{font-size:14px!important;font-weight:800;}
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq{flex:none!important;width:48px;height:48px;min-height:48px;padding:0!important;font-size:0!important;border-radius:14px;border:none;background:linear-gradient(160deg,#DCEBFF,#B9D7FA)!important;box-shadow:0 4px 0 #8FB6E6,inset 0 2px 0 rgba(255,255,255,.75)!important;display:grid;place-items:center;max-width:none;}
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq::before{content:'💾';font-size:22px;line-height:1;}
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq:active{transform:translateY(3px);box-shadow:0 1px 0 #8FB6E6!important;}
+html[data-theme=neon] .purch-tile{background:#1B1D35;box-shadow:0 3px 0 #2E3160;border-color:#3A3670;}
+html[data-theme=neon] .purch-tile.on{background:linear-gradient(160deg,#3A2A55,#2A2050);border-color:#FF8CC6;}
+html[data-theme=neon] .purch-tile.on .pt-n,html[data-theme=neon] .purch-tile .pt-n{color:#E6E8FF;}
+html[data-theme=neon] .purch-livetot{background:#1B1D35;box-shadow:0 3px 0 #2E3160;} html[data-theme=neon] .purch-livetot span{color:#C9CCEA;} html[data-theme=neon] .purch-livetot b{color:#9DD8FF;}
+html[data-theme=neon] #purchSecBuy .purch-actrow .purch-tab{background:#1B1D35!important;border-color:#3A3670!important;box-shadow:0 3px 0 #2E3160!important;color:#E6E8FF!important;}
+html[data-theme=neon] #purchSecBuy .purch-actrow .purch-tab .pt-ic{color:#9DD8FF;}
+/* AY ภาพจอคอม 16/12 "ลดระยะห่าง" — แถบหัวข้อลัดชิดหัวจอและการ์ดขึ้น */
+@media (min-width:1024px){ .panel > .psec-bar[data-gsec]{margin:-12px 0 4px;padding:4px 2px;} }
+/* AY เลือก 16/12: ตารางสาขาอยู่คอลัมน์ซ้ายจอคอม (กว้าง ≤420px) — แถวละ 5 ช่องให้เลขไม่เบียด */
+.dk-l #branchGridCard .bgc-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
+#dashTrend .trendchart{height:136px;padding-top:40px;box-sizing:border-box;}
+.tr-tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#1F2B33;}
 </style>
 </head>
 <body>
@@ -4109,8 +4203,7 @@ html[data-theme=neon] .yr-hero,html[data-theme=neon] .yr-chips .yr-chip,html[dat
       <h3>📊 สรุปรายเดือน <select id="monthInput" class="h3-select" aria-label="Month"></select></h3>
       <div id="monthLedger" class="loading">กำลังโหลด…</div>
     </div>
-    <div class="card dash-wide-card fee-xfer-card">
-      <h3>💸 สรุปยอดโอนบริษัทสิ้นเดือน <span class="subhint">(แยกตามสินค้า)</span></h3>
+    <div class="card dash-wide-card fee-xfer-card" data-gsec-label="💸 โอนบริษัท">
       <div id="monthProductSummary" class="loading">กำลังโหลด…</div>
     </div>
   </div>
@@ -4127,32 +4220,34 @@ html[data-theme=neon] .yr-hero,html[data-theme=neon] .yr-chips .yr-chip,html[dat
     <div class="card dash-wide-card purch-compact" id="purchSecBuy">
       <h3>🛒 บันทึกต้นทุนซื้อวันนี้</h3>
       <div id="purchaseFormGapWarning"></div>
-      <div class="purch-row2" style="margin-top:8px;">
-        <div class="field"><label for="purchProduct">สินค้า</label><div class="purch-prod-row"><select id="purchProduct"></select><button type="button" id="purchNextProdBtn" class="bnext sm" aria-label="สินค้าถัดไป" title="สินค้าถัดไป">›</button></div></div>
-        <div class="field"><label>ผู้ขาย/แหล่งซื้อ</label><select id="purchSeller"></select>
+      <!-- รอบ 15 (AY เลือกแบบ D + เม้น): สินค้า = ปุ่มรูป 7 ช่องแถวเดียว • ผู้ขาย + ยอดรวมบรรทัดเดียว • 4 กล่องตัวเลขบรรทัดเดียว (ทำได้ด้วย)
+           • หมายเหตุบรรทัดเดียว • ปุ่ม "+ ในบิล" "+ อื่นๆ" ขนาดเท่ากัน • ปุ่มบันทึกสี่เหลี่ยมไอคอนอย่างเดียว — dropdown สินค้าเดิมยังอยู่ (ซ่อน) ให้โค้ดเดิมใช้ต่อ -->
+      <div class="purch-prod-hidden" data-sweep-skip><select id="purchProduct" aria-label="สินค้า" tabindex="-1"></select><button type="button" id="purchNextProdBtn" class="bnext sm" aria-label="สินค้าถัดไป" title="สินค้าถัดไป" tabindex="-1">›</button></div>
+      <div class="purch-tiles" id="purchProdTiles" role="radiogroup" aria-label="สินค้า"></div>
+      <div class="purch-selrow">
+        <div class="purch-seller-f"><select id="purchSeller" aria-label="ผู้ขาย/แหล่งซื้อ"></select>
           <input type="text" id="purchSellerOther" placeholder="ชื่อร้าน/ผู้ขาย" style="display:none;margin-top:6px;">
         </div>
+        <div class="purch-livetot"><span>รวมจ่าย</span><b class="num" id="purchLiveTotal">฿0</b></div>
       </div>
       <div id="purchLeftoverHint" class="hint" style="margin-top:-4px;margin-bottom:6px;"></div>
       <div id="purchLotEditHint" class="hint" style="color:var(--accent-ink);"></div>
       <!-- รอบ 14 (AY: "จัดองค์ประกอบใหม่ อย่าใช้พื้นที่เยอะ อะไรจับใส่บรรทัดเดียวกันได้ ให้การ์ดสั้น") — ตัวเลขสั้นๆ 3 ช่องบรรทัดเดียว, ทำได้+หมายเหตุบรรทัดเดียว, ปุ่มช่วยเป็นไอคอนเล็กข้างปุ่มบันทึก -->
-      <div class="purch-g3">
-        <div><label>จำนวนซื้อ (<span id="purchBuyUnitLabel">กก.</span>)</label><div class="purch-qty-wrap"><input type="number" step="0.01" id="purchQty" placeholder="0"><button type="button" class="purch-fill-btn" id="purchFillOrderBtn" title="ดึงยอดออเดอร์ของวันนี้" aria-label="ดึงยอดออเดอร์ของสินค้านี้ของวันนี้">📋</button></div></div>
-        <div><label>ราคา/หน่วย</label><input type="number" step="0.01" id="purchPrice" placeholder="0"></div>
-        <div><label>ค่าใช้จ่ายเพิ่ม</label><input type="number" step="1" id="purchExtra" placeholder="0"></div>
+      <div class="purch-pads">
+        <div class="ppad pp-q"><label for="purchQty">ซื้อ (<span id="purchBuyUnitLabel">กก.</span>)</label><div class="purch-qty-wrap"><input type="number" step="0.01" id="purchQty" placeholder="0" inputmode="decimal"><button type="button" class="purch-fill-btn" id="purchFillOrderBtn" title="ดึงยอดออเดอร์ของวันนี้" aria-label="ดึงยอดออเดอร์ของสินค้านี้ของวันนี้">📋</button></div></div>
+        <div class="ppad pp-p"><label for="purchPrice">ราคา/หน่วย</label><input type="number" step="0.01" id="purchPrice" placeholder="0" inputmode="decimal"></div>
+        <div class="ppad pp-x"><label for="purchExtra">ค่าใช้จ่าย</label><input type="number" step="1" id="purchExtra" placeholder="0" inputmode="decimal"></div>
+        <div class="ppad pp-s"><label for="purchSellable">ทำได้ (<span id="purchSellUnitLabel">กก.</span>)</label><input type="number" step="0.01" id="purchSellable" placeholder="=ซื้อ" inputmode="decimal"></div>
       </div>
-      <div class="purch-g2b">
-        <div><label>ทำได้ (<span id="purchSellUnitLabel">กก.</span>)</label><input type="number" step="0.01" id="purchSellable" placeholder="= ที่ซื้อ"></div>
-        <div class="field purch-note-field"><label for="purchNote">หมายเหตุ</label><input type="text" id="purchNote" placeholder="เช่น ซื้อที่พี่ฝน"></div>
-      </div>
+      <div class="field purch-note-field purch-note1"><input type="text" id="purchNote" placeholder="📝 หมายเหตุ เช่น ซื้อที่พี่ฝน" aria-label="หมายเหตุ"></div>
       <div id="purchMarginHint" class="purch-margin" style="display:none;"></div>
       <div id="purchStagedList"></div>
       <div class="purch-actrow">
         <div class="purch-tabs" role="group" aria-label="ตัวช่วยบิล">
-          <button type="button" class="purch-tab" id="purchAddToStageBtn" title="บิลนี้มีหลายรายการ — พักรายการนี้ไว้แล้วกรอกรายการถัดไป" aria-label="เพิ่มในบิล"><span class="pt-ic" aria-hidden="true">➕</span><span class="pt-lb">ในบิล</span></button>
-          <button type="button" class="purch-tab" id="customPurchToggleBtn" title="สินค้านอกแคตตาล็อก 7 รายการหลัก" aria-label="สินค้าอื่นๆ"><span class="pt-ic" aria-hidden="true">✚</span><span class="pt-lb">อื่นๆ</span></button>
+          <button type="button" class="purch-tab" id="purchAddToStageBtn" title="บิลนี้มีหลายรายการ — พักรายการนี้ไว้แล้วกรอกรายการถัดไป" aria-label="เพิ่มในบิล"><span class="pt-ic" aria-hidden="true">+</span><span class="pt-lb">ในบิล</span></button>
+          <button type="button" class="purch-tab" id="customPurchToggleBtn" title="สินค้านอกแคตตาล็อก 7 รายการหลัก" aria-label="สินค้าอื่นๆ"><span class="pt-ic" aria-hidden="true">+</span><span class="pt-lb">อื่นๆ</span></button>
         </div>
-      <button class="btn" id="addPurchaseBtn">+ บันทึกต้นทุนซื้อ</button>
+      <button class="btn purch-save-sq" id="addPurchaseBtn" title="บันทึกต้นทุนซื้อ" data-sweep-skip>+ บันทึกต้นทุนซื้อ</button>
       </div>
       <div>
         <div id="customPurchFormArea" style="display:none;margin-top:12px;padding-top:10px;border-top:2px dashed var(--card-bd,var(--border));">
@@ -8464,11 +8559,8 @@ async function renderMonthFee(){
     // AY เม้นรอบ 3: ออกแบบใหม่ — ยอดรวมขึ้นก่อน (การ์ดใหญ่) แล้วไทล์ต่อสินค้า 2 คอลัมน์ มีวงสัดส่วน (ตัวเลขชุดเดิม)
     const shareOf = a => grandTotal>0 ? Math.round(a/grandTotal*100) : 0;
     // รอบ 11 (AY: "ไม่ใช่ให้เปลี่ยนการ์ดนี้ หมายถึง 7 การ์ดด้านล่าง") — การ์ดยอดรวมคืนเป็นแบบก่อนรอบ 10
-    sumEl.innerHTML = `<div class="xfer-total xfer-hero">
-        <div><div class="xfer-total-lbl">💸 โอนให้บริษัททวีโชคสิ้นเดือน</div><div class="xfer-total-sub">${formatMonthEnglish_(monthVal)} · ${dataRows.length} วันที่มีออเดอร์</div></div>
-        <div class="xfer-total-val num">${money(grandTotal)}</div>
-      </div>
-      ${feeProdBarHtml_(grandTotals, grandTotal)}`;
+    // รอบ 15 (AY: หัวการ์ด + แถบโอน "เอาช่องนี้ออก", หัว G3 "เปลี่ยนเนื้อหาแบบช่องบน แล้วเอานี้ใส่วงเล็บ") — เหลือหัวเดียวในกล่อง G3
+    sumEl.innerHTML = feeProdBarHtml_(grandTotals, grandTotal, `${formatMonthEnglish_(monthVal)} · ${dataRows.length} วันที่มีออเดอร์`);
   }catch(e){
     ledgerEl.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง</div>';
     sumEl.innerHTML = '';
@@ -8478,7 +8570,7 @@ async function renderMonthFee(){
 // รอบ 13 (AY เลือกแบบ C2 "ชอบอันนี้") — Fee แยก 7 สินค้า = แท่งเดียวสีพาสเทลไล่เฉดต่อกัน + อิโมจิใต้ช่วง + ตารางสีด้านล่าง
 // ตัวเลขชุดเดิม (จำนวน × ฿5 / หอยนางรม × ฿3) แสดงผลอย่างเดียว ไม่เขียนข้อมูล
 const FEE_PASTEL_ = ['#FFB8C8','#FFC9B0','#FFE3A3','#D9F2B0','#B8EBD8','#B9DCFF','#D6C6FF'];
-function feeProdBarHtml_(grandTotals, grandTotal){
+function feeProdBarHtml_(grandTotals, grandTotal, subLine){
   const items = PRODUCTS.map(p=>{ const mult = p.id==='p7'?3:5; return {p, mult, qty:grandTotals[p.id]||0, amt:(grandTotals[p.id]||0)*mult}; })
     .sort((a,b)=>b.amt-a.amt).map((it,i)=>Object.assign(it,{col:FEE_PASTEL_[i%FEE_PASTEL_.length], rank:i}));
   const tot = items.reduce((t,it)=>t+it.amt,0);
@@ -8502,7 +8594,7 @@ function feeProdBarHtml_(grandTotals, grandTotal){
     </div>`;
   }).join('');
   return `<div class="fpb">
-    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true"><span>🧾</span></span><span class="fpb-t">แยกตามสินค้า</span><b class="fpb-tot num">${money(grandTotal)}</b></div>
+    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true"><span>💸</span></span><span class="fpb-tw"><span class="fpb-t"><span class="fpb-tm">โอนให้บริษัททวีโชคสิ้นเดือน</span> <span class="fpb-paren">(แยกตามสินค้า)</span></span>${subLine ? `<small class="fpb-sub">${escapeHtml(subLine)}</small>` : ''}</span><b class="fpb-tot num">${money(grandTotal)}</b></div>
     <div class="fpb-bar" style="background:${grad}" role="img" aria-label="สัดส่วน Brand Fee ตามสินค้า"></div>
     <div class="fpb-ticks" aria-hidden="true">${ticks.join('')}</div>
     <div class="fpt-grid">${tiles}</div>
@@ -11333,7 +11425,7 @@ async function renderYearSummary(){
     const worstM = act.length ? act.reduce((a,b)=>b.netProfit<a.netProfit?b:a) : null;
     const winM = act.filter(m=>m.netProfit>0).length;
     // รอบ 13 (AY: "ให้เป็นเหมือนคลื่นน้ำ") — วงกลมน้ำ: ระดับน้ำ = % กำไร/ยอดขาย คลื่นเคลื่อนไหว
-    const ring = marginPct===null ? '' : `<div class="yr-ring yr-water" style="--p:${Math.max(0,Math.min(100,marginPct))}"><span class="yrw-w yrw-a" aria-hidden="true"></span><span class="yrw-w yrw-b" aria-hidden="true"></span><div class="yr-ring-in"><b class="num">${marginPct}%</b><span title="กำไรสุทธิ ÷ ยอดขาย">กำไร/ยอดขาย</span></div></div>`;
+    const ring = marginPct===null ? '' : `<div class="yr-ring yr-water" style="--p:${Math.max(0,Math.min(100,marginPct))}"><span class="yrw-w yrw-a" aria-hidden="true"></span><span class="yrw-w yrw-b" aria-hidden="true"></span><i class="yrw-d" style="--x:28%;--dx:-5px" aria-hidden="true"></i><i class="yrw-d" style="--x:52%;--dx:3px;--dl:.7s" aria-hidden="true"></i><i class="yrw-d" style="--x:70%;--dx:6px;--dl:1.4s" aria-hidden="true"></i><div class="yr-ring-in"><b class="num">${marginPct}%</b><span title="กำไรสุทธิ ÷ ยอดขาย">กำไร/ยอดขาย</span></div></div>`;
     const costRows = [['🛒','ต้นทุนซื้อ (COGS) รวมทั้งปี',r.cogsTotal,'#5AB8F2,#7C6CF0'],['💸','รายจ่ายกิจการอื่นๆ รวมทั้งปี',r.expenseTotal,'#F5A623,#F2B705'],['🏷️','Brand fee รวมทั้งปี',r.feeTotal,'#F28CC0,#C27BEA'],['🗑️','ของเสีย/เคลม รวมทั้งปี (ต้นทุนล็อตที่ไม่ได้เข้าต้นทุนซื้อ)',r.wasteTotal,'#FFB37A,#F05A8B']];
     el.innerHTML = `
       <div class="yr-hero ${r.netProfit>=0?'up':'down'}">
@@ -19190,7 +19282,7 @@ async function renderDashboard(){
   const trendAvgY = Math.round((feeAvg14/maxFee)*72);
   trendEl.className=''; trendEl.innerHTML = trendStatsHtml + `<div class="trendchart" style="--avg:${trendAvgY}px">${trendData.map((t,i)=>{
     const h = Math.max(3, Math.round((t.fee/maxFee)*72));
-    return `<div class="tbar-wrap" data-tbaridx="${i}" style="cursor:pointer;--i:${i}"><div class="tbar ${t.iso===currentDate?'today':''}" style="height:${h}px" title="${formatDDMMYYYY(t.iso)}: ${money(t.fee)}"></div><div class="tbar-label num">${t.iso.slice(8,10)}</div></div>`;
+    return `<div class="tbar-wrap" data-tbaridx="${i}" style="cursor:pointer;--i:${i}"><div class="tbar ${t.iso===currentDate?'today':''}" style="height:${h}px" aria-label="${formatDDMMYYYY(t.iso)}: ${money(t.fee)}"></div><div class="tbar-label num">${t.iso.slice(8,10)}</div></div>`;
   }).join('')}</div>`;
   // มือถือ/แท็บเล็ตกด hover ไม่ได้ — แตะแท่งแล้วโชว์ตัวเลขค้างไว้เหนือกราฟ (ไม่ใช้ toast เพราะหายเร็วเกินไป สังเกตยาก)
   const selectedValueEl = document.getElementById('trendSelectedValue');
@@ -19200,6 +19292,8 @@ async function renderDashboard(){
     return `${calIconHTML_(t.iso,'sm')}<b class="num tr-sel-amt">${money(t.fee)}</b>${d === null ? '' : `<span class="tr-sel-cmp ${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}% <small>เทียบเฉลี่ย</small></span>`}`; };
   const chartEl = trendEl.querySelector('.trendchart');
   const tip = document.createElement('div'); tip.className = 'tr-tip'; tip.hidden = true; if(chartEl){ chartEl.style.position = 'relative'; chartEl.appendChild(tip); }
+  const tipBars_ = trendEl.querySelectorAll('[data-tbaridx]');
+  let tipHome_ = trendEl.querySelector('.tbar.today') ? trendEl.querySelector('.tbar.today').parentElement : (tipBars_.length ? tipBars_[tipBars_.length-1] : null);
   const showTip = el => { if(!chartEl) return; const t = trendData[Number(el.getAttribute('data-tbaridx'))];
     tip.innerHTML = `<small class="num">${formatDDMMYYYY(t.iso).slice(0,5)}</small><b class="num">${money(t.fee)}</b>`; tip.hidden = false;
     const cr = chartEl.getBoundingClientRect(), br = el.getBoundingClientRect(), bar = el.querySelector('.tbar').getBoundingClientRect();
@@ -19207,15 +19301,17 @@ async function renderDashboard(){
     tip.style.left = x + 'px'; tip.style.top = Math.max(0, bar.top - cr.top - tip.offsetHeight - 6) + 'px'; };
   trendEl.querySelectorAll('[data-tbaridx]').forEach(el=>{
     el.addEventListener('mouseenter', ()=>showTip(el));
-    el.addEventListener('mouseleave', ()=>{ tip.hidden = true; });
+    // รอบ 15 (AY: "โชว์เหนือแท่ง") — ไม่ใช้ป้าย title ของเบราว์เซอร์แล้ว ชี้ออก = ฟองกลับไปค้างเหนือแท่งที่เลือก/วันนี้
+    el.addEventListener('mouseleave', ()=>{ if(tipHome_) showTip(tipHome_); else tip.hidden = true; });
     el.addEventListener('click', ()=>{
       const t = trendData[Number(el.getAttribute('data-tbaridx'))];
       selectedValueEl.className = 'tr-sel'; selectedValueEl.innerHTML = trendCard_(t);
       trendEl.querySelectorAll('.tbar').forEach(bar=>bar.style.opacity = '0.45');
       el.querySelector('.tbar').style.opacity = '1';
-      showTip(el);
+      tipHome_ = el; showTip(el);
     });
   });
+  if(tipHome_) requestAnimationFrame(()=>{ if(tipHome_ && tipHome_.isConnected) showTip(tipHome_); });
 
   lastTopOutstandingAgg = aggAll;
   renderTopOutstandingTable();
@@ -19430,6 +19526,7 @@ const GSEC_BYTEXT = {settings:{'หมวดรายจ่ายกิจกา
 const GSEC_NOLEAD = {billing:{'จับคู่ยอดโอน':'🔗 จับคู่'}, leftover:{'เหลือรับเข้า':'📥 รับเข้า','ของเหลือที่ต้องเก็บ':'📤 ต้องเก็บ'}, debts:{'เพิ่มหนี้ใหม่':'➕ เพิ่มหนี้'}};
 function gsecLabelFor_(tab, card){
   if(card.classList.contains('cmd-center')) return '🧭 วันนี้';
+  if(card.dataset && card.dataset.gsecLabel) return card.dataset.gsecLabel;
   const h = card.querySelector(':scope > h3, :scope > div > h3');
   if(!h) return null;
   const c = h.cloneNode(true); c.querySelectorAll('.subhint,select,.chev,button,.pl-legend,small').forEach(x=>x.remove());
@@ -19676,10 +19773,11 @@ function calWideHTML_(iso, extra){
   // รอบ 11 (AY: "ภาษาอังกฤษ สีขาว") — หัวแดงเป็นชื่อวันภาษาอังกฤษตัวขาวทุกจุด
   return `<span class="calwide${wd===0?' sun':''}"><b>${WEEKDAY_LONG_EN[wd]}${extra?` · ${escapeHtml(extra)}`:''}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
 }
+// รอบ 15 (AY: "ตัวเต็ม") ชื่อวันเต็ม + วัน/เดือน/ปีเต็ม
 // รอบ 13 (AY: "ย้ายวันที่ไปขวาบรรทัดบน สั้นลง แถบแดงแคบลง ทำให้เป็นโมชั่น") — ป้ายวันที่แนวนอน: แถบแดงชื่อวันสั้น | วัน/เดือน (พลิกเข้าเมื่อเปลี่ยนวัน)
 function calMiniRowHTML_(iso){
   const [y,m,d] = String(iso).split('-').map(Number), wd = new Date(Date.UTC(y,m-1,d)).getUTCDay();
-  return `<span class="calmini${wd===0?' sun':''}" data-k="${escapeHtml(iso)}"><b>${WEEKDAY_LONG_EN[wd].slice(0,3)}</b><i class="num">${formatDDMMYYYY(iso).slice(0,5)}</i></span>`;
+  return `<span class="calmini${wd===0?' sun':''}" data-k="${escapeHtml(iso)}"><b>${WEEKDAY_LONG_EN[wd]}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
 }
 function dateIconHTML_(iso){ return `<span class="dateic">${calIconHTML_(iso,'sm')}<span class="num">${formatDDMMYYYY(iso)}</span></span>`; }
 function updateWeekdayBadge_(iso){
@@ -20082,7 +20180,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-16.1';
+const APP_BUILD = '2026-12-16.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -22498,7 +22596,7 @@ document.addEventListener('click', e=>{
 // ---- หน้าตาจอคอม (≥1200px — แคบกว่านี้คอลัมน์ขวาแคบจนแถวล้น) แบบ C: การ์ดฟอร์มกรอกไปคอลัมน์ซ้าย (ค้างไว้ตอนเลื่อนถ้าสูงไม่เกินจอ) ที่เหลือไปขวา ----
 // แค่ย้ายตำแหน่งการ์ด ไม่แตะข้อมูล • จอแคบกว่า 1200px ย้ายกลับลำดับเดิม (data-dk-i) = มือถือ/แท็บเล็ตเหมือนเดิมทุกอย่าง
 const DESK_FORM_SEL_ = {
-  order: '.ocr-card, #orderFormCard',
+  order: '.ocr-card, #orderFormCard, #branchGridCard', // AY เลือก 16/12: ตารางสาขามากางที่ว่างซ้าย
   purchase: '#purchSecBuy, #purchSecLot, #purchSecExp, .card:has(#addShortfallBtn)',
   leftover: '.card:has(#saveLeftoverBtn)',
   billing: '#noStockCard, #slipMatchCard',
@@ -22835,6 +22933,34 @@ async function init(){
     sel.classList.remove('purch-advanced'); void sel.offsetWidth; sel.classList.add('purch-advanced'); setTimeout(()=>sel.classList.remove('purch-advanced'), 1500);
     const q = document.getElementById('purchQty'); if(q) q.placeholder = `จำนวน ${nx.name}`;
   }); }
+  // รอบ 15 ฟอร์มซื้อแบบ D — ปุ่มรูปสินค้า 7 ช่อง = แค่เลือกค่าใน dropdown เดิม (ยิง change ให้โค้ดเดิมทำงานเหมือนเดิม) ไม่เขียนข้อมูลเอง
+  { const sel = document.getElementById('purchProduct'), box = document.getElementById('purchProdTiles');
+    const SHORT = {p3:'ตัดปาก', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
+    const draw = ()=>{ if(!box) return; box.innerHTML = PRODUCTS.map(p=>`<button type="button" class="purch-tile" role="radio" data-ptile="${p.id}" title="${escapeHtml(p.name)}" aria-label="${escapeHtml(p.name)}"><span class="pt-e" aria-hidden="true">${p.emoji}</span><span class="pt-n">${escapeHtml(SHORT[p.id]||p.name)}</span></button>`).join(''); sync(); };
+    const sync = ()=>{ if(!box) return; box.querySelectorAll('[data-ptile]').forEach(b=>{ const on = b.getAttribute('data-ptile')===sel.value; if(on && !b.classList.contains('on')){ b.classList.remove('pt-pop'); void b.offsetWidth; b.classList.add('pt-pop'); } b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.disabled = sel.disabled; }); };
+    // โค้ดเดิมตั้ง sel.value / sel.disabled ตรงๆ หลายจุด (แก้ไขรายการ, รันสินค้าถัดไป) — ดักไว้ให้ปุ่มรูปตามทันเสมอ
+    const P = HTMLSelectElement.prototype;
+    [['value', Object.getOwnPropertyDescriptor(P,'value')], ['disabled', Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'disabled')]].forEach(([k,d])=>{
+      if(d && d.set) Object.defineProperty(sel, k, {configurable:true, get(){ return d.get.call(this); }, set(v){ d.set.call(this, v); sync(); }});
+    });
+    sel.addEventListener('change', sync);
+    new MutationObserver(sync).observe(sel, {childList:true});
+    if(box) box.addEventListener('click', e=>{
+      const b = e.target.closest('[data-ptile]'); if(!b) return;
+      if(b.disabled){ showToast('รายการนี้ล็อกสินค้าไว้ (แก้รอบเบิกล็อต) — เปลี่ยนสินค้าไม่ได้'); return; } // ปิดตาม dropdown เดิมเป๊ะ (แก้รายการปกติยังเปลี่ยนสินค้าได้เหมือนเดิม)
+      const id = b.getAttribute('data-ptile'); if(sel.value === id) return;
+      sel.value = id; sel.dispatchEvent(new Event('change'));
+      const p = PRODUCTS.find(x=>x.id===id); const q = document.getElementById('purchQty'); if(p && q) q.placeholder = '0';
+    });
+    draw();
+    // ยอดรวมสด = จำนวน × ราคา + ค่าใช้จ่าย (แสดงผลอย่างเดียว สูตรเดียวกับตอนบันทึก)
+    const tot = document.getElementById('purchLiveTotal');
+    const upd = ()=>{ if(!tot) return; const n = id=>Number((document.getElementById(id)||{}).value||0)||0; tot.textContent = money(Math.round((n('purchQty')*n('purchPrice') + n('purchExtra'))*100)/100); };
+    ['purchQty','purchPrice','purchExtra'].forEach(id=>{ const el = document.getElementById(id); if(el){ el.addEventListener('input', upd); el.addEventListener('change', upd); } });
+    const P2 = HTMLInputElement.prototype, dv = Object.getOwnPropertyDescriptor(P2,'value');
+    ['purchQty','purchPrice','purchExtra'].forEach(id=>{ const el = document.getElementById(id); if(el && dv && dv.set) Object.defineProperty(el, 'value', {configurable:true, get(){ return dv.get.call(this); }, set(v){ dv.set.call(this, v); upd(); }}); });
+    upd();
+  }
   // แถบหัวข้อบนสุดของหน้าซื้อ: แตะ = เลื่อนไปการ์ดนั้น (กางให้ถ้าพับอยู่) · ตำแหน่งแถบติดใต้หัวจอ
   { const bar = document.getElementById('purchSecBar');
     const setTop = ()=>{ const w = document.getElementById('dwhStickyWrap'); const h = w ? Math.round(w.getBoundingClientRect().height) : 0; document.documentElement.style.setProperty('--psec-top', h + 'px'); };

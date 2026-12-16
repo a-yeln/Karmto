@@ -27,7 +27,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('กล่อง 7 สินค้า (รอบ 14 = G3) เรียงยอดมาก→น้อย', r.items.length === 7 && /กุ้งแช่/.test(r.items[0].n) && r.items[0].v.replace(/\D/g, '') === '60', r.items);
   check('หอยนางรม × 3 = ฿60', r.items.some(i => /นางรม/.test(i.n) && i.v.replace(/\D/g, '') === '60'), r.items);
   check('สินค้าไม่มียอดจางลง', r.items.filter(i => i.zero).length === 3, r.items);
-  check('หัวข้อ "แยกตามสินค้า"', r.head === 'แยกตามสินค้า');
+  check('หัวข้อ "โอนให้บริษัท… (แยกตามสินค้า)" (รอบ 15)', /โอนให้บริษัททวีโชคสิ้นเดือน/.test(r.head) && /\(แยกตามสินค้า\)/.test(r.head), r.head);
   check('ไม่ล้นจอ 360px', r.over.length === 0, r.over);
   check('ไม่เขียนข้อมูล', await page.evaluate(() => window.__writes.filter(w => !/^(dayRevs|actlog:|activityLog)/.test(w.key)).length) === 0);
   await page.locator('#monthProductSummary').screenshot({ path: '/tmp/round13-fee-360.png' });

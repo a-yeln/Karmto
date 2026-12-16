@@ -71,6 +71,12 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.evaluate(() => { document.getElementById('purchProduct').value = 'p2'; });
   check('ตั้งค่า dropdown จากโค้ด = ปุ่มรูปตามทัน', await page.evaluate(() => document.querySelector('#purchProdTiles .purch-tile.on').dataset.ptile) === 'p2');
   await page.screenshot({ path: __dirname + '/../test-results/round15-purchase-420.png' });
+  // (5) จอคอม: ตารางสาขาอยู่คอลัมน์ซ้าย (AY เลือก 16/12)
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.evaluate(async () => { await switchTab('order'); }); await page.waitForTimeout(900);
+  const bg = await page.evaluate(() => ({ left: !!document.querySelector('#panel-order .dk-l #branchGridCard'), over: document.documentElement.scrollWidth > innerWidth }));
+  check('จอคอม 1280: ตารางสาขาย้ายมาคอลัมน์ซ้าย ไม่ล้น', bg.left && !bg.over, bg);
+  await page.setViewportSize({ width: 420, height: 900 }); await page.waitForTimeout(400);
+  check('มือถือ: ตารางสาขากลับที่เดิม', await page.evaluate(() => !document.querySelector('.dk-l #branchGridCard')));
   const w = await page.evaluate(() => window.__writes.filter(x => !/^actlog:/.test(x.key)).map(x => x.op + ':' + x.key));
   check('ทั้งหมดนี้ไม่เขียนข้อมูลร้าน', w.length === 0, w);
   await finish(browser);

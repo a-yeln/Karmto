@@ -3864,6 +3864,8 @@ html[data-theme=neon] #purchSecBuy .purch-actrow .purch-tab{background:#1B1D35!i
 html[data-theme=neon] #purchSecBuy .purch-actrow .purch-tab .pt-ic{color:#9DD8FF;}
 /* AY ภาพจอคอม 16/12 "ลดระยะห่าง" — แถบหัวข้อลัดชิดหัวจอและการ์ดขึ้น */
 @media (min-width:1024px){ .panel > .psec-bar[data-gsec]{margin:-12px 0 4px;padding:4px 2px;} }
+/* AY เลือก 16/12: ตารางสาขาอยู่คอลัมน์ซ้ายจอคอม (กว้าง ≤420px) — แถวละ 5 ช่องให้เลขไม่เบียด */
+.dk-l #branchGridCard .bgc-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
 #dashTrend .trendchart{height:136px;padding-top:40px;box-sizing:border-box;}
 .tr-tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#1F2B33;}
 </style>
@@ -22593,7 +22595,7 @@ document.addEventListener('click', e=>{
 // ---- หน้าตาจอคอม (≥1200px — แคบกว่านี้คอลัมน์ขวาแคบจนแถวล้น) แบบ C: การ์ดฟอร์มกรอกไปคอลัมน์ซ้าย (ค้างไว้ตอนเลื่อนถ้าสูงไม่เกินจอ) ที่เหลือไปขวา ----
 // แค่ย้ายตำแหน่งการ์ด ไม่แตะข้อมูล • จอแคบกว่า 1200px ย้ายกลับลำดับเดิม (data-dk-i) = มือถือ/แท็บเล็ตเหมือนเดิมทุกอย่าง
 const DESK_FORM_SEL_ = {
-  order: '.ocr-card, #orderFormCard',
+  order: '.ocr-card, #orderFormCard, #branchGridCard', // AY เลือก 16/12: ตารางสาขามากางที่ว่างซ้าย
   purchase: '#purchSecBuy, #purchSecLot, #purchSecExp, .card:has(#addShortfallBtn)',
   leftover: '.card:has(#saveLeftoverBtn)',
   billing: '#noStockCard, #slipMatchCard',

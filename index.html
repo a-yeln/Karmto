@@ -949,6 +949,29 @@ body.motion-intro :is(.dm-value,.feebig){animation:kmNum .7s cubic-bezier(.3,.8,
 @media (min-width:1024px){ body.dash-nav-collapsed .noti-badge{top:1px;right:1px;transform:none;} }
 .noti-card .badge-delay{white-space:nowrap;flex:none;}
 .purch-row2{display:grid;grid-template-columns:1fr;gap:0 12px;}
+/* 16/12 AY "ทำหน้าตาคอมแยกกับมือถือ ช่องยาวสุดไม่มีประโยชน์" → เลือกแบบ C: จอคอม (≥1200px) ฟอร์มกรอกอยู่ซ้าย รายการ/ตารางอยู่ขวา
+   (deskLayout_ ย้ายการ์ดเข้า .dk-cols > .dk-l/.dk-r เฉพาะตอนจอกว้าง • จอแคบคืนลำดับเดิมทุกใบ = มือถือไม่เปลี่ยน)
+   หน้าตั้งค่า = 2 คอลัมน์เท่ากัน (.dk-even) • ≥1024px: ช่องกรอกไม่ยืดเกิน 420px ช่องตัวเลขไม่เกิน 220px ปุ่ม .btn ไม่เกิน 440px */
+.dk-cols{display:block;}
+@media (min-width:1200px){
+  .dk-cols{display:grid;grid-template-columns:minmax(320px,min(38%,420px)) minmax(0,1fr);gap:0 18px;align-items:start;}
+  .dk-cols.dk-even{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dk-l,.dk-r{min-width:0;}
+  .dk-l.dk-stick{position:sticky;top:calc(var(--stick-h,120px) + 62px);}
+  .dk-r #billingTodayStats,.dk-r #outstandingStats{flex-wrap:wrap;overflow:visible;}
+  .dk-r .dbt-hero{grid-template-columns:minmax(0,1fr);}
+  /* รูปของเหลือในคอลัมน์ขวา: ใช้ขนาดแบบมือถือ (การ์ดแคบพอๆ กัน) กันรูปเบียดจนชื่อ/จำนวนล้น */
+  .dk-r .ltile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));overflow:visible;gap:6px;padding:2px;}
+  .dk-r .ltile-grid > .ltile{flex:none;min-width:0;max-width:none;border-radius:16px;border-width:2px;}
+  .dk-r .ltile-emoji{font-size:32px;} .dk-r .ltile-qty{font-size:16px;} .dk-r .ltile-name{font-size:11px;}
+  .dk-r .ltile-cap{padding:14px 4px 5px;}
+  .dk-r .ltile-cam{width:22px;height:22px;font-size:10px;top:4px;right:4px;} /* หัวหนี้: คอลัมน์ขวาแคบ เรียงซ้อนแทนแบ่งครึ่ง กันชื่อช่องโดนตัด "ดอกเบี้ยจ่ายส…" */ /* คอลัมน์ขวาแคบลง: ชิปสรุปขึ้นบรรทัดใหม่แทนเลื่อนข้างแล้วโดนตัด */
+}
+@media (min-width:1024px){
+  .panel input:not([type=checkbox]):not([type=radio]):not([type=range]),.panel select,.panel textarea{max-width:420px;}
+  .panel input[type=number],.panel input[inputmode=decimal],.panel input[inputmode=numeric]{max-width:220px;}
+  .panel .btn{max-width:440px;}
+}
 @media (min-width:768px){ .purch-row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} }
 .purch-note-row{display:flex;align-items:flex-end;gap:10px;margin-top:8px;}
 .purch-note-field{flex:1;min-width:0;margin-bottom:0;}
@@ -9161,7 +9184,7 @@ async function saveAllReceiptsAsImages(){
   showToast(`กำลังสร้างรูปภาพ ${entries.length} ใบ…`);
   // ใช้ความกว้างเดียวกับที่บิลจริงแสดงอยู่บนจอตอนนี้ (วัดจากการ์ดจริงในหน้า แล้วหักระยะขอบในของการ์ดออก) แทนความกว้าง
   // 420px คงที่แบบเดิม — กันภาพบิลออกมาแคบ/ยาวผิดปกติตอนเปิดจากจอกว้าง (เช่น เดสก์ท็อป) ทั้งที่บันทึกทีละใบได้ภาพกว้างปกติ
-  const cardEl = document.querySelector('#panel-billing .card') || document.querySelector('.card');
+  const cardEl = document.querySelector('#panel-billing .dk-r > .card') || document.querySelector('#panel-billing .card') || document.querySelector('.card'); // จอคอม: วัดการ์ดคอลัมน์ขวา (บิลรายสาขา) ไม่ใช่ฟอร์มซ้ายที่แคบ
   const receiptWidth = cardEl ? Math.max(320, Math.round(cardEl.clientWidth) - 28) : 420;
   // แยกภาพทีละบิล (1 บิล = 1 ไฟล์) แทนที่จะรวมเป็นภาพยาวใบเดียวเหมือนเดิม
   const files = []; // {code, fileName, blob}
@@ -19507,7 +19530,8 @@ function buildGlobalSecBar_(tab){
   const panel = document.getElementById('panel-'+tab);
   if(!panel || tab==='purchase' || tab==='stockform' || !panel.classList.contains('active')) return;
   let bar = panel.querySelector(':scope > .psec-bar[data-gsec]');
-  const cards = [...panel.querySelectorAll(':scope > .card, :scope > .cmd-center, :scope > div > .card, :scope > .dash-wide-bento ~ .card')]
+  const cards = [...panel.querySelectorAll(':scope > .card, :scope > .cmd-center, :scope > div > .card, :scope > .dash-wide-bento ~ .card, :scope > .dk-cols > div > .card, :scope > .dk-cols > div > div > .card')]
+    .sort((a,b)=>{ const t=x=>{ const d=x.closest('[data-dk-i]'); return d ? +d.dataset.dkI : -1; }; return t(a)-t(b); })
     .filter((c,i,a)=>a.indexOf(c)===i && !c.classList.contains('dtool-card') && c.offsetParent!==null && c.getBoundingClientRect().height>20);
   const items = [], seen = new Set();
   cards.forEach(c=>{ const lb = gsecLabelFor_(tab, c); if(lb && !seen.has(lb)){ seen.add(lb); items.push({lb, c}); } });
@@ -19536,7 +19560,7 @@ window.addEventListener('scroll', ()=>{
     const bar = document.querySelector('.panel.active > .psec-bar[data-gsec]:not([hidden])'); if(!bar || !bar._cards) return;
     if(bar._lockUntil && Date.now() < bar._lockUntil) return;
     const top = Math.max((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--psec-top'))||0) + 90, window.innerHeight*0.42);
-    let idx = 0; bar._cards.forEach((c,i)=>{ if(c.getBoundingClientRect().top <= top) idx = i; });
+    let idx = 0; bar._cards.forEach((c,i)=>{ if(c.closest('.dk-stick')) return; if(c.getBoundingClientRect().top <= top) idx = i; }); // ฟอร์มที่ค้างซ้าย (จอคอม) ไม่นับ
     if(window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 6) idx = bar._cards.length - 1; // สุดหน้า = หัวข้อสุดท้าย
     const btns = bar.querySelectorAll('button[data-gi]'); btns.forEach((b,i)=>b.classList.toggle('on', i===idx));
     const on = btns[idx]; if(on && on.offsetLeft !== undefined){ const l = on.offsetLeft - 24; if(Math.abs(bar.scrollLeft - l) > bar.clientWidth*0.4) bar.scrollTo({left:Math.max(0,l), behavior:'smooth'}); }
@@ -20058,7 +20082,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-15.1';
+const APP_BUILD = '2026-12-16.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -22471,6 +22495,47 @@ document.addEventListener('click', e=>{
   const folded = card.classList.toggle('cf-folded');
   h.setAttribute('aria-expanded', String(!folded));
 });
+// ---- หน้าตาจอคอม (≥1200px — แคบกว่านี้คอลัมน์ขวาแคบจนแถวล้น) แบบ C: การ์ดฟอร์มกรอกไปคอลัมน์ซ้าย (ค้างไว้ตอนเลื่อนถ้าสูงไม่เกินจอ) ที่เหลือไปขวา ----
+// แค่ย้ายตำแหน่งการ์ด ไม่แตะข้อมูล • จอแคบกว่า 1200px ย้ายกลับลำดับเดิม (data-dk-i) = มือถือ/แท็บเล็ตเหมือนเดิมทุกอย่าง
+const DESK_FORM_SEL_ = {
+  order: '.ocr-card, #orderFormCard',
+  purchase: '#purchSecBuy, #purchSecLot, #purchSecExp, .card:has(#addShortfallBtn)',
+  leftover: '.card:has(#saveLeftoverBtn)',
+  billing: '#noStockCard, #slipMatchCard',
+  debts: '.dbt-form-card',
+  personal: '.psn-form',
+  settings: '*' // ตั้งค่า: ทุกใบเป็นฟอร์ม → แบ่งสลับซ้าย/ขวา 2 คอลัมน์เท่ากัน
+};
+const deskMq_ = window.matchMedia ? window.matchMedia('(min-width:1200px)') : null;
+function deskLayout_(){
+  const on = !!(deskMq_ && deskMq_.matches);
+  Object.keys(DESK_FORM_SEL_).forEach(tab=>{
+    const panel = document.getElementById('panel-'+tab); if(!panel) return;
+    let wrap = panel.querySelector(':scope > .dk-cols');
+    if(!on){
+      if(!wrap) return;
+      const kids = [...wrap.querySelectorAll(':scope > .dk-l > *, :scope > .dk-r > *')].sort((a,b)=>(+a.dataset.dkI||0)-(+b.dataset.dkI||0));
+      kids.forEach(k=>panel.insertBefore(k, wrap));
+      wrap.remove(); return;
+    }
+    if(wrap) return;
+    const kids = [...panel.children].filter(c=>c.tagName!=='NAV' && !c.classList.contains('dash-grid') && c.tagName!=='SCRIPT');
+    if(!kids.length) return;
+    wrap = document.createElement('div'); wrap.className = 'dk-cols' + (tab==='settings' ? ' dk-even' : '');
+    const L = document.createElement('div'); L.className = 'dk-l'; const R = document.createElement('div'); R.className = 'dk-r';
+    wrap.appendChild(L); wrap.appendChild(R); panel.insertBefore(wrap, kids[0]);
+    const sel = DESK_FORM_SEL_[tab]; let n = 0;
+    kids.forEach((k,i)=>{ k.dataset.dkI = i;
+      let left = false; if(sel==='*') left = (n++ % 2 === 0); else { try{ left = k.matches(sel); }catch(e){ left = sel.split(',').some(x=>{ try{ return k.matches(x.trim()); }catch(e2){ return false; } }); } }
+      (left ? L : R).appendChild(k); });
+    if(tab!=='settings' && window.ResizeObserver){
+      const fit = ()=>{ const top = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--stick-h'))||120) + 62;
+        L.classList.toggle('dk-stick', L.offsetHeight > 0 && L.offsetHeight + top + 12 <= window.innerHeight); };
+      new ResizeObserver(fit).observe(L); window.addEventListener('resize', fit);
+    }
+  });
+}
+if(deskMq_){ if(deskMq_.addEventListener) deskMq_.addEventListener('change', deskLayout_); else if(deskMq_.addListener) deskMq_.addListener(deskLayout_); }
 function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง
@@ -22527,6 +22592,7 @@ document.addEventListener('click', e=>{
 });
 async function init(){
   initCollapsibleSettings();
+  deskLayout_();
   document.getElementById('newPriceDate').value = todayISO();
   populateEnglishMonthSelect_('monthInput', todayISO().slice(0,7));
   populateShortMonthSelect_('plMonthInput', todayISO().slice(0,7));

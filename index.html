@@ -3868,6 +3868,49 @@ html[data-theme=neon] #purchSecBuy .purch-actrow .purch-tab .pt-ic{color:#9DD8FF
 .dk-l #branchGridCard .bgc-grid{grid-template-columns:repeat(5,minmax(0,1fr));}
 #dashTrend .trendchart{height:136px;padding-top:40px;box-sizing:border-box;}
 .tr-tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#1F2B33;}
+/* รอบ 17 (AY ตอบหน้าถามรอบ 16 ข้อ 2: "อย่าแตะแท่ง ให้ช่อง 2 มาอยู่รวมกับแท่ง โดยอยู่หัวการ์ด ... ไอคอนวันที่ WED เห็นชัดเจน ... กล่องล่างแท่งดีไซน์ให้เริ่ด")
+   แถวกำไรสุทธิ (#pdInfo) ต่อเป็นผืนเดียวกับแถบหัวการ์ด • ไอคอนวันที่ใหญ่ 3D • กล่องล่างแท่ง = ไอคอนลอย + ภาพเล็กในช่อง — กราฟแท่งไม่แตะ */
+.card.pd-card > h3.h3-fx-pd + .card-body{margin-top:0!important;}
+.card.pd-card:has(> .card-body:not(.collapsed) #pdInfo.pd-info-on) > h3.h3-fx-pd{margin-bottom:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:none!important;}
+.card.pd-card #pdInfo.pdx{margin:0 0 10px!important;padding:8px 12px 10px!important;border:none!important;border-radius:0 0 18px 18px!important;background:linear-gradient(110deg,#4B3BC4,#1F6FB8 55%,#0E7F66)!important;box-shadow:0 6px 16px -8px rgba(40,50,140,.55)!important;gap:8px!important;}
+.card.pd-card #pdInfo.pdx .pdx-main,.card.pd-card #pdInfo.pdx .pdx-avg{background:rgba(255,255,255,.95);border-radius:12px;padding:5px 10px;box-shadow:0 2px 0 rgba(0,0,0,.12);}
+.card.pd-card #pdInfo.pdx .pdx-main{flex:1 1 auto;}
+.card.pd-card #pdInfo.pdx .pdx-vs{margin-left:0;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.15);}
+.card.pd-card #pdInfo.pdx .pdx-vs.up{background:#FFF6D6;color:#6B4A00;} .card.pd-card #pdInfo.pdx .pdx-vs.down{background:#FFE3EE;color:#9A1F38;}
+.card.pd-card #pdInfo.pdx .pdx-none{color:#fff;font-weight:700;}
+.calicon.pdx-big{width:46px!important;height:46px!important;border-radius:11px!important;border:2px solid #fff!important;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22),0 8px 14px -6px rgba(0,0,0,.35);transform:rotate(-4deg);animation:pdxCal_ 3.2s ease-in-out infinite;}
+.calicon.pdx-big b{font-size:11px!important;line-height:15px!important;letter-spacing:1px;background:linear-gradient(180deg,#FF6B7F,#E0344B)!important;}
+.calicon.pdx-big.sun b{background:linear-gradient(180deg,#C2334F,#8E1C36)!important;}
+.calicon.pdx-big i{font-size:21px!important;line-height:27px!important;color:#1F2B33!important;}
+@keyframes pdxCal_{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(2deg) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.calicon.pdx-big{animation:none;}}
+@media (max-width:400px){.card.pd-card #pdInfo.pdx{gap:6px!important;padding:7px 8px 9px!important;} .card.pd-card #pdInfo.pdx .pdx-main,.card.pd-card #pdInfo.pdx .pdx-avg{padding:4px 7px;} #pdInfo.pdx .pdx-main b{font-size:17px!important;} #pdInfo.pdx .pdx-avg b{font-size:13px!important;} .calicon.pdx-big{width:40px!important;height:40px!important;} .calicon.pdx-big i{font-size:18px!important;line-height:22px!important;} .card.pd-card #pdInfo.pdx .pdx-vs{padding:3px 6px;font-size:11px;}}
+html[data-theme=neon] .card.pd-card #pdInfo.pdx .pdx-main,html[data-theme=neon] .card.pd-card #pdInfo.pdx .pdx-avg{background:#1B1D35;}
+/* กล่องล่างแท่ง */
+#pdInsight.pd-insight{gap:9px;}
+#pdInsight .pdi{position:relative;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:8px!important;padding:9px 10px!important;border-radius:16px!important;border:1.5px solid #E3EAF5!important;border-top-width:1.5px!important;background:#fff!important;box-shadow:0 4px 0 var(--pdi-c2),0 10px 18px -12px var(--pdi-c1)!important;overflow:hidden;}
+#pdInsight .pdi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--pdi-c1),var(--pdi-c2));}
+#pdInsight .pdi-best{--pdi-c1:#F5C542;--pdi-c2:#FFE9A8;} #pdInsight .pdi-worst{--pdi-c1:#F28CB0;--pdi-c2:#FFD3E2;} #pdInsight .pdi-avg{--pdi-c1:#5AB8F2;--pdi-c2:#CDEBFF;} #pdInsight .pdi-loss{--pdi-c1:#B9A8F5;--pdi-c2:#E6DEFF;}
+#pdInsight .pdi-ic{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:18px;background:linear-gradient(145deg,#fff,var(--pdi-c2));box-shadow:0 3px 0 var(--pdi-c1),inset 0 1px 0 #fff;animation:pdiBob_ 2.8s ease-in-out infinite;}
+#pdInsight .pdi:nth-child(2) .pdi-ic{animation-delay:.35s;} #pdInsight .pdi:nth-child(3) .pdi-ic{animation-delay:.7s;} #pdInsight .pdi:nth-child(4) .pdi-ic{animation-delay:1.05s;}
+@keyframes pdiBob_{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){#pdInsight .pdi-ic{animation:none;}}
+#pdInsight .pdi-tx{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;line-height:1.15;}
+#pdInsight .pdi small{font-size:11px!important;font-weight:700;color:#4A5563!important;white-space:nowrap;}
+#pdInsight .pdi b{font-size:17px!important;font-weight:800;white-space:nowrap;}
+#pdInsight .pdi-best b{color:#7A5200!important;} #pdInsight .pdi-worst b{color:#A8246A!important;} #pdInsight .pdi-avg b{color:#1F5F9E!important;} #pdInsight .pdi-loss b{color:#4B33B8!important;font-size:14px!important;}
+#pdInsight .pdi em{font-size:10.5px!important;padding:0 5px;border-radius:999px;} #pdInsight .pdi em.up{background:#FFF6D6;color:#6B4A00!important;} #pdInsight .pdi em.down{background:#FFE3EE;color:#9A1F38!important;}
+#pdInsight .pdi-x{flex:none;margin-left:auto;display:flex;align-items:center;}
+#pdInsight .pdi-x .calicon{width:32px;height:33px;border-radius:7px;box-shadow:0 2px 0 rgba(224,52,75,.3);} #pdInsight .pdi-x .calicon b{font-size:8px;line-height:12px;padding-top:1px;letter-spacing:0!important;white-space:nowrap;color:#fff!important;} #pdInsight .pdi-x .calicon i{font-size:14px;line-height:19px;}
+#pdInsight .pdi-spark rect.p{fill:#5AB8F2;} #pdInsight .pdi-spark rect.n{fill:#F28CB0;} #pdInsight .pdi-spark line{stroke:#C9D6E6;stroke-width:1;}
+#pdInsight .pdi-dots{flex:1 1 100%;display:grid;grid-template-columns:repeat(30,1fr);gap:2px;}
+#pdInsight .pdi-dots i{height:7px;border-radius:3px;background:#B9A8F5;} #pdInsight .pdi-dots i.n{background:#F05A8B;} #pdInsight .pdi-dots i.z{background:#E4E8F0;}
+#pdInsight .pdi-loss .pdi-dots i{animation:pdiDot_ .5s ease-out both;} 
+@keyframes pdiDot_{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:400px){#pdInsight .pdi{padding:8px 8px!important;gap:6px!important;} #pdInsight .pdi-ic{width:28px;height:28px;font-size:15px;border-radius:10px;} #pdInsight .pdi b{font-size:15px!important;} #pdInsight .pdi-spark{width:52px;} #pdInsight .pdi-x .calicon{width:30px;height:31px;} #pdInsight .pdi-x .calicon b{font-size:7.5px;line-height:11px;} #pdInsight .pdi-x .calicon i{font-size:13px;line-height:18px;}}
+html[data-theme=neon] #pdInsight .pdi{background:#1B1D35!important;border-color:#3A3D6A!important;} html[data-theme=neon] #pdInsight .pdi small{color:#C9CCEA!important;}
+html[data-theme=neon] #pdInsight .pdi-best b{color:#FFD36B!important;} html[data-theme=neon] #pdInsight .pdi-worst b{color:#FF9DB3!important;} html[data-theme=neon] #pdInsight .pdi-avg b{color:#9DD8FF!important;} html[data-theme=neon] #pdInsight .pdi-loss b{color:#D4C8FF!important;}
+html[data-theme=neon] #pdInsight .pdi-ic{background:linear-gradient(145deg,#2A2D55,#1B1D35);}
 </style>
 </head>
 <body>
@@ -19115,12 +19158,15 @@ async function renderProfitDailyChart_(){
       const loss30 = vals.slice(-30).filter(v=>v!==null && v<0).length;
       const dm = iso => `${iso.slice(8,10)}/${iso.slice(5,7)}`;
       const chg = (a7!==null && p7!==null && p7!==0) ? Math.round((a7-p7)/Math.abs(p7)*100) : null;
-      // รอบ 11 (AY: "สีซ้ำ / สีเดียวกับพื้นกลืน / ขาดบาลานซ์") — 4 ช่องตาราง 2×2 สีไม่ซ้ำกัน ป้ายเล็กบน ตัวเลขใหญ่เข้มล่าง (ตัวเลขชุดเดิม)
+      // รอบ 17 (AY ถามก่อนแก้รอบ 16: "กล่องๆล่างแท่งดีไซน์ให้เริ่ดๆหน่อย") — ไอคอนลอย 3D + ภาพเล็กในช่อง (ไอคอนวันที่ / แท่งจิ๋ว 7 วัน / จุด 30 วัน) ตัวเลขชุดเดิม แสดงผลอย่างเดียว
+      const last7 = vals.slice(-7), m7 = Math.max(1, ...last7.filter(v=>v!==null).map(v=>Math.abs(v)));
+      const spark = `<svg class="pdi-spark" viewBox="0 0 70 26" width="70" height="26" aria-hidden="true">${last7.map((v,k)=>v===null?'':`<rect x="${k*10+1}" y="${(v<0?13:13-Math.abs(v)/m7*12).toFixed(1)}" width="7" height="${Math.max(1.5,Math.abs(v)/m7*12).toFixed(1)}" rx="2" class="${v<0?'n':'p'}"/>`).join('')}<line x1="0" x2="70" y1="13" y2="13"/></svg>`;
+      const dots = vals.slice(-30).map(v=>`<i class="${v===null?'z':v<0?'n':'p'}"></i>`).join('');
       insEl.innerHTML = pairs.length ? [
-        `<span class="pdi pdi-best"><small>🏆 ดีสุด · ${dm(best.iso)}</small><b class="num">${money(best.v)}</b></span>`,
-        `<span class="pdi pdi-worst"><small>📉 แย่สุด · ${dm(worst.iso)}</small><b class="num">${money(worst.v)}</b></span>`,
-        a7!==null ? `<span class="pdi pdi-avg"><small>📊 เฉลี่ย 7 วัน</small><b class="num">${money(a7)}${chg===null?'':` <em class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'}${Math.abs(chg)}%</em>`}</b></span>` : '',
-        `<span class="pdi pdi-loss"><small>📅 30 วันล่าสุด</small><b>${loss30 ? `ขาดทุน ${loss30} วัน` : '✓ ไม่ขาดทุนเลย'}</b></span>`,
+        `<span class="pdi pdi-best"><i class="pdi-ic" aria-hidden="true">🏆</i><span class="pdi-tx"><small>ดีสุด</small><b class="num">${money(best.v)}</b></span><span class="pdi-x" title="${dm(best.iso)}">${calIconHTML_(best.iso)}</span></span>`,
+        `<span class="pdi pdi-worst"><i class="pdi-ic" aria-hidden="true">📉</i><span class="pdi-tx"><small>แย่สุด</small><b class="num">${money(worst.v)}</b></span><span class="pdi-x" title="${dm(worst.iso)}">${calIconHTML_(worst.iso)}</span></span>`,
+        a7!==null ? `<span class="pdi pdi-avg"><i class="pdi-ic" aria-hidden="true">📊</i><span class="pdi-tx"><small>เฉลี่ย 7 วัน${chg===null?'':` <em class="${chg>=0?'up':'down'}">${chg>=0?'▲':'▼'}${Math.abs(chg)}%</em>`}</small><b class="num">${money(a7)}</b></span><span class="pdi-x">${spark}</span></span>` : '',
+        `<span class="pdi pdi-loss"><i class="pdi-ic" aria-hidden="true">📅</i><span class="pdi-tx"><small>30 วันล่าสุด</small><b>${loss30 ? `ขาดทุน ${loss30} วัน` : '✓ ไม่ขาดทุนเลย'}</b></span><span class="pdi-dots" aria-hidden="true">${dots}</span></span>`,
       ].join('') : '';
     }catch(e){ /* insight เสริม พังก็ไม่กระทบกราฟ */ }
     const info = document.getElementById('pdInfo');
@@ -19130,9 +19176,9 @@ async function renderProfitDailyChart_(){
     const tipHtml = i => vals[i]===null ? `<span class="pdt-d">${calIconHTML_(days[i],'sm')}</span><span class="pdt-n">ไม่มีข้อมูล</span>`
       : `<span class="pdt-d">${calIconHTML_(days[i],'sm')}</span><span class="pdt-r"><small>กำไร</small><b class="num ${vals[i]<0?'neg':'pos'}">${money(vals[i])}</b></span><span class="pdt-r"><small>เฉลี่ย 7 วัน</small><b class="num avg">${money(ma[i]||0)}</b></span>`;
     // แถบรายละเอียดวันที่เลือก (ออกแบบใหม่): ไอคอนวันที่ | กำไรตัวใหญ่ | เฉลี่ย 7 วัน | ป้ายเทียบเฉลี่ย
-    const infoHtml = i => { if(vals[i]===null) return `<span class="pdx-cal">${calIconHTML_(days[i])}</span><span class="pdx-none">ไม่มีข้อมูลวันนี้</span>`;
+    const infoHtml = i => { if(vals[i]===null) return `<span class="pdx-cal">${calIconHTML_(days[i],'pdx-big')}</span><span class="pdx-none">ไม่มีข้อมูลวันนี้</span>`;
       const m = ma[i], d = (m!==null && m!==undefined && m!==0) ? Math.round((vals[i]-m)/Math.abs(m)*100) : null;
-      return `<span class="pdx-cal">${calIconHTML_(days[i])}</span><span class="pdx-main"><small>กำไรสุทธิ</small><b class="num ${vals[i]<0?'neg':'pos'}">${money(vals[i])}</b></span><span class="pdx-avg"><small>เฉลี่ย 7 วัน</small><b class="num">${money(m||0)}</b></span>${d===null?'':`<span class="pdx-vs ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`}`; };
+      return `<span class="pdx-cal">${calIconHTML_(days[i],'pdx-big')}</span><span class="pdx-main"><small>กำไรสุทธิ</small><b class="num ${vals[i]<0?'neg':'pos'}">${money(vals[i])}</b></span><span class="pdx-avg"><small>เฉลี่ย 7 วัน</small><b class="num">${money(m||0)}</b></span>${d===null?'':`<span class="pdx-vs ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`}`; };
     const showPd = (r, pinned)=>{
       const i = Number(r.getAttribute('data-pdi'));
       el.querySelectorAll('.pd-bar').forEach(b=>b.classList.remove('sel'));
@@ -19773,11 +19819,11 @@ function calWideHTML_(iso, extra){
   // รอบ 11 (AY: "ภาษาอังกฤษ สีขาว") — หัวแดงเป็นชื่อวันภาษาอังกฤษตัวขาวทุกจุด
   return `<span class="calwide${wd===0?' sun':''}"><b>${WEEKDAY_LONG_EN[wd]}${extra?` · ${escapeHtml(extra)}`:''}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
 }
-// รอบ 15 (AY: "ตัวเต็ม") ชื่อวันเต็ม + วัน/เดือน/ปีเต็ม
+// รอบ 15 (AY: "ตัวเต็ม") วัน/เดือน/ปีเต็ม • รอบ 17 (AY ตอบข้อ 4 หน้าถามรอบ 16: "WED") ชื่อวันกลับเป็นตัวย่อ WED
 // รอบ 13 (AY: "ย้ายวันที่ไปขวาบรรทัดบน สั้นลง แถบแดงแคบลง ทำให้เป็นโมชั่น") — ป้ายวันที่แนวนอน: แถบแดงชื่อวันสั้น | วัน/เดือน (พลิกเข้าเมื่อเปลี่ยนวัน)
 function calMiniRowHTML_(iso){
   const [y,m,d] = String(iso).split('-').map(Number), wd = new Date(Date.UTC(y,m-1,d)).getUTCDay();
-  return `<span class="calmini${wd===0?' sun':''}" data-k="${escapeHtml(iso)}"><b>${WEEKDAY_LONG_EN[wd]}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
+  return `<span class="calmini${wd===0?' sun':''}" data-k="${escapeHtml(iso)}"><b>${WEEKDAY_SHORT_EN[wd]}</b><i class="num">${formatDDMMYYYY(iso)}</i></span>`;
 }
 function dateIconHTML_(iso){ return `<span class="dateic">${calIconHTML_(iso,'sm')}<span class="num">${formatDDMMYYYY(iso)}</span></span>`; }
 function updateWeekdayBadge_(iso){
@@ -20180,7 +20226,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-16.3';
+const APP_BUILD = '2026-12-17.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

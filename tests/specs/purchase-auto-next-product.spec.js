@@ -30,7 +30,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.evaluate(() => { const s = document.getElementById('purchProduct'); s.value = 'p1'; s.dispatchEvent(new Event('change')); });
   const w0 = await page.evaluate(() => window.__writes.length);
   const hops = [];
-  for (let i = 0; i < 3; i++) { await page.click('#purchNextProdBtn'); hops.push(await sel()); }
+  for (let i = 0; i < 3; i++) { await page.evaluate(() => document.getElementById('purchNextProdBtn').click()); /* รอบ 15 ปุ่ม › ซ่อน (ใช้ปุ่มรูปสินค้าแทน) แต่ยังทำงาน */ hops.push(await sel()); }
   check('› button steps through products in list order (p1 → p2 → p3 → p4), no dropdown needed', JSON.stringify(hops) === JSON.stringify(order.slice(1, 4)), hops);
   check('› button writes nothing', (await page.evaluate(() => window.__writes.length)) === w0);
   await finish(browser);

@@ -28,7 +28,7 @@ const T = '2026-11-20', Y = '2026-11-19';
   check('Phat: header has date and branch count, cherry line dropped when net 0 (2−2)', /พี่พัฒน์ 20\/11\/2026/.test(ph) && /ORDER 2\+1 สาขา/.test(ph) && !/• เชอรี่ /.test(ph), ph);
 
   // แจ้งหนี้: ตัวเลือกรวม/ไม่รวมแยกส่ง
-  await page.evaluate(() => { document.getElementById('msgCardBody').style.display = ''; msgBlockOpen.debt = true; return renderMessages(); });
+  await page.evaluate(() => { document.getElementById('msgCardBody').style.display = ''; msgSel_ = 'debt'; return renderMessages(); });
   const d1 = await txt('debt');
   check('Debt (default = include separate): has "แยกส่ง" heading + 13S row, count 2+1', /แยกส่ง/.test(d1) && /13S/.test(d1) && /ORDER 2\+1 สาขา/.test(d1), d1);
   await page.click('[data-debtsep="0"]');

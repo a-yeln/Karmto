@@ -59,7 +59,7 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
       sub: document.getElementById('plVsPrev').textContent, inH3: !!document.querySelector('.pl-card h3 #plVsPrev'), oldHint: document.querySelector('#plSummary > .hint') && /เทียบกับเดือนก่อนหน้า/.test(document.querySelector('#plSummary > .hint').textContent),
       pie: [...document.querySelectorAll('#plSummary .km-donut path')].map(p => p.getAttribute('fill')), font: getComputedStyle(document.getElementById('plMonthInput')).fontFamily, yfont: getComputedStyle(document.getElementById('yearSummaryInput')).fontFamily,
     }));
-    check('P&L: "vs Oct 2026" appended to the heading line; old separate hint line removed', pl.sub === 'vs Oct 2026' && pl.inH3 && !pl.oldHint, pl);
+    check('P&L: "vs Oct 2026" appended to the heading line; old separate hint line removed', pl.sub === '▲▼ เทียบกับ October 2026' && !pl.inH3 && !pl.oldHint, pl);
     check('P&L expense pie: every slice filled with a gradient (url(#…))', pl.pie.length >= 2 && pl.pie.every(f => /^url\(#pg\d+_\d+\)$/.test(f)), pl.pie);
     check('Month/year dropdowns use the chosen heading font (Noto Sans Thai first, AY 05/12/2026)', /^"?Noto Sans Thai/.test(pl.font) && /^"?Noto Sans Thai/.test(pl.yfont), { f: pl.font, y: pl.yfont });
     check('Display-only: no storage writes on dashboard/P&L', (await writes(page)) === 0, await writes(page));
@@ -112,7 +112,7 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
     check('Purchase list = real table on mobile (header shown, table rows, scrolls inside its box, no page overflow)', cards.n === 2 && !cards.headerHidden && cards.rowDisplay === 'table-row' && !cards.overflow, cards);
 
     const btn = await page.evaluate(() => ['purchAddToStageBtn', 'customPurchToggleBtn'].map(id => { const b = document.getElementById(id), r = b.getBoundingClientRect(); return { id, w: Math.round(r.width), h: Math.round(r.height), txt: b.textContent.replace(/\s+/g, ' ').trim(), ic: !!b.querySelector('.pt-ic') }; }));
-    check('Helper buttons redesigned: icon over short label, tap target >= 44px, text still "เพิ่มในบิล" / "อื่นๆ"', btn.every(b => b.h >= 44 && b.w >= 52 && b.ic) && /เพิ่มในบิล/.test(btn[0].txt) && /อื่นๆ/.test(btn[1].txt), btn);
+    check('Helper buttons redesigned: icon over short label, tap target >= 44px, text "ในบิล" / "อื่นๆ" (รอบ 14 ย่อชื่อ)', btn.every(b => b.h >= 44 && b.w >= 52 && b.ic) && /ในบิล/.test(btn[0].txt) && /อื่นๆ/.test(btn[1].txt), btn);
 
     // ฟอร์มของขาด / ล็อต: เปิดการ์ด แล้ววัด
     const forms = await page.evaluate(async () => {

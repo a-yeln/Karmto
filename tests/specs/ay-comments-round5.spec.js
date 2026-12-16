@@ -21,17 +21,17 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
   // 1) แถบเลือกวันใหม่
   const nav = await page.evaluate(() => { const n = document.querySelector('#cmpCard .cn2'); return { arrows: n.querySelectorAll('.cn-arr').length, date: !!n.querySelector('.cn-pill #cmpDate'),
-    today: !!n.querySelector('[data-cmptoday]'), txt: n.querySelector('.cn-txt').textContent, h: Math.round(n.getBoundingClientRect().height),
+    today: !!n.querySelector('[data-cmptoday]'), txt: n.querySelector('.cn-pill').title, h: Math.round(n.getBoundingClientRect().height),
     over: document.documentElement.scrollWidth > innerWidth, wrap: [...n.querySelectorAll('b,small,button')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getClientRects().length > 1).length }; });
-  check('แถบวัน: ลูกศร 2 ปุ่ม + เม็ดวันที่มีปฏิทินในตัว + บอก "วันนี้"', nav.arrows === 2 && nav.date && !nav.today && /07\/12\/2026/.test(nav.txt) && /วันนี้/.test(nav.txt), nav);
+  check('แถบวัน: ลูกศร 2 ปุ่ม + เม็ดวันที่มีปฏิทินในตัว + บอก "วันนี้"', nav.arrows === 2 && nav.date && !nav.today && /07\/12\/2026/.test(nav.txt) && /Today/.test(nav.txt), nav);
   check('แถบวัน: บรรทัดเดียว ไม่ล้น/ไม่ตัดบรรทัด (360px)', nav.h < 70 && !nav.over && nav.wrap === 0, nav);
   await page.click('#cmpCard [data-cmpday="-1"]');
-  await page.waitForFunction(() => /เมื่อวาน/.test((document.querySelector('#cmpCard .cn-txt') || {}).textContent || ''), null, { timeout: 8000 });
+  await page.waitForFunction(() => /Yesterday/.test((document.querySelector('#cmpCard .cn-pill') || {}).title || ''), null, { timeout: 8000 });
   check('ย้อนวัน: ขึ้น "เมื่อวาน" + ปุ่ม "วันนี้"', await page.evaluate(() => !!document.querySelector('#cmpCard [data-cmptoday]')));
   const wrapY = await page.evaluate(() => [...document.querySelectorAll('#cmpCard .cn2 b, #cmpCard .cn2 small, #cmpCard .cn2 button')].filter(e => e.getClientRects().length > 1 || e.scrollWidth > e.clientWidth + 1).length);
   check('ย้อนวัน + ปุ่มวันนี้: ยังไม่ตัดบรรทัด', wrapY === 0, wrapY);
   await page.click('#cmpCard [data-cmptoday]');
-  await page.waitForFunction(() => /วันนี้/.test((document.querySelector('#cmpCard .cn-txt') || {}).textContent || '') && !document.querySelector('#cmpCard [data-cmptoday]'), null, { timeout: 8000 });
+  await page.waitForFunction(() => /Today/.test((document.querySelector('#cmpCard .cn-pill') || {}).title || '') && !document.querySelector('#cmpCard [data-cmptoday]'), null, { timeout: 8000 });
   check('กด "วันนี้" กลับวันนี้', true);
 
   // 2) ตัวเทียบ: ปุ่มบันทึกเทาจนกว่าจะใส่ "ทำเอง" — กดแล้วไม่เขียน
@@ -40,6 +40,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const s0 = await page.waitForFunction(() => document.querySelector('[data-cmpsave="p4"]').classList.contains('fg-off'), null, { timeout: 8000 }).then(() => true, () => false);
   check('ตัวเทียบ: ยังไม่กรอก = ปุ่มบันทึกเทา', s0);
   const w0 = await writes();
+  await page.$eval('[data-cmpsave="p4"]', b => b.scrollIntoView({ block: 'center' }));
   await page.click('[data-cmpsave="p4"]', { force: true }); await page.waitForTimeout(300);
   check('ตัวเทียบ: กดปุ่มเทา = ไม่เขียนอะไร', (await writes()) === w0);
   await page.fill('[data-cmpself="p4"]', '2');
@@ -51,6 +52,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(100);
   check('จดเหลือ: ยังไม่กรอก = เทา', await page.waitForFunction(() => document.querySelector('[data-clsave]').classList.contains('fg-off'), null, { timeout: 8000 }).then(() => true, () => false));
   const w1 = await writes();
+  // เลื่อนปุ่มมากลางจอก่อนกดแบบ force — ไม่งั้นพิกัดอาจตกที่ปุ่ม ⚡ แถบล่าง (เปิดหน้าค้นหาบังทั้งจอ)
+  await page.$eval('[data-clsave]', b => b.scrollIntoView({ block: 'center' }));
   await page.click('[data-clsave]', { force: true }); await page.waitForTimeout(300);
   check('จดเหลือ: กดเทา = ไม่เขียน', (await writes()) === w1);
   await page.fill('[data-cleft="raw|p4"]', '7');

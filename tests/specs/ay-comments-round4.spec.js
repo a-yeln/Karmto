@@ -19,15 +19,15 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.evaluate(async () => { await switchTab('dashboard'); });
   await page.waitForSelector('#panel-dashboard .psec-bar [data-dtool="left"]', { timeout: 8000 });
   const bar = await page.evaluate(() => [...document.querySelectorAll('#panel-dashboard .psec-bar button')].slice(0, 3).map(b => b.getAttribute('data-dtool') || b.textContent.trim()));
-  check('แดชบอร์ด: แถบหัวข้อ = 🧭 วันนี้ → 🧮 ทำเอง/ซื้อ → 📦 ของเหลือ', bar[0] === '🧭 วันนี้' && bar[1] === 'cmp' && bar[2] === 'left', bar);
+  check('แดชบอร์ด: แถบหัวข้อ = 🧭 วันนี้ → 🧮 ทำเอง/ซื้อ → 📦 ของเหลือ', bar[0] === 'today' && bar[1] === 'cmp' && bar[2] === 'left', bar);
   check('แดชบอร์ด: ไม่มีปุ่มลอย 🧮 แล้ว', await page.evaluate(() => !document.getElementById('cmpFab')));
   await page.click('[data-dtool="left"]');
   await page.waitForSelector('#dashLeftCard .dl-cols', { timeout: 8000 });
   const dl = await page.evaluate(() => ({ open: document.getElementById('dashLeftCard').classList.contains('open'), cmpOpen: document.getElementById('cmpCard').classList.contains('open'),
     raw: document.querySelector('#dashLeftCard .dl-col.raw').textContent.replace(/\s+/g, ' '), cooked: document.querySelector('#dashLeftCard .dl-col.cooked').textContent.replace(/\s+/g, ' '),
-    x: getComputedStyle(document.querySelector('[data-dtool="left"] .dtool-x')).display }));
-  check('ของเหลือ: เหลือดิบ = ล็อตปูจืด 20 กก. / เหลือ = กุ้งแช่ 2', dl.open && !dl.cmpOpen && /ปูจืด\s*20/.test(dl.raw) && /กุ้งแช่\s*2/.test(dl.cooked), dl);
-  check('ของเหลือ: แท็บที่เปิดมีกากบาทปิด', dl.x !== 'none', dl.x);
+    x: document.querySelectorAll('[data-dtool="left"] .dtool-x').length }));
+  check('ของเหลือ: เหลือดิบ = ล็อตปูจืด 20 กก. / เหลือ = กุ้งแช่ 2', dl.open && !dl.cmpOpen && /ปูจืด.*ระบบ\s*20/.test(dl.raw) && /กุ้งแช่.*ระบบ\s*2/.test(dl.cooked), dl);
+  check('ของเหลือ: ไม่มีกากบาท (รอบ 13 — แตะชิปซ้ำ = ปิด)', dl.x === 0, dl.x);
   await page.click('[data-dtool="cmp"]');
   await page.waitForTimeout(400);
   const sw = await page.evaluate(() => [document.getElementById('cmpCard').classList.contains('open'), document.getElementById('dashLeftCard').classList.contains('open')]);
@@ -37,6 +37,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('แตะแท็บที่เปิดอยู่ = ปิด', await page.evaluate(() => !document.getElementById('cmpCard').classList.contains('open')));
 
   // ยอดค้างรับกดปิด/เปิดได้ (จำในเครื่อง ไม่เขียนข้อมูลร้าน)
+  await page.evaluate(() => { if (!document.getElementById('cmdCenter').classList.contains('open')) dashToolOpen_('today'); });
   await page.waitForSelector('#cmdCenter [data-recvtoggle]', { timeout: 8000 });
   await page.click('#cmdCenter [data-recvtoggle]');
   await page.waitForFunction(() => { const b = document.querySelector('#cmdCenter [data-recvtoggle]'); return b && b.classList.contains('off'); }, null, { timeout: 8000 });

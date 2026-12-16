@@ -32,7 +32,7 @@ const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots
 
   const page = await open();
   const r = await page.evaluate(async () => {
-    await switchTab('dashboard');
+    await switchTab('dashboard'); dashToolOpen_('today');
     const w0 = window.__writes.length;
     await renderTodayCommand_();
     const box = document.getElementById('cmdLeftGaps');
@@ -63,7 +63,7 @@ const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots
       const m = await p.evaluate(async ({ theme, mode }) => {
         if (theme) document.documentElement.setAttribute('data-theme', theme); else document.documentElement.removeAttribute('data-theme');
         document.documentElement.setAttribute('data-tmode', mode);
-        await switchTab('dashboard'); await renderTodayCommand_();
+        await switchTab('dashboard'); if (!document.getElementById('cmdCenter').classList.contains('open')) dashToolOpen_('today'); await renderTodayCommand_(); await new Promise(r => setTimeout(r, 700));
         const box = document.getElementById('cmdLeftGaps'); box.scrollIntoView({ block: 'center' });
         const chip = box.querySelector('.cmd-chip'); const cs = getComputedStyle(chip);
         return { overflow: document.documentElement.scrollWidth > window.innerWidth, boxRight: box.getBoundingClientRect().right, h: chip.getBoundingClientRect().height, color: cs.color, bg: cs.backgroundColor };

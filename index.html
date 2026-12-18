@@ -5015,14 +5015,19 @@ function numP(pid, n){
   return Math.round(Number(n)).toLocaleString('th-TH');
 }
 function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billingPaid:{}, billExtra:{}, billNote:{}, billNoteShowOnBill:{}, billClaimNotes:{}, noStock:{all:{}, branch:{}}, shortQty:{}, unitDiscount:{}, unitPrice:{}, billDiscount:{}, itemNote:{}, expenses:[], personalIncome:[], personalExpense:[], purchases:[], purchaseGroupPayment:{}, messageOverrides:{}, feeNote:'', dashNote:''}; }
-function branchDisplayName(b){ if(b.label) return b.label; return b.code==='00' ? b.area : `สาขา ${b.code} ${b.area}`; }
+// ร้านลูกค้านอกเครือ (รหัสขึ้นต้นด้วยตัวอักษร เช่น ST = ร้านส้มตำมหาชน) — ไม่ใช่สาขาทวีโชค: โชว์ชื่อร้านอย่างเดียว ไม่มีคำว่า "สาขา" (AY 18/12/2026)
+// แค่ป้ายชื่อ — Brand fee ยังนับตามปกติ (isFeeExempt ดูแค่ติ๊ก "แยกส่ง")
+function isShopCode_(code){ return /^[A-Za-z]/.test(String(code||'')); }
+function branchRef_(code){ return isShopCode_(code) ? branchName(code) : `สาขา ${code} ${branchName(code)}`; }
+function branchDisplayName(b){ if(b.label) return b.label; if(isShopCode_(b.code)) return b.area || b.code; return b.code==='00' ? b.area : `สาขา ${b.code} ${b.area}`; }
 // ชื่อสาขาในแถวบิล: ตัดคำว่า "สาขา" และเลขสาขาออก (เลขอยู่ในกรอบเข้มข้างหน้าแล้ว) — แสดงผลอย่างเดียว
 function billRowBranchName_(code){ const n = String(branchName(code)).replace(/^สาขา\s*/,''); return n.replace(new RegExp('^'+String(code).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),'') || n; }
-function branchBillLabel(b){ if(b.label) return b.label; return b.code==='00' ? b.area : `สาขา${b.code}(สาขา${b.area})`; }
+function branchBillLabel(b){ if(b.label) return b.label; if(isShopCode_(b.code)) return b.area || b.code; return b.code==='00' ? b.area : `สาขา${b.code}(สาขา${b.area})`; }
 function branchAutoAddr(b){
   if(!b) return '';
   if(b.label) return b.label;
   if(b.code==='00') return b.area;
+  if(isShopCode_(b.code)) return b.area || b.code;
   return `ทวีโชคหมูกะทะสาขา ${b.code}(สาขา${b.area})`;
 }
 function isFeeExempt(code){ const b = branchByCode(code); return !!(b && b.separate); }
@@ -5788,7 +5793,7 @@ async function writeBillingPaid_(iso, code, value){
   try{
     const amt = branchBillAmount(fresh.orders[code]||{}, iso, fresh, code) + Number((fresh.billExtra||{})[code]||0);
     const pd = value && value.paidDate ? ` (โอนวันที่ ${formatDDMMYYYY(value.paidDate)})` : '';
-    logActivity_(`${value ? '✅ โอนแล้ว' : '↩️ เปลี่ยนเป็นรอโอน'} บิลสาขา ${code} ${branchName(code)} ${money(amt)}${value?pd:''} — บิลวันที่ ${formatDDMMYYYY(iso)}`);
+    logActivity_(`${value ? '✅ โอนแล้ว' : '↩️ เปลี่ยนเป็นรอโอน'} บิล${branchRef_(code)} ${money(amt)}${value?pd:''} — บิลวันที่ ${formatDDMMYYYY(iso)}`);
   }catch(e){}
   dayCache_[iso] = fresh; // เก็บแคชให้ตรงกับของจริงบนเซิร์ฟเวอร์ เหมือนที่ saveDay() ทำ
   writeDayToLocalStorage_(iso, fresh);
@@ -6579,7 +6584,7 @@ async function checkQueuedOrderWrites_(){
     const items = [...warned.values()];
     items.forEach(({iso, code})=>{
       const msg = `บิลสาขา ${code} วันที่ ${formatDDMMYYYY(iso)} ถูกติ๊กจ่ายระหว่างออฟไลน์ ออเดอร์ที่ส่งทีหลังอาจทับ — ตรวจที่หน้าบิล`;
-      logActivity_(`⚠️ บิลสาขา ${code} ${branchName(code)} ถูกติ๊กจ่ายระหว่างที่ออเดอร์รอส่ง (ออฟไลน์) — ออเดอร์ที่ส่งทีหลังอาจทับ ตรวจยอดที่หน้าบิล (วันที่ ${formatDDMMYYYY(iso)})`);
+      logActivity_(`⚠️ บิล${branchRef_(code)} ถูกติ๊กจ่ายระหว่างที่ออเดอร์รอส่ง (ออฟไลน์) — ออเดอร์ที่ส่งทีหลังอาจทับ ตรวจยอดที่หน้าบิล (วันที่ ${formatDDMMYYYY(iso)})`);
       const v = orderSavedView_;
       if(v && v.iso === iso && v.code === code && ['queued','saved','mismatch'].includes(v.phase) && !v.warn){
         v.warn = `⚠️ ${msg}`;
@@ -6642,7 +6647,7 @@ function orderBillAmount_(row, iso, d, code){
 function paidEditConfirmText_(code, iso, d, oldRow, newRow, fromCache){
   const info = paidInfoText_((d.billingPaid||{})[code]);
   return [
-    `บิลสาขา ${code} ${branchName(code)} ของวันที่ ${formatDDMMYYYY(iso)} จ่ายแล้ว${info ? ' ('+info+')' : ''}`,
+    `บิล${branchRef_(code)} ของวันที่ ${formatDDMMYYYY(iso)} จ่ายแล้ว${info ? ' ('+info+')' : ''}`,
     `ออเดอร์เดิม: ${orderRowSummary_(oldRow) || 'ไม่มีรายการ'}`,
     `ออเดอร์ใหม่: ${orderRowSummary_(newRow) || 'ไม่มีรายการ'}`,
     `ยอดบิล ${money(orderBillAmount_(oldRow, iso, d, code))} → ${money(orderBillAmount_(newRow, iso, d, code))}`,
@@ -6656,7 +6661,7 @@ function paidDeleteConfirmText_(code, iso, d, oldRow, fromCache){
   const info = paidInfoText_(bp);
   const paidAmt = Number(bp && (bp.transferAmount != null ? bp.transferAmount : bp.billedAmount));
   return [
-    `บิลสาขา ${code} ${branchName(code)} ของวันที่ ${formatDDMMYYYY(iso)} จ่ายแล้ว${info ? ' ('+info+')' : ''}`,
+    `บิล${branchRef_(code)} ของวันที่ ${formatDDMMYYYY(iso)} จ่ายแล้ว${info ? ' ('+info+')' : ''}`,
     `ออเดอร์ที่จะลบ: ${orderRowSummary_(oldRow) || 'ไม่มีรายการ'}`,
     `ยอดบิล ${money(orderBillAmount_(oldRow, iso, d, code))} → ${money(0)}${isFinite(paidAmt) && paidAmt > 0 ? ` (ยอดที่จ่ายไปแล้ว ${money(paidAmt)} จะค้างอยู่ไม่ตรงบิล)` : ''}`,
     `ระบบไม่แก้สถานะจ่ายให้ (ต้องไปแก้ที่หน้าบิลเอง)`,
@@ -6882,7 +6887,7 @@ async function saveRow(){
       logActivity_(`⚠️ ${warn} (วันที่ ${formatDDMMYYYY(iso)})`);
     }
     if(!queued && paidBefore && !orderRowsEqual_(oldRow, row)) warn = `บิลสาขา ${code} จ่ายแล้ว — ยืนยันแก้ออเดอร์แล้ว ตรวจยอดที่จ่ายไปให้ตรงบิลใหม่ที่หน้าบิล`;
-    logActivity_(`${hadOrder?'แก้ไขออเดอร์':'บันทึกออเดอร์'} สาขา ${code} ${branchName(code)} ${orderRowSummary_(row)}${queued?' (รอส่ง)':''}${paidBefore?' (บิลจ่ายแล้ว — ยืนยันแก้)':''} — วันที่ ${formatDDMMYYYY(iso)}`);
+    logActivity_(`${hadOrder?'แก้ไขออเดอร์':'บันทึกออเดอร์'} ${branchRef_(code)} ${orderRowSummary_(row)}${queued?' (รอส่ง)':''}${paidBefore?' (บิลจ่ายแล้ว — ยืนยันแก้)':''} — วันที่ ${formatDDMMYYYY(iso)}`);
     editingCode = null;
     if(orderDraftMem_ && orderDraftMem_.drafts) delete orderDraftMem_.drafts[code]; // ร่างค้างของรหัสนี้หมดหน้าที่แล้ว (ร่างอีกฝั่งคงไว้)
     // ถึงตรงนี้เขียนเสร็จจริงแล้ว — ปล่อยตัวกันซ้ำทันที แอนิเมชันที่ตามมาเป็นแค่การโชว์ ไม่หน่วงการเขียน/ไม่ทำให้ saveRow ช้าลง
@@ -6940,7 +6945,7 @@ async function deleteOrder_(code, btn){
     catch(e){ showToast('เช็คข้อมูลล่าสุดไม่ได้ (เน็ตมีปัญหา?) ยังไม่ได้ลบ'); return false; }
     const oldRow = (d.orders||{})[code];
     const paidBefore = !!(d.billingPaid||{})[code];
-    const okText = paidBefore ? paidDeleteConfirmText_(code, iso, d, oldRow, fromCache) : `ลบออเดอร์สาขา ${code} ${branchName(code)} ของวันนี้ทั้งหมดเลยใช่ไหม?`;
+    const okText = paidBefore ? paidDeleteConfirmText_(code, iso, d, oldRow, fromCache) : `ลบออเดอร์${branchRef_(code)} ของวันนี้ทั้งหมดเลยใช่ไหม?`;
     if(!confirm(okText)) return false;
     let res;
     try{
@@ -6963,7 +6968,7 @@ async function deleteOrder_(code, btn){
     dayCache_[iso] = fresh;
     writeDayToLocalStorage_(iso, fresh);
     if(iso===currentDate) dayData = fresh;
-    logActivity_(`ลบออเดอร์ สาขา ${code} ${branchName(code)}${queued?' (รอส่ง)':''}${paidBefore?' (บิลจ่ายแล้ว — ยืนยันลบ)':''} — วันที่ ${formatDDMMYYYY(iso)}`);
+    logActivity_(`ลบออเดอร์ ${branchRef_(code)}${queued?' (รอส่ง)':''}${paidBefore?' (บิลจ่ายแล้ว — ยืนยันลบ)':''} — วันที่ ${formatDDMMYYYY(iso)}`);
     // ของที่พิมพ์ค้าง/สถานะบันทึกของรหัสที่เพิ่งลบ หมดความหมายแล้ว
     if(orderSavedView_ && orderSavedView_.iso === iso && orderSavedView_.code === code) orderSavedView_ = null;
     if(orderDraftMem_ && orderDraftMem_.drafts) delete orderDraftMem_.drafts[code];
@@ -7395,7 +7400,7 @@ function fileToBase64(file){
     reader.readAsDataURL(file);
   });
 }
-function findBranchFromOcr(branchCodeGuess, branchAreaGuess){
+function findBranchFromOcr(branchCodeGuess, branchAreaGuess, headLines){
   if(branchCodeGuess){
     const norm = String(branchCodeGuess).trim().replace(/^0+(?=\d)/,'');
     const direct = settings.branches.find(b=> b.code===String(branchCodeGuess).trim() || b.code.replace(/^0+(?=\d)/,'')===norm );
@@ -7406,7 +7411,42 @@ function findBranchFromOcr(branchCodeGuess, branchAreaGuess){
     const match = settings.branches.find(b=> b.area && (b.area.includes(needle) || needle.includes(b.area)));
     if(match) return match;
   }
+  // ร้านที่ใช้รหัสตัวอักษร (เช่น ST = ร้านส้มตำมหาชน) หัวรูปไม่มี "สาขา N" — เทียบจากชื่อร้านในบรรทัดหัว (ทนคำอ่านเพี้ยน)
+  if(headLines && headLines.length) return findBranchByNameText_(headLines);
   return null;
+}
+// ตัดทุกอย่างเหลือแต่ตัวอักษรไทย/อังกฤษ/เลข (ไม่เอาวรรณยุกต์ ช่องว่าง อิโมจิ เครื่องหมาย) — ใช้เทียบชื่อร้านกับข้อความ OCR
+function ocrNameKey_(s){
+  // ไม้หันอากาศ/ไม้ไต่คู้ OCR สลับกับวรรณยุกต์บ่อย → ตัดทิ้ง; นิคหิต+า (ํา) = สระอำ
+  return normalizeOcrTh_(s).replace(/ํา/g,'ำ').replace(/[ั็ํ]/g,'').replace(/[^ก-ฮะ-ฺเ-ๅa-z0-9]/g,'');
+}
+function ocrBigramDice_(a, b){
+  if(a.length < 2 || b.length < 2) return 0;
+  const grams = s=>{ const m = new Map(); for(let i=0;i<s.length-1;i++){ const g=s.slice(i,i+2); m.set(g,(m.get(g)||0)+1); } return m; };
+  const A = grams(a), B = grams(b); let hit = 0;
+  A.forEach((n,g)=>{ hit += Math.min(n, B.get(g)||0); });
+  return 2*hit/((a.length-1)+(b.length-1));
+}
+// หาสาขาจากชื่อในบรรทัดหัวรูปออเดอร์: ตรงเป๊ะ (หลังตัดวรรณยุกต์/ช่องว่าง) ก่อน ไม่งั้นเทียบแบบใกล้เคียง (ช่วงข้อความยาวเท่าชื่อ) ≥ 0.7
+// เทียบกับ ชื่อพื้นที่ / ป้ายชื่อ / ชื่อผู้ซื้อในบิล — ต้องได้สาขาเดียวที่คะแนนสูงสุดชัดเจน ไม่งั้นคืน null ให้ AY เลือกเอง (ห้ามเดา)
+function findBranchByNameText_(headLines){
+  const keys = (headLines||[]).map(ocrNameKey_).filter(k=>k.length>=3);
+  if(!keys.length) return null;
+  let best = null, bestScore = 0, tie = false;
+  (settings.branches||[]).forEach(b=>{
+    const names = [b.area, b.label, b.billName].map(ocrNameKey_).filter(n=>n.length>=4);
+    let sc = 0;
+    names.forEach(n=>{
+      keys.forEach(k=>{
+        if(k.includes(n)){ sc = Math.max(sc, 1 + n.length/1000); return; } // ตรงเป๊ะ: ชื่อยาวกว่าชนะ (ประชาอุทิศคู่สร้าง > ประชาอุทิศ)
+        const w = Math.min(n.length, k.length);
+        for(let i=0;i+w<=k.length;i++) sc = Math.max(sc, ocrBigramDice_(n, k.slice(i,i+w)) * (w/n.length));
+      });
+    });
+    if(sc > bestScore + 1e-9){ best = b; bestScore = sc; tie = false; }
+    else if(sc >= 0.7 && Math.abs(sc - bestScore) < 1e-9 && best && best.code !== b.code) tie = true;
+  });
+  return (best && bestScore >= 0.7 && !tie) ? best : null;
 }
 // ตัดวรรณยุกต์ (ไม้เอก โท ตรี จัตวา) และไม้ทัณฑฆาต ออกก่อนเทียบชื่อสินค้าเสมอ — OCR อ่านคำไทยยาวๆ ที่มีวรรณยุกต์
 // ซ้อนกันหลายจุด (เช่น "เชอรี่" ในเนื้อหอยเชอรี่) ผิดหรือตกหล่นบ่อยมาก เทียบแบบตัดวรรณยุกต์ทิ้งทั้งสองฝั่งจะทนทานกว่ามาก
@@ -7559,6 +7599,15 @@ function parseOcrText(text){
       break;
     }
   }
+  // บรรทัดหัว (ก่อนแถวสินค้าแรก, ไม่เกิน 3 บรรทัด) — ร้านรหัสตัวอักษรไม่มี "สาขา N" ให้ findBranchFromOcr เทียบชื่อร้านจากตรงนี้
+  const headLines = [];
+  if(!branchCode){
+    for(const line of lines){
+      if(matchProductFromOcrName(stripOcrSkuPrefix(line)) || /[(（][^)）]{0,12}(?:กก|กร|กระ|คก|ปุก|nn|an)/i.test(line)) break;
+      headLines.push(line);
+      if(headLines.length >= 3) break;
+    }
+  }
   const items = [];
   const unmatched = []; // เจอชื่อสินค้าแล้วแต่หาจำนวนไม่เจอเลยในบรรทัดใกล้ๆ — เก็บไว้โชว์ให้เห็นว่า OCR อ่านได้ว่าอะไรบ้าง
   // แทนที่จะหายไปเงียบๆ โดยไม่มีร่องรอยอะไรให้ตรวจสอบเลย (เช่น รูปแบบจริง "Bm9 หอยเชอรี่ (กก.)" ไม่มีเลขจำนวนอยู่ในบรรทัดนี้เลย ต้องหาบรรทัดถัดๆ ไป)
@@ -7589,7 +7638,7 @@ function parseOcrText(text){
       unmatched.push({name: line, nearbyLines});
     }
   }
-  return {branchCode, branchArea, items, unmatched};
+  return {branchCode, branchArea, headLines, items, unmatched};
 }
 // เช็คว่าแถวออเดอร์นี้มีของจริงอยู่ไหม (ไม่ใช่แค่ {} เปล่าๆ หรือทุกช่องเป็น 0) — ใช้กันเขียนทับของจริงที่มีอยู่แล้วโดยไม่รู้ตัว
 // ต้องนับสินค้าอื่นๆ (+ อื่นๆ) ด้วยเสมอเหมือน orderRowHasOrder_ ไม่งั้นสาขาที่มีแต่ของนอกแคตตาล็อกจะไม่โดนเตือนก่อนเขียนทับ
@@ -7623,7 +7672,7 @@ async function readOrderImage(file){
 // เติมผลอ่านลง "ฟอร์ม" เท่านั้น (ไม่บันทึก) — ใช้ร่วมกันระหว่างอ่านรูปในเครื่อง กับร่างออเดอร์จาก LINE; AY ต้องกด "บันทึกสาขานี้" เองทุกครั้ง
 function fillOrderFormFromParsed_(parsed, statusEl, fromLine){
   {
-    const branch = findBranchFromOcr(parsed.branchCode, parsed.branchArea);
+    const branch = findBranchFromOcr(parsed.branchCode, parsed.branchArea, parsed.headLines);
     if(!branch){
       statusEl.textContent = `อ่านได้แต่หาสาขาไม่เจอ (อ่านว่า "${parsed.branchArea||parsed.branchCode||'-'}") กรุณาเลือกสาขาเอง แล้วกรอกจำนวนจากภาพด้วยตัวเอง`;
       return false;
@@ -7681,7 +7730,7 @@ async function loadLineOrderDrafts_(force){
       seen.add(d+'|'+x.id);
       let parsed;
       try{ parsed = parseOcrText(x.text.slice(0, 1200)); }catch(e){ return; }
-      const branch = findBranchFromOcr(parsed.branchCode, parsed.branchArea);
+      const branch = findBranchFromOcr(parsed.branchCode, parsed.branchArea, parsed.headLines);
       const row = {};
       (parsed.items||[]).forEach(it=>{ const pid = matchProductFromOcrName(it.name); if(pid) row[pid] = Number(it.qty)||0; });
       const n = Object.keys(row).length;
@@ -7755,7 +7804,7 @@ async function readOrderImages(fileList){
     ocrReadingAnim_(statusEl, `กำลังอ่านภาพ ${i+1}/${files.length} (ใช้เวลาสักครู่ต่อภาพ)…`);
     try{
       const parsed = await parseOrderImage(files[i]);
-      const branch = findBranchFromOcr(parsed.branchCode, parsed.branchArea);
+      const branch = findBranchFromOcr(parsed.branchCode, parsed.branchArea, parsed.headLines);
       if(!branch){ failedList.push(`${files[i].name} (หาสาขาไม่เจอ: ${parsed.branchArea||parsed.branchCode||'-'})`); continue; }
       const row = {};
       (parsed.items||[]).forEach(it=>{ const pid = matchProductFromOcrName(it.name); if(pid) row[pid] = Number(it.qty)||0; });
@@ -9295,7 +9344,7 @@ function renderBillingList(){
 async function saveReceiptAsImage(code){
   const node = document.getElementById(`receiptcard-${code}`);
   if(!node){ showToast('ไม่พบบิล'); return; }
-  logActivity_(`บันทึกรูปบิล สาขา ${code} ${branchName(code)} — วันที่ ${formatDDMMYYYY(currentDate)}`);
+  logActivity_(`บันทึกรูปบิล ${branchRef_(code)} — วันที่ ${formatDDMMYYYY(currentDate)}`);
   showToast('กำลังโหลดตัวช่วยสร้างรูปภาพ…');
   if(!(await ensureHtml2Canvas_())){ showToast('โหลดตัวช่วยสร้างรูปภาพไม่สำเร็จ ลองเชื่อมอินเทอร์เน็ตแล้วลองใหม่'); return; }
   showToast('กำลังสร้างรูปภาพ…');
@@ -20257,7 +20306,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-17.2';
+const APP_BUILD = '2026-12-18.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -22860,7 +22909,18 @@ async function init(){
   guardedClick('saveRowBtn', saveRow);
   wireStickyHeaderVar_(); // วัดความสูงหัวตรึงจริง → --stick-h (ใช้กับ scroll-margin-top ของฟอร์มออเดอร์)
   wireOrderSaveState_(); // การ์ดสถานะบันทึก: ✎ แก้ไข / → สาขาถัดไป + ฟังคิวออฟไลน์ส่งเสร็จ + ชิป ● ยังไม่บันทึก
-  document.getElementById('clearRowBtn').addEventListener('click', ()=>{ if(orderSaving_) return; editingCode=null; orderSavedView_ = null; clearOrderDrafts_(); renderProductInputs(); });
+  // ล้าง = ล้างช่องในฟอร์มให้ว่างจริง (เดิมวาดฟอร์มใหม่จากออเดอร์ที่บันทึกไว้ → สาขาที่บันทึกแล้วกดล้างแล้วเลขเดิมกลับมา ดูเหมือนปุ่มไม่ทำงาน)
+  // ไม่เขียนข้อมูลอะไร — ออเดอร์ที่บันทึกไว้ยังอยู่จนกว่าจะกด "บันทึกสาขานี้" (บิลจ่ายแล้วถามยืนยันตามเดิม) หรือกดลบในรายการ
+  document.getElementById('clearRowBtn').addEventListener('click', ()=>{
+    if(orderSaving_) return;
+    editingCode=null; orderSavedView_ = null; clearOrderDrafts_(); renderProductInputs();
+    const code = document.getElementById('branchSelect').value;
+    const had = orderRowHasOrder_(dayData.orders[code]);
+    document.querySelectorAll('.prodinput').forEach(inp=>{ inp.value = ''; });
+    customItemsStaged = []; renderCustomItemsSection_();
+    const st = document.getElementById('orderImageStatus'); if(st) st.textContent = '';
+    if(had){ onOrderFormChanged_(); showToast('ล้างช่องแล้ว — ออเดอร์ที่บันทึกไว้ยังอยู่ ถ้าจะลบให้กดลบในรายการด้านล่าง'); }
+  });
   guardedClick('saveLeftoverBtn', saveLeftover);
   fgSetupStatic_();
   const ltInput = document.getElementById('ltImgInput');

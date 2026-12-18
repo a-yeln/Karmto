@@ -5018,7 +5018,7 @@ function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billin
 // ร้านลูกค้านอกเครือ (รหัสขึ้นต้นด้วยตัวอักษร เช่น ST = ร้านส้มตำมหาชน) — ไม่ใช่สาขาทวีโชค: โชว์ชื่อร้านอย่างเดียว ไม่มีคำว่า "สาขา" (AY 18/12/2026)
 // แค่ป้ายชื่อ — Brand fee ยังนับตามปกติ (isFeeExempt ดูแค่ติ๊ก "แยกส่ง")
 function isShopCode_(code){ return /^[A-Za-z]/.test(String(code||'')); }
-function branchRef_(code){ return isShopCode_(code) ? branchName(code) : `${branchRef_(code)}`; }
+function branchRef_(code){ return isShopCode_(code) ? branchName(code) : `สาขา ${code} ${branchName(code)}`; }
 function branchDisplayName(b){ if(b.label) return b.label; if(isShopCode_(b.code)) return b.area || b.code; return b.code==='00' ? b.area : `สาขา ${b.code} ${b.area}`; }
 // ชื่อสาขาในแถวบิล: ตัดคำว่า "สาขา" และเลขสาขาออก (เลขอยู่ในกรอบเข้มข้างหน้าแล้ว) — แสดงผลอย่างเดียว
 function billRowBranchName_(code){ const n = String(branchName(code)).replace(/^สาขา\s*/,''); return n.replace(new RegExp('^'+String(code).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*'),'') || n; }

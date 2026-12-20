@@ -3912,6 +3912,34 @@ html[data-theme=neon] .card.pd-card #pdInfo.pdx .pdx-main,html[data-theme=neon] 
 html[data-theme=neon] #pdInsight .pdi{background:#1B1D35!important;border-color:#3A3D6A!important;} html[data-theme=neon] #pdInsight .pdi small{color:#C9CCEA!important;}
 html[data-theme=neon] #pdInsight .pdi-best b{color:#FFD36B!important;} html[data-theme=neon] #pdInsight .pdi-worst b{color:#FF9DB3!important;} html[data-theme=neon] #pdInsight .pdi-avg b{color:#9DD8FF!important;} html[data-theme=neon] #pdInsight .pdi-loss b{color:#D4C8FF!important;}
 html[data-theme=neon] #pdInsight .pdi-ic{background:linear-gradient(145deg,#2A2D55,#1B1D35);}
+/* รอบ 18 — AY สั่ง "อ่านแก้เมิร์จ" โดยยังไม่เลือกในหน้าถามรอบ 17 → ใช้ตัวที่แนะนำ: 1E หัวการ์ดกำไรรายวันทะเลเคลื่อนไหว, 3A ✓ ลูกแก้วฟ้า 3D, 4B ลูกศรเหลือง 3D กดยุบ
+   (ข้อ 5 กติกาสีเขียวยังไม่ทำ รอ AY เลือก) */
+.card > h3.h3-fx-pd{background:linear-gradient(180deg,#5AB8F2,#3E8FD8)!important;}
+.card.pd-card #pdInfo.pdx{background:linear-gradient(180deg,#3E8FD8,#3A86D0)!important;position:relative;overflow:hidden;padding-bottom:20px!important;}
+.card.pd-card #pdInfo.pdx::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='16'%3E%3Cpath d='M0 8 Q25 0 50 8 T100 8 V16 H0Z' fill='%23B9E3FF' opacity='.75'/%3E%3C/svg%3E") repeat-x;background-size:100px 16px;animation:pdWave_ 4s linear infinite;pointer-events:none;}
+.card.pd-card #pdInfo.pdx > *{position:relative;z-index:1;}
+@keyframes pdWave_{to{background-position:200px 0}}
+.pd-sea{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;}
+.pd-sea .pd-fish{position:absolute;top:30%;left:0;font-style:normal;font-size:14px;opacity:.9;animation:pdSwim_ 12s linear infinite;}
+.pd-sea .pd-bub{position:absolute;bottom:2px;width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);animation:pdRise_ 3s ease-in infinite;}
+.card > h3.h3-fx-pd .h3-t,.card > h3.h3-fx-pd .pl-legend{position:relative;z-index:1;}
+@keyframes pdSwim_{0%{transform:translateX(-20px) scaleX(-1)}49%{transform:translateX(min(70vw,560px)) scaleX(-1)}50%{transform:translateX(min(70vw,560px)) scaleX(1)}100%{transform:translateX(-20px) scaleX(1)}}
+@keyframes pdRise_{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pd-sea i,.card.pd-card #pdInfo.pdx::after{animation:none!important;}}
+html[data-theme=neon] .card > h3.h3-fx-pd{background:linear-gradient(180deg,#2A3A8A,#1B2560)!important;}
+html[data-theme=neon] .card.pd-card #pdInfo.pdx{background:linear-gradient(180deg,#1B2560,#18204F)!important;}
+.wf-step.done .wf-dot{background:radial-gradient(circle at 35% 30%,#fff 0 4px,#8FD3FF 7px,#2F8EDB 72%)!important;border-color:#fff!important;color:#fff!important;box-shadow:0 3px 0 #1F6FB8,0 6px 12px -6px rgba(31,111,184,.6);text-shadow:0 1px 0 rgba(0,0,0,.2);animation:wfPop_ .6s both;}
+.wf-step.done:not(:last-child)::after{border-color:#5AB8F2!important;}
+@keyframes wfPop_{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.wf-step.done .wf-dot{animation:none;}}
+.cmp-toprow .cn2 .cn-arr{--sh:#C99A1E;color:#6B4A00!important;background:linear-gradient(#FFE58A,#F5C542)!important;box-shadow:0 4px 0 var(--sh)!important;animation:cnPress_ 2.4s infinite;}
+.cmp-toprow .cn2 .cn-arr[data-cmpday="-1"]{animation-delay:1.2s;}
+.cmp-toprow .cn2 .cn-arr:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)!important;}
+.cmp-toprow .cn2 .cn-arr:disabled{background:#F3EBD2!important;color:#A89A70!important;box-shadow:none!important;animation:none;}
+@keyframes cnPress_{0%,70%,100%{transform:translateY(0);box-shadow:0 4px 0 var(--sh)}80%{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}}
+@media (prefers-reduced-motion:reduce){.cmp-toprow .cn2 .cn-arr{animation:none;}}
+/* ตารางต้นทุนซื้อ: อิโมจิแทนชื่อสินค้า (ชื่อเต็มโผล่เมื่อชี้/แตะค้าง) */
+table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
 </style>
 </head>
 <body>
@@ -4079,7 +4107,7 @@ html[data-theme=neon] #pdInsight .pdi-ic{background:linear-gradient(145deg,#2A2D
           <div class="dwtile kpi danger wide2" data-tone="pink" data-action="jumpLongestOverdue"><span class="kpi-ic" aria-hidden="true">⏳</span><div class="dm-label">ค้างโอน</div><div class="dm-value num" id="dashUnpaidWide">0</div><div class="kpi-sub" id="kpiUnpaidSub">&nbsp;</div><div class="kpi-bar" aria-hidden="true"><i id="kpiUnpaidBar"></i></div></div>
         </div>
         <div class="card dash-wide-card pd-card">
-          <h3 class="h3-fx-pd"><span class="h3-t">📊 กำไรรายวัน</span><span class="pl-legend"><i class="pd-sw-bar"></i>กำไร <i class="pd-sw-line"></i>เฉลี่ย 7 วัน</span></h3>
+          <h3 class="h3-fx-pd"><span class="pd-sea" aria-hidden="true"><i class="pd-fish">🐟</i><i class="pd-bub" style="left:22%"></i><i class="pd-bub" style="left:56%;animation-delay:1s"></i><i class="pd-bub" style="left:82%;animation-delay:2s"></i></span><span class="h3-t">📊 กำไรรายวัน</span><span class="pl-legend"><i class="pd-sw-bar"></i>กำไร <i class="pd-sw-line"></i>เฉลี่ย 7 วัน</span></h3>
           <div id="pdInfo" class="hint"></div>
           <div id="profitDailyChart" class="loading">กำลังโหลด…</div>
           <div id="pdInsight" class="pd-insight"></div>
@@ -16583,7 +16611,7 @@ function renderPurchaseList(){
       const profitPerUnit = sellPrice - cpu;
       const profitTotal = profitPerUnit * sq;
       const profitColor = profitTotal>=0 ? 'var(--success-ink)' : 'var(--danger-ink)';
-      const displayName = isCustom ? `📦 ${escapeHtml(e.customName)}` : `${p.emoji} ${p.name}`;
+      const displayName = isCustom ? `📦 ${escapeHtml(e.customName)}` : `<span class="pt-em" role="img" title="${escapeHtml(p.name)}" aria-label="${escapeHtml(p.name)}">${p.emoji}</span>`; // AY 16/12 (หน้าถามรอบ 13 ตาราง): อิโมจิแทนชื่อสินค้า บรรทัดเดียว
       const buyUnit = isCustom ? '' : purchaseBuyUnit(e.productId);
       const sellUnit = isCustom ? '' : (e.productId==='p7' ? 'กป.' : purchaseSellUnit(e.productId)); // รอบ 9: ตารางแคบ ย่อ "กระปุก" = กป. (AY)
       const extraTxt = Number(e.extra||0) ? ` + ${numP(e.productId, e.extra)}` : '';
@@ -20306,7 +20334,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-18.1';
+const APP_BUILD = '2026-12-21.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

@@ -3940,6 +3940,11 @@ html[data-theme=neon] .card.pd-card #pdInfo.pdx{background:linear-gradient(180de
 @media (prefers-reduced-motion:reduce){.cmp-toprow .cn2 .cn-arr{animation:none;}}
 /* ตารางต้นทุนซื้อ: อิโมจิแทนชื่อสินค้า (ชื่อเต็มโผล่เมื่อชี้/แตะค้าง) */
 table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
+/* รอบ 19 — เม้น "ลดระยะห่างบรรทัด" ที่แถบหัวข้อลัด: แถบเตี้ยลง ปุ่มเตี้ยลง ช่องว่างใต้แถบน้อยลง (ทุกหน้า) */
+.psec-bar{padding:7px 2px 3px;margin-bottom:6px;}
+.psec-bar button{min-height:34px;padding:0 12px;}
+.panel > .psec-bar[data-gsec]{margin:-6px 0 6px;}
+@media (min-width:1024px){ .panel > .psec-bar[data-gsec]{margin:-12px 0 4px;padding:7px 2px 3px;} }
 </style>
 </head>
 <body>
@@ -20334,7 +20339,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-21.1';
+const APP_BUILD = '2026-12-21.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

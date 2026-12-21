@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>/* AY 21/12 "ทำไมจำลองสลับเวอร์โทรศัพท์ไม่ได้" — เลือกหน้าจอเองได้ (เก็บในเครื่องนี้เท่านั้น ไม่แตะข้อมูล) */
+(function(){try{if(window.name==='kmViewFrame')return;var m=localStorage.getItem('karmto_view');var w=m==='phone'?430:m==='desk'?1280:0;if(w){var v=document.querySelector('meta[name=viewport]');if(v)v.setAttribute('content','width='+w);}}catch(e){}})();
+</script>
 <title>Karmto — ระบบสั่งของรายวัน</title>
 <script>
   // ใส่ธีมก่อนหน้าแสดงผล กันกระพริบเป็นสีเดิมแว้บหนึ่ง — ค่าเก็บในเครื่องนี้เท่านั้น
@@ -4111,6 +4114,18 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
 .ptt2 .ptt-chip.wait{background:#FFF1C9;color:#6B4300;}
 .ptt2 .ptt-chip.lot{background:#E6F1FF;color:#174E86;}
 @media (prefers-reduced-motion:reduce){.pt-total.ptt2::after,.ptt2 .ptt-ic{animation:none;}}
+/* 📐 เลือกหน้าจอ (AY 21/12) */
+.vm-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:#E9ECF2;margin-top:6px;max-width:100%;}
+.vm-seg button{border:0;background:transparent;border-radius:9px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:700;color:#3a4458;cursor:pointer;white-space:nowrap;}
+.vm-seg button.on{background:#fff;color:#1d2433;box-shadow:0 1px 4px rgba(0,0,0,.14);}
+[data-theme="neon"] .vm-seg{background:rgba(255,255,255,.08);} [data-theme="neon"] .vm-seg button{color:#cfd6e6;} [data-theme="neon"] .vm-seg button.on{background:#2A3A8A;color:#fff;}
+#kmViewFrameWrap{position:fixed;inset:0;z-index:100000;background:linear-gradient(160deg,#DCEBFF,#FFF4C9 55%,#FFDCEB);display:flex;flex-direction:column;align-items:center;}
+#kmViewFrameWrap .vf-bar{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;height:42px;box-sizing:border-box;font:700 13px/1.2 'IBM Plex Sans Thai',sans-serif;color:#1d2433;}
+#kmViewFrameWrap .vf-bar button{border:0;border-radius:999px;padding:6px 14px;font:inherit;background:#fff;color:#1d2433;box-shadow:0 2px 0 rgba(0,0,0,.12);cursor:pointer;}
+#kmViewFrameWrap .vf-stage{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 10px 30px -10px rgba(30,40,80,.45);background:#fff;}
+#kmViewFrameWrap iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff;}
+html.km-vf-open body{overflow:hidden;}
+html.km-in-vf #viewModeCard .vm-seg{display:none;}
 </style>
 </head>
 <body>
@@ -4809,6 +4824,15 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
   </div>
 
   <div class="panel" id="panel-settings">
+    <div class="card dash-wide-card" id="viewModeCard">
+      <h3>📐 หน้าจอเครื่องนี้ <span class="subhint">(สลับดูแบบมือถือ/คอมได้ เก็บในเครื่องนี้เท่านั้น)</span></h3>
+      <div class="vm-seg" role="group" aria-label="เลือกหน้าจอ">
+        <button type="button" data-viewmode="auto">✨ อัตโนมัติ</button>
+        <button type="button" data-viewmode="phone">📱 มือถือ</button>
+        <button type="button" data-viewmode="desk">💻 คอม</button>
+      </div>
+      <div class="hint" id="viewModeState" style="margin-top:6px;"></div>
+    </div>
     <div class="card dash-wide-card">
       <h3>🔐 รหัสเข้าใช้ระบบ <span class="subhint">(เก็บในเครื่องนี้เท่านั้น)</span></h3>
       <div class="hint">กันคนอื่นที่ได้ลิงก์ไปอ่าน/แก้ข้อมูล — ต้องตั้งรหัสเดียวกันใน Apps Script (Script Properties ชื่อ KARMTO_KEY) แล้วทุกเครื่องใส่รหัสเดียวกันที่นี่ ไม่ได้อยู่ในโค้ดเว็บ</div>
@@ -19964,6 +19988,7 @@ function cmdKItems_(q){
   items.push({label:'➕ เพิ่มรายจ่ายกิจการ', kind:'งาน', keys:'รายจ่าย expense จ่าย', run: ()=>openDashExpenseModal_()});
   items.push({label:'💬 ข้อความสั่งของ (ม๊ะก๊าด / มนต์ / พี่พัฒน์)', kind:'งาน', keys:'สั่งของ สั่งกุ้ง ข้อความ คัดลอก ม๊ะก๊าด มนต์ พัฒน์', run: async ()=>{ await switchTab('order'); openMsgCard_(); }});
   items.push({label:'จับคู่ยอดโอนกับบิล', kind:'งาน', keys:'จับคู่ สลิป โอน ยอดโอน กระทบยอด slip', run: async ()=>{ await switchTab('billing'); const i = document.getElementById('slipMatchAmount'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); } }});
+  items.push({label:'📐 สลับหน้าจอ มือถือ / คอม', kind:'งาน', keys:'หน้าจอ มือถือ คอม แท็บเล็ต จำลอง view phone desktop', run: ()=>openViewModePicker_()});
   items.push({label:'📅 ไปวันนี้', kind:'วันที่', keys:'วันนี้ today', run: ()=>{ const iso = todayISO(); if(iso !== currentDate) return loadForDate(iso); }});
   settings.branches.forEach(b=>items.push({label: `🏪 ${branchDisplayName(b)}`, kind: orderRowHasOrder_((dayData.orders||{})[b.code]) ? 'ออเดอร์ • บันทึกแล้ว' : 'ออเดอร์', keys: `${b.code} สาขา ${b.area||''}`, run: async ()=>{ await switchTab('order'); openBranchForm_(b.code); }}));
   const iso = cmdKParseDate_(q);
@@ -20680,7 +20705,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-21.5';
+const APP_BUILD = '2026-12-22.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23104,6 +23129,54 @@ const DESK_FORM_SEL_ = {
   personal: '.psn-form',
   settings: '*' // ตั้งค่า: ทุกใบเป็นฟอร์ม → แบ่งสลับซ้าย/ขวา 2 คอลัมน์เท่ากัน
 };
+// ===== 📐 เลือกหน้าจอ (AY 21/12) =====
+// อัตโนมัติ = ตามความกว้างจอจริง • มือถือ = กว้าง 430 • คอม = กว้าง 1280
+// ทางหลัก: เปลี่ยน meta viewport (มือถือ/แท็บเล็ตเปิดตรง) • ถ้าเบราว์เซอร์ไม่ยอม (คอม หรือหน้าจำลองที่อยู่ในกรอบ)
+// = เปิดแอปซ้อนในกรอบขนาดนั้นแทน (เหมือนเปิดอีกแท็บ ไม่เขียนข้อมูลอะไรเพิ่ม)
+const VIEW_W_ = {phone:430, desk:1280};
+let viewModeMem_ = null; // เผื่อเครื่อง/หน้าจำลองที่ใช้ localStorage ไม่ได้
+function viewModeGet_(){ if(viewModeMem_) return viewModeMem_; try{ const m = localStorage.getItem('karmto_view'); return VIEW_W_[m] ? m : 'auto'; }catch(e){ return 'auto'; } }
+function viewModeRender_(){
+  const m = viewModeGet_();
+  document.querySelectorAll('[data-viewmode]').forEach(b=>{ const on = b.getAttribute('data-viewmode') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const st = document.getElementById('viewModeState');
+  if(st) st.textContent = m === 'auto' ? `ตอนนี้กว้าง ${Math.round(window.innerWidth)} px — ${window.innerWidth >= 1200 ? 'ใช้แบบคอม' : 'ใช้แบบมือถือ'}` : (m === 'phone' ? 'ล็อกแบบมือถือ (กว้าง 430)' : 'ล็อกแบบคอม (กว้าง 1280)');
+}
+function viewFrameClose_(){ const f = document.getElementById('kmViewFrameWrap'); if(f) f.remove(); document.documentElement.classList.remove('km-vf-open'); }
+async function viewFrameOpen_(mode){
+  viewFrameClose_();
+  const W = VIEW_W_[mode]; if(!W) return;
+  const wrap = document.createElement('div'); wrap.id = 'kmViewFrameWrap';
+  const scale = Math.min(1, (window.innerWidth - 16) / W);
+  const H = Math.round((window.innerHeight - 50) / scale);
+  wrap.innerHTML = `<div class="vf-bar"><b>${mode === 'phone' ? '📱 แบบมือถือ' : '💻 แบบคอม'}</b><button type="button" data-vfmode="${mode === 'phone' ? 'desk' : 'phone'}">${mode === 'phone' ? '💻 สลับเป็นคอม' : '📱 สลับเป็นมือถือ'}</button><button type="button" data-vfmode="auto">✕ ปิด</button></div><div class="vf-stage" style="width:${Math.round(W*scale)}px;height:${Math.round(H*scale)}px;"><iframe name="kmViewFrame" title="จำลองหน้าจอ" style="width:${W}px;height:${H}px;transform:scale(${scale});"></iframe></div>`;
+  document.body.appendChild(wrap); document.documentElement.classList.add('km-vf-open');
+  const ifr = wrap.querySelector('iframe');
+  const url = location.href.split('#')[0];
+  // แอปจริง (GitHub Pages/เครื่องเทส) เปิดลิงก์เดิมในกรอบ • หน้าจำลองบน Claude อ่านหน้าตัวเองแล้วใส่ในกรอบ
+  if(/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) ifr.src = url;
+  else { try{ const r = await fetch(url); const html = await r.text(); ifr.srcdoc = html.replace(/<head>/i, '<head><base href="' + url.replace(/"/g,'&quot;') + '">'); }catch(e){ ifr.src = url; } }
+}
+function viewModeSet_(m){
+  viewModeMem_ = VIEW_W_[m] ? m : 'auto';
+  try{ if(m === 'auto') localStorage.removeItem('karmto_view'); else localStorage.setItem('karmto_view', m); }catch(e){}
+  const v = document.querySelector('meta[name=viewport]');
+  if(v) v.setAttribute('content', VIEW_W_[m] ? 'width=' + VIEW_W_[m] : 'width=device-width, initial-scale=1.0');
+  viewFrameClose_();
+  setTimeout(()=>{ viewModeCheck_(); viewModeRender_(); try{ deskLayout_(); }catch(e){} }, 350);
+}
+function viewModeCheck_(){
+  if(window.name === 'kmViewFrame') return;
+  const m = viewModeGet_(), W = VIEW_W_[m]; if(!W) return;
+  if(Math.abs(window.innerWidth - W) > 40) viewFrameOpen_(m); // เบราว์เซอร์ไม่ยอมเปลี่ยนความกว้าง → ใช้กรอบแทน
+}
+function openViewModePicker_(){ switchTab('settings'); setTimeout(()=>{ const c = document.getElementById('viewModeCard'); const bd = c && c.querySelector('.card-body.collapsed'); if(bd){ const h = c.querySelector('h3'); if(h) h.click(); } if(c) c.scrollIntoView({block:'center', behavior:'smooth'}); }, 200); }
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('[data-viewmode],[data-vfmode]'); if(!b) return;
+  viewModeSet_(b.getAttribute('data-viewmode') || b.getAttribute('data-vfmode'));
+});
+window.addEventListener('resize', ()=>viewModeRender_());
+if(window.name === 'kmViewFrame') document.documentElement.classList.add('km-in-vf');
 const deskMq_ = window.matchMedia ? window.matchMedia('(min-width:1200px)') : null;
 function deskLayout_(){
   const on = !!(deskMq_ && deskMq_.matches);
@@ -23191,6 +23264,7 @@ document.addEventListener('click', e=>{
 async function init(){
   initCollapsibleSettings();
   deskLayout_();
+  viewModeRender_(); setTimeout(viewModeCheck_, 400);
   document.getElementById('newPriceDate').value = todayISO();
   populateEnglishMonthSelect_('monthInput', todayISO().slice(0,7));
   populateShortMonthSelect_('plMonthInput', todayISO().slice(0,7));

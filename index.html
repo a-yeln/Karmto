@@ -2027,6 +2027,38 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .lotimp-sum{text-align:right;font-weight:700;}
 .lotimp-msg{color:var(--danger-ink);font-size:12px;}
 .lotimp-total{font-weight:700;color:var(--accent-ink);margin-top:4px;}
+/* --- เบิกก้อน (ย้อนหลัง): มือถือเรียงลง • การ์ดกว้าง ≥560px (แท็บเล็ต/คอม) ช่องวางซ้าย / ตารางขวา ปุ่มบันทึกมุมบนขวา --- */
+#purchSecBulkDraw{position:relative;container-type:inline-size;}
+#bulkDrawText{width:100%;box-sizing:border-box;font-size:13px;height:180px;}
+.bdraw-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.bdraw-btns #bulkDrawTplBtn{flex:0 0 auto;width:auto;}
+.bdraw-btns #bulkDrawPreviewBtn{flex:1 0 auto;width:auto;}
+.bdraw-btns .btn{white-space:nowrap;}
+#bulkDrawPreview{margin-top:8px;font-size:13px;line-height:1.5;min-width:0;}
+#bulkDrawSaveBtn{margin-top:8px;}
+#bulkDrawSaveBtn:disabled{opacity:.75;cursor:not-allowed;}
+.bdraw-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px;background:var(--surface);}
+.bdraw-table{width:100%;border-collapse:collapse;font-size:12px;}
+.bdraw-table th,.bdraw-table td{padding:5px 4px;text-align:left;vertical-align:top;border-top:1px solid var(--border-soft,var(--border));color:var(--text);}
+.bdraw-table th{border-top:0;font-weight:800;white-space:nowrap;}
+.bdraw-table td > div,.bdraw-table td > span{white-space:nowrap;}
+.bdraw-table tr.bdraw-msgs td > *{white-space:normal;}
+.bdraw-table td small{display:block;white-space:nowrap;color:var(--text-dim);font-size:11px;}
+.bdraw-table td div small{display:inline;}
+.bdraw-table tr.bdraw-msgs td{border-top:0;padding-top:0;}
+.bdraw-table tr[data-bdraw="err"] td{color:var(--danger-ink);font-weight:700;}
+.bdraw-warn{font-size:12px;font-weight:700;color:var(--text);}
+.bdraw-more{display:flex;align-items:center;gap:6px;font-size:12px;margin:0;color:var(--text);}
+.bdraw-more input{width:18px;height:18px;min-height:0;flex:none;margin:0;}
+.bdraw-sum{margin-top:6px;font-weight:700;}
+@container (max-width:340px){ .bdraw-table{font-size:11px;} .bdraw-table td small{font-size:10px;} .bdraw-table th,.bdraw-table td{padding:5px 2px;} }
+@container (min-width:560px){
+  .bdraw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,1.5fr);gap:12px;align-items:start;}
+  #bulkDrawText{height:400px;}
+  #bulkDrawPreview{margin-top:0;}
+  .bdraw-scroll{max-height:440px;overflow-y:auto;}
+  #bulkDrawSaveBtn{position:absolute;top:10px;right:14px;width:auto;margin:0;}
+}
 /* --- ฟอร์มกระชับ: ของขาด + เพิ่มล็อตใหม่ --- */
 .sf-grid,.lot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;}
 .sf-grid .field,.lot-grid .field{min-width:0;margin-bottom:6px;}
@@ -4511,6 +4543,18 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
           <button class="btn" id="addCustomPurchaseBtn" style="margin-top:10px;">+ บันทึกต้นทุนซื้อสินค้าอื่นๆ</button>
         </div>
       </div>
+    </div>
+    <div id="purchSecBulkDraw" class="card dash-wide-card purch-compact ayx-card" data-tone="peach">
+      <h3>🔥 เบิกก้อน <span class="subhint">(ย้อนหลัง)</span></h3>
+      <div class="hint">วางข้อความเบิกหลายวันในครั้งเดียว (1 บรรทัด = 1 วัน) ระบบเลือกล็อตเก่าสุดก่อนให้ แล้วให้ดูก่อนบันทึก • หลังเครื่องหมาย &gt; คือทำได้กี่ถุง/กระปุก • ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เองทีหลัง</div>
+      <div class="bdraw-grid">
+        <div>
+          <textarea id="bulkDrawText" spellcheck="false" autocomplete="off" aria-label="ข้อความเบิกหลายวัน" placeholder="2026-12-10 | ปู=3หิ้ว&gt;16 | เชอรี่=2หิ้ว&gt;11 | นางรม=6หลอด+8หลอด&gt;237"></textarea>
+          <div class="bdraw-btns"><button class="btn secondary" id="bulkDrawTplBtn" type="button">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="bulkDrawPreviewBtn" type="button">👀 ดูก่อนบันทึก</button></div>
+        </div>
+        <div id="bulkDrawPreview" data-nofold="1"></div>
+      </div>
+      <button class="btn" id="bulkDrawSaveBtn" type="button" style="display:none;"></button>
     </div>
     <div id="lotRetroCard"></div>
     <div id="lotSettleCards"></div>
@@ -15359,6 +15403,235 @@ async function renderLotStockSummary(){
   }).join('')}</div>`;
 }
 let lotDrawOpenId = null;
+// ---- 🔥 เบิกก้อน (ย้อนหลัง): วางข้อความเบิกหลายวัน → "ดูก่อนบันทึก" → AY กด "บันทึก" เอง ----
+// 1 บรรทัด = 1 วัน เช่น  2026-12-10 | ปู=3หิ้ว>16 | เชอรี่=2หิ้ว>11 | นางรม=6หลอด+8หลอด>237   (หลัง > = ทำได้กี่ถุง/กระปุก)
+// เลือกล็อตเก่าสุดก่อน (FIFO, เฉพาะล็อตที่ซื้อแล้ว ณ วันนั้น) • รอบเบิกใหม่ costedQty: 0 เสมอ — ห้ามตัดต้นทุนเอง AY กด "✅ ตัด" ในการ์ด 🧮
+// เพิ่มรอบเบิกใหม่อย่างเดียว ไม่แก้/ลบรอบเดิม ไม่สร้างของเสีย • มีปัญหาแม้แต่รายการเดียว = ล็อกปุ่มบันทึก
+const BULK_DRAW_UNITS_ = {'หิ้ว':{kg:5, only:['p4','p6']}, 'หลอด':{kg:1, only:['p7']}, 'ถุง':{kg:1, only:['p4','p6']}, 'กก':{kg:1}, 'กก.':{kg:1}, 'kg':{kg:1}, '':{kg:1}};
+const BULK_DRAW_MAX_CHARS_ = 49000; // ช่องเก็บข้อมูลรับได้ ~50,000 ตัวอักษรต่อคีย์ — เกินแล้วบันทึกไม่เข้า
+function bulkDrawR2_(x){ return Math.round(x*100)/100; }
+// อ่านค่าหลัง = เช่น "5หลอด+7หลอด>201" → {kg, last, yield, text, err}
+function bulkDrawQty_(pid, v){
+  const s = String(v||'').replace(/,/g,'').replace(/\s+/g,'');
+  const m = s.match(/^(.*?)(?:(?:>|→|ได้)(.*))?$/);
+  const left = m[1], right = m[2];
+  const out = {kg:0, last:false, yield:null, text:left};
+  const parts = left.split('+');
+  for(let i=0; i<parts.length; i++){
+    if(parts[i]==='หิ้วสุดท้าย'){
+      if(!BULK_DRAW_UNITS_['หิ้ว'].only.includes(pid)) return {err:'"หิ้วสุดท้าย" ใช้ได้กับปู/เชอรี่เท่านั้น'};
+      if(i>0) return {err:'"หิ้วสุดท้าย" ต้องอยู่ตัวแรก (ล็อตเก่าสุดหมดก่อน)'};
+      out.last = true; continue;
+    }
+    const q = parts[i].match(/^(\d+(?:\.\d+)?)(.*)$/);
+    if(!q) return {err:`จำนวน "${parts[i]}" อ่านไม่ได้ (เช่น 4หิ้ว, 12หลอด, 5กก)`};
+    const unit = q[2].toLowerCase();
+    const u = Object.prototype.hasOwnProperty.call(BULK_DRAW_UNITS_, unit) ? BULK_DRAW_UNITS_[unit] : null;
+    if(!u) return {err:`หน่วยไม่รู้จัก "${q[2]}" — ใช้ได้: หิ้ว / หลอด / ถุง / กก`};
+    if(u.only && !u.only.includes(pid)) return {err:`หน่วย "${q[2]}" ใช้กับสินค้านี้ไม่ได้`};
+    out.kg += Number(q[1])*u.kg;
+  }
+  out.kg = bulkDrawR2_(out.kg);
+  if(right!==undefined){
+    const y = right.match(/^(\d+(?:\.\d+)?)(กระปุก|กป\.?|ถุง|กก\.?)?$/);
+    if(!y || !(Number(y[1])>0)) return {err:`จำนวนที่ทำได้ "${right}" อ่านไม่ได้ (เช่น >16)`};
+    const jar = /^(กระปุก|กป)/.test(y[2]||''), whole = sellableUnitIsWhole_(pid);
+    if(y[2] && jar !== whole) return {err:`ที่ทำได้ของสินค้านี้ต้องเป็น${purchaseSellUnit(pid)}`};
+    if(whole && !Number.isInteger(Number(y[1]))) return {err:'จำนวนกระปุกต้องเป็นเลขเต็ม'};
+    out.yield = bulkDrawR2_(Number(y[1]));
+  }
+  return out;
+}
+// วางแผนทั้งก้อน (อ่านอย่างเดียว ไม่เขียนอะไร) — include = Set ของ "วัน|สินค้า" ที่ AY ติ๊กว่าเบิกเพิ่มจากที่มีอยู่แล้ว
+function bulkDrawPlan_(text, lots, include, today){
+  const items = [], seen = new Set();
+  String(text||'').split(/\r?\n/).forEach((raw, idx)=>{
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) return;
+    const toks = line.split('|').map(x=>x.trim()).filter(Boolean);
+    const iso = lotImportDate_(toks[0]);
+    const bad = (msg, label)=>items.push({lineNo:idx+1, iso, pid:null, label:label||'', kg:0, parts:[], errs:[msg], warns:[]});
+    if(!iso){ bad(`❌ วันผิด "${toks[0]||''}" (ใช้ 2026-12-08 หรือ 8/12/2026)`); return; }
+    if(toks.length<2){ bad('ไม่มีสินค้าในบรรทัดนี้'); return; }
+    const dayErr = iso>today ? 'วันที่ยังมาไม่ถึง' : isMonthClosed_(iso) ? 'เดือนนี้ปิดแล้ว 🔒 — เปิดเดือนก่อนถ้าจะเพิ่ม' : null;
+    toks.slice(1).forEach(tok=>{
+      const eq = tok.indexOf('=');
+      if(eq<0){ bad(`ไม่เข้าใจ "${tok}"`, tok); return; }
+      const name = tok.slice(0,eq).trim(), v = tok.slice(eq+1).trim();
+      const pid = lotImportPid_(name) || lotImportPid_(lotImportNorm_(name));
+      if(!pid){ bad(`❓ ไม่รู้จักสินค้า "${name}"`, name); return; }
+      if(/^0+(\.0+)?$/.test(v)) return; // ปู=0 = วันนั้นไม่เบิก
+      const it = {lineNo:idx+1, iso, pid, label:'', kg:0, yield:0, parts:[], errs:[], warns:[], dup:null, skip:false};
+      items.push(it);
+      const q = bulkDrawQty_(pid, v);
+      if(q.err){ it.errs.push(q.err); return; }
+      Object.assign(it, {kg:q.kg, last:q.last, given:q.yield, text:q.text});
+      if(!q.last && !(q.kg>0)) it.errs.push('จำนวนเบิกต้องมากกว่า 0');
+      if(dayErr) it.errs.push(dayErr);
+      const key = iso+'|'+pid;
+      if(seen.has(key)) it.errs.push('วันนี้+สินค้านี้มีซ้ำในข้อความ — รวมไว้ที่เดียวด้วย + (เช่น 5หลอด+7หลอด)');
+      seen.add(key);
+    });
+  });
+  // แบ่งล็อตตามลำดับวันเสมอ แม้วางบรรทัดสลับวัน (ลำดับในวันเดียวกันไม่มีผล เพราะคนละสินค้า)
+  items.sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||'')) || a.lineNo-b.lineNo);
+  const pool = (lots||[]).map(l=>({l, avail:bulkDrawR2_(Number(l.qtyTotal||0) - lotDrawnQty(l))}))
+    .sort((a,b)=>String(a.l.buyDate||'').localeCompare(String(b.l.buyDate||'')) || String(a.l.id).localeCompare(String(b.l.id)));
+  items.forEach(it=>{
+    if(!it.pid || it.errs.length) return;
+    const have = [];
+    (lots||[]).forEach(l=>{ if(l.productId===it.pid) (l.draws||[]).forEach(d=>{ if(d.date===it.iso) have.push(d); }); });
+    if(have.length){
+      it.dup = {key:it.iso+'|'+it.pid, kg:bulkDrawR2_(have.reduce((s,d)=>s+Number(d.qtyUsed||0),0))};
+      if(!include || !include.has(it.dup.key)){ it.skip = true; return; }
+      it.warns.push(`เบิกเพิ่มจากที่มีอยู่แล้ว ${it.dup.kg} กก.`);
+    }
+    const open = pool.filter(o=>o.l.productId===it.pid && String(o.l.buyDate||'')<=it.iso && o.avail>0.001);
+    if(it.last){
+      if(!open.length){ it.errs.push('⚠️ ล็อตไม่พอ — ไม่มีล็อตที่ยังเหลือ ณ วันนี้'); return; }
+      const rest = open[0].avail;
+      if(rest>5.001) it.warns.push(`"หิ้วสุดท้าย" = เบิกที่เหลือทั้งหมดของล็อตเก่าสุด ${rest} กก. (มากกว่า 1 หิ้ว)`);
+      it.kg = bulkDrawR2_(it.kg + rest);
+    }
+    const total = bulkDrawR2_(open.reduce((s,o)=>s+o.avail,0));
+    if(it.kg > total + 0.001){ it.errs.push(`⚠️ ล็อตไม่พอ — เบิก ${it.kg} กก. แต่เหลือ ${total} กก. (ขาด ${bulkDrawR2_(it.kg-total)}) เพิ่มบิลล็อตก่อน`); return; }
+    const whole = sellableUnitIsWhole_(it.pid);
+    // นางรมเบิกเป็นหลอด/กก. แต่ขายเป็นกระปุก: ไม่บอกที่ทำได้ = ต้นทุนต่อกระปุกผิดหลายเท่า → ไม่เดา ต้องใส่เอง
+    if(it.given==null && whole){ it.errs.push('ต้องบอกว่าทำได้กี่กระปุก เช่น นางรม=12หลอด>190'); return; }
+    it.yield = it.given!=null ? it.given : it.kg;
+    const ratio = it.yield/it.kg;
+    if(it.given==null) it.warns.push(`ไม่ได้ใส่ที่ทำได้ — ใช้เท่าที่เบิก ${it.kg} ${purchaseSellUnit(it.pid)}`);
+    else if(whole ? (ratio<8 || ratio>30) : (ratio<0.6 || ratio>1.4)) it.warns.push(`ทำได้ ${it.yield} จาก ${it.kg} กก. ดูผิดปกติ — เช็คเลขอีกที`);
+    let need = it.kg, cumKg = 0, prevY = 0; const prec = whole ? 1 : 100;
+    for(const o of open){
+      if(need<=0.001) break;
+      const take = bulkDrawR2_(Math.min(o.avail, need));
+      if(take<=0) continue;
+      o.avail = bulkDrawR2_(o.avail-take); need = bulkDrawR2_(need-take); cumKg += take;
+      const cumY = Math.round(it.yield*cumKg/it.kg*prec)/prec; // แบ่งที่ทำได้ตามสัดส่วน กก. ผลรวมตรงเป๊ะ
+      it.parts.push({lotId:o.l.id, buyDate:o.l.buyDate, kg:take, yield:bulkDrawR2_(cumY-prevY), rest:o.avail, totalCost:bulkDrawR2_(take*lotCostPerKg(o.l))});
+      prevY = cumY;
+    }
+    if(it.parts.some(p=>!(p.yield>0))) it.errs.push('ที่ทำได้น้อยเกินไปสำหรับแบ่งหลายล็อต');
+  });
+  const ready = items.filter(it=>it.pid && !it.errs.length && !it.skip);
+  return {items, ready, bad:items.filter(it=>it.errs.length), skipped:items.filter(it=>it.skip), sig:JSON.stringify(ready.map(it=>[it.iso, it.pid, it.parts]))};
+}
+function bulkDrawOps_(ready){
+  const ids = [];
+  const ops = ready.flatMap(it=>it.parts.map(pt=>{
+    const draw = {id:uid('drw'), date:it.iso, qtyUsed:pt.kg, sellableQty:pt.yield, note:'', totalCost:pt.totalCost, costedQty:0, claimedQty:0, source:'bulk-draw'};
+    ids.push({lotId:pt.lotId, drawId:draw.id});
+    return {matchField:'id', matchValue:pt.lotId, nested:{field:'draws', push:draw}};
+  }));
+  return {ops, ids};
+}
+let bulkDrawPlanned_ = null, bulkDrawText_ = null, bulkDrawInFlight_ = false;
+const bulkDrawInclude_ = new Set();
+function bulkDrawReset_(){ bulkDrawPlanned_ = null; bulkDrawInclude_.clear(); document.getElementById('bulkDrawSaveBtn').style.display = 'none'; }
+function fillBulkDrawTemplate_(){
+  const ta = document.getElementById('bulkDrawText');
+  if(ta.value.trim()){ showToast('ช่องมีข้อความอยู่แล้ว — ลบออกก่อนถ้าจะใส่ตัวอย่าง'); return; }
+  ta.value = `# 1 บรรทัด = 1 วัน • หลัง > คือทำได้กี่ถุง/กระปุก (บรรทัดที่ขึ้นต้น # ไม่ถูกบันทึก)\n# ${currentDate} | ปู=3หิ้ว>16 | เชอรี่=2หิ้ว>11 | นางรม=6หลอด+8หลอด>237\n`;
+  bulkDrawReset_();
+  ta.focus();
+}
+async function previewBulkDraw_(){
+  if(bulkDrawInFlight_) return;
+  const out = document.getElementById('bulkDrawPreview'), text = document.getElementById('bulkDrawText').value;
+  document.getElementById('bulkDrawSaveBtn').style.display = 'none';
+  bulkDrawPlanned_ = null;
+  let lots;
+  try{ rawLotsCache_ = null; lots = await loadRawLots(); }
+  catch(e){ out.innerHTML = '<div class="lotimp-msg">โหลดล็อตไม่ได้ (เน็ตมีปัญหา?) — จึงยังไม่ให้บันทึก ลองใหม่อีกครั้ง</div>'; return; }
+  if(document.getElementById('bulkDrawText').value !== text) return; // แก้ข้อความระหว่างโหลด — รอกดดูใหม่
+  renderBulkDrawPreview_(bulkDrawPlan_(text, lots, bulkDrawInclude_, todayISO()), lots, text);
+}
+function renderBulkDrawPreview_(plan, lots, text){
+  const out = document.getElementById('bulkDrawPreview'), saveBtn = document.getElementById('bulkDrawSaveBtn');
+  if(!plan.items.length){ out.innerHTML = '<div class="lotimp-msg">ยังไม่มีรายการเบิก — วาง 1 บรรทัดต่อ 1 วัน</div>'; return; }
+  const size = JSON.stringify(lots).length + bulkDrawOps_(plan.ready).ops.reduce((s,o)=>s+JSON.stringify(o.nested.push).length+1, 0);
+  const tooBig = plan.ready.length>0 && size > BULK_DRAW_MAX_CHARS_;
+  const short = iso=>`${Number(iso.slice(8,10))}/${Number(iso.slice(5,7))}`;
+  const rows = plan.items.map(it=>{
+    const p = PRODUCTS.find(x=>x.id===it.pid);
+    const st = it.errs.length ? 'err' : it.skip ? 'dup' : 'ok';
+    const cost = it.parts.reduce((s,x)=>s+x.totalCost,0);
+    const msgs = it.errs.map(e=>`<div class="lotimp-msg">บรรทัด ${it.lineNo}: ${escapeHtml(e)}</div>`).join('')
+      + it.warns.map(w=>`<div class="bdraw-warn">⚠️ ${escapeHtml(w)}</div>`).join('')
+      + (it.dup ? `<label class="bdraw-more"><input type="checkbox" data-bdrawmore="${escapeHtml(it.dup.key)}"${it.skip?'':' checked'}> ℹ️ มีเบิกวันนี้อยู่แล้ว ${it.dup.kg} กก.${it.skip?' — ข้าม':''} (ติ๊ก = เบิกเพิ่มอีก)</label>` : '');
+    return `<tr data-bdraw="${st}"><td>${it.iso?short(it.iso):'?'}</td><td>${p?`<span>${p.emoji} ${escapeHtml(p.name.replace(/^เนื้อหอย/,''))}</span>`:escapeHtml(it.label||'—')}</td>`
+      + `<td>${it.kg>0?`<span><b>${it.kg}</b> กก.</span>`:'—'}</td><td>${st==='ok'?`<span><b>${it.yield}</b> ${purchaseSellUnit(it.pid)}</span><small>~฿${bulkDrawR2_(cost/it.yield)}/${purchaseSellUnit(it.pid)==='กระปุก'?'กป':'กก.'}</small>`:'—'}</td>`
+      + `<td>${it.parts.map(x=>`<div>${short(x.buyDate)} <b>${x.kg}</b> <small>${x.rest>0?`เหลือ ${x.rest}`:'หมด'}</small></div>`).join('')||'—'}</td></tr>`
+      + (msgs?`<tr class="bdraw-msgs" data-bdraw="${st}"><td colspan="5">${msgs}</td></tr>`:'');
+  }).join('');
+  const nDraws = plan.ready.reduce((s,it)=>s+it.parts.length,0);
+  out.innerHTML = `<div class="bdraw-scroll"><table class="bdraw-table"><thead><tr><th>วันที่</th><th>สินค้า</th><th>เบิก</th><th>ทำได้</th><th>จากล็อต (กก.)</th></tr></thead><tbody>${rows}</tbody></table></div>`
+    + (plan.bad.length?`<div class="lotimp-msg bdraw-sum">⚠️ ${plan.bad.length} รายการมีปัญหา — แก้ข้อความให้หมดก่อนถึงจะบันทึกได้</div>`:'')
+    + (tooBig?`<div class="lotimp-msg bdraw-sum">⚠️ ข้อมูลล็อตจะยาว ${size.toLocaleString('th-TH')} ตัวอักษร เกินที่เก็บได้ (50,000) — ยังบันทึกไม่ได้ แจ้ง Claude ให้แยกที่เก็บก่อน หรือวางช่วงสั้นลง</div>`:'')
+    + `<div class="lotimp-total">พร้อมเบิก ${plan.ready.length} รายการ (${nDraws} รอบเบิก)${plan.skipped.length?` · ข้าม ${plan.skipped.length} ที่มีอยู่แล้ว`:''} · ยังไม่ตัดต้นทุน</div>`;
+  if(!plan.ready.length) return;
+  const ok = !plan.bad.length && !tooBig;
+  saveBtn.style.display = ''; saveBtn.disabled = !ok;
+  saveBtn.textContent = ok ? `💾 บันทึกทั้งหมด ${plan.ready.length} รายการ` : '🔒 แก้จุดแดงก่อน';
+  if(ok){ bulkDrawPlanned_ = plan; bulkDrawText_ = text; }
+}
+async function saveBulkDraw_(){
+  if(bulkDrawInFlight_) return;
+  const ta = document.getElementById('bulkDrawText'), saveBtn = document.getElementById('bulkDrawSaveBtn'), out = document.getElementById('bulkDrawPreview');
+  if(!bulkDrawPlanned_ || ta.value!==bulkDrawText_){ showToast('ข้อความเปลี่ยน — กด "ดูก่อนบันทึก" ใหม่ก่อน'); saveBtn.style.display = 'none'; return; }
+  if(isOffline_()){ showToast('ออฟไลน์อยู่ — ต่อเน็ตก่อนแล้วค่อยบันทึก'); return; } // ต้องเช็คล็อตสดก่อนเขียนเสมอ
+  bulkDrawInFlight_ = true; saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก…'; ta.readOnly = true;
+  const planned = bulkDrawPlanned_;
+  let lock = false, ids = null, saved = null;
+  try{
+    lock = await acquireLotSettleLock_();
+    if(!lock){ showToast('อีกเครื่องกำลังทำรายการล็อตอยู่ รอสักครู่แล้วลองใหม่'); return; }
+    // โหลดล็อตสดแล้วคิดใหม่: ต้องได้ผลเท่ากับที่ AY เห็นเป๊ะ ไม่งั้นโชว์ผลใหม่ให้ดูก่อน (ไม่บันทึก)
+    rawLotsCache_ = null;
+    const lots = await loadRawLots();
+    const fresh = bulkDrawPlan_(ta.value, lots, bulkDrawInclude_, todayISO());
+    if(fresh.bad.length || fresh.sig!==planned.sig){
+      bulkDrawPlanned_ = null; saveBtn.style.display = 'none';
+      renderBulkDrawPreview_(fresh, lots, ta.value);
+      showToast('ล็อตในระบบเปลี่ยนไปหลังกดดู — ยังไม่บันทึก เช็คตารางใหม่ก่อน');
+      return;
+    }
+    const w = bulkDrawOps_(fresh.ready);
+    ids = w.ids;
+    const hasAll = arr=>ids.every(x=>{ const l = arr.find(y=>y.id===x.lotId); return l && (l.draws||[]).some(d=>d.id===x.drawId); });
+    try{
+      const arr = await writeRootArrayOp_('rawLots', w.ops, a=>{rawLotsCache_=a;}); // คำขอเดียวทั้งก้อน — เข้าครบหรือไม่เข้าเลย
+      if(!hasAll(arr)) throw new Error('bulk-draw incomplete');
+      saved = arr;
+    }catch(err){
+      // เน็ตช้าอาจเขียนสำเร็จแล้วแต่ตอบกลับไม่ทัน — ถามเซิร์ฟเวอร์ก่อนบอกว่าพัง กันกดซ้ำแล้วได้ 2 ชุด
+      rawLotsCache_ = null;
+      const now = await loadRawLots();
+      if(!hasAll(now)) throw err;
+      saved = now;
+    }
+  }catch(e){
+    bulkDrawPlanned_ = null;
+    out.innerHTML = '<div class="lotimp-msg">ยังไม่ยืนยันว่าบันทึกเข้า (เน็ตสะดุด) — ข้อความยังอยู่ กด "ดูก่อนบันทึก" ใหม่: ถ้าเข้าแล้วจะขึ้น "มีเบิกวันนี้อยู่แล้ว — ข้าม" เอง ไม่ซ้ำ</div>';
+    showToast('บันทึกเบิกก้อนไม่สำเร็จ — กด "ดูก่อนบันทึก" ใหม่');
+  }finally{
+    if(lock) await releaseLotSettleLock_();
+    bulkDrawInFlight_ = false; ta.readOnly = false;
+    if(bulkDrawPlanned_ && !saved){ saveBtn.disabled = false; saveBtn.textContent = `💾 บันทึกทั้งหมด ${bulkDrawPlanned_.ready.length} รายการ`; }
+    else if(!bulkDrawPlanned_ && !out.querySelector('table')) saveBtn.style.display = 'none';
+  }
+  if(!saved) return;
+  const by = {};
+  planned.ready.forEach(it=>{ const b = by[it.pid] = by[it.pid]||{kg:0, y:0, lots:new Set()}; b.kg += it.kg; b.y += it.yield; it.parts.forEach(x=>b.lots.add(x.lotId)); });
+  const lines = Object.keys(by).map(pid=>{ const p = PRODUCTS.find(x=>x.id===pid), b = by[pid]; return `${p.emoji} ${p.name} ${bulkDrawR2_(b.kg)} กก. → ${bulkDrawR2_(b.y)} ${purchaseSellUnit(pid)} (${b.lots.size} ล็อต)`; });
+  ta.value = ''; bulkDrawReset_();
+  out.innerHTML = `<div class="lotimp-total">✓ บันทึกแล้ว ${planned.ready.length} รายการ (${ids.length} รอบเบิก)</div>${lines.map(l=>`<div>${escapeHtml(l)}</div>`).join('')}<div class="bdraw-warn">ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เองที่การ์ดด้านล่าง</div>`;
+  showToast(`✓ บันทึกเบิกแล้ว ${planned.ready.length} รายการ`);
+  const isos = planned.ready.map(it=>it.iso);
+  logActivity_(`🔥 เบิกก้อน ${planned.ready.length} รายการ ${formatDDMMYYYY(isos[0])} – ${formatDDMMYYYY(isos[isos.length-1])}: ${lines.join(', ')} (ยังไม่ตัดต้นทุน)`);
+  try{ await renderLotList(saved); await renderLotSettleCards_(); await renderPendingStockValueCard_(); }catch(e){ /* บันทึกแล้ว — แค่วาดหน้าจอใหม่ไม่ได้ เปิดแท็บใหม่ก็เห็น */ }
+}
 let lotDrawConfirmInFlight = false;
 let lotEditId = null; // id ของล็อตที่กำลังแก้ไขข้อมูลทั้งล็อตอยู่ (จำนวนซื้อ/ราคา/วันที่/หมายเหตุ) — null = ไม่ได้แก้อะไรอยู่
 let lotDepletedSectionOpen = false; // พับ "บิลที่ใช้หมดแล้ว" ไว้เป็นค่าเริ่มต้น กันรายการเก่าที่เบิกหมดแล้วมาบังบิลที่ยังมีของเหลืออยู่
@@ -20713,7 +20986,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-22.1';
+const APP_BUILD = '2026-12-22.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23171,7 +23444,7 @@ function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง
   // (ดูเป็นครั้งคราว ไม่ใช่ทุกวัน) พับไว้ก่อนกันจอรกตั้งแต่เปิดแท็บมา กดกางดูได้เองเมื่อต้องการ
-  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'นำเข้าบิลล็อตเป็นก้อน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
+  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'นำเข้าบิลล็อตเป็นก้อน', 'เบิกก้อน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
   document.querySelectorAll('.panel .card').forEach(card=>{
     if(card.dataset.noCollapse) return; // การ์ดที่มีปุ่มกดบ่อยๆ แล้วเนื้อหาเปลี่ยนตลอด (เช่นเบิกล็อต) กันพับ/กางเองมั่ว
     const h3 = card.querySelector('h3');
@@ -23545,6 +23818,16 @@ async function init(){
   document.getElementById('lotImportTplBtn').addEventListener('click', fillLotImportTemplate_);
   document.getElementById('lotImportSaveBtn').addEventListener('click', saveLotImport_);
   document.getElementById('lotImportText').addEventListener('input', ()=>{ if(lotImportParsed_){ lotImportParsed_=null; document.getElementById('lotImportSaveBtn').style.display='none'; } });
+  document.getElementById('bulkDrawTplBtn').addEventListener('click', fillBulkDrawTemplate_);
+  document.getElementById('bulkDrawPreviewBtn').addEventListener('click', previewBulkDraw_);
+  document.getElementById('bulkDrawSaveBtn').addEventListener('click', saveBulkDraw_);
+  document.getElementById('bulkDrawText').addEventListener('input', bulkDrawReset_);
+  document.getElementById('bulkDrawPreview').addEventListener('change', e=>{
+    const k = e.target && e.target.getAttribute && e.target.getAttribute('data-bdrawmore');
+    if(!k || bulkDrawInFlight_) return;
+    if(e.target.checked) bulkDrawInclude_.add(k); else bulkDrawInclude_.delete(k);
+    previewBulkDraw_();
+  });
   document.getElementById('addLotItemRowBtn').addEventListener('click', addLotItemRow);
   // พับ/กางการ์ด "ล็อตที่มีอยู่" ด้วยปุ่มของตัวเอง (ไม่ใช้ระบบพับอัตโนมัติทั่วไป เพราะการ์ดนี้เนื้อหาเปลี่ยนบ่อยตอนกดเบิก การพับ/กางแบบนี้ยึดที่ #lotListBody ตรงๆ เลยไม่หลุดเวลา renderLotList() รีเฟรชแค่เนื้อหาข้างใน)
   document.getElementById('lotListToggle').addEventListener('click', ()=>{

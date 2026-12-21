@@ -3914,8 +3914,8 @@ html[data-theme=neon] #pdInsight .pdi-best b{color:#FFD36B!important;} html[data
 html[data-theme=neon] #pdInsight .pdi-ic{background:linear-gradient(145deg,#2A2D55,#1B1D35);}
 /* รอบ 18 — AY สั่ง "อ่านแก้เมิร์จ" โดยยังไม่เลือกในหน้าถามรอบ 17 → ใช้ตัวที่แนะนำ: 1E หัวการ์ดกำไรรายวันทะเลเคลื่อนไหว, 3A ✓ ลูกแก้วฟ้า 3D, 4B ลูกศรเหลือง 3D กดยุบ
    (ข้อ 5 กติกาสีเขียวยังไม่ทำ รอ AY เลือก) */
-.card > h3.h3-fx-pd{background:linear-gradient(180deg,#5AB8F2,#3E8FD8)!important;}
-.card.pd-card #pdInfo.pdx{background:linear-gradient(180deg,#3E8FD8,#3A86D0)!important;position:relative;overflow:hidden;padding-bottom:20px!important;}
+.card > h3.h3-fx-pd{background:linear-gradient(180deg,#2B78C2,#1D5FA3)!important;}
+.card.pd-card #pdInfo.pdx{background:linear-gradient(180deg,#1D5FA3,#1A5696)!important;position:relative;overflow:hidden;padding-bottom:20px!important;}
 .card.pd-card #pdInfo.pdx::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='16'%3E%3Cpath d='M0 8 Q25 0 50 8 T100 8 V16 H0Z' fill='%23B9E3FF' opacity='.75'/%3E%3C/svg%3E") repeat-x;background-size:100px 16px;animation:pdWave_ 4s linear infinite;pointer-events:none;}
 .card.pd-card #pdInfo.pdx > *{position:relative;z-index:1;}
 @keyframes pdWave_{to{background-position:200px 0}}
@@ -3945,6 +3945,142 @@ table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
 .psec-bar button{min-height:34px;padding:0 12px;}
 .panel > .psec-bar[data-gsec]{margin:-6px 0 6px;}
 @media (min-width:1024px){ .panel > .psec-bar[data-gsec]{margin:-12px 0 4px;padding:7px 2px 3px;} }
+/* รอบ 20–21/12 (AY: การ์ดคอม/มือถือ ให้พอดีสายตา) — หน้าตาอย่างเดียว ไม่แตะยอดเงิน */
+#orderList.rowlist{display:grid;grid-template-columns:repeat(var(--olc,1),minmax(0,1fr));gap:8px;}
+@media(min-width:1200px){
+#orderList.rowlist{--olc:2}
+}
+#orderList .orow{position:relative;align-items:flex-start;padding:10px 12px 10px 12px;}
+#orderList .orow .acts{position:absolute;top:5px;right:6px;display:flex;gap:2px;}
+#orderList .orow .acts .iconbtn{width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;font-size:11px;padding:0;border-radius:8px;border-width:1.5px;}
+#orderList .orow .ex-tag .ex-more{display:none;}
+#billingSummaryGrid{display:grid!important;grid-template-columns:1.5fr repeat(3,minmax(0,1fr))!important;gap:10px!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4){order:-1;}
+@media(max-width:1199px){
+#billingSummaryGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4){grid-column:1/-1;}
+}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)){background:#fff!important;color:#1d2433!important;border:2px solid #DCE8F6!important;box-shadow:0 4px 0 #DCE8F6!important;padding:10px 12px!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4))::before, #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4))::after{display:none!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .dm-label, #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .kpi-sub{color:#5a6478!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .dm-value{color:#1d2433!important;font-size:19px!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4){background:linear-gradient(135deg,#FFD6E7,#FFF1BF 60%,#CFE6FF)!important;color:#1d2433!important;border:2px solid #F3B9CF!important;box-shadow:0 6px 0 #F3B9CF,0 14px 26px rgba(240,120,160,.25)!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4)::before, #billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4)::after{display:none!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4) .dm-label{color:#7A1F48!important;font-weight:800;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4) .dm-value{color:#A3123F!important;font-size:30px!important;}
+#billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4) .kpi-sub{color:#7A1F48!important;}
+.dbt-form{display:flex!important;flex-direction:column;gap:0!important;background:#fff;border-radius:18px;border:2px solid #DCE8F6;box-shadow:0 4px 0 #DCE8F6;overflow:hidden;margin-bottom:10px;}
+.dbt-form .field{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:8px;margin:0!important;padding:8px 12px;}
+.dbt-form .field + .field{border-top:1.5px solid #EEF3FA;}
+.dbt-form .field label{margin:0!important;font-size:13px;font-weight:700;color:#3a4458;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.dbt-form .field label::before{content:var(--ic);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--icb);font-size:13px;flex:none;}
+.dbt-form .field input, .dbt-form .field select{border:0!important;background:#F4F8FF!important;border-radius:10px!important;min-height:38px;box-shadow:none!important;width:100%;max-width:none!important;}
+.dbt-form .field:nth-child(1){--ic:'🏦';--icb:#DDF0FF}
+.dbt-form .field:nth-child(2){--ic:'🏷️';--icb:#EEE6FF}
+.dbt-form .field:nth-child(3){--ic:'👤';--icb:#FFE3EE}
+.dbt-form .field:nth-child(4){--ic:'%';--icb:#FFF1C2}
+.dbt-form .field:nth-child(5){--ic:'📅';--icb:#DDF0FF}
+.dbt-form .field:nth-child(6){--ic:'💵';--icb:#E3F7EC}
+.dbt-form .field:nth-child(7){--ic:'⏳';--icb:#FFE3EE}
+.dbt-form .field label small, .dbt-form .field label .sub{display:none}
+#monthLedger tr.fee-future{display:none;}
+#monthLedger .scrollx{margin-bottom:0}
+.fee-month-card{padding-bottom:12px!important}
+@media(max-width:520px){
+#purchaseList table.purch-table{min-width:0!important;width:100%;table-layout:auto;}
+#purchaseList table.purch-table th,#purchaseList table.purch-table td{padding:6px 4px!important;font-size:11.5px!important;}
+#purchaseList table.purch-table th:not(:first-child) small,#purchaseList table.purch-table td small:not(.pt-seller){display:none!important;}
+#purchaseList table.purch-table .pt-main{font-size:11.5px!important;}
+#purchaseList table.purch-table td:first-child .pt-name,#purchaseList table.purch-table td:first-child{max-width:92px;}
+#purchaseList table.purch-table tr > :nth-child(5){display:none!important;}
+#purchaseList table.purch-table td:nth-child(6) .pt-main{padding:1px 6px!important;}
+#purchaseList table.purch-table tr > :nth-child(7){width:14px;}
+#purchaseList table.purch-table td:nth-child(7) > *{font-size:0!important;display:inline-block;width:10px;height:10px;border-radius:50%;padding:0!important;vertical-align:middle;}
+#purchaseList table.purch-table th:nth-child(7){font-size:0!important;}
+}
+#orderList .orow .name{flex-wrap:wrap;row-gap:2px;padding-right:0!important}
+#orderList .orow .name .nm{overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+#orderList .orow > div:first-child{padding-right:62px}
+/* ข้อ 1+13: ปุ่มเล็กมุมบนขวา สีเดิม • เลขรหัสสาขาอยู่กลางพื้น */
+#orderList .orow > div:first-child{min-width:0;}
+#orderList .orow .code{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;min-height:22px;padding:0 8px!important;box-sizing:border-box;}
+/* ข้อ 3: ปุ่ม PeriPage ทั้งหมด = ป้ายเหลืองเล็กมุมขวาหัวการ์ด */
+.peri-h-btn{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font:800 12px/1.2 inherit;font-family:inherit;padding:5px 10px;border-radius:999px;background:linear-gradient(180deg,#FFF8D9,#FFE89A);border:1.5px solid #E9C54E;color:#6B5200;box-shadow:0 2px 0 #E9C54E;white-space:nowrap;cursor:pointer;flex:none;}
+.peri-h-btn:active{transform:translateY(2px);box-shadow:none;}
+h3:has(> .peri-h-btn){display:flex;align-items:center;gap:8px;}
+@media (max-width:400px){ .peri-h-t{display:none;} .peri-h-btn{padding:5px 8px;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)){padding:8px 8px!important;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .dm-label{font-size:10.5px!important;white-space:nowrap!important;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .kpi-ic{display:none!important;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .dm-value{font-size:16px!important;} }
+/* ข้อ 5: ไทล์เหลือรับเข้าบนคอม 7 ใบแถวเดียว */
+@media (min-width:1200px){ .dk-r .ltile-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;} }
+@media (max-width:520px){ .dbt-form .field{grid-template-columns:128px minmax(0,1fr);padding:7px 10px;} .dbt-form .field label{font-size:12.5px;} }
+#orderSummaryGrid.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+/* ข้อ 4 ธีมมืด */
+html[data-theme=neon] .dbt-form{background:var(--paper);border-color:var(--border);box-shadow:none;}
+html[data-theme=neon] .dbt-form .field label{color:var(--text);}
+html[data-theme=neon] .dbt-form .field input,html[data-theme=neon] .dbt-form .field select{background:var(--surface-2)!important;color:var(--text);}
+html[data-theme=neon] .dbt-form .field + .field{border-color:var(--border);}
+/* ข้อ 6: กราฟ Brand fee — ตัวเลขเหนือแท่ง + กรอบฟ้า/เหลือง • คอม: กราฟครึ่งซ้าย การ์ดตัวเลขขึ้นข้าง */
+#dashTrend .tbar-wrap{position:relative;}
+#dashTrend .tbv{font-size:9.5px;font-weight:800;color:var(--text-dim);line-height:1;white-space:nowrap;margin-bottom:2px;}
+#dashTrend .tbv.top{color:#B7791F;}
+#dashTrend .trendchart{padding-top:30px!important;}
+#dashTrend .tr-grid > div{border-radius:14px!important;}
+#dashTrend .tr-grid > div:nth-child(1){background:#E8F3FF!important;border:1.5px solid #8DBDF0!important;box-shadow:0 2px 0 #8DBDF0!important;}
+#dashTrend .tr-grid > div:nth-child(2){background:#FFF8D9!important;border:1.5px solid #E9C54E!important;box-shadow:0 2px 0 #E9C54E!important;}
+#dashTrend .tr-grid > div .tr-k{color:#3a4458!important;}
+#dashTrend .tr-grid > div:nth-child(1) b{color:#1E4F86!important;} #dashTrend .tr-grid > div:nth-child(2) b{color:#7A5200!important;}
+[data-theme="neon"] #dashTrend .tr-grid > div:nth-child(1){background:rgba(80,160,255,.14)!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(2){background:rgba(255,210,80,.12)!important;}
+[data-theme="neon"] #dashTrend .tr-grid > div .tr-k{color:#cfd6e6!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(1) b{color:#9CCBFF!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(2) b{color:#FFD970!important;}
+@media (min-width:1200px){
+  .dash-wide-bento{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:dense;}
+  .dash-wide-bento > .dwtile.chart{grid-column:span 2!important;grid-row:span 2!important;}
+  .dash-wide-bento > .dwtile.kpi{grid-column:span 1!important;}
+}
+/* ข้อ 7: Fee รายเดือน — ซ่อนวันที่ยังไม่ถึง + แถบเดือน มีพื้น + มือถือเห็นครบทุกช่อง */
+.fee-mprog{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 12px;border-radius:14px;font-size:12.5px;font-weight:700;color:#3a4458;background:linear-gradient(90deg,#E8F3FF,#FFF8D9 60%,#FFEEF5);border:1.5px solid #CFE0F2;}
+.fee-mprog b{color:#1d2433;}
+.fee-mprog-bar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.85);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.1);min-width:40px;}
+.fee-mprog-bar i{display:block;height:100%;background:linear-gradient(90deg,#7DB2F5,#F58AB5);border-radius:999px;}
+#monthLedger .fee-ledger tr td,#monthLedger .fee-ledger tr th{padding-top:2px;padding-bottom:2px;}
+@media (max-width:520px){
+  #monthLedger .scrollx{overflow-x:visible;}
+  #monthLedger table.fee-ledger{width:100%;table-layout:auto;}
+  #monthLedger table.fee-ledger th,#monthLedger table.fee-ledger td{padding:2px 1.5px!important;font-size:9.5px!important;letter-spacing:-.2px;}
+  #monthLedger table.fee-ledger .dateic .calicon{transform:scale(.8);}
+  #monthLedger table.fee-ledger td.fee-cum-col{font-size:10px!important;}
+}
+/* ข้อ 10: ไม่มีสินค้าวันนี้ — วงกลม 7 อันแถวเดียว ไม่มีชื่อ */
+.nostock-card .nostock-bar{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important;}
+.nostock-card .nostock-chip.nsx{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:50%!important;aspect-ratio:1;overflow:visible!important;}
+.nostock-card .nostock-chip.nsx .nsx-n,.nostock-card .nostock-chip.nsx .nsx-st{display:none!important;}
+.nostock-card .nostock-chip.nsx .nsx-orb{width:100%!important;height:auto!important;aspect-ratio:1;display:grid!important;place-items:center;border-radius:50%;margin:0!important;transform:none!important;}
+.nostock-card .nostock-chip.nsx .nsx-e{font-size:clamp(20px,6vw,30px)!important;}
+.nostock-card .nostock-chip.nsx[aria-pressed="true"] .nsx-orb{filter:grayscale(1);opacity:.55;}
+.nostock-card .nostock-chip.nsx[aria-pressed="true"]::after{content:'✕';position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:#E0446B;color:#fff;font:900 11px/18px sans-serif;text-align:center;box-shadow:0 2px 0 #A3123F;}
+/* ข้อ 11: ยอดหนี้ตามเจ้าของ — ก้ามโตใบยาว + 2 ใบล่างใหม่ */
+.dbt-owners{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;}
+.dbt-own{position:relative;overflow:hidden;border-radius:20px!important;border-width:2px!important;padding:12px 14px!important;}
+.dbt-own:first-child{grid-column:1/-1;background:linear-gradient(120deg,#CFE6FF,#FFF1BF 55%,#FFD6E7)!important;border-color:#8DBDF0!important;box-shadow:0 5px 0 #8DBDF0!important;}
+.dbt-own:first-child::after{content:'🦀';position:absolute;right:10px;bottom:-8px;font-size:64px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transform:rotate(-12deg);pointer-events:none;}
+.dbt-own:first-child .dbt-own-h{justify-content:flex-start;gap:8px;}
+.dbt-own:first-child .dbt-own-v{font-size:30px!important;}
+.dbt-own:first-child .dbt-own-bar{max-width:72%;}
+.dbt-own-n{font-weight:900;font-size:14px;color:#1d2433!important;}
+.dbt-own-p{font-weight:800;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.9);color:#3a4458!important;border:1.5px solid rgba(0,0,0,.08);}
+.dbt-own-v{color:#1d2433!important;font-size:22px!important;}
+.dbt-own-s{color:#3a4458!important;font-size:11px!important;}
+.dbt-own-bar{height:8px!important;border-radius:999px!important;background:rgba(255,255,255,.85)!important;}
+.dbt-own-bar span{background:linear-gradient(90deg,#7DB2F5,#F58AB5)!important;border-radius:999px!important;}
+.dbt-own:not(:first-child){padding-top:34px!important;}
+.dbt-own:not(:first-child) .dbt-own-n{position:absolute;top:0;left:0;padding:5px 14px 5px 12px;border-radius:0 0 16px 0;font-size:13px;color:#fff!important;}
+.dbt-own:nth-child(2){background:linear-gradient(160deg,#F4F9FF,#DDEEFF)!important;border-color:#8DBDF0!important;box-shadow:0 5px 0 #8DBDF0!important;}
+.dbt-own:nth-child(2) .dbt-own-n{background:linear-gradient(135deg,#2C68B8,#1F5296);}
+.dbt-own:nth-child(3){background:linear-gradient(160deg,#FFF8FB,#FFE1EE)!important;border-color:#EE9DBF!important;box-shadow:0 5px 0 #EE9DBF!important;}
+.dbt-own:nth-child(3) .dbt-own-n{background:linear-gradient(135deg,#B83A72,#962B5C);}
+.dbt-own:nth-child(4){background:linear-gradient(160deg,#FFFDF2,#FFF1C2)!important;border-color:#E9C54E!important;box-shadow:0 5px 0 #E9C54E!important;}
+.dbt-own:nth-child(4) .dbt-own-n{background:linear-gradient(135deg,#FFE08A,#F2C94C);color:#4A3500!important;}
+.dbt-own:not(:first-child) .dbt-own-h{justify-content:flex-end;}
+@media (min-width:1200px){ .dbt-owners{grid-template-columns:repeat(2,minmax(0,1fr))!important;} }
+
 /* รอบ 20 — เม้นหน้า 04: ปุ่ม 💾 ห้ามล้น (ซ่อนข้อความในปุ่มแบบตัดทิ้ง ไม่พึ่ง font-size:0 อย่างเดียว) • ตารางต้นทุนซื้อ คอลัมน์สินค้าแคบลงเหลือแค่อิโมจิ ช่องในตารางชิดขึ้น • แถบต้นทุนซื้อรวมแบบใหม่ */
 #purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq{position:relative;overflow:hidden;white-space:nowrap;color:transparent!important;text-indent:200%;}
 #purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq::before{position:absolute;inset:0;display:grid;place-items:center;text-indent:0;color:#1F2B33;}
@@ -4217,9 +4353,8 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
       </div>
     </div>
     <div class="card dash-wide-card">
-      <h3>✅ สาขาที่บันทึกแล้ววันนี้</h3>
+      <h3>✅ สาขาที่บันทึกแล้ววันนี้ <button type="button" class="peri-h-btn" id="saveAllOrderTicketsBtn" title="บันทึกทุกภาพ PeriPage" aria-label="บันทึกทุกภาพ PeriPage">🏷️<span class="peri-h-t"> PeriPage ทั้งหมด</span></button></h3>
       <div class="dash-grid" id="orderSummaryGrid" style="margin-bottom:10px;"></div>
-      <button class="btn secondary" id="saveAllOrderTicketsBtn" style="margin-bottom:10px;">🏷️ บันทึกทุกภาพ PeriPage</button>
       <div class="rowlist" id="orderList"></div>
     </div>
     <div class="card dash-wide-card" data-no-collapse="1">
@@ -8697,12 +8832,16 @@ async function renderMonthFee(){
           <td class="num fee-amt-col">${money(sumOf(r=>r.fee.oysterAmt))}</td>
           <td class="num fee-sum-col fee-g-start">${money(sumOf(r=>r.fee.total))}</td>
           <td class="num fee-cum-col">${money(cum)}</td><td></td></tr>`;
-    ledgerEl.innerHTML = `<div class="scrollx"><table class="plain fee-ledger">
+    const feeToday_ = todayISO();
+    const feeDaysAll_ = allRows.length, feeDaysPast_ = allRows.filter(r=>r.iso<=feeToday_).length;
+    const feeProg_ = feeDaysPast_ < feeDaysAll_ && feeDaysPast_ > 0 ? `<div class="fee-mprog">🗓️ ผ่านไป <b class="num">${feeDaysPast_}/${feeDaysAll_} วัน</b><span class="fee-mprog-bar"><i style="width:${Math.round(feeDaysPast_/feeDaysAll_*100)}%"></i></span>เหลือ <b class="num">${feeDaysAll_-feeDaysPast_} วัน</b></div>` : '';
+    ledgerEl.innerHTML = feeProg_ + `<div class="scrollx"><table class="plain fee-ledger">
       <tr><th>วันที่</th>${PRODUCTS.map(p=>`<th class="num">${p.emoji}</th>`).join('')}<th class="num fee-g-start">กก.</th><th class="num">กระปุก</th><th class="num fee-g-start">กก.x5</th><th class="num">กระปุกx3</th><th class="num fee-g-start">รวม</th><th class="num">สะสม</th><th>หมายเหตุ</th></tr>
       ${ledgerRows.map(r=>{
         const blank = !r.hasOrders;
         const cell = (v)=> blank ? '' : v;
-        return `<tr${blank?' style="color:var(--text-faint);"':''}>
+        const fut = blank && r.iso > feeToday_; // AY 20–21/12: วันที่ยังไม่ถึงไม่ต้องโชว์เป็นแถวว่างยาว (ซ่อนด้วย CSS; วันผ่านมาแล้วที่ไม่มีออเดอร์ยังโชว์ กรอกหมายเหตุได้)
+        return `<tr class="${fut?'fee-future':''}"${blank?' style="color:var(--text-faint);"':''}>
           <td><span class="dateic" title="${formatDDMMYYYY(r.iso)}">${calIconHTML_(r.iso,'sm')}</span></td>
           ${PRODUCTS.map(p=>`<td class="num num">${cell(r.totals[p.id])}</td>`).join('')}
           <td class="num fee-kg-col fee-g-start">${cell(r.fee.kg)}</td>
@@ -19476,7 +19615,8 @@ async function renderDashboard(){
   const trendAvgY = Math.round((feeAvg14/maxFee)*72);
   trendEl.className=''; trendEl.innerHTML = trendStatsHtml + `<div class="trendchart" style="--avg:${trendAvgY}px">${trendData.map((t,i)=>{
     const h = Math.max(3, Math.round((t.fee/maxFee)*72));
-    return `<div class="tbar-wrap" data-tbaridx="${i}" style="cursor:pointer;--i:${i}"><div class="tbar ${t.iso===currentDate?'today':''}" style="height:${h}px" aria-label="${formatDDMMYYYY(t.iso)}: ${money(t.fee)}"></div><div class="tbar-label num">${t.iso.slice(8,10)}</div></div>`;
+    const tbv = t.fee>=1000 ? (Math.round(t.fee/100)/10)+'k' : String(Math.round(t.fee)); // ตัวเลขเหนือแท่ง (AY 21/12: "โชว์เหนือแท่งนั้นๆ") — แสดงอย่างเดียว ยอดจริงอยู่ใน aria-label/ป้ายเด้ง
+    return `<div class="tbar-wrap" data-tbaridx="${i}" style="cursor:pointer;--i:${i}"><span class="tbv num${t.iso===feeTop.iso?' top':''}" aria-hidden="true">${t.fee>0?tbv:''}</span><div class="tbar ${t.iso===currentDate?'today':''}" style="height:${h}px" aria-label="${formatDDMMYYYY(t.iso)}: ${money(t.fee)}"></div><div class="tbar-label num">${t.iso.slice(8,10)}</div></div>`;
   }).join('')}</div>`;
   // มือถือ/แท็บเล็ตกด hover ไม่ได้ — แตะแท่งแล้วโชว์ตัวเลขค้างไว้เหนือกราฟ (ไม่ใช้ toast เพราะหายเร็วเกินไป สังเกตยาก)
   const selectedValueEl = document.getElementById('trendSelectedValue');
@@ -20374,7 +20514,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-21.3';
+const APP_BUILD = '2026-12-21.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

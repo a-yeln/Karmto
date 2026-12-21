@@ -29,7 +29,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
       wave: getComputedStyle(document.getElementById('pdInfo'), '::after').backgroundImage,
       title: h.querySelector('.h3-t').textContent, doneBg: done ? getComputedStyle(done).backgroundImage : 'none' };
   });
-  check('1E หัวการ์ดพื้นฟ้า (5AB8F2) + ปลา + ฟอง 3', /90, 184, 242/.test(r.hbg) && r.fish && r.bubs === 3, r);
+  check('1E หัวการ์ดพื้นฟ้าเข้ม (2B78C2 ตั้งแต่ #227 เพิ่มคอนทราสต์) + ปลา + ฟอง 3', /43, 120, 194/.test(r.hbg) && r.fish && r.bubs === 3, r);
   check('1E คลื่นที่ขอบล่างแถวกำไรสุทธิ', /svg/.test(r.wave), r.wave.slice(0, 40));
   check('หัวข้อยังเป็น 📊 กำไรรายวัน', r.title === '📊 กำไรรายวัน', r.title);
   check('3A ✓ ขั้นที่เสร็จเป็นลูกแก้วฟ้า (radial)', /radial-gradient/.test(r.doneBg), r.doneBg);

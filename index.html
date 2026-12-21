@@ -3945,6 +3945,27 @@ table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
 .psec-bar button{min-height:34px;padding:0 12px;}
 .panel > .psec-bar[data-gsec]{margin:-6px 0 6px;}
 @media (min-width:1024px){ .panel > .psec-bar[data-gsec]{margin:-12px 0 4px;padding:7px 2px 3px;} }
+/* รอบ 20 — เม้นหน้า 04: ปุ่ม 💾 ห้ามล้น (ซ่อนข้อความในปุ่มแบบตัดทิ้ง ไม่พึ่ง font-size:0 อย่างเดียว) • ตารางต้นทุนซื้อ คอลัมน์สินค้าแคบลงเหลือแค่อิโมจิ ช่องในตารางชิดขึ้น • แถบต้นทุนซื้อรวมแบบใหม่ */
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq{position:relative;overflow:hidden;white-space:nowrap;color:transparent!important;text-indent:200%;}
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq::before{position:absolute;inset:0;display:grid;place-items:center;text-indent:0;color:#1F2B33;}
+table.purch-table th.pt-seller-th:not([aria-pressed="true"]) .pt-seller-lb{display:none;}
+table.purch-table th:first-child,table.purch-table td:first-child{width:1%;padding-left:6px;padding-right:6px;text-align:center;}
+table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
+.pt-total.ptt2{display:block;padding:10px 12px;color:#2A1F5C;background:linear-gradient(120deg,#DDEEFF 0%,#E9E2FF 50%,#FFE3EF 100%);border:2px solid #fff;box-shadow:0 5px 0 #C9C0F2,0 10px 22px -14px rgba(60,40,140,.55);position:relative;overflow:hidden;}
+.pt-total.ptt2::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:250% 100%;animation:pttShine_ 3.2s linear infinite;pointer-events:none;}
+@keyframes pttShine_{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes pttBob_{50%{transform:translateY(-3px) rotate(-6deg)}}
+.ptt2 .ptt-top{display:flex;align-items:center;gap:8px;position:relative;z-index:1;}
+.ptt2 .ptt-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:linear-gradient(160deg,#fff,#EAF3FF);box-shadow:0 3px 0 #B9CCF0;animation:pttBob_ 2.6s ease-in-out infinite;}
+.ptt2 .ptt-t{display:flex;flex-direction:column;font-size:14px;font-weight:800;line-height:1.2;color:#2A1F5C;}
+.ptt2 .ptt-t small{font-size:11.5px;font-weight:700;color:#4B3F86;}
+.ptt2 .pt-total-v{margin-left:auto;font-size:25px;font-weight:800;color:#2A1F5C;background:#fff;border-radius:12px;padding:2px 10px;box-shadow:0 3px 0 #C9C0F2;}
+.ptt2 .ptt-chips{position:relative;z-index:1;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.ptt2 .ptt-chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:#fff;color:#2A1F5C;box-shadow:0 2px 0 rgba(90,70,170,.18);}
+.ptt2 .ptt-chip i{font-style:normal;}
+.ptt2 .ptt-chip.wait{background:#FFF1C9;color:#6B4300;}
+.ptt2 .ptt-chip.lot{background:#E6F1FF;color:#174E86;}
+@media (prefers-reduced-motion:reduce){.pt-total.ptt2::after,.ptt2 .ptt-ic{animation:none;}}
 </style>
 </head>
 <body>
@@ -16586,6 +16607,15 @@ function startEditPurchase(id){
 }
 let purchActsOn_ = false; // ปุ่ม "✏️ แก้ไข" มุมบนตารางต้นทุนซื้อ — เปิดแล้วค่อยโชว์ ✎/✕ ท้ายแถว
 let purchSellerOn_ = false; // รอบ 9 (AY): ผู้ขายในตารางต้นทุนซื้อ ซ่อนไว้ แตะหัวคอลัมน์ "· ผู้ขาย" เพื่อโชว์/ซ่อน
+// รอบ 20 (AY เม้นหน้า 04 "ออกแบบใหม่" ที่แถบต้นทุนซื้อรวม): แถบใบเสร็จพาสเทล + ชิปแยก จ่ายแล้ว/รอจ่าย/จากล็อต
+// แสดงผลอย่างเดียว — ยอดรวมเท่าเดิม (totalCost จาก purchaseCostTotal) ชิปเป็นผลรวมย่อยของรายการเดียวกัน
+function ptTotalHtml_(list, totalCost){
+  let paid = 0, wait = 0, lot = 0;
+  list.forEach(e=>{ const c = purchaseCostTotal(e); if(e.fromLot) lot += c; else if(e.paid) paid += c; else wait += c; });
+  const chip = (cls, ic, lb, v) => v ? `<span class="ptt-chip ${cls}"><i aria-hidden="true">${ic}</i>${lb} <b class="num">${money(v)}</b></span>` : '';
+  return `<div class="pt-total ptt2"><div class="ptt-top"><span class="ptt-ic" aria-hidden="true">🧾</span><span class="ptt-t">ต้นทุนซื้อรวมวันนี้<small>${list.length} รายการ</small></span><b class="pt-total-v num">${money(totalCost)}</b></div>`
+    + `<div class="ptt-chips">${chip('ok','✓','จ่ายแล้ว',paid)}${chip('wait','⏳','รอจ่าย',wait)}${chip('lot','📦','จากล็อต',lot)}</div></div>`;
+}
 function renderPurchaseList(){
   renderPurchaseGapsToday_(); // fire-and-forget — เช็คแจ้งเตือนข้อมูลไม่ครบเฉพาะวันที่กำลังดูอยู่ ไม่บล็อกการเรนเดอร์ตารางหลัก
   const wrap = document.getElementById('purchaseList');
@@ -16633,7 +16663,7 @@ function renderPurchaseList(){
     }).join('')}
   </table></div>
   <details class="pl-note pu-notes"><summary><span class="iico" aria-hidden="true">i</span>หมายเหตุ</summary><div class="hint">${purchaseNoteHint(list)}</div><div class="hint">สถานะจ่าย/รอจ่ายจัดการรวมเป็นบิลได้ที่การ์ด "สรุปบิลตามผู้ขายวันนี้" ด้านบน — รายการที่มี 📦 คือเบิกจากล็อตวัตถุดิบ จ่ายเงินไปตอนซื้อล็อตแล้ว กดดินสอแก้ตัวเลขที่พิมพ์ผิดได้ (แก้ "สินค้า"/"จำนวนที่ทำได้" ไม่ได้ ต้องไปที่การ์ด "ล็อตที่มีอยู่" ด้านบนแทน)</div><div class="hint">กำไรคำนวณจาก (ราคาขาย/หน่วย ณ วันนี้ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" — เป็นกำไรตามจำนวนที่ผลิตได้จริง ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่หมด</div></details>
-  <div class="pt-total"><span class="pt-total-l"><i aria-hidden="true">🧾</i>ต้นทุนซื้อรวมวันนี้ <small>(${list.length} รายการ)</small></span><b class="pt-total-v num">${money(totalCost)}</b></div>`;
+  ${ptTotalHtml_(list, totalCost)}`;
   const ptTg = wrap.querySelector('[data-ptedit]');
   if(ptTg) ptTg.addEventListener('click', ()=>{ purchActsOn_ = !purchActsOn_; renderPurchaseList(); });
   const ptSel = wrap.querySelector('[data-ptseller]');
@@ -20339,7 +20369,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-21.2';
+const APP_BUILD = '2026-12-21.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

@@ -23,11 +23,14 @@ const orders = {};
     for (const f of window.__files) { const bm = await createImageBitmap(f); fs.push({ name: f.name, w: bm.width, h: bm.height }); }
     return { fs, calls: window.__calls, writes: window.__writes.slice(w0).map(x => x.key + ' ' + JSON.stringify(x.path || '')) };
   });
-  check('ได้ 2 รูปเท่านั้น (ใบรวม + ป้ายสาขารวมรูปเดียว)', r.fs.length === 2, r.fs);
+  // 21/12 AY: "10 ต่อ 1" — 13 สาขา = รูปป้าย 10 + 3 (+ใบรวม = 3 รูป)
+  check('ได้ 3 รูป (ใบรวม + ป้ายสาขารูปละ 10)', r.fs.length === 3, r.fs);
   check('รูปแรก = ใบรวม ORDER', /^order-00-total-2026-12-12\.png$/.test(r.fs[0].name), r.fs[0]);
-  check('รูปที่ 2 = ป้ายทุกสาขา 13 สาขาในรูปเดียว', /^order-01-branches-13-2026-12-12\.png$/.test(r.fs[1].name), r.fs[1]);
+  check('รูปที่ 2 = ป้ายสาขาใบ 1-10', /^order-01-branches-1-10-2026-12-12\.png$/.test(r.fs[1].name), r.fs[1]);
+  check('รูปที่ 3 = ป้ายสาขาใบ 11-13', /^order-02-branches-11-13-2026-12-12\.png$/.test(r.fs[2].name), r.fs[2]);
+  check('รูปที่ 3 สั้นกว่ารูปที่ 2 (3 ใบ vs 10 ใบ)', r.fs[2].h < r.fs[1].h / 2, r.fs);
   check('วาดป้ายครบ 13 สาขา + ใบรวม 1', r.calls === 14, r.calls);
-  check('รูปรวมสาขาสูงกว่ากว้างมาก (ต่อแนวตั้ง) และไม่เกินเพดาน iPhone 16.7 ล้านพิกเซล', r.fs[1].h > r.fs[1].w * 10 && r.fs[1].w * r.fs[1].h <= 16777216, r.fs[1]);
+  check('รูปป้าย 10 ใบต่อแนวตั้ง และไม่เกินเพดาน iPhone 16.7 ล้านพิกเซล', r.fs[1].h > r.fs[1].w * 8 && r.fs[1].w * r.fs[1].h <= 16777216, r.fs[1]);
 
   // ไม่กี่สาขา = ไม่ย่อ, สูงรวม = ป้าย + ช่องว่าง
   const s = await page.evaluate(() => {

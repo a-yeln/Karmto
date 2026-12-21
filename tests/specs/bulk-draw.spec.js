@@ -109,6 +109,7 @@ const GOOD = [
       ['2026-12-20 | ปู=1หิ้ว', 'ยังมาไม่ถึง'],
       ['2026-12-08 | ปู=1หิ้ว\n2026-12-08 | ปู=1หิ้ว', 'ซ้ำในข้อความ'],
       ['2026-12-08 | ปู=-5', 'อ่านไม่ได้'],
+      ['2026-12-08 | constructor=5กก>5', 'ไม่รู้จักสินค้า'],
       ['2026-12-08 | <img src=x onerror=window.__xss=1>=5', 'ไม่รู้จักสินค้า'],
     ];
     for (const [t, want] of cases) {
@@ -143,6 +144,25 @@ const GOOD = [
     await page.evaluate(() => { window.__orig = window.storage.patchOps; window.storage.patchOps = async (...a) => { await window.__orig.apply(window.storage, a); throw new Error('timeout'); }; });
     await save(page);
     check('4 slow reply but written: reported saved, once', (await n()) === 1 && (await state(page)).text.includes('✓ บันทึกแล้ว'));
+
+    // ติ๊กเบิกเพิ่ม + เขียนเข้าแล้วแต่ตอบไม่ทัน + โหลดเช็คล้มด้วย → กดดูใหม่ต้องข้าม ไม่เบิกซ้ำ
+    await preview(page, '2026-12-08 | ปู=1หิ้ว>5');
+    await page.check('[data-bdrawmore]'); await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      const get = window.storage.get; let wrote = false;
+      window.storage.patchOps = async (...a) => { await window.__orig.apply(window.storage, a); wrote = true; throw new Error('timeout'); };
+      window.storage.get = async k => { if (wrote && k === 'rawLots') { window.storage.get = get; throw new Error('net'); } return get.call(window.storage, k); };
+    });
+    await save(page);
+    const before = await n();
+    await page.click('#bulkDrawPreviewBtn'); await page.waitForTimeout(250);
+    const rs = await state(page);
+    check('4 unknown result after "เบิกเพิ่ม": re-preview skips, cannot double-draw', before === 2 && rs.dup === 1 && !rs.shown, rs);
+    await page.evaluate(() => { const l = window.__store.rawLots.find(x => x.id === 'c8'); l.draws.pop(); window.__store.rawLots.push(Object.assign({}, l, { id: 'nodate', buyDate: undefined, draws: [] })); });
+    await preview(page, '2026-12-09 | ปู=1หิ้ว>5');
+    await page.check('[data-bdrawmore]'); await page.waitForTimeout(250);
+    check('4 lot without buyDate is ignored with a warning', (await state(page)).text.includes('ไม่มีวันซื้อ'));
+    await page.evaluate(() => { window.__store.rawLots.pop(); });
 
     await page.evaluate(() => { window.storage.patchOps = async () => { throw new Error('net'); }; });
     await preview(page, '2026-12-11 | ปู=1หิ้ว>5');

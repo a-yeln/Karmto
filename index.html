@@ -15207,7 +15207,7 @@ function lotImportPid_(name){
   const n = String(name||'').trim();
   const lower = n.toLowerCase();
   if(PRODUCTS.some(p=>p.id===lower)) return lower;
-  if(LOT_IMPORT_ALIAS_[n]) return LOT_IMPORT_ALIAS_[n];
+  if(Object.prototype.hasOwnProperty.call(LOT_IMPORT_ALIAS_, n)) return LOT_IMPORT_ALIAS_[n];
   const p = PRODUCTS.find(x=>x.name===n || x.name.replace(/^เนื้อ/,'')===n);
   return p ? p.id : null;
 }
@@ -15475,7 +15475,8 @@ function bulkDrawPlan_(text, lots, include, today){
   });
   // แบ่งล็อตตามลำดับวันเสมอ แม้วางบรรทัดสลับวัน (ลำดับในวันเดียวกันไม่มีผล เพราะคนละสินค้า)
   items.sort((a,b)=>String(a.iso||'').localeCompare(String(b.iso||'')) || a.lineNo-b.lineNo);
-  const pool = (lots||[]).map(l=>({l, avail:bulkDrawR2_(Number(l.qtyTotal||0) - lotDrawnQty(l))}))
+  const dated = l=>/^\d{4}-\d{2}-\d{2}$/.test(String(l.buyDate||''));
+  const pool = (lots||[]).filter(dated).map(l=>({l, avail:bulkDrawR2_(Number(l.qtyTotal||0) - lotDrawnQty(l))}))
     .sort((a,b)=>String(a.l.buyDate||'').localeCompare(String(b.l.buyDate||'')) || String(a.l.id).localeCompare(String(b.l.id)));
   items.forEach(it=>{
     if(!it.pid || it.errs.length) return;
@@ -15486,6 +15487,7 @@ function bulkDrawPlan_(text, lots, include, today){
       if(!include || !include.has(it.dup.key)){ it.skip = true; return; }
       it.warns.push(`เบิกเพิ่มจากที่มีอยู่แล้ว ${it.dup.kg} กก.`);
     }
+    if((lots||[]).some(l=>l.productId===it.pid && !dated(l) && lotRemaining(l)>0)) it.warns.push('มีล็อตที่ไม่มีวันซื้อ — ไม่ถูกนำมาเบิก');
     const open = pool.filter(o=>o.l.productId===it.pid && String(o.l.buyDate||'')<=it.iso && o.avail>0.001);
     if(it.last){
       if(!open.length){ it.errs.push('⚠️ ล็อตไม่พอ — ไม่มีล็อตที่ยังเหลือ ณ วันนี้'); return; }
@@ -15515,7 +15517,7 @@ function bulkDrawPlan_(text, lots, include, today){
     if(it.parts.some(p=>!(p.yield>0))) it.errs.push('ที่ทำได้น้อยเกินไปสำหรับแบ่งหลายล็อต');
   });
   const ready = items.filter(it=>it.pid && !it.errs.length && !it.skip);
-  return {items, ready, bad:items.filter(it=>it.errs.length), skipped:items.filter(it=>it.skip), sig:JSON.stringify(ready.map(it=>[it.iso, it.pid, it.parts]))};
+  return {items, ready, bad:items.filter(it=>it.errs.length), skipped:items.filter(it=>it.skip), sig:JSON.stringify(ready.map(it=>[it.iso, it.pid, it.parts, it.dup && it.dup.kg]))};
 }
 function bulkDrawOps_(ready){
   const ids = [];
@@ -15613,6 +15615,7 @@ async function saveBulkDraw_(){
     }
   }catch(e){
     bulkDrawPlanned_ = null;
+    bulkDrawInclude_.clear(); // ไม่รู้ว่าเข้าหรือยัง — ล้างติ๊ก "เบิกเพิ่ม" ด้วย ไม่งั้นกดดูใหม่แล้วจะเบิกซ้ำได้
     out.innerHTML = '<div class="lotimp-msg">ยังไม่ยืนยันว่าบันทึกเข้า (เน็ตสะดุด) — ข้อความยังอยู่ กด "ดูก่อนบันทึก" ใหม่: ถ้าเข้าแล้วจะขึ้น "มีเบิกวันนี้อยู่แล้ว — ข้าม" เอง ไม่ซ้ำ</div>';
     showToast('บันทึกเบิกก้อนไม่สำเร็จ — กด "ดูก่อนบันทึก" ใหม่');
   }finally{

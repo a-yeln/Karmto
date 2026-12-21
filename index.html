@@ -7302,6 +7302,7 @@ function stitchTickets_(cs){
   });
   return out;
 }
+const TICKETS_PER_IMAGE_ = 10;
 async function saveAllOrderTicketsAsImages(){
   const entries = Object.entries(dayData.orders).filter(([c,row])=>orderRowHasOrder_(row));
   if(entries.length===0){ showToast('ยังไม่มีออเดอร์วันนี้'); return; }
@@ -7325,9 +7326,13 @@ async function saveAllOrderTicketsAsImages(){
     finally{ if(wrapper) wrapper.remove(); }
   }
   if(canvases.length===0){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
-  {
-    const blob = await canvasToBlobAsync(stitchTickets_(canvases));
-    if(blob) files.push({code:'branches', fileName:`order-01-branches-${canvases.length}-${currentDate}.png`, blob});
+  // 21/12 AY: "เปลี่ยนเป็น 10 ต่อ 1" — ป้ายสาขารูปละไม่เกิน 10 ใบ (เช่น 24 สาขา = 3 รูป: 10+10+4) เรียงลำดับเดิม
+  const groups = [];
+  for(let i=0; i<canvases.length; i+=TICKETS_PER_IMAGE_) groups.push(canvases.slice(i, i+TICKETS_PER_IMAGE_));
+  for(let gi=0; gi<groups.length; gi++){
+    const blob = await canvasToBlobAsync(stitchTickets_(groups[gi]));
+    const from = gi*TICKETS_PER_IMAGE_ + 1, to = from + groups[gi].length - 1;
+    if(blob) files.push({code:'branches', fileName:`order-${String(gi+1).padStart(2,"0")}-branches-${from}-${to}-${currentDate}.png`, blob});
   }
   if(files.length===0){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
   {
@@ -7349,7 +7354,7 @@ async function saveAllOrderTicketsAsImages(){
     const shareFiles = files.map(f=>new File([f.blob], f.fileName, {type:'image/png'}));
     if(navigator.canShare && navigator.canShare({files:shareFiles})){
       await navigator.share({files:shareFiles, title:`ออเดอร์วันที่ ${currentDate}`});
-      showToast(`แชร์รูปแล้ว: ป้ายทุกสาขารวมรูปเดียว (${canvases.length} สาขา) + ใบรวมออเดอร์`);
+      showToast(`แชร์รูปแล้ว: ป้ายสาขา ${canvases.length} ใบ (รูปละ ${TICKETS_PER_IMAGE_}) ${groups.length} รูป + ใบรวมออเดอร์`);
       return;
     }
   }catch(shareErr){ /* เครื่อง/เบราว์เซอร์ไม่รองรับแชร์หลายไฟล์ ไปใช้วิธี zip แทน */ }
@@ -7365,7 +7370,7 @@ async function saveAllOrderTicketsAsImages(){
     a.href = url; a.download = zipName;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast(`บันทึก ${files.length} รูปใน ${zipName} แล้ว (ป้ายทุกสาขารวมรูปเดียว + ใบรวมออเดอร์)`);
+    showToast(`บันทึก ${files.length} รูปใน ${zipName} แล้ว (ป้ายสาขารูปละ ${TICKETS_PER_IMAGE_} ใบ + ใบรวมออเดอร์)`);
   }catch(e){
     showToast('รวมไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง');
   }
@@ -20339,7 +20344,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-21.2';
+const APP_BUILD = '2026-12-21.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

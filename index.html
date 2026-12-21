@@ -4559,9 +4559,9 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
     </div>
     <div id="purchSecLotImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
       <h3>📥 นำเข้าบิลล็อตเป็นก้อน</h3>
-      <div class="hint">วาง 1 บรรทัด = 1 บิล → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
+      <div class="hint">วาง 1 บรรทัด = 1 บิล (บรรทัด "ทุกบิล | ผู้ขาย=…" ใส่ครั้งเดียวใช้ทุกบรรทัด, ชื่อไม่ต้องใส่อีโมจิ) → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
       <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | รวม=8200"></textarea>
-      <button class="btn secondary" id="lotImportPreviewBtn" type="button" style="margin-top:6px;">👀 ดูก่อนบันทึก</button>
+      <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="lotImportTplBtn" type="button" style="flex:0 0 auto;width:auto;">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="lotImportPreviewBtn" type="button" style="flex:1;">👀 ดูก่อนบันทึก</button></div>
       <div id="lotImportPreview" style="margin-top:8px;"></div>
       <button class="btn" id="lotImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
     </div>
@@ -15178,15 +15178,37 @@ function lotImportDate_(t){
   return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 }
 // แปลงข้อความเป็นรายการบิล (ไม่เขียนอะไรทั้งนั้น) — existingLots ใช้เช็คบิลซ้ำ, sellers = รายชื่อในตั้งค่า
+// ชื่อไม่สนอีโมจิ/ช่องว่าง/ตัวพิมพ์: "ขนส่ง" = "ขนส่ง🛻" — คืนชื่อเต็มตามตั้งค่าเสมอ (ถ้าเจอหลายชื่อ = กำกวม ไม่เดา)
+function lotImportNorm_(v){ return String(v||'').normalize('NFC').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s+/g,'').toLowerCase(); }
+function lotImportResolveName_(v, sellers){
+  if(!Array.isArray(sellers)) return {name:v};
+  if(sellers.includes(v)) return {name:v};
+  const n = lotImportNorm_(v);
+  const hits = n ? sellers.filter(x=>lotImportNorm_(x)===n) : [];
+  if(hits.length===1) return {name:hits[0]};
+  return {name:v, err: hits.length>1 ? `ชื่อ "${v}" ตรงกับหลายชื่อในตั้งค่า (${hits.join(', ')}) — พิมพ์ให้ตรงตัวเดียว` : `"${v}" ไม่มีในตั้งค่า`};
+}
 function parseLotImport_(text, existingLots, sellers){
   const bills = [];
   const seen = new Set();
+  const defs = {}; // บรรทัด "ทุกบิล | ผู้ขาย=... | จ่ายให้=..." = ค่าตั้งต้นของบรรทัดถัดๆ ไป (บรรทัดไหนใส่เองจะใช้ของบรรทัดนั้น)
   (existingLots||[]).forEach(l=>{ if(l && l.buyDate) seen.add(l.buyDate+'|'+(l.seller||'')); });
   String(text||'').split(/\r?\n/).forEach((raw, idx)=>{
     const line = raw.trim();
     if(!line || line.startsWith('#')) return;
-    const b = {lineNo: idx+1, raw: line, buyDate:null, seller:'', sellerNote:'', rows:[], transportTotal:0, transportPayee:'', note:'', total:null, errors:[], dup:false};
     const parts = line.split('|').map(x=>x.trim()).filter(Boolean);
+    if(/^ทุกบิล/.test(parts[0]||'')){
+      const herr = [];
+      parts.slice(1).forEach(tok=>{
+        const eq = tok.indexOf('=');
+        const k = eq<0 ? tok : tok.slice(0,eq).trim(), f = LOT_IMPORT_KEYS_[k] || LOT_IMPORT_KEYS_[k.toLowerCase()];
+        if(eq>=0 && (f==='seller'||f==='sellerNote'||f==='payee'||f==='note')) defs[f] = tok.slice(eq+1).trim();
+        else herr.push(`บรรทัด "ทุกบิล" ใส่ได้แค่ ผู้ขาย= / หมายเหตุผู้ขาย= / จ่ายให้= / หมายเหตุ= — ไม่เข้าใจ "${tok}"`);
+      });
+      if(herr.length) bills.push({lineNo: idx+1, raw: line, buyDate:null, seller:'', sellerNote:'', rows:[], transportTotal:0, transportPayee:'', note:'', total:null, errors:herr, dup:false, itemTotal:0, grandTotal:0});
+      return;
+    }
+    const b = {lineNo: idx+1, raw: line, buyDate:null, seller:defs.seller||'', sellerNote:defs.sellerNote||'', rows:[], transportTotal:0, transportPayee:defs.payee||'', note:defs.note||'', total:null, errors:[], dup:false};
     b.buyDate = lotImportDate_(parts[0]);
     if(!b.buyDate) b.errors.push(`วันที่ "${parts[0]||''}" อ่านไม่ได้ (ใช้ 2026-12-01 หรือ 1/12/2026)`);
     parts.slice(1).forEach(tok=>{
@@ -15213,8 +15235,8 @@ function parseLotImport_(text, existingLots, sellers){
     if(b.buyDate && typeof isMonthClosed_==='function' && isMonthClosed_(b.buyDate)) b.errors.push('เดือนนี้ปิดแล้ว 🔒 — เปิดเดือนก่อนถ้าจะเพิ่ม');
     if(b.note.length>120 || b.sellerNote.length>120) b.errors.push('หมายเหตุยาวเกิน 120 ตัว');
     if(!b.seller) b.errors.push('ไม่ได้ใส่ ผู้ขาย=');
-    else if(Array.isArray(sellers) && !sellers.includes(b.seller)) b.errors.push(`ผู้ขาย "${b.seller}" ไม่มีในตั้งค่า`);
-    if(b.transportPayee && Array.isArray(sellers) && !sellers.includes(b.transportPayee)) b.errors.push(`จ่ายให้ "${b.transportPayee}" ไม่มีในตั้งค่า`);
+    else{ const r = lotImportResolveName_(b.seller, sellers); b.seller = r.name; if(r.err) b.errors.push('ผู้ขาย '+r.err); }
+    if(b.transportPayee){ const r = lotImportResolveName_(b.transportPayee, sellers); b.transportPayee = r.name; if(r.err) b.errors.push('จ่ายให้ '+r.err); }
     b.itemTotal = Math.round(b.rows.reduce((s,r)=>s+r.qty*r.price,0)*100)/100;
     b.grandTotal = b.itemTotal + b.transportTotal;
     if(b.total!==null && Math.abs(b.total-b.grandTotal)>0.009) b.errors.push(`ยอดไม่ตรง: คิดได้ ${money(b.grandTotal)} แต่ใส่ รวม=${money(b.total)}`);
@@ -15225,6 +15247,17 @@ function parseLotImport_(text, existingLots, sellers){
     bills.push(b);
   });
   return bills;
+}
+// ปุ่ม 📋 ใส่ตัวอย่าง: ใส่บรรทัด "ทุกบิล" ด้วยชื่อจริงจากตั้งค่า (ผู้ขาย/จ่ายให้ที่เลือกในฟอร์มล็อตอยู่) + บรรทัดตัวอย่างแบบ # (ไม่ถูกบันทึก)
+function fillLotImportTemplate_(){
+  const ta = document.getElementById('lotImportText');
+  if(ta.value.trim()){ showToast('ช่องมีข้อความอยู่แล้ว — ลบออกก่อนถ้าจะใส่ตัวอย่าง'); return; }
+  const sellers = settings.purchaseSellers || [];
+  const sel = (document.getElementById('lotSeller')||{}).value || settings.lastLotSeller || sellers[0] || '';
+  const pay = (document.getElementById('lotTransportPayee')||{}).value || '';
+  ta.value = `ทุกบิล | ผู้ขาย=${sel}${pay?` | จ่ายให้=${pay}`:''}\n# ตัวอย่าง (บรรทัดที่ขึ้นต้น # ไม่ถูกบันทึก): ${currentDate} | นางรม=20@180 | ปู=25@130 | ค่าส่ง=250 | รวม=7100\n`;
+  ta.dispatchEvent(new Event('input'));
+  ta.focus();
 }
 let lotImportParsed_ = null, lotImportParsedText_ = null, lotImportInFlight_ = false;
 async function previewLotImport_(){
@@ -20680,7 +20713,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-21.5';
+const APP_BUILD = '2026-12-22.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23509,6 +23542,7 @@ async function init(){
   });
   document.getElementById('addLotBtn').addEventListener('click', addLot);
   document.getElementById('lotImportPreviewBtn').addEventListener('click', previewLotImport_);
+  document.getElementById('lotImportTplBtn').addEventListener('click', fillLotImportTemplate_);
   document.getElementById('lotImportSaveBtn').addEventListener('click', saveLotImport_);
   document.getElementById('lotImportText').addEventListener('input', ()=>{ if(lotImportParsed_){ lotImportParsed_=null; document.getElementById('lotImportSaveBtn').style.display='none'; } });
   document.getElementById('addLotItemRowBtn').addEventListener('click', addLotItemRow);

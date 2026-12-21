@@ -118,5 +118,33 @@ const DEC = [
     check('4 manual add still works: 1 lot draws [], bill 1,100, transport 50', s.lots.length === 1 && s.lots[0].draws.length === 0 && s.lots[0].extra === 50 && s.lp[0].amount === 1100 && s.lt[0].amount === 50, s);
     await page.close();
   }
+  // 5) ชื่อในตั้งค่ามีอีโมจิ: พิมพ์ไม่มีอีโมจิก็ตรง + บรรทัด "ทุกบิล" ใช้กับทุกบรรทัด → บันทึกเป็นชื่อเต็มตามตั้งค่า
+  {
+    const page = await open({});
+    await page.evaluate(() => { settings.purchaseSellers = ['ตลาดทะเลไทย📦', 'ขนส่ง🛻', 'ปู1', 'ปู1🦀']; });
+    await preview(page, ['ทุกบิล | ผู้ขาย=ตลาดทะเลไทย | หมายเหตุผู้ขาย=เจ้ตุ้ม | จ่ายให้=ขนส่ง | หมายเหตุ=ขุนพล',
+      '2026-12-01 | นางรม=20@180 | ค่าส่ง=250 | รวม=3850',
+      '2026-12-03 | ผู้ขาย=ตลาดทะเลไทย📦 | ปู=20@130 | รวม=2600',
+      '2026-12-04 | ผู้ขาย=ปู1🦀 | ปู=1@130',
+      '2026-12-05 | ผู้ขาย=ปู 1 | ปู=1@130'].join('\n'));
+    const r = await page.evaluate(() => ({ ok: document.querySelectorAll('[data-lotimp="ok"]').length, err: [...document.querySelectorAll('[data-lotimp="err"] .lotimp-msg')].map(x => x.textContent) }));
+    check('5 header + emoji-less names: 3 ok, ambiguous "ปู 1" flagged', r.ok === 3 && r.err.length === 1 && r.err[0].includes('หลายชื่อ'), r);
+    await page.click('#lotImportSaveBtn');
+    await page.waitForFunction(() => document.getElementById('lotImportSaveBtn').style.display === 'none', null, { timeout: 10000 });
+    await page.waitForTimeout(200);
+    const s = await page.evaluate(() => ({ lots: window.__store.rawLots || [], lt: window.__store.lotTransportBills || [] }));
+    const l1 = s.lots.find(l => l.buyDate === '2026-12-01');
+    check('5 saved with full names from settings', l1 && l1.seller === 'ตลาดทะเลไทย📦' && l1.sellerNote === 'เจ้ตุ้ม' && l1.note.startsWith('ขุนพล') && s.lt[0].payee === 'ขนส่ง🛻' && s.lots.find(l => l.buyDate === '2026-12-04').seller === 'ปู1🦀', { l1, lt: s.lt[0] });
+    // 6) ปุ่มใส่ตัวอย่าง: ใส่บรรทัด ทุกบิล ด้วยชื่อจริง, ดูก่อนแล้วไม่มีบิลให้บันทึก (บรรทัดตัวอย่างเป็น #)
+    await page.evaluate(() => { document.getElementById('lotSeller').innerHTML = '<option>ตลาดทะเลไทย📦</option>'; document.getElementById('lotSeller').value = 'ตลาดทะเลไทย📦'; });
+    await page.fill('#lotImportText', '');
+    await page.click('#lotImportTplBtn');
+    const tv = await page.inputValue('#lotImportText');
+    check('6 template starts with ทุกบิล | ผู้ขาย=ตลาดทะเลไทย📦 and example is commented', tv.startsWith('ทุกบิล | ผู้ขาย=ตลาดทะเลไทย📦') && /\n# ตัวอย่าง/.test(tv), tv);
+    await page.click('#lotImportPreviewBtn'); await page.waitForTimeout(300);
+    const none = await page.evaluate(() => document.getElementById('lotImportSaveBtn').style.display === 'none');
+    check('6 template alone saves nothing', none);
+    await page.close();
+  }
   await finish(browser);
 })();

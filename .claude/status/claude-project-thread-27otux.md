@@ -4,5 +4,5 @@
   - บันทึกผ่าน `saveLotBillCore_` (แยกจาก addLot เดิม ไม่เปลี่ยนเนื้อใน) ล็อตใหม่ draws:[] ไม่ตัดต้นทุนเอง
   - ข้ามบิลซ้ำ (วันซื้อ+ผู้ขายมีแล้ว), เช็ค `รวม=` ยอดไม่ตรง/ผู้ขายไม่มีในตั้งค่า/เดือนปิด = ไม่บันทึก
 - เทส: lot-bulk-import.spec.js ผ่าน 11/11 • lot-* เดิม + stock-form-lot-full ผ่านหมด • money-guard ผ่าน • security-guard ผ่าน
-- PR: กำลังเปิด (อัปเดตหลังเปิด)
+- PR: #228 merged (squash) • ผลเทส/guard ตามบรรทัดบน
 - งานค้าง AY: วางข้อความ 7 บิล ธ.ค. (`/mnt/project-files/lot-backfill/dec-import.txt`) → ดูก่อนบันทึก → กดบันทึก; ตั้ง KARMTO_KEY

@@ -90,6 +90,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     await page.waitForTimeout(2100);
     wraps.push(...await page.evaluate(() => { const out = []; const w = document.createTreeWalker(document.querySelector('.panel.active'), NodeFilter.SHOW_TEXT); let n;
       while ((n = w.nextNode())) { const t = n.textContent.trim(); if (t.length < 2 || t.length > 30) continue; const el = n.parentElement; if (!el.offsetParent || el.closest('[hidden],.hint,p,textarea,option,.lot-truck,.dl-foot')) continue;
+        // ข้อความยาวที่ถูกแบ่งเพราะไอคอนการ์ตูนสินค้า (.ki) ไม่ใช่ป้ายสั้น — ข้าม (รอบไอคอน 22/12)
+        const pv = n.previousSibling; if (pv && pv.classList && pv.classList.contains('ki') && (el.textContent || '').trim().length > 30) continue;
         const rg = document.createRange(); rg.selectNodeContents(n); const tops = new Set([...rg.getClientRects()].filter(x => x.width > 1).map(x => Math.round(x.top / 3))); if (tops.size > 1) out.push(t); }
       return out; }));
   }

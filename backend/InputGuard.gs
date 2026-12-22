@@ -76,7 +76,7 @@ function karmtoBadPathValue_(path, value) {
 function karmtoCheckLotBillIds_(body) {
   if (!body || typeof body !== 'object') return null;
   var one = function (action, key, b) {
-    if (typeof key !== 'string' || !KARMTO_LOT_BILL_KEYS_[key]) return null;
+    if (typeof key !== 'string' || !(KARMTO_LOT_BILL_KEYS_[key] || key.indexOf('rawLots:') === 0)) return null; // rawLots:YYYY-MM = ล็อตแยกรายเดือน
     if (action === 'set') {
       var v = karmtoParseMaybe_(b.value);
       return (v && typeof v === 'object') ? karmtoBadIdScan_(v, 0) : null;

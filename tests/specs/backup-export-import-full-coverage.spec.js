@@ -24,7 +24,7 @@ async function installMockStorage(page) {
         if(path.length>0) target[path[path.length-1]] = value;
         window.__store[key] = root; return {key, value: JSON.stringify(root), shared:false};
       },
-      async patchOps(key, ops, rootIsArray){ return {key, value: JSON.stringify(window.__store[key]||(rootIsArray?[]:{})), shared:false}; },
+      async patchOps(key, ops, rootIsArray){ if(!rootIsArray) ops.forEach(o=>{ if(o.path && o.path.length===1){ (window.__store[key] = window.__store[key]||{})[o.path[0]] = o.value; } }); return {key, value: JSON.stringify(window.__store[key]||(rootIsArray?[]:{})), shared:false}; },
     };
     window.bulkGetStorageImpl = async (keys) => { const out={}; keys.forEach(k=>{ out[k]=window.__store[k]!==undefined?JSON.stringify(window.__store[k]):null; }); return out; };
     window.bulkSetStorageImpl = async (items) => { items.forEach(it=>{ window.__store[it.key]=JSON.parse(it.value); }); return {ok:true}; };
@@ -94,7 +94,7 @@ function check(label, cond, extra) {
     return JSON.parse(JSON.stringify(window.__store));
   }, exported);
   console.log('Store after import:', Object.keys(afterImport).sort());
-  allPass &= check('rawLots restored into storage', JSON.stringify(afterImport.rawLots) === JSON.stringify([{id:'lot1', productId:'p7'}]), afterImport.rawLots);
+  allPass &= check('rawLots restored into storage', JSON.stringify(afterImport['rawLots:nodate']) === JSON.stringify([{id:'lot1', productId:'p7'}]), afterImport['rawLots:nodate']);
   allPass &= check('wasteRecords restored into storage', JSON.stringify(afterImport.wasteRecords) === JSON.stringify([{id:'w1', qty:4}]), afterImport.wasteRecords);
   allPass &= check('lotProductBills restored into storage', JSON.stringify(afterImport.lotProductBills) === JSON.stringify([{id:'b1', billId:'bill1'}]), afterImport.lotProductBills);
   allPass &= check('lotTransportBills restored into storage', JSON.stringify(afterImport.lotTransportBills) === JSON.stringify([{id:'t1', billId:'bill1'}]), afterImport.lotTransportBills);

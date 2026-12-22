@@ -44,9 +44,9 @@ var BACKUP_SPACE_WARN_RATIO = 0.8; // พื้นที่ Drive ที่ใ�
 function runDailyKarmtoBackup() {
   var listRes = backupFetch_('?action=list&prefix=day:');
   var dayKeys = listRes.keys || [];
-  // คีย์ที่แยกเก็บทีละชิ้น — ต้องตรงกับ BACKUP_PREFIXES ใน index.html
+  // คีย์ที่แยกเก็บทีละชิ้น — ต้องตรงกับ BACKUP_PREFIXES ใน index.html + 'rawLots:' (ล็อตแยกรายเดือน ในแอปอ่านรวมผ่านคีย์ rawLots)
   var actKeys = [];
-  ['actlog:', 'rchkm:', 'rchk:', 'productImage:', 'lineInbox:', 'backorders:', 'compareUses:', 'stockFormDraft:', 'msgHist:'].forEach(function (px) {
+  ['actlog:', 'rchkm:', 'rchk:', 'productImage:', 'lineInbox:', 'backorders:', 'compareUses:', 'stockFormDraft:', 'msgHist:', 'rawLots:'].forEach(function (px) {
     actKeys = actKeys.concat((backupFetch_('?action=list&prefix=' + encodeURIComponent(px)).keys) || []);
   });
   var allKeys = dayKeys.concat(['settings', 'debts']).concat(BACKUP_EXTRA_ROOT_KEYS).concat(actKeys);
@@ -75,10 +75,16 @@ function runDailyKarmtoBackup() {
     if (values[k]) { try { payload[k] = JSON.parse(values[k]); } catch (e) {} }
   });
 
+  // ล็อตเดือนไหนอ่านไม่ได้ = ไฟล์วันนี้ล็อตไม่ครบ (ไฟล์ยังเขียนตามปกติ แล้วขึ้นแดงท้ายฟังก์ชัน)
+  var lostLots = actKeys.filter(function (k) { return k.indexOf('rawLots:') === 0 && !Array.isArray(payload[k]); });
+  if (lostLots.length) payload.lotsIncomplete = lostLots; // แอปจะเตือนก่อนนำเข้าไฟล์นี้
+
   var folder = backupGetOrCreateFolder_();
   var dateStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
   var fileName = 'karmto-backup-' + dateStr + '.json';
   var created = folder.createFile(fileName, JSON.stringify(payload), MimeType.PLAIN_TEXT);
+
+  if (lostLots.length) throw new Error('Karmto backup: อ่านล็อตไม่ได้ ' + lostLots.join(', ') + ' — ไฟล์สำรองวันนี้ล็อตไม่ครบ รันใหม่อีกครั้ง');
 
   // บันทึกขนาดไฟล์ + พื้นที่ Drive ลง Executions (ดูได้ว่าโตวันละเท่าไหร่ ใช้วางแผนระยะยาว) — ไม่ลบอะไรเลย
   var limit = DriveApp.getStorageLimit();

@@ -76,6 +76,8 @@
 - ข้อมูลรายวัน `day:YYYY-MM-DD` (orders, purchases, expenses, leftoverOut/leftoverSince, billingPaid, billExtra ...)
 - คีย์รวม: `rawLots` (ล็อต + draws: qtyUsed/sellableQty/costedQty/claimedQty), `lotProductBills`, `lotTransportBills`,
   `wasteRecords` (reason 'waste'|'claim', lotClaimAllocations), `settings`, `actlog:YYYY-MM-DD`, `rchkm:*`/`rchk:*`, `productImage:*`, `lineInbox:YYYY-MM-DD` (สลิป), `lineOrders:YYYY-MM-DD` (ร่างออเดอร์ ไม่สำรอง), `slipPayers`
+- **ล็อตแยกช่องตามเดือน** (`makeLotStore_`, อยู่ใต้ตัวห่อ storage): โค้ดทั้งแอปยังใช้คีย์ `rawLots` คีย์เดียว (เสมือน = รวมทุกช่อง) ของจริงคือ `rawLots` (ก้อนเดิม ไม่ย้าย ไม่ลบ) + `rawLots:YYYY-MM` ตามเดือนที่ซื้อ
+  + `rawLotMonths` (รายชื่อช่อง) + `rawLotsTxn` (กันเขียนข้ามเดือนค้างครึ่งทาง) — ห้ามอ่าน/เขียน `rawLots:*` ตรงๆ ในหน้าแอป; ช่องไหนอ่านหาย = throw ห้ามคืนล็อตไม่ครบ; ในเทสใช้ `window.__allLots()`
 - สินค้า `PRODUCTS` p1–p7 มี `shop` (monk=มนต์, mahkard=ม๊ะก๊าด, phat=พัฒน์); หอยนางรม (p7) ซื้อเป็น กก. ขายเป็นกระปุก
 - ธีม: `data-theme` (mermaid/sea/neon, ไม่มี = macaron), `data-tmode` (full/color), `data-bill` — เช็คทุกธีมเมื่อแก้ UI
 - ถ้าเพิ่มคีย์ใหม่ที่ต้องสำรอง ให้เพิ่มใน `BACKUP_EXTRA_ROOT_KEYS` / `BACKUP_PREFIXES` และ `backend/BackupTrigger.gs`
@@ -111,6 +113,7 @@
 - ตั้ง `KARMTO_KEY` ใน Apps Script ตามขั้นตอนหัวไฟล์ `backend/AuthGuard.gs` (ยังไม่ตั้ง = ระบบใช้ได้เหมือนเดิม = **repo นี้สาธารณะ ใครมีลิงก์ `/exec` ก็อ่าน/เขียนข้อมูลได้** ด่วนที่สุด)
 - งานความปลอดภัยฝั่งเจ้าของที่เหลือ (Google 2 ขั้นตอน/แชร์ Sheet-โฟลเดอร์สำรอง/กฎป้องกัน branch `main` บน GitHub/Secret scanning/ตรวจว่าสำรองรายวันรันอยู่) — เช็คลิสต์ใน `.claude/agents/karmto-security-guard.md`
 - วางโค้ด `backend/BackupTrigger.gs` ฉบับใหม่ใน Apps Script เอง (เจ้าของสั่ง: **ห้ามลบไฟล์สำรองเด็ดขาด** — โค้ดใหม่ไม่ลบอะไร เตือนเมื่อ Drive ใช้เกิน 80%) • ถ้าเคยวางฉบับเก่า (ลบเกิน 30 วัน) ให้เช็คถังขยะ Drive ว่ามีไฟล์ `karmto-backup-*` ค้างกู้คืนได้ไหม
+- **สำรองรายวันยังไม่มีล็อตเดือนใหม่จนกว่าจะวาง `backend/BackupTrigger.gs` ฉบับที่มี `'rawLots:'`** (และ `InputGuard.gs` ถ้าติดตั้งอยู่) — ระหว่างนี้ปุ่มส่งออกข้อมูลในแอปมีล็อตครบทุกเดือน
 - ติดตั้งบอท LINE ตามขั้นตอนหัวไฟล์ `backend/LineBot.gs` (ต้องมี LINE OA + Messaging API channel; ยังไม่ติดตั้ง = แถบสลิปไม่โชว์)
 - กลุ่ม LINE สาขา (55 คน) มีบอทของบริษัทลูกค้าอยู่แล้ว บอทเราเข้าไม่ได้ และ AY ต้องการอัตโนมัติในกลุ่มเดิม → รอ 2 อย่าง:
   (ก) AY ส่ง `docs/line-relay-for-it.md` ขอไอทีลูกค้าส่งสำเนารูปมา (ข) AY ลง LINE บนคอม Asus แล้วรัน `tools/line-watcher/check-line.bat` ส่งผลกลับ

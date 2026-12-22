@@ -212,6 +212,34 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Restoring into an empty system splits by month', JSON.stringify(r.ids) === '["dec","nov"]' && r.store['rawLots:2026-11'].length === 1 && r.store['rawLots:2026-12'].length === 1 && !r.store.rawLots, r.ids);
   await page.close();
 
+  // บิลที่จ่ายแล้ว + เคลมของล็อตที่คงไว้ ต้องไม่ถูกไฟล์เก่าย้อน
+  const paidStore = () => { const s = cross(); const d = s['rawLots:2026-12'][0]; d.billId = 'bdec'; d.draws = [draw('dd', '2026-12-16', 10, { costedQty: 8, claimedQty: 2 })];
+    s.lotProductBills = [{ id: 'pN', billId: 'bnov', amount: 1, paid: true }, { id: 'pD', billId: 'bdec', amount: 2000, paid: true, paidDate: '2026-12-15' }];
+    s.lotTransportBills = [{ id: 'tD', billId: 'bdec', amount: 200, payee: 'ข', paid: true, paidDate: '2026-12-15' }];
+    s.wasteRecords = [{ id: 'w1', date: '2026-12-16', productId: 'p4', qty: 2, reason: 'claim', lotClaimAllocations: [{ lotId: 'dec', drawId: 'dd', qty: 2 }] }]; return s; };
+  const oldFile = { rawLots: c0.rawLots, lotProductBills: [{ id: 'pN', billId: 'bnov', amount: 1, paid: false }, { id: 'pD', billId: 'bdec', amount: 2000, paid: false }], lotTransportBills: [], wasteRecords: [], debts: [{ id: 'zz' }] };
+  page = await open(paidStore());
+  r = await restore(page, oldFile);
+  r = await page.evaluate(async asked => { await ensureLotBillRecords(await loadRawLots()); const s = window.__store; return { p: s.lotProductBills.filter(b => b.id !== 'pN').map(b => [b.id, b.paid]), n: s.lotProductBills.find(b => b.id === 'pN').paid, t: s.lotTransportBills.filter(b => b.billId === 'bdec').map(b => [b.id, b.paid, b.payee]), w: s.wasteRecords.map(w => w.id), asked }; }, r.asked);
+  check('Old file: a kept lot keeps its paid bills and claim; other bills follow the file', JSON.stringify([r.p, r.n, r.t, r.w]) === '[[["pD",true]],false,[["tD",true,"ข"]],["w1"]]' && r.asked.includes('2 ใบ') && r.asked.includes('เคลม 1'), r);
+  await page.close();
+  page = await open(paidStore());
+  r = await page.evaluate(async f => { const before = JSON.stringify([window.__store.lotProductBills, window.__store.rawLots, window.__store.debts]);
+    window.confirm = () => { window.__store['rawLots:2026-12'][0].draws[0].costedQty = 5; return true; };
+    await importAllData({ text: async () => JSON.stringify(f) });
+    return [before === JSON.stringify([window.__store.lotProductBills, window.__store.rawLots, window.__store.debts]), window.__store['rawLots:2026-12'][0].draws[0].costedQty, document.getElementById('toast').textContent]; }, oldFile);
+  check('Another device edits a lot while the question is open: nothing is imported', r[0] && r[1] === 5 && r[2].includes('อีกเครื่อง'), r);
+  await page.close();
+  page = await open({});
+  { const many = (pre, n) => Array.from({ length: n }, (_, i) => Object.assign(lot(pre + i, '2026-12-05', 5), { note: 'x'.repeat(1000) }));
+    r = await restore(page, { rawLots: many('a', 25), 'rawLots:2026-12': many('b', 25) }); }
+  check('Restoring one month larger than a cell keeps every lot', r.ids.length === 50 && Object.keys(r.store).filter(k => /^rawLots($|:)/.test(k)).every(k => JSON.stringify(r.store[k]).length <= 49500), [r.ids.length, r.toast]);
+  await page.close();
+  { const s = cross(); s.rawLotsTxn = { fut: { sess: 'x', ts: 1e15, items: [] } }; page = await open(s); }
+  r = await page.evaluate(async () => { await loadRawLots(); await writeRootArrayOp_('rawLots', { matchField: 'id', matchValue: 'dec', set: { note: 'ok' } }, () => {}); return window.__store['rawLots:2026-12'][0].note; });
+  check('A journal dated far in the future does not lock lots forever', r === 'ok', r);
+  await page.close();
+
   // เครื่องที่เคยเห็นล็อตแล้วระบบถูกล้าง → ยังกู้คืนได้
   page = await open(cross());
   r = await page.evaluate(async () => { await loadRawLots(); Object.keys(window.__store).filter(k => k.startsWith('rawLot')).forEach(k => delete window.__store[k]); rawLotsCache_ = null; return (await loadRawLots()).length; });

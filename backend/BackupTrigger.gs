@@ -77,6 +77,7 @@ function runDailyKarmtoBackup() {
 
   // ล็อตเดือนไหนอ่านไม่ได้ = ไฟล์วันนี้ล็อตไม่ครบ (ไฟล์ยังเขียนตามปกติ แล้วขึ้นแดงท้ายฟังก์ชัน)
   var lostLots = actKeys.filter(function (k) { return k.indexOf('rawLots:') === 0 && !Array.isArray(payload[k]); });
+  if (lostLots.length) payload.lotsIncomplete = lostLots; // แอปจะเตือนก่อนนำเข้าไฟล์นี้
 
   var folder = backupGetOrCreateFolder_();
   var dateStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');

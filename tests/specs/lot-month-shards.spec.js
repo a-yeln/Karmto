@@ -110,7 +110,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.close();
 
   // ---- 6. อ่านไม่ครบ = error ห้ามคืนล็อตบางส่วน ----
-  for (const [name, hide] of [['a month', 'rawLots:2026-12'], ['the old key', 'rawLots'], ['the month index', 'rawLotMonths']]) {
+  for (const [name, hide] of [['a month', 'rawLots:2026-12'], ['the old key', 'rawLots']]) {
     page = await open(cross());
     r = await page.evaluate(async hide => {
       const orig = window.bulkGetStorageImpl; window.bulkGetStorageImpl = async k => { const v = await orig(k); v[hide] = null; return v; };
@@ -120,6 +120,14 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     check(`Reading ${name} comes back empty: error, never a partial list`, r === 'error', r);
     await page.close();
   }
+  { const s = cross(); delete s.rawLotMonths; s['rawLots:2025-03'] = [lot('old', '2025-03-01', 1)]; page = await open(s); }
+  r = await page.evaluate(async () => ({ n: (await loadRawLots()).length, idx: Object.keys(window.__store.rawLotMonths).sort() }));
+  check('A lost month index is rebuilt from the real keys, old months included', r.n === 3 && JSON.stringify(r.idx) === '["2025-03","2026-12"]', r);
+  await page.close();
+  { const s = cross(); s.wasteRecords = []; s.rawLotsTxn = { bad: { sess: 'x', ts: 1, items: [{ t: 'del', k: 'wasteRecords', l: 'z', o: { id: 'z' } }, { t: 'f', k: 'rawLots', l: 'nov' }] } }; page = await open(s); }
+  r = await page.evaluate(async () => { const n = (await loadRawLots()).length; await writeRootArrayOp_('rawLots', { matchField: 'id', matchValue: 'dec', set: { note: 'ok' } }, () => {}); return [n, window.__store.wasteRecords.length, window.__store['rawLots:2026-12'][0].note]; });
+  check('A malformed journal touches nothing and does not block writes', JSON.stringify(r) === '[2,0,"ok"]', r);
+  await page.close();
   page = await open({});
   check('Brand-new shop with no lots reads as empty', (await page.evaluate(async () => (await loadRawLots()).length)) === 0);
   await page.close();
@@ -163,8 +171,21 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('A lot saved offline lands in its month once', r.offline && JSON.stringify(r.after) === '["off"]', r);
   await page.close();
 
+  page = await open({ rawLots: legacy });
+  r = await page.evaluate(async () => {
+    window.alert = m => { window.__al = m; }; await loadRawLots(); await loadLotProductBills();
+    lotProductBillsCache_ = []; window.__forceOffline = true;
+    await writeRootArrayOp_('rawLots', { push: { id: 'big', billId: 'BB', buyDate: '2026-12-08', note: 'x'.repeat(50000), draws: [] } }, a => { rawLotsCache_ = a; });
+    await writeRootArrayOp_('lotProductBills', { push: { id: 'lpBB', billId: 'BB', amount: 900 } }, a => { lotProductBillsCache_ = a; });
+    await writeRootArrayOp_('lotProductBills', { push: { id: 'lpCC', billId: 'CC', amount: 5 } }, a => { lotProductBillsCache_ = a; });
+    window.__forceOffline = false; await flushOfflineQueue_(); await flushOfflineQueue_();
+    return { bills: window.__store.lotProductBills.map(b => b.id), parked: readOfflineParked_().length, q: readOfflineQueue_().length, al: !!window.__al, badge: document.getElementById('offlineQueueBadge').textContent };
+  });
+  check('Offline lot that cannot fit is parked with its bill; the rest is sent', JSON.stringify(r.bills) === '["lpCC"]' && r.parked === 2 && r.q === 0 && r.al && r.badge.includes('พักไว้ 2'), r);
+  await page.close();
+
   // ---- 9. สำรอง/กู้คืน ----
-  const restore = (pg, payload) => pg.evaluate(async p => { window.confirm = () => true; await importAllData({ text: async () => JSON.stringify(p) }); rawLotsCache_ = null; return { ids: (await loadRawLots()).map(l => l.id).sort(), toast: document.getElementById('toast').textContent, store: window.__store }; }, payload);
+  const restore = (pg, payload) => pg.evaluate(async p => { window.__asked = []; window.confirm = m => { window.__asked.push(m); return !p.__no; }; await importAllData({ text: async () => JSON.stringify(p) }); rawLotsCache_ = null; return { ids: (await loadRawLots()).map(l => l.id).sort(), asked: window.__asked.join(), toast: document.getElementById('toast').textContent, store: window.__store }; }, payload);
   const c0 = cross();
   page = await open(c0);
   r = await page.evaluate(async () => {
@@ -179,9 +200,12 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   });
   check('Backup with an unreadable month is not produced', r === false);
   r = await restore(page, { rawLots: [] });
-  check('A file with an empty lot list does not wipe existing lots', JSON.stringify(r.ids) === '["dec","nov"]' && r.toast.includes('คงล็อตในระบบไว้'), r.toast);
+  check('A file with an empty lot list does not wipe existing lots', JSON.stringify(r.ids) === '["dec","nov"]' && r.toast.includes('คง 2 ล็อต') && r.asked.includes('Dec 2026: 1 ล็อต'), r);
   r = await restore(page, { rawLots: c0.rawLots, 'rawLots:2026-10': [lot('oct', '2026-10-05', 3)] });
-  check('Daily-backup file (old key + months) restores all and replaces the rest', JSON.stringify(r.ids) === '["nov","oct"]' && r.store['rawLots:2026-12'].length === 0 && r.store['rawLots:2026-10'].length === 1, r.ids);
+  check('Daily-backup file (old key + months) restores its lots and keeps the December lot it lacks', JSON.stringify(r.ids) === '["dec","nov","oct"]' && r.store['rawLots:2026-12'].length === 1 && r.store['rawLots:2026-10'].length === 1, r.ids);
+  r = await page.evaluate(() => JSON.stringify(window.__store));
+  { const before = r; await restore(page, { __no: true, rawLots: c0.rawLots, debts: [{ id: 'zz' }] }); r = before === await page.evaluate(() => JSON.stringify(window.__store)); }
+  check('Old daily file without the new months: pressing cancel changes nothing', r);
   await page.close();
   page = await open({});
   r = await restore(page, { rawLots: [c0.rawLots[0], c0['rawLots:2026-12'][0]] });

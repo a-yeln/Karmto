@@ -5738,6 +5738,8 @@ function monthLabel_(ym){ const [y,mo] = ym.split('-'); return `${['Jan','Feb','
 // รับเฉพาะคำสั่งแบบแก้ทีละจุด (patchOps/patchField) — การเขียนทับทั้งก้อนตอนออฟไลน์ไม่รับ (เสี่ยงทับของเครื่องอื่นตอนส่งทีหลัง)
 // ทุกคำสั่ง "เพิ่มรายการ" ถูกแปลงเป็น "ลบรหัสนี้ถ้ามี + เพิ่ม" ก่อนเก็บ ส่งซ้ำกี่รอบก็ไม่ได้รายการซ้ำ
 const OFFLINE_Q_LS = 'karmto_offline_queue';
+const OFFLINE_PARKED_LS = 'karmto_offline_rejected'; // รายการล็อตที่ส่งไม่ได้เพราะช่องเต็ม พักไว้ให้กู้
+function readOfflineParked_(){ try{ return JSON.parse(localStorage.getItem(OFFLINE_PARKED_LS) || '[]') || []; }catch(e){ return []; } }
 let offlineFlushing_ = false;
 function isOffline_(){ return !!window.__forceOffline || (typeof navigator !== 'undefined' && navigator.onLine === false); }
 function readOfflineQueue_(){ try{ return JSON.parse(localStorage.getItem(OFFLINE_Q_LS) || '[]') || []; }catch(e){ return []; } }
@@ -5746,8 +5748,9 @@ function renderOfflineBadge_(){
   const el = document.getElementById('offlineQueueBadge');
   if(!el) return;
   const n = readOfflineQueue_().length;
-  el.style.display = (n || isOffline_()) ? '' : 'none';
-  el.textContent = isOffline_() ? `📴 ออฟไลน์${n?` • รอส่ง ${n} รายการ`:''}` : `⏳ กำลังส่งที่ค้าง ${n} รายการ…`;
+  const stuck = readOfflineParked_().length;
+  el.style.display = (n || stuck || isOffline_()) ? '' : 'none';
+  el.textContent = isOffline_() ? `📴 ออฟไลน์${n?` • รอส่ง ${n} รายการ`:''}` : (!n && stuck) ? `⚠️ ล็อตพักไว้ ${stuck} รายการ — แจ้ง Claude` : `⏳ กำลังส่งที่ค้าง ${n} รายการ…`;
 }
 function localPatchMatches_(item, op){
   const v = item ? item[op.matchField] : undefined;
@@ -5837,11 +5840,15 @@ async function flushOfflineQueue_(){
       }catch(err){
         if(err && err.monthLocked){ /* เดือนถูกปิดระหว่างออฟไลน์ — ทิ้งคำสั่งนี้ (แจ้งไปแล้ว) */ }
         else if(err && err.lotShardFull){ // ส่งซ้ำกี่รอบก็ไม่เข้า ถ้าค้างไว้จะขวางทุกอย่างที่ต่อคิวหลังมัน — พักไว้ในเครื่อง (ไม่ทิ้ง) แล้วบอก
-          let kept = false;
-          try{ const x = JSON.parse(localStorage.getItem('karmto_offline_rejected') || '[]'); x.push(e); localStorage.setItem('karmto_offline_rejected', JSON.stringify(x)); kept = true; }catch(_){}
-          if(!kept) break;
-          alert('⚠️ มีรายการล็อตที่บันทึกตอนออฟไลน์ ส่งขึ้นระบบไม่ได้\n\n' + err.message + '\n\nรายการนี้พักไว้ในเครื่องนี้ ยังไม่หาย — แจ้ง Claude');
-          q.shift(); writeOfflineQueue_(q); continue;
+          // พักรายการหลังๆ ที่อ้างถึงล็อต/บิลเดียวกันด้วย ไม่งั้นบิลเข้าแต่ล็อตไม่เข้า (ดูจากรหัส)
+          const ids = new Set();
+          (function walk(o){ if(!o || typeof o !== 'object') return; ['id','billId'].forEach(f=>{ if(typeof o[f] === 'string') ids.add(o[f]); }); Object.values(o).forEach(walk); })((e.ops||[]).map(o=>[o.push, o.nested && o.nested.push]));
+          const mine = [...ids].map(x=>JSON.stringify(x)), linked = q.slice(1).filter(x=>{ const t = JSON.stringify(x); return mine.some(m=>t.includes(m)); });
+          const parked = [e].concat(linked);
+          try{ localStorage.setItem(OFFLINE_PARKED_LS, JSON.stringify(readOfflineParked_().concat(parked))); }catch(_){ break; }
+          q = q.filter(x=>!parked.includes(x)); writeOfflineQueue_(q);
+          alert('⚠️ มีรายการล็อตที่บันทึกตอนออฟไลน์ ส่งขึ้นระบบไม่ได้\n\n' + err.message + `\n\nพักไว้ในเครื่องนี้ ${parked.length} รายการ (รวมบิลของล็อตนั้น) ยังไม่หาย — แจ้ง Claude`);
+          continue;
         }
         else break; // ยังส่งไม่ได้ เก็บไว้รอบหน้า (ลำดับเดิม)
       }
@@ -5920,7 +5927,7 @@ const LOT_SHARD_MAX_CHARS = 49500, LOT_TXN_MAX_CHARS = 45000;
 const LOT_TXN_TTL = 240000, LOT_TXN_DEADLINE = 100000; // เครื่องที่เขียนต้องเลิกเองก่อน เครื่องอื่นถึงจะเข้าไปซ่อมได้
 const LOT_MONTHS_LS = 'karmto_lot_months';
 const lotTxnSession_ = uid('ses');
-let lotLoc_ = {}; // รหัสล็อต → ช่องที่เก็บ (จากการอ่านล่าสุด)
+let lotLoc_ = Object.create(null); // รหัสล็อต → ช่องที่เก็บ (จากการอ่านล่าสุด)
 function lotShardKey_(lot){ const ym = String((lot && lot.buyDate) || '').slice(0,7); return LOT_SHARD_PREFIX + (LOT_SHARD_RE_.test(ym) ? ym : 'nodate'); }
 function isLotShard_(key){ return key === LOT_KEY || String(key).indexOf(LOT_SHARD_PREFIX) === 0; }
 function lotShardLabel_(key){
@@ -5998,7 +6005,7 @@ function makeLotStore_(raw){
     return x;
   };
   function remember(st){
-    snap = st; lotLoc_ = {};
+    snap = st; lotLoc_ = Object.create(null);
     Object.keys(st.arrays).forEach(k=>st.arrays[k].forEach(l=>{ if(l && l.id !== undefined) lotLoc_[l.id] = k; })); // ช่องเดือนมาทีหลัง = ชนะก้อนเดิม
   }
   const shardOrder = arrays => Object.keys(arrays).sort((a,b)=>a.localeCompare(b)); // 'rawLots' มาก่อน แล้วเดือนเก่า→ใหม่ แล้ว nodate
@@ -6018,14 +6025,21 @@ function makeLotStore_(raw){
     for(let i=-6; i<=1; i++){ const d = new Date(now); d.setUTCMonth(d.getUTCMonth()+i); guess.push(d.toISOString().slice(0,7)); }
     const known = knownMonths(), asked = Array.from(new Set(known.concat(guess)));
     const vals = Object.assign({}, await window.bulkGetStorageImpl([LOT_TXN_KEY, LOT_INDEX_KEY, LOT_KEY].concat(asked.map(m=>LOT_SHARD_PREFIX+m))));
-    const index = missing(vals[LOT_INDEX_KEY]) ? {} : parse(LOT_INDEX_KEY, vals[LOT_INDEX_KEY], false);
-    const months = Object.keys(index).filter(m=>LOT_SHARD_RE_.test(m));
+    let index = missing(vals[LOT_INDEX_KEY]) ? {} : parse(LOT_INDEX_KEY, vals[LOT_INDEX_KEY], false);
+    const listed = ()=>Object.keys(index).filter(m=>LOT_SHARD_RE_.test(m));
+    const incomplete = ()=>lotErr_('อ่านข้อมูลล็อตได้ไม่ครบ (เน็ตมีปัญหา?) ลองใหม่อีกครั้ง');
+    // มีช่องที่รายชื่อไม่รู้จัก หรือเครื่องนี้เคยเห็นช่องที่รายชื่อไม่มี (รายชื่อหาย/ถูกเขียนชนกันตอนสร้าง) → ถามรายชื่อคีย์จริงแล้วเติมกลับ
+    if(known.some(m=>!listed().includes(m)) || asked.some(m=>!missing(vals[LOT_SHARD_PREFIX+m]) && !listed().includes(m))){
+      const res = await raw.list(LOT_SHARD_PREFIX);
+      if(!res || !Array.isArray(res.keys)) throw incomplete();
+      const real = res.keys.map(k=>String(k).slice(LOT_SHARD_PREFIX.length)).filter(m=>LOT_SHARD_RE_.test(m));
+      if(asked.some(m=>!missing(vals[LOT_SHARD_PREFIX+m]) && !real.includes(m))) throw incomplete();
+      for(const m of real) if(!listed().includes(m)) index = await patchObj(LOT_INDEX_KEY, {path:[m], value:1});
+      if(real.some(m=>!listed().includes(m))) throw incomplete();
+    }
+    const months = listed();
     const more = months.filter(m=>!asked.includes(m));
     if(more.length) Object.assign(vals, await window.bulkGetStorageImpl(more.map(m=>LOT_SHARD_PREFIX+m)));
-    const incomplete = ()=>lotErr_('อ่านข้อมูลล็อตได้ไม่ครบ (เน็ตมีปัญหา?) ลองใหม่อีกครั้ง');
-    const lostMonths = known.filter(m=>!months.includes(m)); // เครื่องนี้เคยเห็นช่องนี้ แต่รายชื่อบนเซิร์ฟเวอร์ไม่มี: ระบบถูกล้างจริง (กู้คืนได้) หรืออ่านพลาด
-    if(lostMonths.length){ const res = await raw.list(LOT_KEY); if(!res || !Array.isArray(res.keys) || lostMonths.some(m=>res.keys.includes(LOT_SHARD_PREFIX+m))) throw incomplete(); }
-    if(asked.some(m=>!missing(vals[LOT_SHARD_PREFIX+m]) && !months.includes(m))) throw incomplete();
     if(months.some(m=>missing(vals[LOT_SHARD_PREFIX+m]) && index[m] !== 'new')) throw incomplete();
     const noLegacy = missing(vals[LOT_KEY]);
     if(noLegacy){ // ว่างจริงหรืออ่านพลาด — ถามรายชื่อคีย์ให้แน่ก่อน
@@ -6055,6 +6069,12 @@ function makeLotStore_(raw){
       await raw.set(key, JSON.stringify(v)); return v;
     }
   }
+  // บันทึกย้อนอ่านมาจากเซิร์ฟเวอร์ — รับเฉพาะรูปที่แอปเขียนเอง ชี้ไปช่องล็อตเท่านั้น และรหัสไม่มีตัวแปลกปลอม
+  const txnOk = e => !!e && typeof e === 'object' && Array.isArray(e.items) && e.items.every(it=>it && typeof it === 'object'
+    && (it.k === LOT_KEY || (typeof it.k === 'string' && it.k.indexOf(LOT_SHARD_PREFIX) === 0 && LOT_SHARD_RE_.test(it.k.slice(LOT_SHARD_PREFIX.length))))
+    && isSafeLotBillId_(it.l) && (it.d === undefined || isSafeLotBillId_(it.d))
+    && (it.t === 'add' || (it.t === 'del' && !!it.o && typeof it.o === 'object' && lotBillIdScan_(it.o, 0) == null)
+      || (it.t === 'f' && !!it.a && !!it.b && typeof it.a === 'object' && typeof it.b === 'object' && lotBillIdScan_(it.b, 0) == null)));
   const clearTxn = id => patchObj(LOT_TXN_KEY, {path:[id], deleteKey:true});
   // ตรวจว่าการเขียนหลายช่องเข้าครบไหม: ครบ/ไม่เข้าเลย = จบ, เข้าบางช่อง = ย้อนช่องที่เข้าแล้ว • คืน 'all' | 'none' | 'undone'
   async function settleTxn(entry, st){
@@ -6075,6 +6095,7 @@ function makeLotStore_(raw){
     for(const id of Object.keys(st.txns)){
       const e = st.txns[id];
       if(e && e.sess !== lotTxnSession_ && Date.now() - Number(e.ts||0) < LOT_TXN_TTL){ busy = true; continue; }
+      if(!txnOk(e)){ console.error('rawLotsTxn: malformed entry dropped', id, e); showToast('⚠️ พบบันทึกล็อตค้างที่ผิดรูป — ข้ามไป ไม่ได้แก้ล็อต'); await clearTxn(id); continue; }
       if(await settleTxn(e, st) === 'undone') undone = true;
       await clearTxn(id);
     }
@@ -13757,6 +13778,28 @@ async function importAllData(file){
     });
     if(badCM) console.warn('Import: skipped malformed closedMonths entries', badCM);
     const addMonths = Object.keys(fileCM).filter(ym=>!serverClosed(ym)).sort();
+    // ล็อต: ไฟล์จากแอป = rawLots ก้อนเดียวครบทุกเดือน, ไฟล์สำรองรายวัน = ก้อนเดิม + rawLots:YYYY-MM (ฉบับ .gs เก่ามีแค่ก้อนเดิม)
+    // ล็อตที่มีในระบบแต่ไม่มีในไฟล์ = คงไว้เสมอ ห้ามล้างเงียบ (ไฟล์อาจขาดเดือน) — บอกและให้ยืนยันก่อนเขียนอะไรทั้งสิ้น
+    let fileLots = [], keepLots = [];
+    const lotParts = Object.keys(payload).filter(k=>isLotShard_(k) && Array.isArray(payload[k])).sort();
+    if(lotParts.length || payload.lotsIncomplete){
+      const byId = new Map(); lotParts.forEach(k=>payload[k].forEach(l=>{ if(l && l.id !== undefined) byId.set(l.id, l); }));
+      fileLots = Array.from(byId.values());
+      try{ rawLotsCache_ = null; keepLots = (await loadRawLots()).filter(l=>!byId.has(l.id)); }
+      catch(e){
+        console.error('Import: cannot read current lots', e);
+        showToast('นำเข้าข้อมูลไม่สำเร็จ: เช็คล็อตในระบบไม่ได้ (เน็ตมีปัญหา?) ยังไม่ได้นำเข้าอะไรเลย');
+        return;
+      }
+      if(keepLots.length || payload.lotsIncomplete){
+        const byM = {}; keepLots.forEach(l=>{ const m = String(l.buyDate||'').slice(0,7) || 'ไม่มีวันซื้อ'; byM[m] = (byM[m]||0) + 1; });
+        const ln = ['นำเข้าข้อมูลสำรอง — ตรวจล็อต', ''];
+        if(payload.lotsIncomplete) ln.push('⚠️ ไฟล์นี้สำรองล็อตมาไม่ครบ (บางเดือนอ่านไม่ได้ตอนสำรอง)');
+        if(keepLots.length){ ln.push(`ในระบบมี ${keepLots.length} ล็อตที่ไม่มีในไฟล์นี้:`); Object.keys(byM).sort().forEach(m=>ln.push(`• ${IMPORT_YM_RE_.test(m) ? monthLabel_(m) : m}: ${byM[m]} ล็อต`)); }
+        ln.push('', keepLots.length ? 'ตกลง = นำเข้า และคงล็อตเหล่านี้ไว้ (ไม่ลบ)' : 'ตกลง = นำเข้าต่อ', 'ยกเลิก = ไม่นำเข้าอะไรเลย');
+        if(!confirm(ln.join('\n'))){ showToast('ยกเลิกแล้ว ยังไม่ได้นำเข้าอะไรเลย'); return; }
+      }
+    }
     if(skipDiff.length || addMonths.length){
       const lines = ['นำเข้าข้อมูลสำรอง — ตรวจเดือนที่ปิด'];
       if(skipDiff.length){
@@ -13819,15 +13862,7 @@ async function importAllData(file){
     if(payload.debts){ await saveDebts(payload.debts); }
     // กู้คืน root key อื่นๆ ที่ exportAllData() สำรองไว้ด้วย (ดูคอมเมนต์ที่ BACKUP_EXTRA_ROOT_KEYS) — ไฟล์สำรองเก่าก่อนรอบนี้
     // จะไม่มีฟิลด์พวกนี้เลย ก็แค่ข้ามไปเฉยๆ ไม่ต้องเขียนทับด้วยค่าว่าง
-    // ล็อต: ไฟล์จากแอป = rawLots ก้อนเดียวครบทุกเดือน, ไฟล์สำรองรายวัน = ก้อนเดิม + rawLots:YYYY-MM → รวมในเครื่องให้ครบก่อนค่อยเขียนครั้งเดียว
-    let lotsSkipped = false;
-    const lotParts = Object.keys(payload).filter(k=>isLotShard_(k) && Array.isArray(payload[k])).sort();
-    if(lotParts.length){
-      const byId = new Map(); lotParts.forEach(k=>payload[k].forEach(l=>{ if(l && l.id !== undefined) byId.set(l.id, l); }));
-      rawLotsCache_ = null;
-      if(!byId.size && (await loadRawLots()).length) lotsSkipped = true; // ไฟล์ไม่มีล็อตเลยแต่ในระบบมี — ไม่ล้างของในระบบ
-      else await window.storage.set(LOT_KEY, JSON.stringify(Array.from(byId.values())));
-    }
+    if(fileLots.length) await window.storage.set(LOT_KEY, JSON.stringify(fileLots.concat(keepLots)));
     for(const k of BACKUP_EXTRA_ROOT_KEYS.filter(k=>k!=='closedMonths' && k!==LOT_KEY).concat(Object.keys(payload).filter(k=>BACKUP_PREFIXES.some(px=>k.indexOf(px)===0)))){
       if(payload[k] !== undefined && payload[k] !== null){
         await window.storage.set(k, JSON.stringify(payload[k]));
@@ -13842,7 +13877,7 @@ async function importAllData(file){
     if(window.storage.__clearListCache) window.storage.__clearListCache();
     const skipNote = skipDiff.length ? ` ข้าม ${skipDiff.length} วัน (เดือนที่ปิด)` : '';
     const lockNote = addMonths.length ? ` ล็อกเดือน ${addMonths.map(monthLabel_).join(', ')} ตามไฟล์` : '';
-    const badNote = (badDayKeys ? ` ตัดคีย์ที่ไม่ใช่วัน ${badDayKeys} รายการ` : '') + (badCM ? ` ข้ามเดือนปิดที่รูปไม่ถูก ${badCM} รายการ` : '') + (lotsSkipped ? ' ไฟล์ไม่มีล็อต คงล็อตในระบบไว้' : '');
+    const badNote = (badDayKeys ? ` ตัดคีย์ที่ไม่ใช่วัน ${badDayKeys} รายการ` : '') + (badCM ? ` ข้ามเดือนปิดที่รูปไม่ถูก ${badCM} รายการ` : '') + (keepLots.length ? ` คง ${keepLots.length} ล็อตที่ไม่มีในไฟล์` : '');
     showToast(`นำเข้าข้อมูลสำเร็จ (${importedCount} วัน)${skipNote}${lockNote}${badNote}`); activityLogCache_ = null; logActivity_(`นำเข้าข้อมูลสำรอง (${importedCount} วัน)${skipNote}${lockNote}${badNote}`);
     if(skipDiff.length) logActivity_(`นำเข้าสำรอง: ข้ามวันในเดือนที่ปิด (ข้อมูลต่างจากในระบบ คงของเดิม) ${skipDiff.slice().sort().map(k=>formatDDMMYYYY(k.slice(4))).join(', ')}`);
     await loadForDate(currentDate);

@@ -6023,7 +6023,9 @@ function makeLotStore_(raw){
     const more = months.filter(m=>!asked.includes(m));
     if(more.length) Object.assign(vals, await window.bulkGetStorageImpl(more.map(m=>LOT_SHARD_PREFIX+m)));
     const incomplete = ()=>lotErr_('อ่านข้อมูลล็อตได้ไม่ครบ (เน็ตมีปัญหา?) ลองใหม่อีกครั้ง');
-    if(known.some(m=>!months.includes(m)) || asked.some(m=>!missing(vals[LOT_SHARD_PREFIX+m]) && !months.includes(m))) throw incomplete();
+    const lostMonths = known.filter(m=>!months.includes(m)); // เครื่องนี้เคยเห็นช่องนี้ แต่รายชื่อบนเซิร์ฟเวอร์ไม่มี: ระบบถูกล้างจริง (กู้คืนได้) หรืออ่านพลาด
+    if(lostMonths.length){ const res = await raw.list(LOT_KEY); if(!res || !Array.isArray(res.keys) || lostMonths.some(m=>res.keys.includes(LOT_SHARD_PREFIX+m))) throw incomplete(); }
+    if(asked.some(m=>!missing(vals[LOT_SHARD_PREFIX+m]) && !months.includes(m))) throw incomplete();
     if(months.some(m=>missing(vals[LOT_SHARD_PREFIX+m]) && index[m] !== 'new')) throw incomplete();
     const noLegacy = missing(vals[LOT_KEY]);
     if(noLegacy){ // ว่างจริงหรืออ่านพลาด — ถามรายชื่อคีย์ให้แน่ก่อน
@@ -6172,7 +6174,7 @@ function makeLotStore_(raw){
     snap = null;
     for(const k of shardOrder(by)){
       const m = k.slice(LOT_SHARD_PREFIX.length);
-      if(k !== LOT_KEY && !st.index[m]) await patchObj(LOT_INDEX_KEY, {path:[m], value:'new'});
+      if(k !== LOT_KEY && !st.index[m] && !(await patchObj(LOT_INDEX_KEY, {path:[m], value:'new'}))[m]) throw lotErr_('สร้างช่องเก็บล็อตไม่สำเร็จ ลองใหม่อีกครั้ง');
       await raw.set(k, JSON.stringify(by[k]));
       if(k !== LOT_KEY && st.index[m] !== 1) await patchObj(LOT_INDEX_KEY, {path:[m], value:1});
     }
@@ -21299,7 +21301,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-22.3';
+const APP_BUILD = '2026-12-22.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

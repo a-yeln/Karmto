@@ -188,6 +188,14 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Restoring into an empty system splits by month', JSON.stringify(r.ids) === '["dec","nov"]' && r.store['rawLots:2026-11'].length === 1 && r.store['rawLots:2026-12'].length === 1 && !r.store.rawLots, r.ids);
   await page.close();
 
+  // เครื่องที่เคยเห็นล็อตแล้วระบบถูกล้าง → ยังกู้คืนได้
+  page = await open(cross());
+  r = await page.evaluate(async () => { await loadRawLots(); Object.keys(window.__store).filter(k => k.startsWith('rawLot')).forEach(k => delete window.__store[k]); rawLotsCache_ = null; return (await loadRawLots()).length; });
+  check('A wiped system reads as empty on a phone that saw lots before', r === 0, r);
+  r = await restore(page, { rawLots: c0['rawLots:2026-12'] });
+  check('…and can be restored from that phone', JSON.stringify(r.ids) === '["dec"]', r);
+  await page.close();
+
   // ---- 10. แอปเวอร์ชันเก่าเขียนก้อนเดิมตรงๆ ----
   page = await open(cross());
   r = await page.evaluate(async l => { window.__store.rawLots.push(l[0], l[1]); rawLotsCache_ = null; return (await loadRawLots()).map(x => [x.id, x.qtyTotal]); }, [lot('oldapp', '2026-12-09', 7), lot('dec', '2026-12-05', 99)]);

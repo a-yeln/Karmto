@@ -24,7 +24,7 @@ async function installMockStorage(page) {
         if(path.length>0) target[path[path.length-1]] = value;
         window.__store[key] = root; return {key, value: JSON.stringify(root), shared:false};
       },
-      async patchOps(key, ops, rootIsArray){ return {key, value: JSON.stringify(window.__store[key]||(rootIsArray?[]:{})), shared:false}; },
+      async patchOps(key, ops, rootIsArray){ if(!rootIsArray) ops.forEach(o=>{ if(o.path && o.path.length===1){ (window.__store[key] = window.__store[key]||{})[o.path[0]] = o.value; } }); return {key, value: JSON.stringify(window.__store[key]||(rootIsArray?[]:{})), shared:false}; },
     };
     window.bulkGetStorageImpl = async (keys) => { const out={}; keys.forEach(k=>{ out[k]=window.__store[k]!==undefined?JSON.stringify(window.__store[k]):null; }); return out; };
     window.bulkSetStorageImpl = async (items) => { items.forEach(it=>{ window.__store[it.key]=JSON.parse(it.value); }); return {ok:true}; };

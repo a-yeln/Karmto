@@ -65,6 +65,8 @@ dayData.expenses.push(expense); await saveDay(iso, dayData);
 | คีย์ | รูป | สำรอง | หมายเหตุ |
 |---|---|---|---|
 | `settings` | object | ✅ (แยก) | `writeSettingsFieldPath_` |
+| `rawLots:YYYY-MM` / `rawLots:nodate` | อาเรย์ | ✅ (แอปรวมใน `rawLots`, `.gs` ใช้ prefix) | ล็อตแยกตามเดือนที่ซื้อ ผ่าน `makeLotStore_` เท่านั้น; `rawLots` ในโค้ดแอป = รวมทุกช่อง |
+| `rawLotMonths`, `rawLotsTxn` | object | ❌ | รายชื่อช่อง / บันทึกย้อนการเขียนข้ามช่อง (สร้างใหม่ได้) |
 | `debts` | อาเรย์ | ✅ (แยก) | `writeRootArrayOp_('debts',…)` |
 | `rawLots`, `lotProductBills`, `lotTransportBills`, `wasteRecords` | อาเรย์ | ✅ | แคช `rawLotsCache_` ฯลฯ |
 | `activityLog`, `billingRecheckCurrent`, `billingRecheckHistory` | เดิม | ✅ | ของเก่า ยังอ่าน; ของใหม่แยกคีย์ข้างล่าง |

@@ -85,6 +85,8 @@ async function installMockStorage(page){
         return {key, value: JSON.stringify(root), shared:false};
       },
     };
+    // ล็อตทุกช่อง (ก้อนเดิม + แยกเดือน) ต่อกัน — ใช้ตรวจของที่เก็บจริงโดยไม่ผ่านโค้ดแอป
+    window.__allLots = () => Object.keys(window.__store).filter(k => k === 'rawLots' || k.startsWith('rawLots:')).sort().flatMap(k => window.__store[k]);
     window.bulkGetStorageImpl = async keys => { const out = {}; keys.forEach(k => { out[k] = window.__store[k] !== undefined ? JSON.stringify(window.__store[k]) : null; }); return out; };
     window.bulkSetStorageImpl = async items => { items.forEach(it => { window.__store[it.key] = JSON.parse(it.value); }); return {ok:true}; };
   });

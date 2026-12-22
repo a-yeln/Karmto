@@ -38,6 +38,7 @@ async function installMockStorage(page) {
         if(item){ const subArr=item[op.nested.field]=item[op.nested.field]||[]; const subItem=subArr.find(x=>x&&x[op.nested.matchField]===op.nested.matchValue); if(subItem) Object.assign(subItem, op.nested.set); }
         return; }
     }
+    window.bulkGetStorageImpl = async keys => { const o={}; keys.forEach(k=>{ o[k] = k in window.__store ? JSON.stringify(window.__store[k]) : null; }); return o; };
     window.storage = {
       async get(key){ if(!(key in window.__store)){ throw new Error('Key not found: '+key); } return {key, value: JSON.stringify(window.__store[key]), shared:false}; },
       async set(key, value){ window.__store[key]=JSON.parse(value); return {key, value: JSON.stringify(window.__store[key]), shared:false}; },

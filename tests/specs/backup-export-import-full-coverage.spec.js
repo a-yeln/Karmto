@@ -94,7 +94,7 @@ function check(label, cond, extra) {
     return JSON.parse(JSON.stringify(window.__store));
   }, exported);
   console.log('Store after import:', Object.keys(afterImport).sort());
-  allPass &= check('rawLots restored into storage', JSON.stringify(afterImport.rawLots) === JSON.stringify([{id:'lot1', productId:'p7'}]), afterImport.rawLots);
+  allPass &= check('rawLots restored into storage', JSON.stringify(afterImport['rawLots:nodate']) === JSON.stringify([{id:'lot1', productId:'p7'}]), afterImport['rawLots:nodate']);
   allPass &= check('wasteRecords restored into storage', JSON.stringify(afterImport.wasteRecords) === JSON.stringify([{id:'w1', qty:4}]), afterImport.wasteRecords);
   allPass &= check('lotProductBills restored into storage', JSON.stringify(afterImport.lotProductBills) === JSON.stringify([{id:'b1', billId:'bill1'}]), afterImport.lotProductBills);
   allPass &= check('lotTransportBills restored into storage', JSON.stringify(afterImport.lotTransportBills) === JSON.stringify([{id:'t1', billId:'bill1'}]), afterImport.lotTransportBills);

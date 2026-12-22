@@ -58,8 +58,8 @@ const DEC = [
     const s = await page.evaluate(() => {
       const st = window.__store;
       return {
-        lots: st.rawLots || [], lp: st.lotProductBills || [], lt: st.lotTransportBills || [],
-        sets: window.__writes.filter(w => ['rawLots', 'lotProductBills', 'lotTransportBills'].includes(w.key) && w.op === 'set').length,
+        lots: window.__allLots(), lp: st.lotProductBills || [], lt: st.lotTransportBills || [],
+        sets: window.__writes.filter(w => (w.key.startsWith('rawLots') || ['lotProductBills', 'lotTransportBills'].includes(w.key)) && w.op === 'set').length,
         text: document.getElementById('lotImportText').value
       };
     });
@@ -99,7 +99,7 @@ const DEC = [
     await page.click('#lotImportSaveBtn');
     await page.waitForFunction(() => document.getElementById('lotImportSaveBtn').style.display === 'none', null, { timeout: 10000 });
     await page.waitForTimeout(200);
-    const s = await page.evaluate(() => window.__store.rawLots || []);
+    const s = await page.evaluate(() => window.__allLots());
     check('3 only the good bill saved (buyDate 2026-12-05, p4 2kg)', s.length === 1 && s[0].buyDate === '2026-12-05' && s[0].productId === 'p4' && s[0].qtyTotal === 2, s);
     await page.close();
   }
@@ -114,7 +114,7 @@ const DEC = [
       document.getElementById('lotTransportTotal').value = '50';
       await addLot();
     });
-    const s = await page.evaluate(() => ({ lots: window.__store.rawLots || [], lp: window.__store.lotProductBills || [], lt: window.__store.lotTransportBills || [] }));
+    const s = await page.evaluate(() => ({ lots: window.__allLots(), lp: window.__store.lotProductBills || [], lt: window.__store.lotTransportBills || [] }));
     check('4 manual add still works: 1 lot draws [], bill 1,100, transport 50', s.lots.length === 1 && s.lots[0].draws.length === 0 && s.lots[0].extra === 50 && s.lp[0].amount === 1100 && s.lt[0].amount === 50, s);
     await page.close();
   }
@@ -132,7 +132,7 @@ const DEC = [
     await page.click('#lotImportSaveBtn');
     await page.waitForFunction(() => document.getElementById('lotImportSaveBtn').style.display === 'none', null, { timeout: 10000 });
     await page.waitForTimeout(200);
-    const s = await page.evaluate(() => ({ lots: window.__store.rawLots || [], lt: window.__store.lotTransportBills || [] }));
+    const s = await page.evaluate(() => ({ lots: window.__allLots(), lt: window.__store.lotTransportBills || [] }));
     const l1 = s.lots.find(l => l.buyDate === '2026-12-01');
     check('5 saved with full names from settings', l1 && l1.seller === 'ตลาดทะเลไทย📦' && l1.sellerNote === 'เจ้ตุ้ม' && l1.note.startsWith('ขุนพล') && s.lt[0].payee === 'ขนส่ง🛻' && s.lots.find(l => l.buyDate === '2026-12-04').seller === 'ปู1🦀', { l1, lt: s.lt[0] });
     // 6) ปุ่มใส่ตัวอย่าง: ใส่บรรทัด ทุกบิล ด้วยชื่อจริง, ดูก่อนแล้วไม่มีบิลให้บันทึก (บรรทัดตัวอย่างเป็น #)

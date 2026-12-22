@@ -54,7 +54,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.setViewportSize({ width: 1100, height: 900 }); await page.waitForTimeout(300);
   const small = await page.evaluate(() => ({ cols: document.querySelectorAll('.dk-cols').length, ov: document.documentElement.scrollWidth <= innerWidth }));
   check('Small laptop 1100px: one column (no wrappers), no sideways scroll', small.cols === 0 && small.ov, small);
-  const back = await page.evaluate(() => { const want = ['purchSecBar', 'pendingStockValueCard', 'purchSecBuy', 'lotRetroCard', 'lotSettleCards'];
+  const back = await page.evaluate(() => { const want = ['purchSecBar', 'pendingStockValueCard', 'purchSecBuy', 'purchSecBulkDraw', 'lotRetroCard', 'lotSettleCards'];
     const ids = [...document.querySelectorAll('#panel-purchase > *')].map(c => c.id); return want.every((w, i) => ids[i] === w) && ids.indexOf('purchSecBill') < ids.indexOf('purchSecLot') && ids.indexOf('purchSecLot') < ids.indexOf('purchSecExp') && ids.indexOf('purchSecExp') < ids.indexOf('purchSecMonth'); });
   check('Phone width: purchase cards back in original order', back, mob.ids);
   await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(300);

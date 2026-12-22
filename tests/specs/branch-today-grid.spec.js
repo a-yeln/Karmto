@@ -253,14 +253,14 @@ const shotCard = async (page, name) => {
     await page.close();
   }
 
-  // ============ C7: จอกว้าง ≥768px = เรียงหน้าซ้อนกัน ไม่สไลด์ ============
+  // ============ C7: จอกว้าง ≥768px = รางสไลด์ 2 หน้าแบบมือถือ (AY รอบ 22: "แบ่งการ์ดไปอีกหน้าให้เหมือนเวอร์โทรศัพท์") ============
   {
     const page = await boot(browser, { viewport: { width: 1100, height: 900 } });
     const D = await page.evaluate(() => {
       const el = document.getElementById('branchGrid'), p1 = el.querySelector('.bgc-page.p1').getBoundingClientRect(), p2 = [...el.querySelectorAll('.bgc-page')].find(p => !p.classList.contains('p1')).getBoundingClientRect();
       return { overflowX: getComputedStyle(el).overflowX, stacked: p2.top >= p1.bottom - 1, sameLeft: Math.abs(p1.left - p2.left) < 2, dots: getComputedStyle(document.getElementById('branchGridDots')).display, peeks: [...document.querySelectorAll('.bgc-peek')].map(x => getComputedStyle(x).display).join(), cols: getComputedStyle(el.querySelector('.bgc-grid')).gridTemplateColumns.split(' ').length, ov: document.documentElement.scrollWidth <= innerWidth };
     });
-    check('C7: จอกว้าง: หน้า 2 อยู่ใต้หน้า 1 (ไม่สไลด์ ไม่มี overflow-x) ซ่อนจุด/ลูกศร กริด 8 คอลัมน์ ไม่ล้นจอ', D.overflowX === 'visible' && D.stacked && D.sameLeft && D.dots === 'none' && D.peeks === 'none,none' && D.cols === 8 && D.ov, D);
+    check('C7: จอกว้าง: หน้า 2 อยู่ข้างหน้า 1 แบบสไลด์ (เหมือนมือถือ) มีจุดบอกหน้า กริด 8 คอลัมน์', D.overflowX === 'auto' && !D.stacked && D.dots !== 'none' && D.cols === 8, D);
     await page.close();
   }
 

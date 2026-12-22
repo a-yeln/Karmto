@@ -1628,7 +1628,7 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 /* #branchGrid = รางสไลด์ (ปัดนิ้วเนทีฟ scroll-snap) หน้า 2 โผล่ขอบ 24px */
 .bgrid{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;padding:8px 12px 6px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
 .bgrid::-webkit-scrollbar{display:none;}
-@media (max-width:767px){.bgrid{height:var(--bgc-h,auto);overflow-y:hidden;transition:height .25s ease;}}
+.bgrid{height:var(--bgc-h,auto);overflow-y:hidden;transition:height .25s ease;}
 .bgc-page{flex:0 0 calc(100% - 24px);min-width:0;scroll-snap-align:start;}
 .bgc-page:only-child{flex-basis:100%;}
 .bgc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
@@ -1671,13 +1671,8 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 .bgc-dots i{display:block;width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--text-faint) 38%,transparent);transition:background .2s ease,box-shadow .2s ease;}
 .bgc-dots i.on{background:var(--accent);box-shadow:0 0 0 2.5px var(--accent-soft);}
 @media (min-width:768px){
-  /* จอกว้าง: เรียงหน้าซ้อนกันไม่สไลด์ ซ่อนลูกศร/จุด */
-  .bgrid{display:block;overflow:visible;scroll-snap-type:none;padding:12px 4px 9px;}
-  .bgc-page,.bgc-page:only-child{width:auto;}
-  .bgc-page + .bgc-page{margin-top:14px;}
+  /* รอบ 22 (AY "แบ่งการ์ดไปอีกหน้าให้เหมือนเวอร์โทรศัพท์" / "ทำ 2 คอลัมน์แบบเวอร์มือถือ"): จอกว้างใช้รางสไลด์ 2 หน้าแบบมือถือ (หน้า 2 = แยกส่ง/นานๆ ที) ไม่ซ้อนต่อท้าย */
   .bgc-grid{grid-template-columns:repeat(8,minmax(0,1fr));}
-  .bgc-lead{grid-row:auto;}
-  .bgc-peek,.bgc-dots{display:none;}
 }
 @media (prefers-reduced-motion:reduce){
   .bgc-fold,.bgc-fold.closed{transition:none;}
@@ -4143,6 +4138,23 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
 .ptt2 .ptt-chip.wait{background:#FFF1C9;color:#6B4300;}
 .ptt2 .ptt-chip.lot{background:#E6F1FF;color:#174E86;}
 @media (prefers-reduced-motion:reduce){.pt-total.ptt2::after,.ptt2 .ptt-ic{animation:none;}}
+
+/* รอบ 22 — ใบจัด PeriPage: (1) "ไม้เอกหาย" (ประชาชื่น) = .ot-fit ตัดล้น → เผื่อที่บน/ล่างให้วรรณยุกต์/สระ ไม่เปลี่ยนความสูงจริง
+   (2) ใบสาขา 00 "กระชับระยะบรรทัด ขนาดเท่าสาขาอื่น" (3) "(แยกส่ง)" ใหญ่ขึ้นนิด */
+.ot-fit{padding:.2em 0 .12em;margin:-.2em 0 -.12em;}
+.orderticket-00block{gap:0!important;padding-top:9px!important;padding-bottom:9px!important;}
+.orderticket-00block .orderticket-bigname{font-size:38px;line-height:1.08;}
+.orderticket-numhead .orderticket-name.ot-br{font-size:20px;font-weight:600;}
+/* รอบ 22 — แดชบอร์ด: แถบหัวข้อลัด "ลดขนาดบรรทัดนี้" (ทุกหน้า) + การ์ดเทรนด์ Brand fee "ลดขนาดการ์ด" */
+.psec-bar{padding:4px 2px 2px!important;margin-bottom:4px!important;}
+.psec-bar button{min-height:28px!important;height:28px;padding:0 10px!important;font-size:13px!important;}
+#dashTrend .tr-head{margin-bottom:4px;}
+#dashTrend .tr-total b{font-size:21px;}
+#dashTrend .tr-grid{gap:6px;margin-bottom:4px;}
+#dashTrend .tr-grid > div{padding:3px 10px!important;display:flex;align-items:baseline;justify-content:space-between;gap:6px;}
+#dashTrend .tr-grid > div .tr-k{font-size:10.5px;}
+#dashTrend .tr-grid b{font-size:13.5px;}
+#dashTrend .trendchart{height:110px!important;padding-top:24px!important;min-height:0!important;}
 </style>
 </head>
 <body>

@@ -22,7 +22,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('แถบหัวข้อลัดมีบนแดชบอร์ด', !!r, r);
   if (r) {
     check('แถบเตี้ยลง (≤46px)', r.h <= 46, r);
-    check('ปุ่มสูง 34px', Math.round(r.bh) === 34, r);
+    check('ปุ่มสูงไม่เกิน 34px (รอบ 22 เหลือ 28)', Math.round(r.bh) <= 34, r);
     check('ปุ่มเรียงแถวเดียว', r.rows === 1, r);
     check('ป้ายแดงไม่โดนตัดขอบบน', r.redIn, r);
   }

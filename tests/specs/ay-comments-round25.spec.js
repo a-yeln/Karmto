@@ -7,6 +7,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const { check, finish } = makeChecker();
   const T = '2026-12-16';
   const store = { rawLots: [] };
+  const LONG = 'ฝนตกหนักรถส่งของเข้าไม่ได้ทั้งวัน ลูกค้าสาขาหนึ่งขอเลื่อนรับของเป็นวันพรุ่งนี้แทนและเพิ่มหอยนางรมอีกสิบกระปุก ปิดท้ายXYZ';
   for (let i = 1; i <= 16; i++) {
     const iso = '2026-12-' + String(i).padStart(2, '0');
     store['day:' + iso] = mkDay({
@@ -14,6 +15,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
       purchases: i === T.slice(8) * 1 ? [] : [{ id: 'x' + i, productId: 'p1', qty: 5 + i, amount: (5 + i) * 150, unitPrice: 150, qtyUsed: 5 + i }],
     });
   }
+  store['day:2026-12-03'].feeNote = LONG; store['day:2026-12-04'].orders['02'] = { p3: 1 }; store['day:2026-12-04'].noStock = { all: { p3: 1 }, branch: {} };
   const page = await openApp(browser, { store, date: T, viewport: { width: 360, height: 800 } });
   await page.clock.setFixedTime(new Date(T + 'T10:00:00+07:00'));
   const go = async (tab, ms) => { await page.evaluate(async t => { await switchTab(t); }, tab); await page.waitForTimeout(ms || 1500); };
@@ -51,6 +53,22 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('รูปตาราง: กด 💵 เองจึงมีช่องเงิน', im.b.includes('บาท'));
   check('รูปตาราง: เปิดใหม่ไม่มีเงินทุกครั้ง และยอดรวมสินค้าตรงกับตาราง', im.again.length > 0 && !im.again.includes('บาท') && ['216', '80', '64', '160', '360'].every(v => im.again.includes(v)));
   check('ปิดแผ่นบันทึกรูปแล้วหายไป', !im.left);
+
+  // ---- ไอคอนวันที่ + ตัวเลือกหมายเหตุในรูป ----
+  const nt = await page.evaluate(async () => {
+    let txt = []; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, x) { txt.push({ t: String(t), r: x + (this.textAlign === 'left' ? this.measureText(t).width : 0), w: this.canvas.width / 2 }); return o.apply(this, arguments); };
+    const done = async () => { await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 80 && document.getElementById('feeImgSave').disabled; i++) await new Promise(r => setTimeout(r, 100)); const t = txt; txt = []; return t; };
+    const tap = k => document.querySelector(`#feeImgSheet [data-fi=${k}]`).click();
+    feeImgOpen_(); const a = await done(); tap('nt'); const b = await done(); tap('h2'); const c = await done(); tap('h0'); await done();
+    for (let i = 1; i < 7; i++) tap('p' + i); tap('kg'); const few = await done(); feeImgClose_(); feeImgOpen_(); const again = await done(); feeImgClose_();
+    CanvasRenderingContext2D.prototype.fillText = o; return { a, b, c, few, again };
+  });
+  const joined = l => l.map(x => x.t).join('').replace(/\s/g, ''), long = LONG.replace(/\s/g, '');
+  check('รูปตาราง: วันที่เป็นไอคอน SUN/MON แบบตาราง', ['SUN', 'MON', 'TUE'].every(d => nt.a.some(x => x.t === d)) && !nt.a.some(x => x.t === 'พฤ'));
+  check('รูปตาราง: เริ่มแบบไม่มีหมายเหตุ เปิดใหม่ก็ไม่มี', ![...nt.a, ...nt.again].some(x => /📦|📝/.test(x.t)));
+  check('รูปตาราง: กด 📝 เห็นหมายเหตุครบทุกตัวอักษร + ไม่มีสินค้า', joined(nt.b).includes(long) && joined(nt.b).includes('ไม่มีสินค้า:กุ้งตัดปากทุกสาขา'), joined(nt.b).slice(-300));
+  check('รูปตาราง: หมายเหตุไม่ล้นขอบ แม้เลือกสินค้าเดียว', joined(nt.few).includes(long) && [...nt.b, ...nt.few].every(x => x.r <= x.w - 22), nt.few.filter(x => x.r > x.w - 22));
+  check('รูปตาราง: เลือกช่วงที่ไม่มีหมายเหตุ ไม่มีแถวหมายเหตุค้าง', !nt.c.some(x => /📦|📝/.test(x.t)));
 
   // ---- แท็บ "จำนวนสินค้า" (โอนให้บริษัททวีโชค) ----
   const qx = await page.evaluate(async () => {

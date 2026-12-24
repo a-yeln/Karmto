@@ -36,7 +36,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const ms = [...document.querySelectorAll('#plSummary .dash-grid.g4 .dash-metric')];
     return { n: ms.length, colors: new Set(ms.map(m => getComputedStyle(m).backgroundColor)).size, cols: getComputedStyle(document.querySelector('#plSummary .dash-grid.g4')).gridTemplateColumns.split(' ').length };
   });
-  check('Monthly P&L: 4 distinct-color cards in a balanced 2x2 on phone', pl.n === 4 && pl.colors === 4 && pl.cols === 2, pl);
+  check('Monthly P&L: กำไรสุทธิเต็มแถวบน + อีก 3 กล่องแถวล่าง คนละสี (เม้น AY รอบ 25)', pl.n === 4 && pl.colors === 4 && pl.cols === 3, pl);
 
   await page.evaluate(async () => { await switchTab('leftover'); });
   const tiles = await page.evaluate(() => [...document.querySelectorAll('#leftoverInView .ltile')].map(t => ({ name: t.querySelector('.ltile-name').textContent, qty: t.querySelector('.ltile-qty').textContent.trim(), cam: !!t.querySelector('[data-ltimg]') })));

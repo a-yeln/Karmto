@@ -1,7 +1,7 @@
 const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
 // รอบ 18 (21/12/2026) AY "อ่านแก้เมิร์จ" — หน้าถามรอบ 17 ยังไม่เลือก ใช้ตัวที่แนะนำ:
-// 1E หัวการ์ดกำไรรายวันทะเลเคลื่อนไหว (ปลา+ฟอง+คลื่น) • 3A ✓ ขั้นที่เสร็จ = ลูกแก้วฟ้า 3D • 4B ลูกศรเลื่อนวัน (ทำเอง/ซื้อ) เหลือง 3D
+// 1E หัวการ์ดกำไรรายวันทะเลเคลื่อนไหว (ปลา+ฟอง+คลื่น) • 3A ✓ ขั้นที่เสร็จ = ลูกแก้วฟ้า 3D • ลูกศรเลื่อนวัน (ทำเอง/ซื้อ) เป็นแถบฟ้าตั้งแต่รอบ 25
 // + เม้นหน้าถามรอบ 13 ตาราง: ตารางต้นทุนซื้อใช้อิโมจิแทนชื่อสินค้า บรรทัดเดียว
 // หน้าตาอย่างเดียว — ไม่เขียนข้อมูล
 (async () => {
@@ -36,8 +36,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
   await page.evaluate(() => { const c = document.getElementById('cmpCard'); if (c) c.scrollIntoView({ block: 'center' }); });
   await page.waitForTimeout(800);
-  const a = await page.evaluate(() => { const b = document.querySelector('.cmp-toprow .cn-arr'); return b ? getComputedStyle(b).backgroundImage : 'none'; });
-  check('4B ลูกศรเลื่อนวันเหลือง', /255, 229, 138|245, 197, 66/.test(a), a);
+  const a = await page.evaluate(() => { const b = document.querySelector('.cmp-toprow .cn-arr'); return b ? { c: getComputedStyle(b.closest('.cmp-nav')).backgroundColor, h: b.offsetHeight } : null; });
+  check('ลูกศรเลื่อนวันอยู่ในแถบฟ้า สูงเท่ากล่องวันที่ (เม้น AY รอบ 25 เปลี่ยนจากเหลือง)', !!a && a.c === 'rgb(220, 235, 255)' && a.h <= 26, a);
 
   await page.evaluate(async () => { await switchTab('purchase'); });
   await page.waitForTimeout(1500);

@@ -4299,6 +4299,9 @@ button.plc{cursor:pointer;} .plc.pos{background:color-mix(in srgb,#8FC1FA var(--
 #monthLedger table.fl2 tr.fee-total-row td,#monthLedger table.fl2 tr.fee-total-row td:is(.fee-kg-col,.fee-qty-col,.fee-sum-col,.fee-cum-col,.fee-amt-col){background:#1F3F86!important;color:#fff!important;border-radius:0;border-top:0;padding-top:9px!important;padding-bottom:9px!important;font-size:14px;} #monthLedger table.fl2 tr.fee-total-row td:is(.fee-kg-col,.fee-sum-col,.fee-cum-col){color:#FFE48F!important;}
 #monthLedger table.fl2 .fee-note-icons{gap:1px;} #monthLedger table.fl2 td.fee-note-col{white-space:nowrap;} #monthLedger table.fl2 .fee-ns-row td{text-align:left!important;} #monthLedger table.fl2 .fee-ns-txt{margin:0;white-space:normal;}
 #monthLedger tr.fee-ns-row[hidden]{display:none;}
+#monthLedger .fee-cut{display:inline-flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap;} #monthLedger .fee-cut s{color:#C01E2E;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.92em;} #monthLedger .fee-cut b{font-weight:800;}
+html[data-theme=neon] #monthLedger .fee-cut s{color:#FF9AA6;}
+@media (max-width:520px){#monthLedger .fee-cut{flex-direction:column;align-items:center;gap:0;line-height:1.05;}}
 @media (max-width:520px){
   .fee-month-card{padding-left:5px!important;padding-right:5px!important;} #monthLedger .scrollx{border-radius:12px;overflow:hidden;}
   #monthLedger table.fl2 th,#monthLedger table.fl2 th:nth-last-child(2){font-size:8.5px!important;padding:3px 0!important;letter-spacing:-.2px;} #monthLedger table.fl2 th img{height:21px;max-width:25px;}
@@ -4330,6 +4333,7 @@ button.plc{cursor:pointer;} .plc.pos{background:color-mix(in srgb,#8FC1FA var(--
 .fimg-p button,.fimg-r button{height:44px;padding:0;border-radius:12px;border:2px solid #C5D6EA;background:#fff;font-size:20px;color:#1F2740;opacity:.62;} .fimg-r button{flex:1 1 0;} .fimg-r button b{font-size:14px;} .fimg-sp{width:6px;}
 .fimg-p img{height:32px;max-width:92%;object-fit:contain;display:block;margin:auto;filter:grayscale(1);} .fimg button[aria-pressed=true]{opacity:1;border-color:#2B6CD0;background:#DCEBFF;} .fimg button[aria-pressed=true] img{filter:none;} .fimg button.m[aria-pressed=true]{border-color:#C79A1E;background:#FFF2C2;}
 .fimg-v{flex:1 1 auto;min-height:0;overflow:auto;border-radius:14px;} .fimg-v img{display:block;width:100%;}
+.imgsaved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:18px;background:#1F3F86;color:#fff;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:0 8px 22px rgba(20,30,60,.35);} .imgsaved button{min-height:44px;border:0;border-radius:13px;padding:0 14px;background:#FFE48F;color:#1F2740;font:800 15px/1 inherit;font-family:inherit;cursor:pointer;}
 .fimg-b{display:flex;gap:8px;} .fimg-b button{height:48px;border:0;border-radius:15px;font-size:17px;font-weight:800;background:#fff;color:#1F2740;width:52px;} .fimg-b #feeImgSave{flex:1;background:#FFE48F;box-shadow:0 3px 0 #D9B345;} .fimg-b #feeImgSave:disabled{opacity:.55;}
 @media (max-width:520px){.cmp-toprow .cmp-chip{justify-content:center;} .h3-withsel:has(#plMonthInput){gap:4px;} #plMonthInput{font-size:12.5px!important;padding:0 20px 0 7px!important;background-position:right 6px center!important;min-width:98px;} #plSummary .plh .dash-metric:not(.plh-net) .dm-value :is(.delta,.dl,small,span){display:block;} .cmp-toprow .cmp-chip{min-height:28px!important;height:28px;}}
 @media (max-width:400px){
@@ -8009,19 +8013,7 @@ async function saveOrderTicketAsImage(code){
     const blob = await canvasToBlobAsync(canvas);
     if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
     const fileName = `order-${code}-${currentDate}.png`;
-    try{
-      const file = new File([blob], fileName, {type:'image/png'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
-        await navigator.share({files:[file], title:fileName});
-        return;
-      }
-    }catch(shareErr){ /* fall through to download */ }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = fileName;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast('บันทึกรูปออเดอร์สำหรับพิมพ์แล้ว');
+    await saveImageToDevice_(blob, fileName, 'บันทึกรูปออเดอร์สำหรับพิมพ์แล้ว');
   }catch(e){
     showToast('สร้างรูปภาพไม่สำเร็จ');
   } finally{
@@ -9401,8 +9393,29 @@ async function getMonthDays(monthVal){
     const totals = computeFeeTotals(d.orders, d);
     const fee = computeFee(totals);
     const hasOrders = Object.keys(d.orders||{}).some(c=>orderRowHasOrder_(d.orders[c]));
-    return {iso, totals, fee, hasOrders, note: d.feeNote||'', noStock: noStockSummaryText_(d)};
+    return {iso, totals, fee, hasOrders, note: d.feeNote||'', noStock: noStockSummaryText_(d), miss: feeMiss_(d, totals)};
   });
+}
+// สินค้าที่สั่งไว้แต่ไม่ได้ส่งครบ (ไม่มีสินค้า/ส่งขาด) — ฐานเดียวกับตาราง Brand Fee (ไม่นับสาขาแยกส่ง) แสดงผลอย่างเดียว ยอดรวม/เงินใช้จำนวนที่ส่งจริงเหมือนเดิม
+// คืน {pid:{ordered, sent, ns:จำนวนที่ไม่มีสินค้า, nsCodes, sh:จำนวนที่ส่งขาด, shCodes}} เฉพาะสินค้าที่ไม่ครบ
+function feeMiss_(d, totals){
+  const out = {}, ordered = computeFeeTotals(d.orders), r2 = v=>Math.round(v*100)/100;
+  const rows = Object.entries(d.orders||{}).filter(([c])=>!isFeeExempt(c));
+  PRODUCTS.forEach(p=>{
+    const m = {ordered: ordered[p.id], sent: totals[p.id], ns:0, nsCodes:[], sh:0, shCodes:[]};
+    rows.forEach(([c,row])=>{ const q = Number((row||{})[p.id]||0); if(!(q>0)) return;
+      const cut = q - deliveredQty_(d, c, row, p.id); if(!(cut>0)) return;
+      if(isNoStock_(d, c, p.id)){ m.ns += cut; m.nsCodes.push(c); } else { m.sh += cut; m.shCodes.push(c); } });
+    if(m.ns>0 || m.sh>0){ m.ns = r2(m.ns); m.sh = r2(m.sh); out[p.id] = m; }
+  });
+  return out;
+}
+// ประโยคในกล่อง "รายละเอียดประจำเดือน" ของรูปจำนวนสินค้า (ส่งให้บริษัทดู) — พูดเฉพาะจำนวนที่ถูกตัดจากบิลจริง
+function feeMissText_(p, m){
+  const f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2})+' '+p.unit, who = a=>` (${a.map(c=>isShopCode_(c) ? branchName(c) : 'สาขา '+c).join(', ')})`;
+  if(!(m.sent>0) && !m.sh) return `${p.name} ออเดอร์ ${f(m.ordered)} ไม่มีสินค้า ไม่ได้จัดส่ง\nตัดออกจากบิลแล้ว ไม่ได้คิดเงิน`;
+  const why = [].concat(m.ns ? [`ไม่มีสินค้า ${f(m.ns)}${who(m.nsCodes)}`] : [], m.sh ? [`ส่งขาด ${f(m.sh)}${who(m.shCodes)}`] : []).join(' และ');
+  return `${p.name} ออเดอร์ ${f(m.ordered)} ${why}\nตัดออกจากบิลแล้ว คิดเงินเฉพาะที่ส่งจริง ${f(m.sent)}`;
 }
 async function renderMonthFee(){
   const monthVal = document.getElementById('monthInput').value;
@@ -9440,7 +9453,7 @@ async function renderMonthFee(){
         const icons = (r.noStock ? `<button type="button" class="fee-ns-btn" data-feens="${r.iso}" title="${escapeHtml('ไม่มีสินค้า (ไม่นับ fee): '+r.noStock)}" aria-label="ไม่มีสินค้าวันนี้" aria-expanded="false">📦</button>` : '') + (r.note ? `<button type="button" class="monthfee-note-btn" data-monthfeenote="${r.iso}" title="${escapeHtml(r.note)}" aria-label="ดู/แก้ไขหมายเหตุ">📝</button>` : '');
         return `<tr class="${fut?'fee-future':''}"${blank?' style="color:var(--text-faint);"':''}>
           <td class="fee-note-col"><span class="dateic" title="${formatDDMMYYYY(r.iso)}">${calIconHTML_(r.iso,'sm')}</span>${icons ? `<span class="fee-note-icons">${icons}</span>` : ''}</td>
-          ${PRODUCTS.map(p=>`<td class="num${p.id==='p7'?' fee-qty-col fee-g-start':''}">${cell(r.totals[p.id])}</td>`).join('')}
+          ${PRODUCTS.map(p=>`<td class="num${p.id==='p7'?' fee-qty-col fee-g-start':''}">${r.miss[p.id] ? `<span class="fee-cut" title="ออเดอร์ ${n0_(r.miss[p.id].ordered)} ส่งจริง ${n0_(r.totals[p.id])}"><s aria-label="ออเดอร์">${n0_(r.miss[p.id].ordered)}</s><b>${n0_(r.totals[p.id])}</b></span>` : cell(r.totals[p.id])}</td>`).join('')}
           <td class="num fee-kg-col fee-g-start">${cell(r.fee.kg)}</td>
           <td class="num fee-amt-col fee-g-start">${cell(r.fee.kgAmt)}</td>
           <td class="num fee-amt-col">${cell(r.fee.oysterAmt)}</td>
@@ -9487,7 +9500,7 @@ async function renderMonthFee(){
 const FEE_SHORT_ = {p1:'แช่', p2:'ดอง', p3:'ตัดปาก', p4:'ปูจืด', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
 // ---- 📷 บันทึกตาราง Brand Fee เป็นรูป (AY สั่ง 24/12) — วาดเองบน canvas จากตัวเลขชุดเดียวกับตาราง; เปิดมาเป็นจำนวนล้วน ไม่มีราคา; ไม่เขียนข้อมูล ----
 let feeImgCtx_ = null, feeImgBlob_ = null, feeImgUrl_ = '', feeImgSeq_ = 0;
-const feeImgOpt_ = {p:[1,1,1,1,1,1,1], kg:1, fee:0, cum:0, nt:0, half:0, tab:0}; // tab 0 = ตารางรายวัน, 1 = จำนวนสินค้า (หัวข้อโอนให้บริษัททวีโชค)
+const feeImgOpt_ = {p:[1,1,1,1,1,1,1], kg:1, fee:0, cum:0, nt:0, dt:1, half:0, tab:0}; // dt = กล่องรายละเอียดประจำเดือนในรูปจำนวนสินค้า; tab 0 = ตารางรายวัน, 1 = จำนวนสินค้า (หัวข้อโอนให้บริษัททวีโชค)
 const feeImgPic_ = {};
 function feeImgLoad_(){
   if(!feeImgPic_.ready) feeImgPic_.ready = Promise.all(PRODUCTS.map(p=>p.id).concat('chef').map(k=>new Promise(res=>{ const im = new Image(); im.onload = im.onerror = ()=>res(); im.src = KM_PIC_[k]; feeImgPic_[k] = im; }))
@@ -9507,19 +9520,28 @@ function feeImgWrap_(g, text, maxW){
     if(cur.trim()) out.push(cur.trimEnd()); });
   return out;
 }
+// ไอคอนวันที่แบบเดียวกับตารางในแอป (.calicon): หัวแดงชื่อวันอังกฤษ ช่องขาวเลขวันที่
+function feeImgDateIc_(g, iso, cx, cy, z){
+  if(z){ g.save(); g.translate(cx,cy); g.scale(z,z); feeImgDateIc_(g, iso, 0, 0); g.restore(); return; }
+  const N = '"Roboto Condensed","Noto Sans Thai",sans-serif', W=40, HH=34, X=cx-W/2, Y=cy-HH/2;
+  const rr = (x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const tx = (t,y,font,col)=>{ g.font = font; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t,cx,y); };
+  rr(X,Y,W,HH,7); g.fillStyle = '#B3344D'; g.fill(); rr(X+2,Y+13,W-4,HH-15,5); g.fillStyle = '#fff'; g.fill(); g.fillRect(X+2,Y+13,W-4,6);
+  tx(weekdayShortEN_(iso), Y+7.5, '800 10.5px '+N, '#fff'); tx(String(Number(iso.slice(8,10))), Y+23.5, '800 18px '+N, '#1F2740');
+}
 async function feeImgDraw_(){
   const ctx = feeImgCtx_, out = document.getElementById('feeImgOut'); if(!ctx || !out) return;
   const me = ++feeImgSeq_, O = feeImgOpt_; feeImgBlob_ = null; const sb0 = document.getElementById('feeImgSave'); if(sb0) sb0.disabled = true; await feeImgLoad_(); if(me !== feeImgSeq_) return;
   if(O.tab === 1){ await feeImgQtyDraw_(ctx, me); return; }
   const N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2}), today = todayISO();
-  const cols = []; PRODUCTS.forEach((p,i)=>{ if(O.p[i]) cols.push({w:72, ic:p.id, t:FEE_SHORT_[p.id], s:p.unit, g:r=>r.totals[p.id], c:p.id==='p7'?'#A82458':'#1F2740', l:p.id==='p7'}); });
-  if(O.kg) cols.push({w:84, t:'รวม', s:'กก.', g:r=>r.fee.kg, c:'#1B55B5', bg:'#E8F2FF', l:1, b:1});
-  if(O.fee) cols.push({w:92, t:'รวม', s:'บาท', g:r=>r.fee.total, c:'#6A4300', bg:'#FFF6D6', l:1, b:1});
-  if(O.cum) cols.push({w:96, t:'สะสม', s:'บาท', g:r=>r.cum, c:'#6A4300', bg:'#FFF6D6', l:!O.fee, b:1, cum:1});
+  const cols = []; PRODUCTS.forEach((p,i)=>{ if(O.p[i]) cols.push({w:88, ic:p.id, t:FEE_SHORT_[p.id], s:p.unit, g:r=>r.totals[p.id], pid:p.id, c:p.id==='p7'?'#A82458':'#1F2740', l:p.id==='p7'}); });
+  if(O.kg) cols.push({w:98, t:'รวม', s:'กก.', g:r=>r.fee.kg, c:'#1B55B5', bg:'#E8F2FF', l:1, b:1});
+  if(O.fee) cols.push({w:104, t:'รวม', s:'บาท', g:r=>r.fee.total, c:'#6A4300', bg:'#FFF6D6', l:1, b:1});
+  if(O.cum) cols.push({w:108, t:'สะสม', s:'บาท', g:r=>r.cum, c:'#6A4300', bg:'#FFF6D6', l:!O.fee, b:1, cum:1});
   const day = r=>Number(r.iso.slice(8,10));
   const rows = ctx.rows.filter(r=>(r.iso<=today || r.hasOrders || (O.nt && r.note)) && (O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)));
   const pad = 22, dw = 86, cw0 = cols.reduce((a,c)=>a+c.w,0); if(O.nt && dw+cw0 < 440) cols.forEach(c=>{ c.w += (440-dw-cw0)/cols.length; }); // เลือกน้อยช่อง + มีหมายเหตุ = ขยายตารางให้อ่านหมายเหตุได้
-  const tw = dw + cols.reduce((a,c)=>a+c.w,0), w = Math.max(tw,400)+pad*2, h0 = 92, hh = 92, rh = 40, th = 52, nlh = 23, NF = '600 15.5px '+H, cv = document.createElement('canvas'), mg = cv.getContext('2d'); mg.font = NF;
+  const tw = dw + cols.reduce((a,c)=>a+c.w,0), w = Math.max(tw,400)+pad*2, h0 = 88, hh = 88, rh = 32, th = 48, nlh = 23, NF = '600 15.5px '+H, cv = document.createElement('canvas'), mg = cv.getContext('2d'); mg.font = NF;
   const notes = rows.map(r=>O.nt ? feeImgNotes_(r).flatMap(t=>feeImgWrap_(mg, t, tw-32)) : []), nh = n=>n.length ? n.length*nlh+12 : 0;
   const h = h0+hh+rows.length*rh+notes.reduce((a,n)=>a+nh(n),0)+th+pad, sc = Math.min(2, Math.sqrt(16e6/(w*h))); // iPhone วาดรูปได้ไม่เกินราว 16 ล้านจุด
   cv.width = w*sc; cv.height = h*sc; const g = cv.getContext('2d'); g.scale(sc,sc);
@@ -9535,18 +9557,18 @@ async function feeImgDraw_(){
     tx(k.t, m, h0+(k.ic?58:42), '800 15px '+H, '#1F2740'); tx(k.s, m, h0+(k.ic?77:64), '600 13px '+H, '#525C78'); x += k.w; });
   let y = h0+hh;
   const vl = [x0+dw].concat(cols.filter(k=>k.l).map(k=>k.x)); g.strokeStyle = '#A9CBF0'; g.lineWidth = 2; vl.forEach(X=>{ g.beginPath(); g.moveTo(X,h0); g.lineTo(X,y); g.stroke(); });
-  // ไอคอนวันที่แบบเดียวกับตารางในแอป (.calicon): หัวแดงชื่อวันอังกฤษ ช่องขาวเลขวันที่
-  const dateIc = (iso,cx,cy)=>{ const W=40, HH=34, X=cx-W/2, Y=cy-HH/2; rr(X,Y,W,HH,7); g.fillStyle = '#B3344D'; g.fill(); rr(X+2,Y+13,W-4,HH-15,5); g.fillStyle = '#fff'; g.fill(); g.fillRect(X+2,Y+13,W-4,6);
-    tx(weekdayShortEN_(iso), cx, Y+7.5, '800 10.5px '+N, '#fff'); tx(String(Number(iso.slice(8,10))), cx, Y+23.5, '800 18px '+N, '#1F2740'); };
+  // สั่งแต่ไม่ได้ส่งครบ: จำนวนที่สั่งขีดฆ่าสีแดง + จำนวนจริงข้างๆ (ย่อให้พอดีช่อง) เหมือนในตาราง
+  const cut = (a,b,cx,cy,maxW,col)=>{ let z = 22, wa, wb; do{ g.font = `700 ${z}px `+N; wa = g.measureText(a).width; wb = g.measureText(b).width; }while(wa+wb+6 > maxW && --z > 11);
+    const X = cx-(wa+wb+6)/2; tx(a, X, cy, `700 ${z}px `+N, '#C01E2E', 'left'); g.fillStyle = '#C01E2E'; g.fillRect(X-2, cy-1.5, wa+4, 1.5); tx(b, X+wa+6, cy, `800 ${z}px `+N, col, 'left'); };
   rows.forEach((r,ri)=>{ const [yy,mm,dd] = r.iso.split('-').map(Number), wd = new Date(Date.UTC(yy,mm-1,dd)).getUTCDay();
-    g.fillStyle = wd===0?'#FFF0F4':'#fff'; g.fillRect(x0,y,tw,rh); dateIc(r.iso, x0+dw/2, y+rh/2);
-    cols.forEach(k=>{ if(k.bg){ g.fillStyle = k.bg; g.fillRect(k.x,y,k.w,rh); } if(r.hasOrders || k.cum) tx(f(k.g(r)), k.x+k.w/2, y+rh/2+1, `${k.b?800:700} ${k.b?21:19}px `+N, k.c); });
+    g.fillStyle = wd===0?'#FFF0F4':'#fff'; g.fillRect(x0,y,tw,rh); feeImgDateIc_(g, r.iso, x0+dw/2, y+rh/2, .85);
+    cols.forEach(k=>{ if(k.bg){ g.fillStyle = k.bg; g.fillRect(k.x,y,k.w,rh); } if(k.pid && r.miss[k.pid]) cut(f(r.miss[k.pid].ordered), f(k.g(r)), k.x+k.w/2, y+rh/2+1, k.w-6, k.c); else if(r.hasOrders || k.cum) tx(f(k.g(r)), k.x+k.w/2, y+rh/2+1, `${k.b?800:700} ${k.b?24:22}px `+N, k.c); });
     if(!r.hasOrders) tx('–', x0+dw+12, y+rh/2, '700 14px '+H, '#525C78');
     g.strokeStyle = '#A9CBF0'; g.lineWidth = 2; vl.forEach(X=>{ g.beginPath(); g.moveTo(X,y); g.lineTo(X,y+rh); g.stroke(); }); y += rh;
     const n = notes[ri]; if(n.length){ g.fillStyle = '#FFF3DC'; g.fillRect(x0,y,tw,nh(n)); n.forEach((t,i)=>tx(t, x0+16, y+6+nlh*(i+.5)+1, NF, '#6A3E00', 'left')); y += nh(n); }
     g.strokeStyle = '#DCE6F3'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0,y); g.lineTo(x0+tw,y); g.stroke(); });
   g.fillStyle = '#1F3F86'; g.fillRect(x0,y,tw,th); tx('รวม', x0+dw/2, y+th/2+1, '900 19px '+H, '#fff');
-  cols.forEach(k=>{ const v = k.cum ? (rows.length ? rows[rows.length-1].cum : 0) : Math.round(rows.reduce((a,r)=>a+(r.hasOrders?Number(k.g(r)||0):0),0)*100)/100; tx(f(v), k.x+k.w/2, y+th/2+1, `800 ${k.b?25:22}px `+N, k.b?'#FFE48F':'#fff'); });
+  cols.forEach(k=>{ const v = k.cum ? (rows.length ? rows[rows.length-1].cum : 0) : Math.round(rows.reduce((a,r)=>a+(r.hasOrders?Number(k.g(r)||0):0),0)*100)/100; tx(f(v), k.x+k.w/2, y+th/2+1, `800 ${k.b?27:25}px `+N, k.b?'#FFE48F':'#fff'); });
   g.restore();
   await feeImgShow_(cv, me);
 }
@@ -9559,14 +9581,21 @@ function feeImgQtyItems_(ctx, half){
   const day = r=>Number(r.iso.slice(8,10)), rows = ctx.rows.filter(r=>r.hasOrders && (half===0 || (half===1 ? day(r)<=15 : day(r)>15)));
   return PRODUCTS.map(p=>{ const qty = Math.round(rows.reduce((a,r)=>a+Number(r.totals[p.id]||0),0)*100)/100; return {p, qty, amt: qty*(p.id==='p7'?3:5)}; });
 }
+// วัน+สินค้าที่สั่งแต่ไม่ได้ส่งครบ ในช่วง/สินค้าที่เลือกไว้
+function feeImgMiss_(ctx, O){
+  const day = r=>Number(r.iso.slice(8,10));
+  return ctx.rows.filter(r=>O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)).flatMap(r=>PRODUCTS.filter((p,i)=>O.p[i] && r.miss[p.id]).map(p=>({iso:r.iso, text:feeMissText_(p, r.miss[p.id])})));
+}
 async function feeImgQtyDraw_(ctx, me){
   const O = feeImgOpt_, N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
   const its = feeImgQtyItems_(ctx, O.half).filter((it,i)=>O.p[i]);
   const W = 640, pad = 22, gap = 12, h0 = 96, bh = 104, cw = (W-pad*2-gap)/2, nr = Math.ceil(its.length/2);
   const foot = []; if(O.kg){ const kg = its.filter(i=>i.p.id!=='p7'), oy = its.find(i=>i.p.id==='p7'); if(kg.length) foot.push(['รวม', f(kg.reduce((a,i)=>a+i.qty,0)), 'กก.']); if(oy) foot.push(['นางรม', f(oy.qty), oy.p.unit]); }
   if(O.fee) foot.push(['รวมเงิน', f(its.reduce((a,i)=>a+i.amt,0)), 'บาท']);
-  const fh = foot.length ? 74 : 0, h = h0 + nr*(bh+gap) + (fh ? fh : -gap) + pad, sc = 2;
-  const cv = document.createElement('canvas'); cv.width = W*sc; cv.height = h*sc; const g = cv.getContext('2d'); g.scale(sc,sc);
+  const fh = foot.length ? 74 : 0, h1 = h0 + nr*(bh+gap) + (fh ? fh : -gap), cv = document.createElement('canvas'), mg = cv.getContext('2d'), NF = '600 17px '+H, lh = 26; mg.font = NF;
+  const miss = (O.dt ? feeImgMiss_(ctx, O) : []).map(m=>{ const ls = feeImgWrap_(mg, m.text, W-pad*2-88); return {iso:m.iso, ls, h:Math.max(46, ls.length*lh)+14}; });
+  const mh = miss.length ? 48 + miss.reduce((a,m)=>a+m.h,0) + 6 : 0, h = h1 + (mh ? gap+mh : 0) + pad, sc = Math.min(2, Math.sqrt(16e6/(W*h))); // iPhone วาดรูปได้ไม่เกินราว 16 ล้านจุด
+  cv.width = W*sc; cv.height = h*sc; const g = cv.getContext('2d'); g.scale(sc,sc);
   const tx = (t,x,y,font,col,al)=>{ g.font = font; g.fillStyle = col; g.textAlign = al||'left'; g.textBaseline = 'middle'; g.fillText(t,x,y); return g.measureText(t).width; };
   const rr = (x,y,w,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+hh,r); g.arcTo(x+w,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
   g.fillStyle = '#CFE6FF'; g.fillRect(0,0,W,h);
@@ -9582,16 +9611,19 @@ async function feeImgQtyDraw_(ctx, me){
     if(O.fee) tx(f(it.amt)+' บาท', x+104, y+82, '700 17px '+N, '#6A3E00'); });
   if(fh){ const y = h0+nr*(bh+gap), w = W-pad*2; rr(pad,y,w,fh,18); g.fillStyle = '#1F3F86'; g.fill();
     foot.forEach((t,i)=>{ const m = pad+w*(i+.5)/foot.length; tx(t[0], m, y+19, '700 15px '+H, '#fff', 'center'); tx(t[1]+' '+t[2], m, y+49, '800 27px '+N, '#FFE48F', 'center'); }); }
+  if(mh){ let y = h1+gap; const w = W-pad*2; rr(pad,y,w,mh,18); g.fillStyle = '#fff'; g.fill(); tx('📋 รายละเอียดประจำเดือน', pad+16, y+26, '900 19px '+H, '#1F2740'); y += 48;
+    miss.forEach(m=>{ g.strokeStyle = '#DCE6F3'; g.lineWidth = 1; g.beginPath(); g.moveTo(pad+14,y); g.lineTo(pad+w-14,y); g.stroke();
+      feeImgDateIc_(g, m.iso, pad+38, y+m.h/2); m.ls.forEach((t,i)=>tx(t, pad+74, y+m.h/2+(i-(m.ls.length-1)/2)*lh+1, NF, '#1F2740')); y += m.h; }); }
   await feeImgShow_(cv, me);
 }
 function feeImgClose_(){ const o = document.getElementById('feeImgSheet'); if(o) o.remove(); }
 function feeImgOpen_(tab){
   if(!feeImgCtx_){ showToast('รอตารางโหลดก่อน'); return; }
-  feeImgOpt_.tab = tab===1 ? 1 : 0; feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; feeImgOpt_.nt = 0; feeImgOpt_.half = 0; feeImgOpt_.p.fill(1); feeImgOpt_.kg = 1; // ครบทุกสินค้า ทั้งเดือน + เปิดใหม่ทุกครั้ง = ไม่มีเงิน/หมายเหตุในรูป (กันเผลอส่งออกไป)
+  feeImgOpt_.tab = tab===1 ? 1 : 0; feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; feeImgOpt_.nt = 0; feeImgOpt_.dt = 1; feeImgOpt_.half = 0; feeImgOpt_.p.fill(1); feeImgOpt_.kg = 1; // ครบทุกสินค้า ทั้งเดือน + เปิดใหม่ทุกครั้ง = ไม่มีเงิน/หมายเหตุในรูป (กันเผลอส่งออกไป)
   feeImgClose_(); const o = document.createElement('div'); o.id = 'feeImgSheet'; o.className = 'fimg'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','บันทึกตารางเป็นรูป');
   const chip = (k,inner,lb,cls)=>`<button type="button" data-fi="${k}" class="${cls||''}" aria-label="${lb}" title="${lb}">${inner}</button>`;
   o.innerHTML = `<div class="fimg-c"><div class="fimg-t" role="group" aria-label="เลือกรูปที่จะบันทึก">${chip('t0','📊 ตาราง','ตารางรายวัน')}${chip('t1','📦 จำนวนสินค้า','จำนวนสินค้า โอนให้บริษัททวีโชค')}</div><div class="fimg-p">${PRODUCTS.map((p,i)=>chip('p'+i, `<img src="${KM_PIC_[p.id]}" alt="">`, p.name)).join('')}</div>
-    <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','ใส่ยอดเงิน','m')}${chip('cum','📈','เงินสะสม','m')}${chip('nt','📝','ใส่หมายเหตุ')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
+    <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','ใส่ยอดเงิน','m')}${chip('cum','📈','เงินสะสม','m')}${chip('nt','📝','ใส่หมายเหตุ')}${chip('dt','📋','รายละเอียดประจำเดือน')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
     <div class="fimg-v"><img id="feeImgOut" alt="ตัวอย่างรูปที่จะบันทึก"></div>
     <div class="fimg-b"><button type="button" data-fi="x" aria-label="ปิด" title="ปิด">✕</button><button type="button" id="feeImgSave" data-fi="save" disabled>💾 บันทึกรูป</button></div></div>`;
   document.body.appendChild(o); feeImgSync_(); feeImgDraw_();
@@ -9608,13 +9640,11 @@ function feeImgOpen_(tab){
     feeImgSync_(); feeImgDraw_();
   });
 }
-function feeImgSync_(){ const O = feeImgOpt_; document.querySelectorAll('#feeImgSheet [data-fi]').forEach(b=>{ const k = b.getAttribute('data-fi'); if(k==='x' || k==='save') return; const v = /^p\d$/.test(k) ? O.p[+k[1]] : /^h\d$/.test(k) ? O.half === +k[1] : /^t\d$/.test(k) ? O.tab === +k[1] : O[k]; b.setAttribute('aria-pressed', String(!!v)); if(k==='cum' || k==='nt') b.style.display = O.tab===1 ? 'none' : ''; }); }
+function feeImgSync_(){ const O = feeImgOpt_; document.querySelectorAll('#feeImgSheet [data-fi]').forEach(b=>{ const k = b.getAttribute('data-fi'); if(k==='x' || k==='save') return; const v = /^p\d$/.test(k) ? O.p[+k[1]] : /^h\d$/.test(k) ? O.half === +k[1] : /^t\d$/.test(k) ? O.tab === +k[1] : O[k]; b.setAttribute('aria-pressed', String(!!v)); if(k==='cum' || k==='nt') b.style.display = O.tab===1 ? 'none' : ''; if(k==='dt') b.style.display = O.tab===1 && feeImgCtx_ && feeImgCtx_.rows.some(r=>Object.keys(r.miss).length) ? '' : 'none'; }); }
 async function feeImgSave_(){
   const blob = feeImgBlob_; if(!blob || !feeImgCtx_) return;
   const name = `${feeImgOpt_.tab===1 ? 'product-qty' : 'brand-fee'}-${feeImgCtx_.monthVal}.png`;
-  try{ const file = new File([blob], name, {type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return; } }
-  catch(e){ if(e && e.name==='AbortError') return; /* แชร์ไม่ได้ = โหลดเป็นไฟล์แทน */ }
-  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('บันทึกรูปแล้ว');
+  await saveImageToDevice_(blob, name);
 }
 document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#feeImgOpenBtn, .feeimg-qty')) feeImgOpen_(e.target.closest('.feeimg-qty') ? 1 : 0); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') feeImgClose_(); });
@@ -10279,23 +10309,32 @@ async function saveReceiptAsImage(code){
     canvas.toBlob(async (blob)=>{
       if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
       const fileName = `bill-${code}-${currentDate}.png`;
-      try{
-        const file = new File([blob], fileName, {type:'image/png'});
-        if(navigator.canShare && navigator.canShare({files:[file]})){
-          await navigator.share({files:[file], title:fileName});
-          return;
-        }
-      }catch(shareErr){ /* fall through to download */ }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = fileName;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('บันทึกรูปภาพแล้ว (โฟลเดอร์ดาวน์โหลด)');
+      await saveImageToDevice_(blob, fileName, 'บันทึกรูปภาพแล้ว (โฟลเดอร์ดาวน์โหลด)');
     }, 'image/png');
   }catch(e){
     showToast('สร้างรูปภาพไม่สำเร็จ');
   }
+}
+// AY 25/12: "กดบันทึกภาพแล้วไม่เข้าแกลเลอรี่ มันขึ้นแชร์" — Android/คอม = บันทึกลงเครื่องเลย (Android เข้าแกลเลอรี่ อัลบั้มดาวน์โหลด) แล้วมีปุ่ม 📤 ส่งต่อให้กดเอง
+// iPhone/iPad: เว็บเขียนลงแอปรูปภาพเองไม่ได้ ต้องผ่านหน้าแชร์แล้วแตะ "บันทึกภาพ"
+function isAppleTouch_(){ const ua = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); }
+async function saveImageToDevice_(blob, fileName, doneMsg){
+  let file = null; try{ file = new File([blob], fileName, {type:'image/png'}); if(!(navigator.share && navigator.canShare && navigator.canShare({files:[file]}))) file = null; }catch(e){ file = null; }
+  if(file && isAppleTouch_()){
+    showToast('แตะ "บันทึกภาพ" เพื่อเก็บเข้าแอปรูปภาพ');
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e && e.name==='AbortError') return; /* แชร์ไม่ได้ = โหลดเป็นไฟล์แทน */ }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 20000);
+  if(file && !isAppleTouch_()) imgSavedBar_(file); else showToast(doneMsg || 'บันทึกรูปแล้ว');
+}
+let imgSavedT_ = 0;
+function imgSavedBar_(file){
+  let b = document.getElementById('imgSavedBar'); if(b) b.remove(); clearTimeout(imgSavedT_);
+  b = document.createElement('div'); b.id = 'imgSavedBar'; b.className = 'imgsaved'; b.setAttribute('role','status');
+  b.innerHTML = '<span>✅ บันทึกลงเครื่องแล้ว</span><button type="button">📤 ส่งต่อ</button>';
+  b.querySelector('button').addEventListener('click', async ()=>{ b.remove(); try{ await navigator.share({files:[file]}); }catch(e){ if(!(e && e.name==='AbortError')) showToast('ส่งต่อไม่สำเร็จ เปิดรูปจากแกลเลอรี่แล้วส่งแทน'); } });
+  document.body.appendChild(b); imgSavedT_ = setTimeout(()=>b.remove(), 8000);
 }
 function canvasToBlobAsync(canvas){
   return new Promise(resolve=>canvas.toBlob(resolve, 'image/png'));
@@ -21798,7 +21837,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-25.3';
+const APP_BUILD = '2026-12-25.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

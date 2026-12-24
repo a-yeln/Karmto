@@ -4344,6 +4344,9 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
 #plSummary .plh .dash-metric:not(.plh-net){border-radius:12px!important;} html[data-theme=mermaid] #plSummary .plh .dash-metric:not(.plh-net){padding-left:8px!important;}
 @media (max-width:430px){html[data-theme=mermaid] .h3-withsel:has(#plMonthInput) .h3-t{font-size:14.5px!important;letter-spacing:-.2px;} html[data-theme=mermaid] #plMonthInput{min-width:104px;}}
 @media (max-width:380px){html[data-theme=mermaid] .h3-withsel:has(#plMonthInput) .h3-t{font-size:13.5px!important;} html[data-theme=mermaid] #plMonthInput{min-width:110px;}}
+.fimg-t{display:flex;gap:4px;padding:4px;border-radius:15px;background:#CFE0F5;} .fimg-t button{flex:1 1 0;min-height:44px;border:0;border-radius:12px;background:none;font-size:15.5px;font-weight:800;color:#2A3A5C;} .fimg-t button[aria-pressed=true]{background:#fff;color:#1B4FA8;box-shadow:0 2px 0 #A9C4E4;}
+.feeimg-qty{flex:none;}
+@media (max-width:430px){.fpb-head:has(.feeimg-qty) .fpb-badge{display:none;} .fpb-head .feeimg-qty{margin:0;}} .fpb-head .fpb-sub{white-space:nowrap;}
 /*R25END*/
 </style>
 </head>
@@ -9404,6 +9407,7 @@ async function renderMonthFee(){
   const monthVal = document.getElementById('monthInput').value;
   const ledgerEl = document.getElementById('monthLedger');
   const sumEl = document.getElementById('monthProductSummary');
+  feeImgCtx_ = null; // กำลังโหลดเดือนใหม่ = ยังบันทึกรูปไม่ได้ (กันได้รูปเดือนก่อน)
   ledgerEl.innerHTML = '<div class="loading">กำลังคำนวณ…</div>';
   sumEl.innerHTML = '<div class="loading">กำลังคำนวณ…</div>';
   try{
@@ -9482,7 +9486,7 @@ async function renderMonthFee(){
 const FEE_SHORT_ = {p1:'แช่', p2:'ดอง', p3:'ตัดปาก', p4:'ปูจืด', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
 // ---- 📷 บันทึกตาราง Brand Fee เป็นรูป (AY สั่ง 24/12) — วาดเองบน canvas จากตัวเลขชุดเดียวกับตาราง; เปิดมาเป็นจำนวนล้วน ไม่มีราคา; ไม่เขียนข้อมูล ----
 let feeImgCtx_ = null, feeImgBlob_ = null, feeImgUrl_ = '', feeImgSeq_ = 0;
-const feeImgOpt_ = {p:[1,1,1,1,1,1,1], kg:1, fee:0, cum:0, half:0};
+const feeImgOpt_ = {p:[1,1,1,1,1,1,1], kg:1, fee:0, cum:0, half:0, tab:0}; // tab 0 = ตารางรายวัน, 1 = จำนวนสินค้า (หัวข้อโอนให้บริษัททวีโชค)
 const feeImgPic_ = {};
 function feeImgLoad_(){
   if(!feeImgPic_.ready) feeImgPic_.ready = Promise.all(PRODUCTS.map(p=>p.id).concat('chef').map(k=>new Promise(res=>{ const im = new Image(); im.onload = im.onerror = ()=>res(); im.src = KM_PIC_[k]; feeImgPic_[k] = im; }))
@@ -9492,6 +9496,7 @@ function feeImgLoad_(){
 async function feeImgDraw_(){
   const ctx = feeImgCtx_, out = document.getElementById('feeImgOut'); if(!ctx || !out) return;
   const me = ++feeImgSeq_, O = feeImgOpt_; feeImgBlob_ = null; const sb0 = document.getElementById('feeImgSave'); if(sb0) sb0.disabled = true; await feeImgLoad_(); if(me !== feeImgSeq_) return;
+  if(O.tab === 1){ await feeImgQtyDraw_(ctx, me); return; }
   const N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2}), today = todayISO();
   const cols = []; PRODUCTS.forEach((p,i)=>{ if(O.p[i]) cols.push({w:72, ic:p.id, t:FEE_SHORT_[p.id], s:p.unit, g:r=>r.totals[p.id], c:p.id==='p7'?'#A82458':'#1F2740', l:p.id==='p7'}); });
   if(O.kg) cols.push({w:84, t:'รวม', s:'กก.', g:r=>r.fee.kg, c:'#1B55B5', bg:'#E8F2FF', l:1, b:1});
@@ -9521,17 +9526,50 @@ async function feeImgDraw_(){
   g.fillStyle = '#1F3F86'; g.fillRect(x0,y,tw,th); tx('รวม', x0+dw/2, y+th/2+1, '900 19px '+H, '#fff');
   cols.forEach(k=>{ const v = k.cum ? (rows.length ? rows[rows.length-1].cum : 0) : Math.round(rows.reduce((a,r)=>a+(r.hasOrders?Number(k.g(r)||0):0),0)*100)/100; tx(f(v), k.x+k.w/2, y+th/2+1, `800 ${k.b?25:22}px `+N, k.b?'#FFE48F':'#fff'); });
   g.restore();
-  const b = await canvasToBlobAsync(cv); if(me !== feeImgSeq_ || !b) return;
-  feeImgBlob_ = b; if(feeImgUrl_) URL.revokeObjectURL(feeImgUrl_); feeImgUrl_ = URL.createObjectURL(b); out.src = feeImgUrl_; if(sb0) sb0.disabled = false;
+  await feeImgShow_(cv, me);
+}
+async function feeImgShow_(cv, me){
+  const b = await canvasToBlobAsync(cv), out = document.getElementById('feeImgOut'), sb = document.getElementById('feeImgSave'); if(me !== feeImgSeq_ || !b || !out) return;
+  feeImgBlob_ = b; if(feeImgUrl_) URL.revokeObjectURL(feeImgUrl_); feeImgUrl_ = URL.createObjectURL(b); out.src = feeImgUrl_; if(sb) sb.disabled = false;
+}
+// ยอดรวมต่อสินค้าของช่วงที่เลือก — ชุดเดียวกับการ์ด "โอนให้บริษัททวีโชคสิ้นเดือน" (จำนวน × ฿5 / หอยนางรม × ฿3)
+function feeImgQtyItems_(ctx, half){
+  const day = r=>Number(r.iso.slice(8,10)), rows = ctx.rows.filter(r=>r.hasOrders && (half===0 || (half===1 ? day(r)<=15 : day(r)>15)));
+  return PRODUCTS.map(p=>{ const qty = Math.round(rows.reduce((a,r)=>a+Number(r.totals[p.id]||0),0)*100)/100; return {p, qty, amt: qty*(p.id==='p7'?3:5)}; });
+}
+async function feeImgQtyDraw_(ctx, me){
+  const O = feeImgOpt_, N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
+  const its = feeImgQtyItems_(ctx, O.half).filter((it,i)=>O.p[i]);
+  const W = 640, pad = 22, gap = 12, h0 = 96, bh = 104, cw = (W-pad*2-gap)/2, nr = Math.ceil(its.length/2);
+  const foot = []; if(O.kg){ const kg = its.filter(i=>i.p.id!=='p7'), oy = its.find(i=>i.p.id==='p7'); if(kg.length) foot.push(['รวม', f(kg.reduce((a,i)=>a+i.qty,0)), 'กก.']); if(oy) foot.push(['นางรม', f(oy.qty), oy.p.unit]); }
+  if(O.fee) foot.push(['รวมเงิน', f(its.reduce((a,i)=>a+i.amt,0)), 'บาท']);
+  const fh = foot.length ? 74 : 0, h = h0 + nr*(bh+gap) + (fh ? fh : -gap) + pad, sc = 2;
+  const cv = document.createElement('canvas'); cv.width = W*sc; cv.height = h*sc; const g = cv.getContext('2d'); g.scale(sc,sc);
+  const tx = (t,x,y,font,col,al)=>{ g.font = font; g.fillStyle = col; g.textAlign = al||'left'; g.textBaseline = 'middle'; g.fillText(t,x,y); return g.measureText(t).width; };
+  const rr = (x,y,w,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+hh,r); g.arcTo(x+w,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  g.fillStyle = '#CFE6FF'; g.fillRect(0,0,W,h);
+  if(feeImgPic_.chef.width) g.drawImage(feeImgPic_.chef, pad, 14, 72, 67);
+  tx(O.fee ? 'โอนให้บริษัททวีโชค' : 'จำนวนสินค้า ทวีโชค', pad+84, 36, '900 27px '+H, '#1F2740');
+  tx((O.half===1?'1–15 ':O.half===2?'16–สิ้นเดือน ':'') + formatMonthEnglish_(ctx.monthVal) + (its.length < PRODUCTS.length ? ' · เฉพาะที่เลือก' : ''), pad+84, 68, '700 19px '+N, '#525C78');
+  const C = ['#FFDCE5','#FFE6D8','#FFF0C2','#E3F0FF','#E9E0FF','#D9F3F6','#FFE3EE'];
+  its.forEach((it,i)=>{ const last = i===its.length-1 && its.length%2===1, x = pad+(i%2)*(cw+gap), y = h0+Math.floor(i/2)*(bh+gap), w = last ? W-pad*2 : cw;
+    rr(x,y,w,bh,18); g.fillStyle = '#fff'; g.fill(); rr(x+4,y+4,w-8,bh-8,15); g.fillStyle = C[PRODUCTS.indexOf(it.p)%C.length]; g.fill();
+    const im = feeImgPic_[it.p.id]; if(im && im.width){ const z = Math.min(78/im.height, 84/im.width); g.drawImage(im, x+52-im.width*z/2, y+(bh-im.height*z)/2, im.width*z, im.height*z); }
+    tx(it.p.name, x+104, y+(O.fee?23:32), '800 17px '+H, '#1F2740');
+    const qw = tx(f(it.qty), x+104, y+(O.fee?52:68), '800 34px '+N, '#174A86'); tx(it.p.unit, x+104+qw+7, y+(O.fee?55:71), '700 16px '+H, '#3B4460');
+    if(O.fee) tx(f(it.amt)+' บาท', x+104, y+82, '700 17px '+N, '#6A3E00'); });
+  if(fh){ const y = h0+nr*(bh+gap), w = W-pad*2; rr(pad,y,w,fh,18); g.fillStyle = '#1F3F86'; g.fill();
+    foot.forEach((t,i)=>{ const m = pad+w*(i+.5)/foot.length; tx(t[0], m, y+19, '700 15px '+H, '#fff', 'center'); tx(t[1]+' '+t[2], m, y+49, '800 27px '+N, '#FFE48F', 'center'); }); }
+  await feeImgShow_(cv, me);
 }
 function feeImgClose_(){ const o = document.getElementById('feeImgSheet'); if(o) o.remove(); }
-function feeImgOpen_(){
+function feeImgOpen_(tab){
   if(!feeImgCtx_){ showToast('รอตารางโหลดก่อน'); return; }
-  feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; // เปิดใหม่ทุกครั้ง = ไม่มีเงินในรูป (กันเผลอส่งยอดเงินออกไป)
+  feeImgOpt_.tab = tab===1 ? 1 : 0; feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; feeImgOpt_.half = 0; feeImgOpt_.p.fill(1); feeImgOpt_.kg = 1; // ครบทุกสินค้า ทั้งเดือน + เปิดใหม่ทุกครั้ง = ไม่มีเงินในรูป (กันเผลอส่งยอดเงินออกไป)
   feeImgClose_(); const o = document.createElement('div'); o.id = 'feeImgSheet'; o.className = 'fimg'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','บันทึกตารางเป็นรูป');
   const chip = (k,inner,lb,cls)=>`<button type="button" data-fi="${k}" class="${cls||''}" aria-label="${lb}" title="${lb}">${inner}</button>`;
-  o.innerHTML = `<div class="fimg-c"><div class="fimg-p">${PRODUCTS.map((p,i)=>chip('p'+i, `<img src="${KM_PIC_[p.id]}" alt="">`, p.name)).join('')}</div>
-    <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','รวมเงินต่อวัน','m')}${chip('cum','📈','เงินสะสม','m')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
+  o.innerHTML = `<div class="fimg-c"><div class="fimg-t" role="group" aria-label="เลือกรูปที่จะบันทึก">${chip('t0','📊 ตาราง','ตารางรายวัน')}${chip('t1','📦 จำนวนสินค้า','จำนวนสินค้า โอนให้บริษัททวีโชค')}</div><div class="fimg-p">${PRODUCTS.map((p,i)=>chip('p'+i, `<img src="${KM_PIC_[p.id]}" alt="">`, p.name)).join('')}</div>
+    <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','ใส่ยอดเงิน','m')}${chip('cum','📈','เงินสะสม','m')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
     <div class="fimg-v"><img id="feeImgOut" alt="ตัวอย่างรูปที่จะบันทึก"></div>
     <div class="fimg-b"><button type="button" data-fi="x" aria-label="ปิด" title="ปิด">✕</button><button type="button" id="feeImgSave" data-fi="save" disabled>💾 บันทึกรูป</button></div></div>`;
   document.body.appendChild(o); feeImgSync_(); feeImgDraw_();
@@ -9540,20 +9578,21 @@ function feeImgOpen_(){
     const b = e.target.closest('[data-fi]'); if(!b) return; const k = b.getAttribute('data-fi'), O = feeImgOpt_;
     if(k==='x'){ feeImgClose_(); return; }
     if(k==='save'){ await feeImgSave_(); return; }
-    if(/^p\d$/.test(k)) O.p[+k[1]] = O.p[+k[1]] ? 0 : 1; else if(/^h\d$/.test(k)) O.half = +k[1]; else O[k] = O[k] ? 0 : 1;
+    if(/^p\d$/.test(k)) O.p[+k[1]] = O.p[+k[1]] ? 0 : 1; else if(/^h\d$/.test(k)) O.half = +k[1]; else if(/^t\d$/.test(k)){ O.tab = +k[1]; O.fee = 0; O.cum = 0; } else O[k] = O[k] ? 0 : 1;
+    if(O.tab===1 && !O.p.some(Boolean)){ if(/^p\d$/.test(k)) O.p[+k[1]] = 1; else O.p.fill(1); } // รูปจำนวนสินค้าต้องมีอย่างน้อย 1 อย่าง
     if(!O.p.some(Boolean) && !O.kg && !O.fee && !O.cum) O.kg = 1; // ต้องเหลืออย่างน้อย 1 ช่อง
     feeImgSync_(); feeImgDraw_();
   });
 }
-function feeImgSync_(){ const O = feeImgOpt_; document.querySelectorAll('#feeImgSheet [data-fi]').forEach(b=>{ const k = b.getAttribute('data-fi'); if(k==='x' || k==='save') return; const v = /^p\d$/.test(k) ? O.p[+k[1]] : /^h\d$/.test(k) ? O.half === +k[1] : O[k]; b.setAttribute('aria-pressed', String(!!v)); }); }
+function feeImgSync_(){ const O = feeImgOpt_; document.querySelectorAll('#feeImgSheet [data-fi]').forEach(b=>{ const k = b.getAttribute('data-fi'); if(k==='x' || k==='save') return; const v = /^p\d$/.test(k) ? O.p[+k[1]] : /^h\d$/.test(k) ? O.half === +k[1] : /^t\d$/.test(k) ? O.tab === +k[1] : O[k]; b.setAttribute('aria-pressed', String(!!v)); if(k==='cum') b.style.display = O.tab===1 ? 'none' : ''; }); }
 async function feeImgSave_(){
   const blob = feeImgBlob_; if(!blob || !feeImgCtx_) return;
-  const name = `brand-fee-${feeImgCtx_.monthVal}.png`;
+  const name = `${feeImgOpt_.tab===1 ? 'product-qty' : 'brand-fee'}-${feeImgCtx_.monthVal}.png`;
   try{ const file = new File([blob], name, {type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return; } }
   catch(e){ if(e && e.name==='AbortError') return; /* แชร์ไม่ได้ = โหลดเป็นไฟล์แทน */ }
   const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); showToast('บันทึกรูปแล้ว');
 }
-document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#feeImgOpenBtn')) feeImgOpen_(); });
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#feeImgOpenBtn, .feeimg-qty')) feeImgOpen_(e.target.closest('.feeimg-qty') ? 1 : 0); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') feeImgClose_(); });
 // รอบ 13 (AY เลือกแบบ C2 "ชอบอันนี้") — Fee แยก 7 สินค้า = แท่งเดียวสีพาสเทลไล่เฉดต่อกัน + อิโมจิใต้ช่วง + ตารางสีด้านล่าง
 // ตัวเลขชุดเดิม (จำนวน × ฿5 / หอยนางรม × ฿3) แสดงผลอย่างเดียว ไม่เขียนข้อมูล
@@ -9580,7 +9619,7 @@ function feeProdBarHtml_(grandTotals, grandTotal, subLine){
     </div>`;
   }).join('');
   return `<div class="fpb">
-    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true"><span>💸</span></span><span class="fpb-tw"><span class="fpb-t"><span class="fpb-tm">โอนให้บริษัททวีโชคสิ้นเดือน</span> <span class="fpb-paren">(แยกตามสินค้า)</span></span>${subLine ? `<small class="fpb-sub">${escapeHtml(subLine)}</small>` : ''}</span><b class="fpb-tot num">${money(grandTotal)}</b></div>
+    <div class="fpb-head"><span class="fpb-badge" aria-hidden="true"><span>💸</span></span><span class="fpb-tw"><span class="fpb-t"><span class="fpb-tm">โอนให้บริษัททวีโชคสิ้นเดือน</span> <span class="fpb-paren">(แยกตามสินค้า)</span></span>${subLine ? `<small class="fpb-sub">${escapeHtml(subLine)}</small>` : ''}</span><b class="fpb-tot num">${money(grandTotal)}</b>${subLine ? '<button type="button" class="feeimg-open feeimg-qty" aria-label="บันทึกจำนวนสินค้าเป็นรูป" title="บันทึกจำนวนสินค้าเป็นรูป">📷</button>' : ''}</div>
     <div class="fpb-bar" style="background:${grad}" role="img" aria-label="สัดส่วน Brand Fee ตามสินค้า"></div>
     <div class="fpb-ticks" aria-hidden="true">${ticks.join('')}</div>
     <div class="fpt-grid">${tiles}</div>
@@ -21735,7 +21774,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-25.1';
+const APP_BUILD = '2026-12-25.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

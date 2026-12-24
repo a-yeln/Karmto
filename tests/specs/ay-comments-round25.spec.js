@@ -52,6 +52,23 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('รูปตาราง: เปิดใหม่ไม่มีเงินทุกครั้ง และยอดรวมสินค้าตรงกับตาราง', im.again.length > 0 && !im.again.includes('บาท') && ['216', '80', '64', '160', '360'].every(v => im.again.includes(v)));
   check('ปิดแผ่นบันทึกรูปแล้วหายไป', !im.left);
 
+  // ---- แท็บ "จำนวนสินค้า" (โอนให้บริษัททวีโชค) ----
+  const qx = await page.evaluate(async () => {
+    let txt = []; const o = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t) { txt.push(String(t)); return o.apply(this, arguments); };
+    const done = async () => { await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 80 && document.getElementById('feeImgSave').disabled; i++) await new Promise(r => setTimeout(r, 100)); const t = txt; txt = []; return t; };
+    const tap = k => document.querySelector(`#feeImgSheet [data-fi=${k}]`).click();
+    document.querySelector('.fee-xfer-card .feeimg-qty').click(); const a = await done(), on = document.querySelector('[data-fi=t1]').getAttribute('aria-pressed');
+    tap('fee'); const m = await done(); tap('h1'); const half = await done();
+    tap('t0'); const back = await done(); tap('t1'); const again = await done(); feeImgClose_();
+    CanvasRenderingContext2D.prototype.fillText = o; return { a, on, m, half, back, again };
+  });
+  check('จำนวนสินค้า: กล้องในการ์ดโอนให้บริษัทเปิดแท็บนี้เลย', qx.on === 'true');
+  check('จำนวนสินค้า: ยอดตรงกับตาราง และเริ่มแบบไม่มีเงิน', ['216', '80', '64', '160', '360 กก.', '160 กระปุก'].every(v => qx.a.includes(v)) && !qx.a.some(v => /บาท|฿/.test(v)), qx.a);
+  check('จำนวนสินค้า: กด 💵 มีเงินรวมตรงกับ Brand Fee', qx.m.includes('2,280 บาท') && qx.m.includes('1,080 บาท'), qx.m);
+  check('จำนวนสินค้า: เลือก 1–15 นับเฉพาะช่วงนั้น', qx.half.includes('195') && qx.half.includes('150'), qx.half);
+  check('จำนวนสินค้า: สลับแท็บแล้วเงินปิดเอง', !qx.back.includes('บาท') && !qx.again.some(v => /บาท/.test(v)));
+  await page.evaluate(() => { feeImgOpt_.half = 0; });
+
   // ---- แดชบอร์ด: ปฏิทินกำไร ----
   await go('dashboard', 3000);
   await page.waitForSelector('#plCal .plc-d, #plCal button', { state: 'attached', timeout: 15000 });

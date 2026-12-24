@@ -61,7 +61,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('จำนวน/ราคา/ค่าใช้จ่าย/ทำได้ 4 กล่องบรรทัดเดียว', f.q === f.p && f.p === f.e && f.e === f.s, f);
   check('หมายเหตุอยู่บรรทัดถัดไป', f.n > f.q, f);
   check('ปุ่มในบิล/อื่นๆ ขนาดเท่ากัน', Math.abs(f.b1.width - f.b2.width) < 2 && Math.abs(f.b1.height - f.b2.height) < 2, [f.b1.width, f.b2.width]);
-  check('ปุ่มบันทึกสี่เหลี่ยมจัตุรัส', Math.abs(f.save.width - f.save.height) < 3, [f.save.width, f.save.height]);
+  check('ปุ่มบันทึกยาวกว่าอีกสองปุ่ม (เม้น AY รอบ 25)', f.save.width > f.b1.width * 1.5 && f.save.left < f.b1.left, [f.save.width, f.save.height]);
   check('ฟอร์มซื้อไม่ล้นจอ 420', !f.over);
   // แตะปุ่มรูป = เปลี่ยน dropdown + ยอดรวมสด
   await page.click('#purchProdTiles [data-ptile="p4"]'); await page.waitForTimeout(500);

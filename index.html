@@ -685,7 +685,7 @@ table.plain td.num{text-align:right;}
 .dwtile-desktop-branch{display:inline;}
 /* ย่อเมนูด้านข้างเหลือแต่ไอคอน (กดปุ่ม ◀/▶ เอง) เฉพาะจอกว้างจริงๆ เท่านั้น — ต่ำกว่านี้เมนูถูกบังคับให้แคบ/เป็น
    drawer อยู่แล้วโดย media query ด้านล่าง ไม่ต้องมีปุ่มย่อซ้ำซ้อน (ซ่อนปุ่มไว้ในช่วงนั้น) */
-@media (min-width:1024px){
+@media (min-width:1200px){
   body.dash-nav-collapsed .dash-wide-nav{width:64px;}
   /* ซ่อนทั้ง .dwb-textwrap (ไม่ใช่แค่ .dwb-name/.dwb-sub ข้างในมันเฉยๆ) ตอนย่อเมนู — ถ้าซ่อนแค่ลูกข้างใน ตัว div
      wrapper เปล่าๆ ยังนับเป็น flex item อยู่ ยังกิน gap ในแถวแบรนด์อยู่ดี ทำให้ justify-content:center คำนวณจุด
@@ -696,10 +696,10 @@ table.plain td.num{text-align:right;}
   body.dash-nav-collapsed .dash-wide-brand{justify-content:center;padding:8px 0 14px;}
   body.dash-nav-collapsed .dash-wide-nav button{justify-content:center;padding:11px 0;}
 }
-/* จอขนาดแท็บเล็ต (768–1023px): เมนูข้างแคบเหลือแต่ไอคอนเป็นค่าเริ่มต้น แต่กดปุ่ม ▸ ที่มุมแบรนด์เพื่อกางเต็ม (มีชื่อเมนู)
+/* จอขนาดแท็บเล็ต (768–1199px): เมนูข้างแคบเหลือแต่ไอคอนเป็นค่าเริ่มต้น แต่กดปุ่ม ▸ ที่มุมแบรนด์เพื่อกางเต็ม (มีชื่อเมนู)
    ได้ — เดิมบังคับแคบตายตัว ปุ่มยังโผล่ให้กด (กฎซ่อนปุ่มแพ้ specificity ของ #id.class + all:unset) แต่กดแล้วไม่เกิดอะไร
-   เพราะคลาส dash-nav-collapsed มีผลเฉพาะ ≥1024px เท่านั้น ช่วงนี้เลยใช้คลาส dash-nav-expanded แยกต่างหากแทน */
-@media (min-width:768px) and (max-width:1023px){
+   เพราะคลาส dash-nav-collapsed มีผลเฉพาะ ≥1200px เท่านั้น ช่วงนี้เลยใช้คลาส dash-nav-expanded แยกต่างหากแทน */
+@media (min-width:768px) and (max-width:1199px){
   body:not(.dash-nav-expanded) .dash-wide-nav{width:64px;}
   body:not(.dash-nav-expanded) .dash-wide-brand .dwb-textwrap,
   body:not(.dash-nav-expanded) .dash-wide-nav .dwn-lbl{display:none;}
@@ -946,20 +946,20 @@ body.motion-intro :is(.dm-value,.feebig){animation:kmNum .7s cubic-bezier(.3,.8,
 .dash-wide-nav button{position:relative;}
 .noti-badge{position:absolute;top:50%;right:8px;transform:translateY(-50%);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#E0607E;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;}
 .noti-feed{max-height:none;}
-@media (min-width:768px) and (max-width:1023px){ .noti-badge{top:1px;right:1px;transform:none;} }
-@media (min-width:1024px){ body.dash-nav-collapsed .noti-badge{top:1px;right:1px;transform:none;} }
+@media (min-width:768px) and (max-width:1199px){ body:not(.dash-nav-expanded) .noti-badge{top:1px;right:1px;transform:none;} }
+@media (min-width:1200px){ body.dash-nav-collapsed .noti-badge{top:1px;right:1px;transform:none;} }
 .noti-card .badge-delay{white-space:nowrap;flex:none;}
 .purch-row2{display:grid;grid-template-columns:1fr;gap:0 12px;}
-/* 16/12 AY "ทำหน้าตาคอมแยกกับมือถือ ช่องยาวสุดไม่มีประโยชน์" → เลือกแบบ C: จอคอม (≥1200px) ฟอร์มกรอกอยู่ซ้าย รายการ/ตารางอยู่ขวา
+/* 16/12 AY "ทำหน้าตาคอมแยกกับมือถือ ช่องยาวสุดไม่มีประโยชน์" → เลือกแบบ C: จอคอม/แท็บเล็ต (≥820px) ฟอร์มกรอกอยู่ซ้าย รายการ/ตารางอยู่ขวา
    (deskLayout_ ย้ายการ์ดเข้า .dk-cols > .dk-l/.dk-r เฉพาะตอนจอกว้าง • จอแคบคืนลำดับเดิมทุกใบ = มือถือไม่เปลี่ยน)
    หน้าตั้งค่า = 2 คอลัมน์เท่ากัน (.dk-even) • ≥1024px: ช่องกรอกไม่ยืดเกิน 420px ช่องตัวเลขไม่เกิน 220px ปุ่ม .btn ไม่เกิน 440px */
 .dk-cols{display:block;}
-@media (min-width:1200px){
+@media (min-width:820px){
   .dk-cols{display:grid;grid-template-columns:minmax(320px,min(38%,420px)) minmax(0,1fr);gap:0 18px;align-items:start;}
   .dk-cols.dk-even{grid-template-columns:repeat(2,minmax(0,1fr));}
   .dk-l,.dk-r{min-width:0;}
   .dk-l.dk-stick{position:sticky;top:calc(var(--stick-h,120px) + 62px);}
-  .dk-r #billingTodayStats,.dk-r #outstandingStats{flex-wrap:wrap;overflow:visible;}
+  .dk-r #billingTodayStats,.dk-cols #outstandingStats{flex-wrap:wrap;overflow:visible;}
   .dk-r .dbt-hero{grid-template-columns:minmax(0,1fr);}
   /* รูปของเหลือในคอลัมน์ขวา: ใช้ขนาดแบบมือถือ (การ์ดแคบพอๆ กัน) กันรูปเบียดจนชื่อ/จำนวนล้น */
   .dk-r .ltile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));overflow:visible;gap:6px;padding:2px;}
@@ -3985,7 +3985,7 @@ table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
 @media (min-width:1024px){ .panel > .psec-bar[data-gsec]{margin:-12px 0 4px;padding:7px 2px 3px;} }
 /* รอบ 20–21/12 (AY: การ์ดคอม/มือถือ ให้พอดีสายตา) — หน้าตาอย่างเดียว ไม่แตะยอดเงิน */
 #orderList.rowlist{display:grid;grid-template-columns:repeat(var(--olc,1),minmax(0,1fr));gap:8px;}
-@media(min-width:1200px){
+@media(min-width:1000px){
 #orderList.rowlist{--olc:2}
 }
 #orderList .orow{position:relative;align-items:flex-start;padding:10px 12px 10px 12px;}
@@ -3994,7 +3994,7 @@ table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
 #orderList .orow .ex-tag .ex-more{display:none;}
 #billingSummaryGrid{display:grid!important;grid-template-columns:1.5fr repeat(3,minmax(0,1fr))!important;gap:10px!important;}
 #billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4){order:-1;}
-@media(max-width:1199px){
+@media(max-width:999px){
 #billingSummaryGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
 #billingSummaryGrid .dash-metric.kpi.kpi.kpi:nth-child(4){grid-column:1/-1;}
 }
@@ -4048,7 +4048,7 @@ table.purch-table .pt-em{font-size:20px;line-height:1;vertical-align:middle;}
 h3:has(> .peri-h-btn){display:flex;align-items:center;gap:8px;}
 @media (max-width:400px){ .peri-h-t{display:none;} .peri-h-btn{padding:5px 8px;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)){padding:8px 8px!important;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .dm-label{font-size:10.5px!important;white-space:nowrap!important;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .kpi-ic{display:none!important;} #billingSummaryGrid .dash-metric.kpi.kpi.kpi:not(:nth-child(4)) .dm-value{font-size:16px!important;} }
 /* ข้อ 5: ไทล์เหลือรับเข้าบนคอม 7 ใบแถวเดียว */
-@media (min-width:1200px){ .dk-r .ltile-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;} }
+@media (min-width:1000px){ .dk-r .ltile-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;} }
 @media (max-width:520px){ .dbt-form .field{grid-template-columns:128px minmax(0,1fr);padding:7px 10px;} .dbt-form .field label{font-size:12.5px;} }
 #orderSummaryGrid.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 /* ข้อ 4 ธีมมืด */
@@ -4068,7 +4068,7 @@ html[data-theme=neon] .dbt-form .field + .field{border-color:var(--border);}
 #dashTrend .tr-grid > div:nth-child(1) b{color:#1E4F86!important;} #dashTrend .tr-grid > div:nth-child(2) b{color:#7A5200!important;}
 [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(1){background:rgba(80,160,255,.14)!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(2){background:rgba(255,210,80,.12)!important;}
 [data-theme="neon"] #dashTrend .tr-grid > div .tr-k{color:#cfd6e6!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(1) b{color:#9CCBFF!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(2) b{color:#FFD970!important;}
-@media (min-width:1200px){
+@media (min-width:1000px){
   .dash-wide-bento{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:dense;}
   .dash-wide-bento > .dwtile.chart{grid-column:span 2!important;grid-row:span 2!important;}
   .dash-wide-bento > .dwtile.kpi{grid-column:span 1!important;}
@@ -4117,7 +4117,7 @@ html[data-theme=neon] .dbt-form .field + .field{border-color:var(--border);}
 .dbt-own:nth-child(4){background:linear-gradient(160deg,#FFFDF2,#FFF1C2)!important;border-color:#E9C54E!important;box-shadow:0 5px 0 #E9C54E!important;}
 .dbt-own:nth-child(4) .dbt-own-n{background:linear-gradient(135deg,#FFE08A,#F2C94C);color:#4A3500!important;}
 .dbt-own:not(:first-child) .dbt-own-h{justify-content:flex-end;}
-@media (min-width:1200px){ .dbt-owners{grid-template-columns:repeat(2,minmax(0,1fr))!important;} }
+@media (min-width:1000px){ .dbt-owners{grid-template-columns:repeat(2,minmax(0,1fr))!important;} }
 
 /* รอบ 20 — เม้นหน้า 04: ปุ่ม 💾 ห้ามล้น (ซ่อนข้อความในปุ่มแบบตัดทิ้ง ไม่พึ่ง font-size:0 อย่างเดียว) • ตารางต้นทุนซื้อ คอลัมน์สินค้าแคบลงเหลือแค่อิโมจิ ช่องในตารางชิดขึ้น • แถบต้นทุนซื้อรวมแบบใหม่ */
 #purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq{position:relative;overflow:hidden;white-space:nowrap;color:transparent!important;text-indent:200%;}
@@ -4361,6 +4361,60 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
 @media (max-width:430px){.fpb-head:has(.feeimg-qty) .fpb-badge{display:none;} .fpb-head .feeimg-qty{margin:0;}} .fpb-head .fpb-sub{white-space:nowrap;}
 @media (max-width:400px){.fimg-r{gap:4px;} .fimg-r button{font-size:18px;} .fimg-sp{width:2px;}}
 /*R25END*/
+/* 25/12 AY "จอแท็บเล็ตการ์ดกว้างยืดเต็มจอ เกือบทุกหน้า": 2 คอลัมน์เริ่มที่ 820px (เดิม 1200) + แดชบอร์ด/Fee/แจ้งเตือนแบ่งคอลัมน์ด้วย
+   การ์ดในคอลัมน์แคบใกล้เคียงมือถือ แต่ @media มือถือไม่ทำงาน (จอกว้าง) → ใช้ขนาดกระชับเฉพาะใน .dk-l/.dk-r — หน้าตาอย่างเดียว ไม่แตะตัวเลข */
+.sf-start{max-width:560px;}
+#orderSummaryGrid .dash-metric > *{position:relative;z-index:1;}
+.psec-bar .dtool-chip:has(.dtool-red){padding-right:22px!important;}
+#panel-noti .dk-l.dk-stick{top:calc(var(--stick-h,120px) + 12px);}
+@media (min-width:820px){
+  .dk-l > .card:first-child,.dk-r > .card:first-child{margin-top:0;}
+  .dk-l .fee-hero{grid-template-columns:minmax(0,1fr);}
+  /* ฟอร์มจดสต๊อกแบบทีละวัน: การ์ดสินค้าวางคู่ (แถบวันที่ + รายจ่ายเต็มแถว) */
+  #sfBody:has(> .card > .sf-ph){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start;} #sfBody:has(> .card > .sf-ph) > *{min-width:0;} #sfBody:has(> .card > .sf-ph) > .card:first-child,#sfBody:has(> .card > .sf-ph) > :not(.card):not(#sfPayCard){grid-column:1/-1;}
+  .dk-l .dbt-form .field{grid-template-columns:128px minmax(0,1fr);padding:7px 8px;gap:4px;} .dk-l .dbt-form .field label{font-size:12.5px;} .dk-l .dbt-form .field :is(input,select){padding-left:7px;padding-right:5px;font-size:13px;}
+  .dk-r .feeimg-open.fee-addnote{width:34px;padding:0;font-size:17px;} .dk-r .fee-addnote span{display:none;} .dk-r .fee-addnote b{display:block;position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#C0304F;color:#fff;font-size:14px;line-height:16px;text-align:center;}
+  .dk-r #monthLedger table.fl2 th,.dk-r #monthLedger table.fl2 th:nth-last-child(2){font-size:10.5px!important;padding:4px 1px!important;letter-spacing:-.2px;} .dk-r #monthLedger table.fl2 th img{height:26px;max-width:32px;}
+  .dk-r #monthLedger table.fl2 td{font-size:13px!important;padding:2px 1px!important;letter-spacing:-.3px;}
+}
+@media (min-width:820px){
+  .dk-even #dashTopOutstanding table.plain :is(th,td){padding-left:3px;padding-right:3px;font-size:12px;} .dk-even #dashTopOutstanding table.plain th{white-space:normal;line-height:1.2;}
+  .dk-even .pmx :is(th,td){padding-left:2px!important;padding-right:2px!important;font-size:12px;} .dk-even .pmx thead th span{font-size:9px;white-space:normal;line-height:1.15;}
+  .dk-even .bst-tile{padding:6px 2px;} .dk-even .bst-tile span{white-space:normal!important;font-size:9.5px;line-height:1.2;text-align:center;}
+}
+@media (min-width:820px) and (max-width:1199px){
+  #orderList .orow .name{font-size:12.5px;gap:3px;}
+  .dk-r .card h3 .h3-select{padding:6px 24px 6px 10px!important;background-position:right 8px center!important;}
+}
+@media (min-width:820px) and (max-width:999px){
+  .dk-l .card > h3,.dk-r .card > h3,.dk-r .card > [id$="Toggle"] h3{font-size:14.5px;}
+  .dk-r .card h3 :is(#saveAllOrderTicketsBtn){padding-left:9px;padding-right:9px;font-size:12px;}
+  .dk-even #plSummary .plh .dash-metric:not(.plh-net) .dm-value :is(.delta,.dl,small,span){display:block;} .dk-even #plSummary .plh .dash-metric:not(.plh-net){padding:6px 5px!important;} .dk-even #plSummary .plh .dash-metric:not(.plh-net) .dm-value{font-size:14px!important;letter-spacing:-.3px;}
+  .dk-even #dashTopOutstanding table.plain :is(th,td){padding-left:1px;padding-right:1px;font-size:10.5px;letter-spacing:-.3px;} .dk-even #dashTopOutstanding .badge-delay{padding-left:5px;padding-right:5px;font-size:10px;}
+  .dk-even .yr-hero .yr-hero-l > b{font-size:28px!important;letter-spacing:-.8px;}
+  .dk-even .branchbill .toprow{gap:4px;} .dk-even .branchbill .acts2{gap:3px;} .dk-even .branchbill .paytoggle{padding:4px 7px;font-size:12px;min-width:0;} .dk-even .branchbill .iconbtn{width:26px;min-width:0;padding:0;} .dk-even .branchbill .amt{font-size:14px;} .dk-even .otrow .badge-delay{padding:1px 4px;font-size:10px;min-width:0;}
+  .dk-even #outstandingList .otrow{padding-left:4px;padding-right:4px;}
+  .dk-even .card .btn{font-size:13px;letter-spacing:-.3px;}
+  .dk-even #shelfLifeSettings .lrow{gap:3px;padding:6px 5px;} .dk-even #shelfLifeSettings .lname{font-size:10.5px;letter-spacing:-.3px;} .dk-even #shelfLifeSettings input{width:40px;padding:6px 2px;}
+  .dk-even .theme-picker{grid-template-columns:repeat(2,minmax(0,1fr));} .dk-even .pmx :is(th,td){font-size:10.5px;letter-spacing:-.3px;padding-left:1px!important;padding-right:1px!important;} .dk-even .pmx thead th span{font-size:8px;} .dk-even :is(#biSellerAddr1,#biSellerAddr2){font-size:12px;letter-spacing:-.3px;padding-left:7px;padding-right:5px;}
+  .dwtile.rev-tile{display:flex;flex-direction:column;} .rev-tile .rev-spark{flex:1 1 44px;height:auto;min-height:44px;}
+  .dk-r .fee-month-card,.dk-r.fee-month-card{padding-left:3px!important;padding-right:3px!important;}
+  .dk-r #monthLedger table.fl2 th,.dk-r #monthLedger table.fl2 th:nth-last-child(2){font-size:7.8px!important;padding:3px 0!important;letter-spacing:-.35px;} .dk-r #monthLedger table.fl2 th img{height:17px;max-width:18px;}
+  .dk-r #monthLedger table.fl2 td,.dk-r #monthLedger table.fl2 td:is(.fee-kg-col,.fee-cum-col){font-size:10.5px!important;padding:1px 0!important;letter-spacing:-.45px;}
+  .dk-r #monthLedger table.fl2 tr.fee-total-row td{font-size:9.8px!important;letter-spacing:-.5px;} .dk-r #monthLedger table.fl2 .dateic .calicon{width:19px;height:20px;}
+  .dk-r #monthLedger .fee-cut{gap:2px;letter-spacing:-.5px;}
+}
+/* แท็บเล็ตที่กดกางเมนูข้าง: เนื้อหาแคบลงอีก → ตารางย่อตาม */
+@media (min-width:1000px) and (max-width:1199px){
+  body.dash-nav-expanded .dk-r #monthLedger table.fl2 th,body.dash-nav-expanded .dk-r #monthLedger table.fl2 th:nth-last-child(2){font-size:8.5px!important;padding:3px 0!important;letter-spacing:-.35px;} body.dash-nav-expanded .dk-r #monthLedger table.fl2 th img{height:19px;max-width:21px;}
+  body.dash-nav-expanded .dk-r #monthLedger table.fl2 td,body.dash-nav-expanded .dk-r #monthLedger table.fl2 td:is(.fee-kg-col,.fee-cum-col){font-size:10.8px!important;padding:1px 0!important;letter-spacing:-.45px;} body.dash-nav-expanded .dk-r #monthLedger table.fl2 tr.fee-total-row td{font-size:10px!important;letter-spacing:-.5px;}
+  body.dash-nav-expanded .dk-even #dashTopOutstanding table.plain :is(th,td){padding-left:1px;padding-right:1px;font-size:10.5px;letter-spacing:-.3px;} body.dash-nav-expanded .dk-even #dashTopOutstanding .badge-delay{padding-left:5px;padding-right:5px;font-size:10px;}
+  body.dash-nav-expanded #orderList.rowlist{--olc:1}
+  body.dash-nav-expanded .dk-even .yr-hero .yr-hero-l > b{font-size:28px!important;letter-spacing:-.8px;} body.dash-nav-expanded .dk-even #plSummary .plh .dash-metric:not(.plh-net) .dm-value :is(.delta,.dl,small,span){display:block;}
+  body.dash-nav-expanded .dk-r .fee-month-card h3 .h3-select{padding:6px 18px 6px 7px!important;font-size:12.5px!important;} body.dash-nav-expanded .dk-even :is(#biSellerAddr1,#biSellerAddr2){font-size:12px;letter-spacing:-.3px;padding-left:7px;padding-right:5px;}
+  body.dash-nav-expanded .dk-even #shelfLifeSettings .lname{font-size:10.5px;letter-spacing:-.3px;} body.dash-nav-expanded .dk-even #shelfLifeSettings .lrow{gap:3px;padding:6px 5px;} body.dash-nav-expanded .dk-even #shelfLifeSettings input{width:40px;padding:6px 2px;}
+  body.dash-nav-expanded .dk-even .pmx :is(th,td){font-size:10.5px;letter-spacing:-.3px;padding-left:1px!important;padding-right:1px!important;} body.dash-nav-expanded .dk-even .pmx thead th span{font-size:8px;}
+}
 </style>
 </head>
 <body>
@@ -21875,7 +21929,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-25.7';
+const APP_BUILD = '2026-12-25.8';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -21986,7 +22040,7 @@ function toggleTopbarCollapse(){
 // ย่อ/ขยายเมนูด้านข้าง (เหลือแต่ไอคอน) — เฉพาะจอกว้าง (เดสก์ท็อป) เท่านั้น กันพื้นที่ให้เนื้อหาฝั่งขวากว้างขึ้นตามที่ขอ
 // จอแคบกว่านั้นถูกบังคับให้แคบ/เป็น drawer อยู่แล้วโดย media query จึงไม่มีปุ่มนี้ให้กด (ซ่อนไว้)
 let sidebarCollapsed = false;
-const tabletNavMq_ = window.matchMedia('(min-width:768px) and (max-width:1023px)');
+const tabletNavMq_ = window.matchMedia('(min-width:768px) and (max-width:1199px)');
 function updateSidebarCollapseIcon_(){
   const icon = document.querySelector('#dwNavCollapseBtn .dwn-ic');
   if(!icon) return;
@@ -24305,18 +24359,21 @@ document.addEventListener('click', e=>{
   const folded = card.classList.toggle('cf-folded');
   h.setAttribute('aria-expanded', String(!folded));
 });
-// ---- หน้าตาจอคอม (≥1200px — แคบกว่านี้คอลัมน์ขวาแคบจนแถวล้น) แบบ C: การ์ดฟอร์มกรอกไปคอลัมน์ซ้าย (ค้างไว้ตอนเลื่อนถ้าสูงไม่เกินจอ) ที่เหลือไปขวา ----
-// แค่ย้ายตำแหน่งการ์ด ไม่แตะข้อมูล • จอแคบกว่า 1200px ย้ายกลับลำดับเดิม (data-dk-i) = มือถือ/แท็บเล็ตเหมือนเดิมทุกอย่าง
+// ---- หน้าตาจอคอม + แท็บเล็ต (≥820px) แบบ C: การ์ดฟอร์มกรอกไปคอลัมน์ซ้าย (ค้างไว้ตอนเลื่อนถ้าสูงไม่เกินจอ) ที่เหลือไปขวา ----
+// แค่ย้ายตำแหน่งการ์ด ไม่แตะข้อมูล • จอแคบกว่า 820px ย้ายกลับลำดับเดิม (data-dk-i) = มือถือเหมือนเดิมทุกอย่าง
 const DESK_FORM_SEL_ = {
+  dashboard: '.pd-card, .yr-card',  // การ์ดสรุป 4 ใบล่าง → คู่ซ้าย/ขวาสูงใกล้กัน (ไทล์บนยังเต็มแถว)
+  fee: '.fee-card, .fee-xfer-card', // ตารางรายเดือน 13 ช่องอยู่คอลัมน์ขวาที่กว้างกว่า
+  noti: '#dataGapsCard',
   order: '.ocr-card, #orderFormCard, #branchGridCard', // AY เลือก 16/12: ตารางสาขามากางที่ว่างซ้าย
   purchase: '#purchSecBuy, #purchSecLot, #purchSecExp, .card:has(#addShortfallBtn)',
   leftover: '.card:has(#saveLeftoverBtn)',
-  billing: '#noStockCard, #slipMatchCard',
+  billing: '#noStockCard, #slipMatchCard, .card:has(#outstandingList)', // ตามโอนไปซ้าย: สองลิสต์ยาวอยู่คู่กัน ไม่เหลือซีกซ้ายว่าง
   debts: '.dbt-form-card',
   personal: '.psn-form',
   settings: '*' // ตั้งค่า: ทุกใบเป็นฟอร์ม → แบ่งสลับซ้าย/ขวา 2 คอลัมน์เท่ากัน
 };
-const deskMq_ = window.matchMedia ? window.matchMedia('(min-width:1200px)') : null;
+const deskMq_ = window.matchMedia ? window.matchMedia('(min-width:820px)') : null;
 function deskLayout_(){
   const on = !!(deskMq_ && deskMq_.matches);
   Object.keys(DESK_FORM_SEL_).forEach(tab=>{
@@ -24329,16 +24386,16 @@ function deskLayout_(){
       wrap.remove(); return;
     }
     if(wrap) return;
-    const kids = [...panel.children].filter(c=>c.tagName!=='NAV' && !c.classList.contains('dash-grid') && c.tagName!=='SCRIPT');
+    const kids = [...panel.children].filter(c=>c.tagName!=='NAV' && !c.classList.contains('dash-grid') && c.tagName!=='SCRIPT' && (tab!=='dashboard' || c.classList.contains('card')));
     if(!kids.length) return;
-    wrap = document.createElement('div'); wrap.className = 'dk-cols' + (tab==='settings' ? ' dk-even' : '');
+    wrap = document.createElement('div'); wrap.className = 'dk-cols' + (tab==='settings' || tab==='dashboard' || tab==='billing' ? ' dk-even' : '');
     const L = document.createElement('div'); L.className = 'dk-l'; const R = document.createElement('div'); R.className = 'dk-r';
     wrap.appendChild(L); wrap.appendChild(R); panel.insertBefore(wrap, kids[0]);
     const sel = DESK_FORM_SEL_[tab]; let n = 0;
     kids.forEach((k,i)=>{ k.dataset.dkI = i;
       let left = false; if(sel==='*') left = (n++ % 2 === 0); else { try{ left = k.matches(sel); }catch(e){ left = sel.split(',').some(x=>{ try{ return k.matches(x.trim()); }catch(e2){ return false; } }); } }
       (left ? L : R).appendChild(k); });
-    if(tab!=='settings' && window.ResizeObserver){
+    if(tab!=='settings' && tab!=='dashboard' && window.ResizeObserver){
       const fit = ()=>{ const top = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--stick-h'))||120) + 62;
         L.classList.toggle('dk-stick', L.offsetHeight > 0 && L.offsetHeight + top + 12 <= window.innerHeight); };
       new ResizeObserver(fit).observe(L); window.addEventListener('resize', fit);

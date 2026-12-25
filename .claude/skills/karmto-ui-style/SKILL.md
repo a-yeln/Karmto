@@ -92,8 +92,8 @@ macaron, mermaid, sea, neon × tmode full/color ที่ 420px → ดูที
 ## 2) แถบข้าง / แถบล่าง / ⚡ ค้นหา
 | จอ | เมนูหลัก |
 |---|---|
-| ≥1024px | `.dash-wide-nav` กว้าง 240px sticky; ปุ่มย่อ ◂/▸ จำใน `localStorage 'karmto.sidebarCollapsed'` (`toggleSidebarCollapse`) |
-| 768-1023px | ย่อเหลือไอคอน 64px เป็นค่าเริ่มต้น (CSS); กดขยาย = `body.dash-nav-expanded` **ไม่จำค่า** (`tabletNavMq_`) |
+| ≥1200px | `.dash-wide-nav` กว้าง 240px sticky; ปุ่มย่อ ◂/▸ จำใน `localStorage 'karmto.sidebarCollapsed'` (`toggleSidebarCollapse`) |
+| 768-1199px | ย่อเหลือไอคอน 64px เป็นค่าเริ่มต้น (CSS); กดขยาย = `body.dash-nav-expanded` **ไม่จำค่า** (`tabletNavMq_`) |
 | <768px | sidebar เป็น drawer เปิดด้วย ☰ (`body.dash-nav-open`, CSS); ปุ่มย่อซ่อน; `#mNav` แถบล่างลอยโชว์ทุกธีม (CSS) |
 - `#mNav`: 📊 วันนี้ • 📝 ออเดอร์ • **⚡ กลาง** • 🛒 ซื้อ • 🧾 บิล; ป้ายสั้นคำเดียว; drawer เปิดอยู่ = ซ่อน mNav; เนื้อหาเผื่อล่าง 96px
 - ธีม sea/mermaid/neon **โหมด full** บนมือถือ ซ่อน `.dash-wide-nav` ของตัวเอง ใช้ mNav แทน หน้าที่เหลือเข้าทาง ⚡ (9e06a81)
@@ -101,6 +101,8 @@ macaron, mermaid, sea, neon × tmode full/color ที่ 420px → ดูที
   + งานด่วน + ทุกสาขา (ป้าย "ออเดอร์ • บันทึกแล้ว") + วันที่ (`cmdKParseDate_`); Ctrl/⌘+K เปิด, Esc ปิด, มือถือไม่ focus อัตโนมัติ (คีย์บอร์ดบัง)
 - `switchTab` ตั้งหัวข้อจอจากไอคอน+ชื่อปุ่ม sidebar (ไม่มีตารางชื่อแท็บแยก) — ปุ่มแท็บย่อยห้ามใส่ `data-tab`
 - spec: `mobile-nav-cmdk-branch-grid.spec.js`
+
+- **แท็บเล็ต ≥820px = 2 คอลัมน์ทุกหน้า** (`deskLayout_` + `DESK_FORM_SEL_`; แท็บเล็ต AY = Xiaomi Pad 8 กว้างประมาณ 1068) — การ์ดใหม่ห้ามกว้างเกิน 72% ของเนื้อหา (`tablet-layout.spec.js` จับ); คอลัมน์แคบใกล้มือถือแต่ `@media` มือถือไม่ทำงาน ต้องใส่กฎกระชับใน `.dk-l/.dk-r/.dk-even` ด้วย
 
 ## 3) ปุ่มเรียง
 - ปุ่มสลับข้อความบอกทิศทางเต็มประโยค: `⇅ ดีเลย์มาก→น้อย`/`⇅ ดีเลย์น้อย→มาก` (`#outstandingSortToggle`,),

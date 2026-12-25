@@ -4302,7 +4302,9 @@ button.plc{cursor:pointer;} .plc.pos{background:color-mix(in srgb,#8FC1FA var(--
 #monthLedger table.fl2 .fee-note-icons{gap:1px;} #monthLedger table.fl2 td.fee-note-col{white-space:nowrap;} #monthLedger table.fl2 .fee-ns-row td{text-align:left!important;} #monthLedger table.fl2 .fee-ns-txt{margin:0;white-space:normal;}
 #monthLedger tr.fee-ns-row[hidden]{display:none;}
 #monthLedger .fee-daybtn{padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;min-width:0;min-height:0;cursor:pointer;box-shadow:none;} #monthLedger .fee-daybtn:active{transform:scale(.92);}
-.fee-addnote{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0 0 8px;border:2px solid #E9B93C;border-radius:14px;background:#FFF0B5;color:#5A3D00;font-family:inherit;font-size:16px;font-weight:800;line-height:1;box-shadow:0 3px 0 #E3BE58;cursor:pointer;} .fee-addnote:active{transform:translateY(2px);box-shadow:0 1px 0 #E3BE58;}
+.feeimg-open.fee-addnote{position:relative;width:auto;padding:0 12px;color:#5A3D00;font-family:inherit;font-weight:800;font-size:14px;white-space:nowrap;} .fee-addnote b{display:none;}
+@media (max-width:520px){.feeimg-open.fee-addnote{width:34px;padding:0;font-size:17px;} .fee-addnote span{display:none;} .fee-addnote b{display:block;position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#C0304F;color:#fff;font-size:14px;line-height:16px;text-align:center;} .card h3 .feeimg-open{margin:0 1px;}}
+@media (max-width:380px){.card h3:has(.h3-select):has(.fee-addnote){font-size:14px!important;gap:3px;padding-right:6px!important;} .card h3 .feeimg-open{width:30px!important;margin:0 1px;} .card h3 .h3-select:has(+ .fee-addnote){flex:none;}}
 .fnd-t{margin:2px 4px;font-size:17px;font-weight:800;text-align:center;} .fnd-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:auto;} .fnd-g button{position:relative;height:48px;padding:0;border:2px solid #C5D6EA;border-radius:12px;background:#fff;color:#1F2740;font-size:18px;font-weight:800;} .fnd-g button.on{background:#FFF0B5;border-color:#E9B93C;} .fnd-g button i{position:absolute;right:1px;top:0;font-style:normal;font-size:12px;}
 #monthLedger .fee-cut{display:inline-flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap;} #monthLedger .fee-cut s{color:#C01E2E;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.92em;} #monthLedger .fee-cut b{font-weight:800;}
 html[data-theme=neon] #monthLedger .fee-cut s{color:#FF9AA6;}
@@ -4690,7 +4692,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       <div class="fee-excluded" id="feeExcludedToday"></div>
     </div>
     <div class="card dash-wide-card fee-month-card">
-      <h3>📊 สรุปรายเดือน <select id="monthInput" class="h3-select" aria-label="Month"></select><button type="button" class="feeimg-open" id="feeImgOpenBtn" aria-label="บันทึกตารางเป็นรูป" title="บันทึกตารางเป็นรูป">📷</button></h3>
+      <h3>📊 สรุปรายเดือน <select id="monthInput" class="h3-select" aria-label="Month"></select><button type="button" class="feeimg-open fee-addnote" id="feeAddNoteBtn" aria-label="เพิ่มหมายเหตุ" title="เพิ่มหมายเหตุ">📝<b aria-hidden="true">+</b><span> เพิ่มหมายเหตุ</span></button><button type="button" class="feeimg-open" id="feeImgOpenBtn" aria-label="บันทึกตารางเป็นรูป" title="บันทึกตารางเป็นรูป">📷</button></h3>
       <div id="monthLedger" class="loading">กำลังโหลด…</div>
     </div>
     <div class="card dash-wide-card fee-xfer-card" data-gsec-label="💸 โอนบริษัท">
@@ -9450,7 +9452,7 @@ async function renderMonthFee(){
     const feeDaysAll_ = allRows.length, feeDaysPast_ = allRows.filter(r=>r.iso<=feeToday_).length;
     const feeProg_ = feeDaysPast_ < feeDaysAll_ && feeDaysPast_ > 0 ? `<div class="fee-mprog">🗓️ ผ่านไป <b class="num">${feeDaysPast_}/${feeDaysAll_} วัน</b><span class="fee-mprog-bar"><i style="width:${Math.round(feeDaysPast_/feeDaysAll_*100)}%"></i></span>เหลือ <b class="num">${feeDaysAll_-feeDaysPast_} วัน</b></div>` : '';
     // AY เลือก 24/12: ตารางแบบ A (พอดีจอ หัวเหลือง รูปการ์ตูน) แต่รวมทุกช่องไว้ตารางเดียวเหมือนเดิม ไม่มีรวมสัปดาห์ — ช่อง "กระปุก" = ช่องนางรม (เลขเดียวกัน) เหลือช่องเดียว
-    ledgerEl.innerHTML = feeProg_ + `<button type="button" class="fee-addnote" id="feeAddNoteBtn">📝 เพิ่มหมายเหตุ</button><div class="scrollx"><table class="plain fee-ledger fl2">
+    ledgerEl.innerHTML = feeProg_ + `<div class="scrollx"><table class="plain fee-ledger fl2">
       <tr><th>วันที่</th>${PRODUCTS.map(p=>`<th class="num${p.id==='p7'?' fee-g-start':''}" title="${escapeHtml(p.name)}"><img src="${KM_PIC_[p.id]}" alt=""><span>${FEE_SHORT_[p.id]}</span></th>`).join('')}<th class="num fee-g-start">รวม<br>กก.</th><th class="num fee-g-start">กก.<br>×฿5</th><th class="num">กระปุก<br>×฿3</th><th class="num">รวม<br>฿</th><th class="num">สะสม<br>฿</th></tr>
       ${ledgerRows.map(r=>{
         const blank = !r.hasOrders;
@@ -9594,13 +9596,13 @@ function feeImgMiss_(ctx, O){
   const day = r=>Number(r.iso.slice(8,10));
   return ctx.rows.filter(r=>O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)).flatMap(r=>(O.dt ? PRODUCTS.filter((p,i)=>O.p[i] && r.miss[p.id]).map(p=>({iso:r.iso, pid:p.id, text:feeMissText_(p, r.miss[p.id])})) : []).concat(O.nq && r.note.trim() ? [{iso:r.iso, text:r.note.trim()}] : []));
 }
-// หน้าตาเดียวกับการ์ด "โอนให้บริษัททวีโชคสิ้นเดือน" (.fpt.tk): ถังน้ำเรียงตามยอด อันดับ 1 ใหญ่สุด รูปเด้งพ้นขอบ — แก้การ์ดเมื่อไหร่แก้ตรงนี้ด้วย
+// หน้าตาเดียวกับการ์ด "โอนให้บริษัททวีโชคสิ้นเดือน" (.fpt.tk): ถังน้ำเรียงตามเลขที่โชว์ อันดับ 1 ใหญ่สุด รูปเด้งพ้นขอบ — แก้การ์ดเมื่อไหร่แก้ตรงนี้ด้วย
 const FPT_SHORT = {p3:'ตัดปาก', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
 const FEE_TANK_TONE_ = [['#FFC4D6','#EBA0B8','#A02A50'],['#BBD9FF','#93BCEB','#1F4FC0'],['#FFE28C','#E5C04E','#7A4E00'],['#B7E6F0','#86C4D3','#0B5A6E'],['#DACBFF','#B8A3EA','#6128C4'],['#FFF0A6','#DCC75A','#5F5200'],['#FFD0BD','#E8A78D','#A23A18']];
 const FEE_TANK_ROWS_ = {1:[[6]], 2:[[4,2]], 3:[[4,2],[6]], 4:[[4,2],[3,3]], 5:[[4,2],[2,2,2]], 6:[[4,2],[3,3],[3,3]], 7:[[4,2],[3,3],[2,2,2]]}; // ช่องต่อแถวจาก 6 ช่อง; แถวแรกสูง 2 เท่า
 async function feeImgQtyDraw_(ctx, me){
   const O = feeImgOpt_, N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
-  const its = feeImgQtyItems_(ctx, O.half).filter((it,i)=>O.p[i]).sort((a,b)=>b.amt-a.amt), top = Math.max(1, its[0].amt), sum = its.reduce((a,i)=>a+i.amt,0);
+  const its = feeImgQtyItems_(ctx, O.half).filter((it,i)=>O.p[i]).map(it=>Object.assign(it, {m: O.fee ? it.amt : it.qty})).sort((a,b)=>b.m-a.m), top = Math.max(1, its[0].m), sum = its.reduce((a,i)=>a+i.amt,0), sumM = its.reduce((a,i)=>a+i.m,0); // AY 25/12: อันดับ/ขนาดกล่อง/ระดับน้ำ ตามเลขที่โชว์ — ปกติ = จำนวน, เปิด 💵 = ยอดเงิน (การ์ดในแอปโชว์เงิน จึงเรียงตามเงิน)
   const W = 680, m0 = 14, pad = 32, iw = W-pad*2, gx = 12, gy = 34, U = O.fee ? 146 : 122, rows = FEE_TANK_ROWS_[its.length], h0 = 178;
   const cells = []; let cy = h0; rows.forEach((row,ri)=>{ const hh = ri===0 ? U*2+10 : U; let col = 0; row.forEach(sp=>{ const cu = (iw-gx*5)/6; cells.push({x:pad+col*(cu+gx), y:cy, w:cu*sp+gx*(sp-1), h:hh, sp, big:ri===0}); col += sp; }); cy += hh+gy; });
   const foot = []; if(O.kg){ const kg = its.filter(i=>i.p.id!=='p7'), oy = its.find(i=>i.p.id==='p7'); if(kg.length) foot.push(['รวม', f(kg.reduce((a,i)=>a+i.qty,0)), 'กก.']); if(oy) foot.push(['นางรม', f(oy.qty), oy.p.unit]); }
@@ -9618,10 +9620,10 @@ async function feeImgQtyDraw_(ctx, me){
   tx(O.fee ? 'โอนให้บริษัททวีโชค' : 'จำนวนสินค้า ทวีโชค', pad+84, 48, '900 28px '+H, '#1F2740');
   tx((O.half===1?'1–15 ':O.half===2?'16–สิ้นเดือน ':'') + formatMonthEnglish_(ctx.monthVal) + (its.length < PRODUCTS.length ? ' · เฉพาะที่เลือก' : ''), pad+84, 81, '700 20px '+N, '#525C78');
   // แถบสัดส่วนไล่สี (สีและลำดับเดียวกับการ์ด)
-  if(sum>0){ const gr = g.createLinearGradient(pad,0,pad+iw,0); let acc = 0; its.forEach((it,i)=>{ if(it.amt>0){ gr.addColorStop(Math.min(1,(acc+it.amt/2)/sum), FEE_PASTEL_[i%FEE_PASTEL_.length]); acc += it.amt; } }); rr(pad,108,iw,22,11); g.fillStyle = gr; g.fill(); }
+  if(sumM>0){ const gr = g.createLinearGradient(pad,0,pad+iw,0); let acc = 0; its.forEach((it,i)=>{ if(it.m>0){ gr.addColorStop(Math.min(1,(acc+it.m/2)/sumM), FEE_PASTEL_[i%FEE_PASTEL_.length]); acc += it.m; } }); rr(pad,108,iw,22,11); g.fillStyle = gr; g.fill(); }
   its.forEach((it,i)=>{ const c = cells[i], [w1,ln,ink] = FEE_TANK_TONE_[i%7], {x,y,w} = c, hh = c.h, one = c.big && c.sp>2, two = c.big && c.sp===2;
     rr(x,y,w,hh,16,26); g.save(); g.shadowColor = 'rgba(40,70,120,.28)'; g.shadowBlur = 9*sc; g.shadowOffsetY = 5*sc; g.fillStyle = '#FAFCFF'; g.fill(); g.restore();
-    if(it.amt>0){ g.save(); rr(x+1,y+1,w-2,hh-2,15,25); g.clip(); const top_ = y+hh*(1-(22+it.amt/top*48)/100); g.beginPath(); g.moveTo(x,y+hh); for(let k=0;k<=w;k+=4) g.lineTo(x+k, top_+Math.sin((k/w*(c.sp*1.3)+i*.3)*Math.PI*2)*5); g.lineTo(x+w,top_); g.lineTo(x+w,y+hh); g.closePath(); g.fillStyle = w1; g.fill(); g.restore(); }
+    if(it.amt>0){ g.save(); rr(x+1,y+1,w-2,hh-2,15,25); g.clip(); const top_ = y+hh*(1-(22+it.m/top*48)/100); g.beginPath(); g.moveTo(x,y+hh); for(let k=0;k<=w;k+=4) g.lineTo(x+k, top_+Math.sin((k/w*(c.sp*1.3)+i*.3)*Math.PI*2)*5); g.lineTo(x+w,top_); g.lineTo(x+w,y+hh); g.closePath(); g.fillStyle = w1; g.fill(); g.restore(); }
     rr(x,y,w,hh,16,26); g.strokeStyle = ln; g.lineWidth = 2.5; g.stroke();
     if(one) pic(it.p.id, x+w-Math.min(120,w*.3), y+64, 220, 190); else if(two) pic(it.p.id, x+w/2, y+40, w*.86, 134); else pic(it.p.id, x+w-(c.sp>2?66:50), y+18, c.sp>2?120:92, 86);
     tx(FPT_SHORT[it.p.id]||it.p.name, x+12, two ? y+128 : y+(one?28:22), `900 ${one?26:20}px `+H, '#22304A');
@@ -21873,7 +21875,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-25.6';
+const APP_BUILD = '2026-12-25.7';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

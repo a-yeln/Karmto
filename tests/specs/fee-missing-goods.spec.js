@@ -64,6 +64,15 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Android: บันทึกไฟล์ลงเครื่องเลย ไม่เด้งหน้าแชร์ + มีปุ่มส่งต่อ', sv.and.dl.length === 1 && sv.and.sh.length === 0 && sv.and.bar && sv.and.after.length === 1, sv);
   check('iPhone: เปิดหน้าแชร์ให้แตะบันทึกภาพ', sv.ios.sh.length === 1 && sv.ios.dl.length === 0 && !sv.ios.bar, sv);
   check('รูปตารางจำนวนไม่ผอมยาว', sv.and.ratio < 1.5, sv.and.ratio);
+  const rk = await page.evaluate(async () => {
+    const o = CanvasRenderingContext2D.prototype.fillText; let txt = []; CanvasRenderingContext2D.prototype.fillText = function (x, ...a) { txt.push(String(x)); return o.call(this, x, ...a); };
+    const done = async () => { await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 80 && document.getElementById('feeImgSave').disabled; i++) await new Promise(r => setTimeout(r, 100)); const t = txt; txt = []; return t; };
+    const keep = feeImgCtx_, one = keep.rows[0], tot = { p1: 0, p2: 0, p3: 2316, p4: 0, p5: 0, p6: 0, p7: 3815 };
+    feeImgCtx_ = { monthVal: keep.monthVal, rows: [Object.assign({}, one, { hasOrders: true, totals: tot, miss: {}, note: '' })] };
+    const first = t => t[t.indexOf('👑 อันดับ 1') - 1]; feeImgOpen_(1); const qty = first(await done()); document.querySelector('#feeImgSheet [data-fi=fee]').click(); const fee = first(await done());
+    feeImgClose_(); feeImgCtx_ = keep; CanvasRenderingContext2D.prototype.fillText = o; return { qty, fee };
+  });
+  check('อันดับ 1 ในรูปตามเลขที่โชว์: จำนวน = นางรม, เปิดเงิน = ตัดปาก', rk.qty === 'นางรม' && rk.fee === 'ตัดปาก', rk);
   const wr = await page.evaluate(() => (window.__writes || []).filter(x => !/^actlog:/.test(x.key)).map(x => x.key));
   check('ไม่มีการเขียนข้อมูล', wr.length === 0, wr);
 
@@ -93,7 +102,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     const h = document.getElementById('feeImgOpenBtn'), sel = document.getElementById('monthInput'), row = document.querySelector('[data-feens="2026-11-16"]').closest('tr'), cut = row.querySelector('.fee-cut');
     document.getElementById('feeAddNoteBtn').click(); const days = document.querySelectorAll('#feeImgSheet [data-feenoteday]').length, marked = !!document.querySelector('#feeImgSheet [data-feenoteday="2026-11-03"].on');
     document.querySelector('#feeImgSheet [data-feenoteday="2026-11-05"]').click(); const ov = document.getElementById('dashNoteModalOverlay').style.display, d = document.getElementById('dashNoteModalDate').textContent; closeDashNoteModal_();
-    return { head: same(h, sel), icon: same(row.querySelector('.dateic'), row.querySelector('.fee-ns-btn')), cut: same(cut.querySelector('s'), cut.querySelector('b')), days, marked, ov, d };
+    const nb = document.getElementById('feeAddNoteBtn'); return { head: same(h, sel) && same(h, nb) && h.previousElementSibling === nb && nb.getBoundingClientRect().right <= h.getBoundingClientRect().left + 1, icon: same(row.querySelector('.dateic'), row.querySelector('.fee-ns-btn')), cut: same(cut.querySelector('s'), cut.querySelector('b')), days, marked, ov, d };
   });
   check('มือถือ: หัวตาราง + 📷 บรรทัดเดียว, 📦 ข้างวันที่, 7 กับ 0 บรรทัดเดียวกัน', ph.head && ph.icon && ph.cut, ph);
   check('ปุ่ม 📝 เพิ่มหมายเหตุ → เลือกวัน → กล่องพิมพ์ของวันนั้น', ph.days === 20 && ph.marked && ph.ov === 'flex' && /05\/11\/2026/.test(ph.d), ph);

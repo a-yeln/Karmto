@@ -23,7 +23,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   // AY 16/12: "แค่บอกไม่เน้นเขียว ไม่ใช่ไม่เอาเลย" — สีสถานะ (--success) ต้องยังเป็นเขียวแยกจากฟ้า/เหลือง (ไม่โดนเปลี่ยนเหมารวม)
   check('สีสถานะ --success ทุกธีมยังเป็นโทนเขียว (แยกจากสีอื่นได้)', Object.values(hues).every(a => a[0] !== null && a[0] >= 70 && a[0] <= 175), hues);
 
-  // (1) แดชบอร์ด 420 + 1024
+  // (1) แดชบอร์ด 420 + 980 (≥1000 ใช้ผังคอม 4 ช่อง)
   await page.evaluate(async () => { await switchTab('dashboard'); });
   await page.waitForTimeout(1500);
   const kpiRows = async () => page.evaluate(() => { const tops = [...document.querySelectorAll('.dash-wide-bento > .dwtile.kpi')].filter(e => e.offsetParent).map(e => Math.round(e.getBoundingClientRect().top));
@@ -35,9 +35,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('แท่งเทรนด์ไม่มีป้าย title ของเบราว์เซอร์ + ฟองตัวเลขค้างเหนือแท่งวันนี้', dash.titled === 0 && dash.tipShown, dash);
   check('การ์ดรายปีมีพื้นไล่สี (ไม่ใช่ขาวล้วน)', /gradient/.test(dash.heroBg), dash.heroBg);
   check('วงกำไรมีหยดน้ำกระเซ็น', dash.drops === 3 || !document, dash);
-  await page.setViewportSize({ width: 1024, height: 900 }); await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 980, height: 900 }); await page.waitForTimeout(500);
   const r1024 = await kpiRows();
-  check('KPI แถวละ 3 (จอ 1024)', r1024.length === 2 && r1024.every(n => n === 3), r1024);
+  check('KPI แถวละ 3 (จอ 980)', r1024.length === 2 && r1024.every(n => n === 3), r1024);
   await page.setViewportSize({ width: 420, height: 900 }); await page.waitForTimeout(400);
 
   // (2) Fee

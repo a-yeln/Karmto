@@ -2,7 +2,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
 
 // 16/12 AY "ทำหน้าตาคอมแยกกับมือถือ ช่องยาวสุดไม่มีประโยชน์" → แบบ C: จอคอม ฟอร์มกรอกซ้าย รายการขวา
 // จอคอม: การ์ดฟอร์มอยู่ .dk-l / ที่เหลือ .dk-r, ช่องกรอกไม่เกิน 420px, ปุ่มไม่เกิน 440px, ตั้งค่า 2 คอลัมน์เท่ากัน
-// คอลัมน์เริ่มที่ 1200px (แคบกว่านี้คอลัมน์ขวาแคบจนแถวล้น) • ย่อจอ: ไม่มี .dk-cols และการ์ดกลับลำดับเดิมทุกใบ • แค่ย้ายตำแหน่ง ไม่เขียนข้อมูล
+// คอลัมน์เริ่มที่ 820px (แท็บเล็ตขึ้นไป) • ย่อจอ: ไม่มี .dk-cols และการ์ดกลับลำดับเดิมทุกใบ • แค่ย้ายตำแหน่ง ไม่เขียนข้อมูล
 (async () => {
   const browser = await launch();
   const { check, finish } = makeChecker();
@@ -51,9 +51,12 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   const mob = await page.evaluate(() => ({ cols: document.querySelectorAll('.dk-cols').length,
     ids: [...document.querySelectorAll('#panel-purchase > *')].map(c => c.id || c.className).join('|') }));
   check('Phone width: column wrappers removed', mob.cols === 0, mob.cols);
+  // 25/12 AY "จอแท็บเล็ตการ์ดกว้างยืดเต็มจอ": แท็บเล็ต ≥820px ต้องแบ่งคอลัมน์ด้วย — ต่ำกว่านั้นคอลัมน์เดียว
   await page.setViewportSize({ width: 1100, height: 900 }); await page.waitForTimeout(300);
-  const small = await page.evaluate(() => ({ cols: document.querySelectorAll('.dk-cols').length, ov: document.documentElement.scrollWidth <= innerWidth }));
-  check('Small laptop 1100px: one column (no wrappers), no sideways scroll', small.cols === 0 && small.ov, small);
+  const small = await page.evaluate(() => ({ cols: !!document.querySelector('#panel-purchase .dk-l #purchSecBuy'), ov: document.documentElement.scrollWidth <= innerWidth }));
+  check('Tablet 1100px: two columns, no sideways scroll', small.cols && small.ov, small);
+  await page.setViewportSize({ width: 780, height: 900 }); await page.waitForTimeout(300);
+  check('780px: one column (no wrappers)', await page.evaluate(() => document.querySelectorAll('.dk-cols').length === 0), '');
   const back = await page.evaluate(() => { const want = ['purchSecBar', 'pendingStockValueCard', 'purchSecBuy', 'purchSecBulkDraw', 'lotRetroCard', 'lotSettleCards'];
     const ids = [...document.querySelectorAll('#panel-purchase > *')].map(c => c.id); return want.every((w, i) => ids[i] === w) && ids.indexOf('purchSecBill') < ids.indexOf('purchSecLot') && ids.indexOf('purchSecLot') < ids.indexOf('purchSecExp') && ids.indexOf('purchSecExp') < ids.indexOf('purchSecMonth'); });
   check('Phone width: purchase cards back in original order', back, mob.ids);

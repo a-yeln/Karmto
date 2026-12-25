@@ -255,7 +255,7 @@ const shotCard = async (page, name) => {
 
   // ============ C7: จอกว้าง ≥768px = รางสไลด์ 2 หน้าแบบมือถือ (AY รอบ 22: "แบ่งการ์ดไปอีกหน้าให้เหมือนเวอร์โทรศัพท์") ============
   {
-    const page = await boot(browser, { viewport: { width: 1100, height: 900 } });
+    const page = await boot(browser, { viewport: { width: 800, height: 900 } });
     const D = await page.evaluate(() => {
       const el = document.getElementById('branchGrid'), p1 = el.querySelector('.bgc-page.p1').getBoundingClientRect(), p2 = [...el.querySelectorAll('.bgc-page')].find(p => !p.classList.contains('p1')).getBoundingClientRect();
       return { overflowX: getComputedStyle(el).overflowX, stacked: p2.top >= p1.bottom - 1, sameLeft: Math.abs(p1.left - p2.left) < 2, dots: getComputedStyle(document.getElementById('branchGridDots')).display, peeks: [...document.querySelectorAll('.bgc-peek')].map(x => getComputedStyle(x).display).join(), cols: getComputedStyle(el.querySelector('.bgc-grid')).gridTemplateColumns.split(' ').length, ov: document.documentElement.scrollWidth <= innerWidth };

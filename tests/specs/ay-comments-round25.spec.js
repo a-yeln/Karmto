@@ -82,9 +82,9 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   });
   check('จำนวนสินค้า: กล้องในการ์ดโอนให้บริษัทเปิดแท็บนี้เลย', qx.on === 'true');
   check('จำนวนสินค้า: ยอดตรงกับตาราง และเริ่มแบบไม่มีเงิน', ['216', '80', '64', '160', '360 กก.', '160 กระปุก'].every(v => qx.a.includes(v)) && !qx.a.some(v => /บาท|฿/.test(v)), qx.a);
-  check('จำนวนสินค้า: กด 💵 มีเงินรวมตรงกับ Brand Fee', qx.m.includes('2,280 บาท') && qx.m.includes('1,080 บาท'), qx.m);
-  check('จำนวนสินค้า: เลือก 1–15 นับเฉพาะช่วงนั้น', qx.half.includes('195') && qx.half.includes('150'), qx.half);
-  check('จำนวนสินค้า: สลับแท็บแล้วเงินปิดเอง', !qx.back.includes('บาท') && !qx.again.some(v => /บาท/.test(v)));
+  check('จำนวนสินค้า: กด 💵 มีเงินรวมตรงกับ Brand Fee', qx.m.includes('2,280 บาท') && qx.m.includes('฿1,080'), qx.m);
+  check('จำนวนสินค้า: เลือก 1–15 นับเฉพาะช่วงนั้น', qx.half.includes('195 กก.') && qx.half.includes('150 กระปุก'), qx.half);
+  check('จำนวนสินค้า: สลับแท็บแล้วเงินปิดเอง', !qx.back.includes('บาท') && !qx.again.some(v => /บาท|฿/.test(v)));
   await page.evaluate(() => { feeImgOpt_.half = 0; });
 
   // ---- แดชบอร์ด: ปฏิทินกำไร ----

@@ -88,6 +88,15 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('หมายเหตุวันที่ 3 ขึ้นในรูปตั้งแต่เปิด และเรียงก่อนวันที่ 16', sq(nt.on).includes(sq(NOTE)) && sq(nt.on).indexOf(sq(NOTE)) < sq(nt.on).indexOf(sq(C)), nt.on);
   check('ปุ่ม 📝 ปิดหมายเหตุได้ / ปิด 📋 เหลือแต่หมายเหตุ / รูปตารางไม่ใส่เอง', !sq(nt.off).includes('ออฟฟิศ') && sq(nt.off).includes(sq(C)) && sq(nt.only).includes(sq(NOTE)) && !sq(nt.only).includes(sq(C)) && !nt.tab0.includes('ออฟฟิศ') && nt.hid, nt);
   check('ใส่หมายเหตุ = เขียนช่องหมายเหตุวันนั้นที่เดียว ยอดรวมไม่เปลี่ยน', nt.keys.length === 1 && /2026-11-03/.test(nt.keys[0]) && nt.tot === total0 && nt.over <= 0, nt);
+  const ph = await page.evaluate(() => {
+    const top = e => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2, same = (a, b) => Math.abs(top(a) - top(b)) < 6;
+    const h = document.getElementById('feeImgOpenBtn'), sel = document.getElementById('monthInput'), row = document.querySelector('[data-feens="2026-11-16"]').closest('tr'), cut = row.querySelector('.fee-cut');
+    document.getElementById('feeAddNoteBtn').click(); const days = document.querySelectorAll('#feeImgSheet [data-feenoteday]').length, marked = !!document.querySelector('#feeImgSheet [data-feenoteday="2026-11-03"].on');
+    document.querySelector('#feeImgSheet [data-feenoteday="2026-11-05"]').click(); const ov = document.getElementById('dashNoteModalOverlay').style.display, d = document.getElementById('dashNoteModalDate').textContent; closeDashNoteModal_();
+    return { head: same(h, sel), icon: same(row.querySelector('.dateic'), row.querySelector('.fee-ns-btn')), cut: same(cut.querySelector('s'), cut.querySelector('b')), days, marked, ov, d };
+  });
+  check('มือถือ: หัวตาราง + 📷 บรรทัดเดียว, 📦 ข้างวันที่, 7 กับ 0 บรรทัดเดียวกัน', ph.head && ph.icon && ph.cut, ph);
+  check('ปุ่ม 📝 เพิ่มหมายเหตุ → เลือกวัน → กล่องพิมพ์ของวันนั้น', ph.days === 20 && ph.marked && ph.ov === 'flex' && /05\/11\/2026/.test(ph.d), ph);
   check('เดือนที่ปิดแล้วไม่เขียน', nt.locked, nt.locked);
   await finish(browser);
 })();

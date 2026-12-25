@@ -1415,7 +1415,9 @@ html[data-bill=theme]:not([data-theme]) .receipt .rno{color:#B07A98;}
 
 /* ---- หน้า Brand Fee ---- */
 h3 .h3-select{margin-left:auto;width:auto;min-width:0;font-size:13px;font-weight:600;padding:6px 30px 6px 14px;border-radius:999px;background-color:var(--paper);}
-.card h3:has(.h3-select){display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.card h3:has(.h3-select){display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;} .card h3 .h3-select{flex:0 1 auto;text-overflow:ellipsis;}
+@media (max-width:520px){.card h3:has(.h3-select){gap:5px;} .card h3 .h3-select{padding:6px 24px 6px 10px!important;font-size:13px!important;background-position:right 8px center!important;}}
+@media (max-width:380px){.card h3:has(.h3-select){font-size:15px!important;gap:4px;} .card h3 .h3-select{padding:6px 18px 6px 8px!important;font-size:12.5px!important;letter-spacing:-.2px;background-position:right 5px center!important;} .card h3 .feeimg-open{margin:0;}}
 .fee-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;margin-top:4px;}
 @media (max-width:767px){ .fee-hero{grid-template-columns:1fr;} }
 .fee-hero-total{position:relative;border-radius:20px;padding:16px 18px;background:linear-gradient(135deg,#FFFFFF 0%,#FFF1F6 55%,#FFF7DC 100%);border:2px solid var(--b-pink);overflow:hidden;}
@@ -4300,16 +4302,17 @@ button.plc{cursor:pointer;} .plc.pos{background:color-mix(in srgb,#8FC1FA var(--
 #monthLedger table.fl2 .fee-note-icons{gap:1px;} #monthLedger table.fl2 td.fee-note-col{white-space:nowrap;} #monthLedger table.fl2 .fee-ns-row td{text-align:left!important;} #monthLedger table.fl2 .fee-ns-txt{margin:0;white-space:normal;}
 #monthLedger tr.fee-ns-row[hidden]{display:none;}
 #monthLedger .fee-daybtn{padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;min-width:0;min-height:0;cursor:pointer;box-shadow:none;} #monthLedger .fee-daybtn:active{transform:scale(.92);}
-.fee-dayhint{margin:6px 2px 0;font-size:12.5px;font-weight:600;color:#45506B;text-align:center;} html[data-theme=neon] .fee-dayhint{color:#C9D3F2;}
+.fee-addnote{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0 0 8px;border:2px solid #E9B93C;border-radius:14px;background:#FFF0B5;color:#5A3D00;font-family:inherit;font-size:16px;font-weight:800;line-height:1;box-shadow:0 3px 0 #E3BE58;cursor:pointer;} .fee-addnote:active{transform:translateY(2px);box-shadow:0 1px 0 #E3BE58;}
+.fnd-t{margin:2px 4px;font-size:17px;font-weight:800;text-align:center;} .fnd-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;overflow:auto;} .fnd-g button{position:relative;height:48px;padding:0;border:2px solid #C5D6EA;border-radius:12px;background:#fff;color:#1F2740;font-size:18px;font-weight:800;} .fnd-g button.on{background:#FFF0B5;border-color:#E9B93C;} .fnd-g button i{position:absolute;right:1px;top:0;font-style:normal;font-size:12px;}
 #monthLedger .fee-cut{display:inline-flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap;} #monthLedger .fee-cut s{color:#C01E2E;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.92em;} #monthLedger .fee-cut b{font-weight:800;}
 html[data-theme=neon] #monthLedger .fee-cut s{color:#FF9AA6;}
-@media (max-width:520px){#monthLedger .fee-cut{flex-direction:column;align-items:center;gap:0;line-height:1.05;}}
+@media (max-width:520px){#monthLedger .fee-cut{gap:2px;letter-spacing:-.5px;} #monthLedger table.fl2 td.fee-note-col .dateic{vertical-align:middle;}}
 @media (max-width:520px){
   .fee-month-card{padding-left:5px!important;padding-right:5px!important;} #monthLedger .scrollx{border-radius:12px;overflow:hidden;}
   #monthLedger table.fl2 th,#monthLedger table.fl2 th:nth-last-child(2){font-size:8.5px!important;padding:3px 0!important;letter-spacing:-.2px;} #monthLedger table.fl2 th img{height:21px;max-width:25px;}
   #monthLedger table.fl2 td{font-size:11.5px!important;padding:1px 0!important;letter-spacing:-.3px;} #monthLedger table.fl2 td.fee-kg-col,#monthLedger table.fl2 td.fee-cum-col{font-size:12px!important;}
   #monthLedger table.fl2 tr.fee-total-row td{font-size:11px!important;letter-spacing:-.4px;}
-  #monthLedger table.fl2 .fee-note-icons{display:flex;justify-content:center;} #monthLedger table.fl2 .fee-note-icons button{width:13px!important;height:15px!important;min-width:0!important;min-height:0!important;font-size:9px!important;border:0!important;background:none!important;padding:0!important;}
+  #monthLedger table.fl2 .fee-note-icons{display:inline-flex;flex-direction:column;justify-content:center;vertical-align:middle;margin:0 0 0 -1px;} #monthLedger table.fl2 .fee-note-icons button{position:relative;width:12px!important;height:11px!important;line-height:11px!important;min-width:0!important;min-height:0!important;font-size:9px!important;border:0!important;background:none!important;padding:0!important;}
 }
 /* ถังน้ำ 7 สินค้า (ผังกล่องเดิม + รูปเด้งพ้นกรอบ) */
 .fpt-grid{grid-auto-rows:92px;gap:20px 7px;padding-top:18px;}
@@ -4335,7 +4338,8 @@ html[data-theme=neon] #monthLedger .fee-cut s{color:#FF9AA6;}
 .fimg-p button,.fimg-r button{height:44px;padding:0;border-radius:12px;border:2px solid #C5D6EA;background:#fff;font-size:20px;color:#1F2740;opacity:.62;} .fimg-r button{flex:1 1 0;} .fimg-r button b{font-size:14px;} .fimg-sp{width:6px;}
 .fimg-p img{height:32px;max-width:92%;object-fit:contain;display:block;margin:auto;filter:grayscale(1);} .fimg button[aria-pressed=true]{opacity:1;border-color:#2B6CD0;background:#DCEBFF;} .fimg button[aria-pressed=true] img{filter:none;} .fimg button.m[aria-pressed=true]{border-color:#C79A1E;background:#FFF2C2;}
 .fimg-v{flex:1 1 auto;min-height:0;overflow:auto;border-radius:14px;} .fimg-v img{display:block;width:100%;}
-.imgsaved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:18px;background:#1F3F86;color:#fff;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:0 8px 22px rgba(20,30,60,.35);} .imgsaved button{min-height:44px;border:0;border-radius:13px;padding:0 14px;background:#FFE48F;color:#1F2740;font:800 15px/1 inherit;font-family:inherit;cursor:pointer;}
+@media (orientation:landscape) and (max-height:560px){.fimg{align-items:center;} .fimg-c.fimg-s{width:min(900px,96%);max-height:96vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto;column-gap:10px;border-radius:22px;} .fimg-s>.fimg-v{grid-column:2;grid-row:1/-1;height:calc(96vh - 20px);text-align:center;} .fimg-s>.fimg-t,.fimg-s>.fimg-p,.fimg-s>.fimg-r{grid-column:1;} .fimg-s>.fimg-b{grid-column:1;grid-row:5;} .fimg-s>.fimg-v:not(.zoom) img{width:auto;max-width:100%;height:100%;margin:auto;object-fit:contain;}}
+.imgsaved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:18px;background:#1F3F86;color:#fff;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:0 8px 22px rgba(20,30,60,.35);} .imgsaved button{min-height:44px;border:0;border-radius:13px;padding:0 14px;background:#FFE48F;color:#1F2740;font-family:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer;}
 .fimg-b{display:flex;gap:8px;} .fimg-b button{height:48px;border:0;border-radius:15px;font-size:17px;font-weight:800;background:#fff;color:#1F2740;width:52px;} .fimg-b #feeImgSave{flex:1;background:#FFE48F;box-shadow:0 3px 0 #D9B345;} .fimg-b #feeImgSave:disabled{opacity:.55;}
 @media (max-width:520px){.cmp-toprow .cmp-chip{justify-content:center;} .h3-withsel:has(#plMonthInput){gap:4px;} #plMonthInput{font-size:12.5px!important;padding:0 20px 0 7px!important;background-position:right 6px center!important;min-width:98px;} #plSummary .plh .dash-metric:not(.plh-net) .dm-value :is(.delta,.dl,small,span){display:block;} .cmp-toprow .cmp-chip{min-height:28px!important;height:28px;}}
 @media (max-width:400px){
@@ -9446,7 +9450,7 @@ async function renderMonthFee(){
     const feeDaysAll_ = allRows.length, feeDaysPast_ = allRows.filter(r=>r.iso<=feeToday_).length;
     const feeProg_ = feeDaysPast_ < feeDaysAll_ && feeDaysPast_ > 0 ? `<div class="fee-mprog">🗓️ ผ่านไป <b class="num">${feeDaysPast_}/${feeDaysAll_} วัน</b><span class="fee-mprog-bar"><i style="width:${Math.round(feeDaysPast_/feeDaysAll_*100)}%"></i></span>เหลือ <b class="num">${feeDaysAll_-feeDaysPast_} วัน</b></div>` : '';
     // AY เลือก 24/12: ตารางแบบ A (พอดีจอ หัวเหลือง รูปการ์ตูน) แต่รวมทุกช่องไว้ตารางเดียวเหมือนเดิม ไม่มีรวมสัปดาห์ — ช่อง "กระปุก" = ช่องนางรม (เลขเดียวกัน) เหลือช่องเดียว
-    ledgerEl.innerHTML = feeProg_ + `<div class="scrollx"><table class="plain fee-ledger fl2">
+    ledgerEl.innerHTML = feeProg_ + `<button type="button" class="fee-addnote" id="feeAddNoteBtn">📝 เพิ่มหมายเหตุ</button><div class="scrollx"><table class="plain fee-ledger fl2">
       <tr><th>วันที่</th>${PRODUCTS.map(p=>`<th class="num${p.id==='p7'?' fee-g-start':''}" title="${escapeHtml(p.name)}"><img src="${KM_PIC_[p.id]}" alt=""><span>${FEE_SHORT_[p.id]}</span></th>`).join('')}<th class="num fee-g-start">รวม<br>กก.</th><th class="num fee-g-start">กก.<br>×฿5</th><th class="num">กระปุก<br>×฿3</th><th class="num">รวม<br>฿</th><th class="num">สะสม<br>฿</th></tr>
       ${ledgerRows.map(r=>{
         const blank = !r.hasOrders;
@@ -9464,7 +9468,7 @@ async function renderMonthFee(){
         </tr>${r.noStock ? `<tr class="fee-ns-row" hidden><td colspan="13"><span class="fee-ns-txt">📦 ไม่มีสินค้า: ${escapeHtml(r.noStock)}</span></td></tr>` : ''}`;
       }).join('')}
       ${totalRow}
-    </table></div><div class="fee-dayhint">📝 แตะวันที่เพื่อใส่หมายเหตุ</div>`;
+    </table></div>`;
     // กดไอคอน 📝 เพื่อเปิดดู/แก้ไขหมายเหตุ Brand Fee ของวันนั้นๆ ได้เหมือนเดิม (ใช้ modal UI เดียวกับปุ่ม 📝 บนแดชบอร์ด
     // แต่ระบุฟิลด์เป็น feeNote ชัดเจน — คนละฟิลด์กับ dashNote ของแดชบอร์ด ไม่เชื่อมกัน) ไม่ต้องมีกล่อง input ค้างอยู่ทุกแถว
     // ให้บรรทัดห่างกันเหมือนเดิมอีกต่อไป
@@ -9521,6 +9525,7 @@ function feeImgWrap_(g, text, maxW){
     seg(line,'word').forEach(w=>{ if(add(w)) return; if(cur.trim()) out.push(cur.trimEnd()); cur = ''; w = w.trimStart(); if(!w || add(w)) return;
       seg(w,'grapheme').forEach(c=>{ if(!add(c)){ out.push(cur); cur = c; } }); });
     if(cur.trim()) out.push(cur.trimEnd()); });
+  for(let i=0;i<out.length-1;i++) if(/\($/.test(out[i])){ out[i] = out[i].slice(0,-1).trimEnd(); out[i+1] = '('+out[i+1]; } // วงเล็บเปิดไม่ค้างท้ายบรรทัด
   return out;
 }
 // ไอคอนวันที่แบบเดียวกับตารางในแอป (.calicon): หัวแดงชื่อวันอังกฤษ ช่องขาวเลขวันที่
@@ -9587,37 +9592,64 @@ function feeImgQtyItems_(ctx, half){
 // บรรทัดในกล่องรายละเอียดประจำเดือน: สินค้าที่สั่งแต่ไม่ได้ส่งครบ (📋) + หมายเหตุที่พิมพ์เอง (📝) ในช่วงที่เลือก เรียงตามวัน
 function feeImgMiss_(ctx, O){
   const day = r=>Number(r.iso.slice(8,10));
-  return ctx.rows.filter(r=>O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)).flatMap(r=>(O.dt ? PRODUCTS.filter((p,i)=>O.p[i] && r.miss[p.id]).map(p=>({iso:r.iso, text:feeMissText_(p, r.miss[p.id])})) : []).concat(O.nq && r.note.trim() ? [{iso:r.iso, text:r.note.trim()}] : []));
+  return ctx.rows.filter(r=>O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)).flatMap(r=>(O.dt ? PRODUCTS.filter((p,i)=>O.p[i] && r.miss[p.id]).map(p=>({iso:r.iso, pid:p.id, text:feeMissText_(p, r.miss[p.id])})) : []).concat(O.nq && r.note.trim() ? [{iso:r.iso, text:r.note.trim()}] : []));
 }
+// หน้าตาเดียวกับการ์ด "โอนให้บริษัททวีโชคสิ้นเดือน" (.fpt.tk): ถังน้ำเรียงตามยอด อันดับ 1 ใหญ่สุด รูปเด้งพ้นขอบ — แก้การ์ดเมื่อไหร่แก้ตรงนี้ด้วย
+const FPT_SHORT = {p3:'ตัดปาก', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
+const FEE_TANK_TONE_ = [['#FFC4D6','#EBA0B8','#A02A50'],['#BBD9FF','#93BCEB','#1F4FC0'],['#FFE28C','#E5C04E','#7A4E00'],['#B7E6F0','#86C4D3','#0B5A6E'],['#DACBFF','#B8A3EA','#6128C4'],['#FFF0A6','#DCC75A','#5F5200'],['#FFD0BD','#E8A78D','#A23A18']];
+const FEE_TANK_ROWS_ = {1:[[6]], 2:[[4,2]], 3:[[4,2],[6]], 4:[[4,2],[3,3]], 5:[[4,2],[2,2,2]], 6:[[4,2],[3,3],[3,3]], 7:[[4,2],[3,3],[2,2,2]]}; // ช่องต่อแถวจาก 6 ช่อง; แถวแรกสูง 2 เท่า
 async function feeImgQtyDraw_(ctx, me){
   const O = feeImgOpt_, N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
-  const its = feeImgQtyItems_(ctx, O.half).filter((it,i)=>O.p[i]);
-  const W = 640, pad = 22, gap = 12, h0 = 96, bh = 104, cw = (W-pad*2-gap)/2, nr = Math.ceil(its.length/2);
+  const its = feeImgQtyItems_(ctx, O.half).filter((it,i)=>O.p[i]).sort((a,b)=>b.amt-a.amt), top = Math.max(1, its[0].amt), sum = its.reduce((a,i)=>a+i.amt,0);
+  const W = 680, m0 = 14, pad = 32, iw = W-pad*2, gx = 12, gy = 34, U = O.fee ? 146 : 122, rows = FEE_TANK_ROWS_[its.length], h0 = 178;
+  const cells = []; let cy = h0; rows.forEach((row,ri)=>{ const hh = ri===0 ? U*2+10 : U; let col = 0; row.forEach(sp=>{ const cu = (iw-gx*5)/6; cells.push({x:pad+col*(cu+gx), y:cy, w:cu*sp+gx*(sp-1), h:hh, sp, big:ri===0}); col += sp; }); cy += hh+gy; });
   const foot = []; if(O.kg){ const kg = its.filter(i=>i.p.id!=='p7'), oy = its.find(i=>i.p.id==='p7'); if(kg.length) foot.push(['รวม', f(kg.reduce((a,i)=>a+i.qty,0)), 'กก.']); if(oy) foot.push(['นางรม', f(oy.qty), oy.p.unit]); }
-  if(O.fee) foot.push(['รวมเงิน', f(its.reduce((a,i)=>a+i.amt,0)), 'บาท']);
-  const fh = foot.length ? 74 : 0, h1 = h0 + nr*(bh+gap) + (fh ? fh : -gap), cv = document.createElement('canvas'), mg = cv.getContext('2d'), NF = '600 17px '+H, lh = 26; mg.font = NF;
-  const miss = feeImgMiss_(ctx, O).map(m=>{ const ls = feeImgWrap_(mg, m.text, W-pad*2-88); return {iso:m.iso, ls, h:Math.max(46, ls.length*lh)+14}; });
-  const mh = miss.length ? 48 + miss.reduce((a,m)=>a+m.h,0) + 6 : 0, h = h1 + (mh ? gap+mh : 0) + pad, sc = Math.min(2, Math.sqrt(16e6/(W*h))); // iPhone วาดรูปได้ไม่เกินราว 16 ล้านจุด
+  if(O.fee) foot.push(['รวมเงิน', f(sum), 'บาท']);
+  const y1 = cy-gy+16, fh = foot.length ? 78 : 0, y2 = y1+(fh ? fh+16 : 0), cv = document.createElement('canvas'), mg = cv.getContext('2d'), F1 = '800 20px '+H, F2 = '700 18px '+H, lh = 29;
+  // กล่องหมายเหตุ: บรรทัดแรก (เกิดอะไรขึ้น) ตัวหนา • บรรทัดหลัง \n (ผลกับบิล) สีน้ำเงิน
+  const miss = feeImgMiss_(ctx, O).map(m=>{ const ls = []; m.text.split('\n').forEach((t,k)=>{ mg.font = k&&m.pid ? F2 : F1; feeImgWrap_(mg, t, iw-(m.pid?186:120)).forEach(x=>ls.push([x, k&&m.pid ? 1 : 0])); }); return {iso:m.iso, pid:m.pid, ls, h:Math.max(56, ls.length*lh)+20}; });
+  const mh = miss.length ? 56 + miss.reduce((a,m)=>a+m.h+8,0) + 6 : 0, h = y2 + (mh ? mh+16 : 0) + m0 + 2, sc = Math.min(2, Math.sqrt(16e6/(W*h))); // iPhone วาดรูปได้ไม่เกินราว 16 ล้านจุด
   cv.width = W*sc; cv.height = h*sc; const g = cv.getContext('2d'); g.scale(sc,sc);
   const tx = (t,x,y,font,col,al)=>{ g.font = font; g.fillStyle = col; g.textAlign = al||'left'; g.textBaseline = 'middle'; g.fillText(t,x,y); return g.measureText(t).width; };
-  const rr = (x,y,w,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+hh,r); g.arcTo(x+w,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
-  g.fillStyle = '#CFE6FF'; g.fillRect(0,0,W,h);
-  if(feeImgPic_.chef.width) g.drawImage(feeImgPic_.chef, pad, 14, 72, 67);
-  tx(O.fee ? 'โอนให้บริษัททวีโชค' : 'จำนวนสินค้า ทวีโชค', pad+84, 36, '900 27px '+H, '#1F2740');
-  tx((O.half===1?'1–15 ':O.half===2?'16–สิ้นเดือน ':'') + formatMonthEnglish_(ctx.monthVal) + (its.length < PRODUCTS.length ? ' · เฉพาะที่เลือก' : ''), pad+84, 68, '700 19px '+N, '#525C78');
-  const C = ['#FFDCE5','#FFE6D8','#FFF0C2','#E3F0FF','#E9E0FF','#D9F3F6','#FFE3EE'];
-  its.forEach((it,i)=>{ const last = i===its.length-1 && its.length%2===1, x = pad+(i%2)*(cw+gap), y = h0+Math.floor(i/2)*(bh+gap), w = last ? W-pad*2 : cw;
-    rr(x,y,w,bh,18); g.fillStyle = '#fff'; g.fill(); rr(x+4,y+4,w-8,bh-8,15); g.fillStyle = C[PRODUCTS.indexOf(it.p)%C.length]; g.fill();
-    const im = feeImgPic_[it.p.id]; if(im && im.width){ const z = Math.min(78/im.height, 84/im.width); g.drawImage(im, x+52-im.width*z/2, y+(bh-im.height*z)/2, im.width*z, im.height*z); }
-    tx(it.p.name, x+104, y+(O.fee?23:32), '800 17px '+H, '#1F2740');
-    const qw = tx(f(it.qty), x+104, y+(O.fee?52:68), '800 34px '+N, '#174A86'); tx(it.p.unit, x+104+qw+7, y+(O.fee?55:71), '700 16px '+H, '#3B4460');
-    if(O.fee) tx(f(it.amt)+' บาท', x+104, y+82, '700 17px '+N, '#6A3E00'); });
-  if(fh){ const y = h0+nr*(bh+gap), w = W-pad*2; rr(pad,y,w,fh,18); g.fillStyle = '#1F3F86'; g.fill();
-    foot.forEach((t,i)=>{ const m = pad+w*(i+.5)/foot.length; tx(t[0], m, y+19, '700 15px '+H, '#fff', 'center'); tx(t[1]+' '+t[2], m, y+49, '800 27px '+N, '#FFE48F', 'center'); }); }
-  if(mh){ let y = h1+gap; const w = W-pad*2; rr(pad,y,w,mh,18); g.fillStyle = '#fff'; g.fill(); tx('📋 รายละเอียดประจำเดือน', pad+16, y+26, '900 19px '+H, '#1F2740'); y += 48;
-    miss.forEach(m=>{ g.strokeStyle = '#DCE6F3'; g.lineWidth = 1; g.beginPath(); g.moveTo(pad+14,y); g.lineTo(pad+w-14,y); g.stroke();
-      feeImgDateIc_(g, m.iso, pad+38, y+m.h/2); m.ls.forEach((t,i)=>tx(t, pad+74, y+m.h/2+(i-(m.ls.length-1)/2)*lh+1, NF, '#1F2740')); y += m.h; }); }
+  const rr = (x,y,w,hh,r,r2)=>{ const b = r2==null ? r : r2; g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+hh,r); g.arcTo(x+w,y+hh,x,y+hh,b); g.arcTo(x,y+hh,x,y,b); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+  const pic = (id,cx,cyy,mw,mhh)=>{ const im = feeImgPic_[id]; if(im && im.width){ const z = Math.min(mhh/im.height, mw/im.width); g.save(); g.shadowColor = 'rgba(40,60,110,.35)'; g.shadowBlur = 5*sc; g.shadowOffsetY = 4*sc; g.drawImage(im, cx-im.width*z/2, cyy-im.height*z/2, im.width*z, im.height*z); g.restore(); } };
+  g.fillStyle = '#FFE6D3'; g.fillRect(0,0,W,h); rr(m0,m0,W-m0*2,h-m0*2,24); g.fillStyle = '#fff'; g.fill();
+  if(feeImgPic_.chef.width) g.drawImage(feeImgPic_.chef, pad, 28, 72, 67);
+  tx(O.fee ? 'โอนให้บริษัททวีโชค' : 'จำนวนสินค้า ทวีโชค', pad+84, 48, '900 28px '+H, '#1F2740');
+  tx((O.half===1?'1–15 ':O.half===2?'16–สิ้นเดือน ':'') + formatMonthEnglish_(ctx.monthVal) + (its.length < PRODUCTS.length ? ' · เฉพาะที่เลือก' : ''), pad+84, 81, '700 20px '+N, '#525C78');
+  // แถบสัดส่วนไล่สี (สีและลำดับเดียวกับการ์ด)
+  if(sum>0){ const gr = g.createLinearGradient(pad,0,pad+iw,0); let acc = 0; its.forEach((it,i)=>{ if(it.amt>0){ gr.addColorStop(Math.min(1,(acc+it.amt/2)/sum), FEE_PASTEL_[i%FEE_PASTEL_.length]); acc += it.amt; } }); rr(pad,108,iw,22,11); g.fillStyle = gr; g.fill(); }
+  its.forEach((it,i)=>{ const c = cells[i], [w1,ln,ink] = FEE_TANK_TONE_[i%7], {x,y,w} = c, hh = c.h, one = c.big && c.sp>2, two = c.big && c.sp===2;
+    rr(x,y,w,hh,16,26); g.save(); g.shadowColor = 'rgba(40,70,120,.28)'; g.shadowBlur = 9*sc; g.shadowOffsetY = 5*sc; g.fillStyle = '#FAFCFF'; g.fill(); g.restore();
+    if(it.amt>0){ g.save(); rr(x+1,y+1,w-2,hh-2,15,25); g.clip(); const top_ = y+hh*(1-(22+it.amt/top*48)/100); g.beginPath(); g.moveTo(x,y+hh); for(let k=0;k<=w;k+=4) g.lineTo(x+k, top_+Math.sin((k/w*(c.sp*1.3)+i*.3)*Math.PI*2)*5); g.lineTo(x+w,top_); g.lineTo(x+w,y+hh); g.closePath(); g.fillStyle = w1; g.fill(); g.restore(); }
+    rr(x,y,w,hh,16,26); g.strokeStyle = ln; g.lineWidth = 2.5; g.stroke();
+    if(one) pic(it.p.id, x+w-Math.min(120,w*.3), y+64, 220, 190); else if(two) pic(it.p.id, x+w/2, y+40, w*.86, 134); else pic(it.p.id, x+w-(c.sp>2?66:50), y+18, c.sp>2?120:92, 86);
+    tx(FPT_SHORT[it.p.id]||it.p.name, x+12, two ? y+128 : y+(one?28:22), `900 ${one?26:20}px `+H, '#22304A');
+    if(one && it.amt>0 && its.length>1){ rr(x+12,y+48,104,28,14); g.fillStyle = '#FFF3C0'; g.fill(); tx('👑 อันดับ 1', x+64, y+63, '800 16px '+H, '#5F4300', 'center'); }
+    // กล่องตัวเลข: ปกติ = จำนวน; เปิดเงิน = ยอดเงิน + จำนวน
+    const big = one?46:two?34:32, un = one?22:17, q = f(it.qty), t1 = O.fee ? '฿'+f(it.amt) : q, u1 = O.fee ? '' : it.p.unit, bh = (one?62:46)+(O.fee?(one?28:23):0);
+    g.font = `800 ${big}px `+N; const wa = g.measureText(t1).width; g.font = `700 ${un}px `+H; const wb = u1 ? g.measureText(u1).width+7 : 0; g.font = `700 ${un}px `+N; const t2 = O.fee ? q+' '+it.p.unit : '', wc = t2 ? g.measureText(t2).width : 0;
+    const full = !one && c.sp<=2, bw = full ? w-16 : Math.min(w-16, Math.max(wa+wb, wc)+28), bx = x+8, by = y+hh-bh-9, z = Math.min(1, (bw-12)/(wa+wb)), mx = full ? bx+(bw-(wa+wb)*z)/2 : bx+14;
+    rr(bx,by,bw,bh,14); g.fillStyle = 'rgba(255,255,255,.94)'; g.fill();
+    tx(t1, mx, by+(one?33:25), `800 ${big*z}px `+N, ink); if(u1) tx(u1, mx+wa*z+7*z, by+(one?38:29), `700 ${un*z}px `+H, '#33405E');
+    if(t2) tx(t2, full ? bx+bw/2 : mx, by+bh-(one?18:14), `700 ${un}px `+N, '#33405E', full ? 'center' : 'left'); });
+  if(fh){ rr(pad,y1,iw,fh,20); g.fillStyle = '#1F3F86'; g.fill();
+    foot.forEach((t,i)=>{ const m = pad+iw*(i+.5)/foot.length; tx(t[0], m, y1+21, '700 16px '+H, '#fff', 'center'); tx(t[1]+' '+t[2], m, y1+51, '800 29px '+N, '#FFE48F', 'center'); }); }
+  if(mh){ let y = y2; rr(pad,y,iw,mh,20); g.fillStyle = '#FFE48F'; g.fill(); g.strokeStyle = '#E58A1F'; g.lineWidth = 3; g.stroke();
+    tx('📌 รายละเอียดประจำเดือน', pad+16, y+29, '900 24px '+H, '#5A2E00'); y += 56;
+    miss.forEach(m=>{ rr(pad+8,y,iw-16,m.h,14); g.fillStyle = '#fff'; g.fill(); feeImgDateIc_(g, m.iso, pad+48, y+m.h/2, 1.4); if(m.pid) pic(m.pid, pad+116, y+m.h/2, 58, 54);
+      m.ls.forEach(([t,k],i)=>tx(t, pad+(m.pid?156:90), y+m.h/2+(i-(m.ls.length-1)/2)*lh+1, k?F2:F1, k?'#1B4FA8':'#B3203A')); y += m.h+8; }); }
   await feeImgShow_(cv, me);
+}
+// 📝 เพิ่มหมายเหตุ: เลือกวันของเดือนที่เปิดอยู่ แล้วเข้ากล่องพิมพ์หมายเหตุเดิม (วันที่มีหมายเหตุแล้ว = พื้นเหลือง แตะเพื่อแก้)
+function feeNoteDays_(){
+  if(!feeImgCtx_){ showToast('รอตารางโหลดก่อน'); return; }
+  feeImgClose_(); const rows = feeImgCtx_.rows, today = todayISO(), o = document.createElement('div'); o.id = 'feeImgSheet'; o.className = 'fimg'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','เลือกวันที่จะใส่หมายเหตุ');
+  o.innerHTML = `<div class="fimg-c"><div class="fnd-t">📝 เลือกวันที่ · ${escapeHtml(formatMonthEnglish_(feeImgCtx_.monthVal))}</div><div class="fnd-g">${rows.filter(r=>r.iso<=today || r.hasOrders).map(r=>`<button type="button" data-feenoteday="${r.iso}" class="num${r.note.trim()?' on':''}" aria-label="วันที่ ${formatDDMMYYYY(r.iso)}${r.note.trim()?' มีหมายเหตุแล้ว':''}">${Number(r.iso.slice(8,10))}${r.note.trim()?'<i aria-hidden="true">📝</i>':''}</button>`).join('')}</div><div class="fimg-b"><button type="button" data-feenoteclose style="flex:1;">ปิด</button></div></div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click', e=>{ const b = e.target.closest('[data-feenoteday]');
+    if(b){ const r = rows.find(x=>x.iso===b.getAttribute('data-feenoteday')); feeImgClose_(); openDayNoteModalFor_(r.iso, r.note, 'feeNote'); return; }
+    if(e.target === o || e.target.closest('[data-feenoteclose]')) feeImgClose_(); });
 }
 function feeImgClose_(){ const o = document.getElementById('feeImgSheet'); if(o) o.remove(); }
 function feeImgOpen_(tab){
@@ -9625,13 +9657,14 @@ function feeImgOpen_(tab){
   feeImgOpt_.tab = tab===1 ? 1 : 0; feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; feeImgOpt_.nt = 0; feeImgOpt_.dt = 1; feeImgOpt_.nq = 1; feeImgOpt_.half = 0; feeImgOpt_.p.fill(1); feeImgOpt_.kg = 1; // ครบทุกสินค้า ทั้งเดือน + เปิดใหม่ทุกครั้ง = ไม่มีเงินในรูป (กันเผลอส่งออกไป); หมายเหตุ: รูปตาราง = ปิด, รูปจำนวนสินค้า = เปิด (AY อยากให้ออฟฟิศเห็น กด 📝 ปิดได้)
   feeImgClose_(); const o = document.createElement('div'); o.id = 'feeImgSheet'; o.className = 'fimg'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','บันทึกตารางเป็นรูป');
   const chip = (k,inner,lb,cls)=>`<button type="button" data-fi="${k}" class="${cls||''}" aria-label="${lb}" title="${lb}">${inner}</button>`;
-  o.innerHTML = `<div class="fimg-c"><div class="fimg-t" role="group" aria-label="เลือกรูปที่จะบันทึก">${chip('t0','📊 ตาราง','ตารางรายวัน')}${chip('t1','📦 จำนวนสินค้า','จำนวนสินค้า โอนให้บริษัททวีโชค')}</div><div class="fimg-p">${PRODUCTS.map((p,i)=>chip('p'+i, `<img src="${KM_PIC_[p.id]}" alt="">`, p.name)).join('')}</div>
+  o.innerHTML = `<div class="fimg-c fimg-s"><div class="fimg-t" role="group" aria-label="เลือกรูปที่จะบันทึก">${chip('t0','📊 ตาราง','ตารางรายวัน')}${chip('t1','📦 จำนวนสินค้า','จำนวนสินค้า โอนให้บริษัททวีโชค')}</div><div class="fimg-p">${PRODUCTS.map((p,i)=>chip('p'+i, `<img src="${KM_PIC_[p.id]}" alt="">`, p.name)).join('')}</div>
     <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','ใส่ยอดเงิน','m')}${chip('cum','📈','เงินสะสม','m')}${chip('nt','📝','ใส่หมายเหตุ')}${chip('dt','📋','ออเดอร์ที่ไม่มีสินค้า')}${chip('nq','📝','หมายเหตุที่พิมพ์เอง')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
     <div class="fimg-v"><img id="feeImgOut" alt="ตัวอย่างรูปที่จะบันทึก"></div>
     <div class="fimg-b"><button type="button" data-fi="x" aria-label="ปิด" title="ปิด">✕</button><button type="button" id="feeImgSave" data-fi="save" disabled>💾 บันทึกรูป</button></div></div>`;
   document.body.appendChild(o); feeImgSync_(); feeImgDraw_();
   o.addEventListener('click', async e=>{
     if(e.target === o){ feeImgClose_(); return; }
+    if(e.target.id === 'feeImgOut'){ e.target.parentNode.classList.toggle('zoom'); return; } // วางเครื่องแนวนอน: เห็นทั้งรูป แตะ = ขยายอ่าน
     const b = e.target.closest('[data-fi]'); if(!b) return; const k = b.getAttribute('data-fi'), O = feeImgOpt_;
     if(k==='x'){ feeImgClose_(); return; }
     if(k==='save'){ await feeImgSave_(); return; }
@@ -9649,7 +9682,7 @@ async function feeImgSave_(){
   const name = `${feeImgOpt_.tab===1 ? 'product-qty' : 'brand-fee'}-${feeImgCtx_.monthVal}.png`;
   await saveImageToDevice_(blob, name);
 }
-document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#feeImgOpenBtn, .feeimg-qty')) feeImgOpen_(e.target.closest('.feeimg-qty') ? 1 : 0); });
+document.addEventListener('click', e=>{ if(e.target.closest && e.target.closest('#feeAddNoteBtn')) feeNoteDays_(); if(e.target.closest && e.target.closest('#feeImgOpenBtn, .feeimg-qty')) feeImgOpen_(e.target.closest('.feeimg-qty') ? 1 : 0); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') feeImgClose_(); });
 // รอบ 13 (AY เลือกแบบ C2 "ชอบอันนี้") — Fee แยก 7 สินค้า = แท่งเดียวสีพาสเทลไล่เฉดต่อกัน + อิโมจิใต้ช่วง + ตารางสีด้านล่าง
 // ตัวเลขชุดเดิม (จำนวน × ฿5 / หอยนางรม × ฿3) แสดงผลอย่างเดียว ไม่เขียนข้อมูล
@@ -9667,7 +9700,6 @@ function feeProdBarHtml_(grandTotals, grandTotal, subLine){
   // รอบ 14 (AY เลือก G3 "เริ่ดๆๆ") — กล่องตามยอด: พาสเทลอ่อน รูปสินค้าตัวใหญ่จางๆ เอียงมุมกล่อง ตัวเลขไล่สี 2 เฉด มีจำนวน × อัตรา และ %
   // ขนาดกล่องตามอันดับ (ไม่ใช่สัดส่วนเป๊ะ) เพื่อให้ตัวหนังสือไม่ล้นบนมือถือ: อันดับ 1 ใหญ่ 4×2, อันดับ 2 สูง 2×2, 3-5 = 2 ช่อง, 6-7 = 3 ช่อง
   const TM_SPAN = ['t1','t2','t6','t6','t3','t3','t3'];
-  const FPT_SHORT = {p3:'ตัดปาก', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
   const tiles = items.map((it,i)=>{
     const sh = share(it.amt), lv = it.amt>0 ? Math.round(22 + it.amt/Math.max(1, items[0].amt)*48) : 0; // ระดับน้ำเทียบกับสินค้าอันดับ 1 (ตัวเลขจริงคือ % ที่เขียนไว้)
     return `<div class="fpt tk ${TM_SPAN[i]||'t6'}${it.amt>0?'':' zero'}" data-ftone="${i}" style="--lv:${lv}%"><span class="tk-in" aria-hidden="true"><span class="tk-w"><i></i></span></span><img class="tk-pic" src="${KM_PIC_[it.p.id]}" alt="">
@@ -21841,7 +21873,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-25.5';
+const APP_BUILD = '2026-12-25.6';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -24371,6 +24403,7 @@ async function init(){
   deskLayout_();
   document.getElementById('newPriceDate').value = todayISO();
   populateEnglishMonthSelect_('monthInput', todayISO().slice(0,7));
+  document.querySelectorAll('#monthInput option').forEach(o=>{ o.textContent = o.textContent.replace(/^([A-Z][a-z]{2})[a-z]*/, '$1'); }); // ชื่อเดือนย่อ ให้หัวการ์ดอยู่บรรทัดเดียวบนมือถือ (Nov 2026)
   populateShortMonthSelect_('plMonthInput', todayISO().slice(0,7));
   populateShortMonthSelect_('personalMonthInput', todayISO().slice(0,7));
   populateShortMonthSelect_('purMonthInput', todayISO().slice(0,7));

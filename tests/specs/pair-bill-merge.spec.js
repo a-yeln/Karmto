@@ -11,7 +11,7 @@ const seed = () => ({
   'day:2026-11-30': mkDay({ orders: { '16': { p3: 6 }, '16T': { p3: 2 } }, shortQty: { '16': { p3: 1 } } }),
   'day:2026-12-25': mkDay({ orders: { '16': { p3: 8, p1: 2 } } }),
   ['day:' + T]: mkDay({
-    orders: { '02': { p6: 1 }, '16': { p3: 10, p1: 3 }, '16T': { p3: 5 }, '13': { p1: 4, p3: 7.5, custom: [{ name: 'ซอส', qty: 2, price: 30 }] }, '13S': { p1: 2, p3: 2.5, p7: 5 } },
+    orders: { '02': { p6: 1 }, '16': { p3: 10, p1: 3 }, '16T': { p3: 5 }, '13': { p1: 4, p3: 7, custom: [{ name: 'ซอส', qty: 2, price: 30 }] }, '13S': { p1: 2, p3: 3, p7: 5 } },
     unitPrice: { '13S': { p1: 250 } }, unitDiscount: { '13': { p3: 5 }, '13S': { p3: 5 } }, billDiscount: { '13': { type: 'pct', value: 10 } },
     billExtra: { '13': -20, '13S': 50 }, shortQty: { '13': { p1: 1 } },
     billNote: { '16T': 'ของเพิ่ม' }, billNoteShowOnBill: { '16T': true },
@@ -44,8 +44,8 @@ const seed = () => ({
   check('16: กุ้งตัดปาก 10+5=15 บรรทัดเดียว ยอด = 15×ราคา', JSON.stringify(m.r16.items) === JSON.stringify([['p1', 3, 3 * m.p1, '3', '', ''], ['p3', 15, 15 * m.p3, '10+5', '', '']]), m.r16.items);
   check('16: ยอดรวม = บิล 2 ใบบวกกัน + เลขบิล/หมายเหตุครบ', m.r16.total === m.r16.wantTotal && m.r16.sub === m.r16.wantSub && m.r16.no === '26122616+16T' && m.r16.notes.join() === 'ของเพิ่ม', m.r16);
   check('13+13S (ราคาพิเศษ/ลด/ขาด/ชดเชยเงิน): ยอดยังเท่าบิล 2 ใบ และผลรวมบรรทัดตรงผลรวมย่อย', m.r13.total === m.r13.wantTotal && m.r13.sub === m.r13.wantSub && m.r13.sumLines === m.r13.sub && m.r13.extra === 30, m.r13);
-  check('13+13S: กุ้งแช่คนละราคา = แยกบรรทัดบอกรหัส, กุ้งตัดปากลดเท่ากัน = 7.5+2.5', m.r13.items.filter(i => i[0] === 'p1').map(i => i[4]).join() === '13,13,13S' && m.r13.items.find(i => i[0] === 'p3')[3] === '7.5+2.5', m.r13.items);
-  check('Brand fee กุ้งตัดปากไม่นับแยกส่ง (10+7.5) แต่ยอดร้านนับครบ (25)', m.fee.p3 === 17.5 && m.all.p3 === 25, [m.fee.p3, m.all.p3]);
+  check('13+13S: กุ้งแช่คนละราคา = แยกบรรทัดบอกรหัส, กุ้งตัดปากลดเท่ากัน = 7+3', m.r13.items.filter(i => i[0] === 'p1').map(i => i[4]).join() === '13,13,13S' && m.r13.items.find(i => i[0] === 'p3')[3] === '7+3', m.r13.items);
+  check('Brand fee กุ้งตัดปากไม่นับแยกส่ง (10+7) แต่ยอดร้านนับครบ (25)', m.fee.p3 === 17 && m.all.p3 === 25, [m.fee.p3, m.all.p3]);
 
   await page.evaluate(async () => { await switchTab('billing'); });
   await stripBanner(page);
@@ -73,7 +73,12 @@ const seed = () => ({
 
   await page.evaluate(iso => { dayData.billingPaid['16'] = { paid: true, paidDate: iso }; renderBillingList(); }, T);
   const paidT = await page.$eval('[data-pairbill="16"]', e => e.innerText);
-  check('จ่ายแล้วบางส่วน = เตือนยอดที่เหลือ', paidT.includes('16 โอนแล้ว เหลือ') && paidT.includes((5 * m.p3).toLocaleString('th-TH')), paidT);
+  check('จ่ายแล้วบางส่วน = เตือนยอดที่เหลือ', paidT.includes('16 โอนแล้ว • เหลือโอน') && paidT.includes((5 * m.p3).toLocaleString('th-TH')), paidT);
+  await page.click('[data-viewpair="16"]');
+  const due = await page.evaluate(async () => { let t = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { t = x; } }, configurable: true }); document.querySelector('[data-paircopy]').click(); await new Promise(r => setTimeout(r, 50)); return [document.querySelector('#receiptcard-pair-16 [data-pairdue]').innerText, t]; });
+  check('จ่ายแล้วบางส่วน: ใบบิลและข้อความคัดลอกบอกยอดเหลือโอน', due.every(x => x.includes('16 โอนแล้ว • เหลือโอน ฿1,350')), due[0]);
+  const odd = await page.evaluate(iso => { const d = normalizeDay_({ orders: { '16': { p1: 2.5 }, '16T': { p1: 2.5 } } }); const r = computePairReceiptData_(['16', '16T'], iso, d); return { n: r.items.map(i => [i.amount, i.from]), t: r.total, w: computeReceiptData('16', iso, d).total + computeReceiptData('16T', iso, d).total }; }, T);
+  check('ทศนิยมปัดแล้วคูณไม่ลงตัว = แยกบรรทัด ยอดยังเท่า 2 ใบ', odd.n.length === 2 && odd.n[1][1] === '16T' && odd.t === odd.w, odd);
   if(SHOT){ await page.evaluate(() => { delete dayData.billingPaid['16']; renderBillingList(); }); await (await page.$('#billingList')).screenshot({ path: path.join(SHOT, 'pair-list.png') }); }
 
   // ตารางจำนวน

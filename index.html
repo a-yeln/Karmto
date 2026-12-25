@@ -590,6 +590,7 @@ table.plain td.num{text-align:right;}
 .pairbill .pb-ck{display:flex;align-items:center;gap:5px;margin:0;font-size:12.5px;color:var(--text);white-space:nowrap;cursor:pointer;}
 .pairbill .pb-ck input{width:auto;margin:0;}
 .pairbill .pb-paid{flex:1 1 100%;font-size:11.5px;color:var(--danger-ink);}
+.receipt .r-due{justify-content:flex-end;color:#A8322A;font-size:13.5px;}
 .receipt .rq-sum{white-space:nowrap;}
 .receipt .rq-sum small{font-size:11px;color:#8C6A3E;}
 .bqty{margin:0 0 12px;padding:10px;border:1px solid var(--border-soft);border-radius:12px;background:var(--surface);min-width:0;}
@@ -11347,26 +11348,31 @@ function computePairReceiptData_(codes, iso, d){
     // รวมบรรทัดเฉพาะของที่ราคา/ส่วนลด/รายละเอียดเหมือนกันทุกอย่าง — ไม่งั้นแยกบรรทัดพร้อมบอกรหัส
     const plain = it.p && !it.comp && !it.shortLine && !it.noStock && !it.bo;
     const key = plain ? [it.p.id, it.price, it.discUnit||0, it.note||''].join('|') : null;
-    if(key && seen[key]){
-      const m = seen[key];
+    const m = key && seen[key];
+    // รวมแล้วต้องคูณเลขลงตัวตรงกับผลบวก (จำนวนมีทศนิยมอาจปัดต่างกัน 1 บาท) — ไม่ตรง = แยกบรรทัด
+    if(m && Math.round((m.qty+it.qty)*(it.price-(it.discUnit||0)))===m.amount+it.amount){
       m.qtyParts.push(it.qty); m.qty = Math.round((m.qty+it.qty)*100)/100; m.amount += it.amount;
       return;
     }
     const line = Object.assign({}, it, {src:pt.code});
-    if(key){ line.qtyParts = [it.qty]; seen[key] = line; }
+    if(key && !m){ line.qtyParts = [it.qty]; seen[key] = line; }
     items.push(line);
   }));
   items.forEach(it=>{ if(it.p && !it.comp && !(it.qtyParts && it.qtyParts.length>1) && both(it.p.id)) it.from = it.src; });
   const rank = it=>it.custom ? 200 : it.comp ? 100 : PRODUCTS.findIndex(p=>p.id===it.p.id);
   items.sort((a,b)=>rank(a)-rank(b));
   const sum = f=>parts.reduce((s,x)=>s+x[f], 0);
+  // โอนแล้วบางรหัส = บอกในบิลว่าเหลือโอนเท่าไร กันสาขาโอนซ้ำ
+  const paid = parts.filter(x=>d.billingPaid[x.code]), left = parts.filter(x=>!d.billingPaid[x.code]);
+  const due = paid.length && left.length ? {codes: paid.map(x=>x.code), left: left.reduce((s,x)=>s+x.total,0)} : null;
   return {
-    parts, items, discLines: parts.flatMap(x=>x.discLines.map(dl=>dl.kind==='bill' ? Object.assign({}, dl, {from:x.code}) : dl)),
+    parts, due, items, discLines: parts.flatMap(x=>x.discLines.map(dl=>dl.kind==='bill' ? Object.assign({}, dl, {from:x.code}) : dl)),
     subtotal: sum('subtotal'), extra: sum('extra'), total: sum('total'), bi: parts[0].bi, buyer: parts[0].buyer,
     billNo: [parts[0].billNo, ...codes.slice(1)].join('+'), claimNotes: parts.flatMap(x=>x.claimNotes),
   };
 }
 function pairSplitText_(m){ return m.parts.map(x=>`${x.code}: ${x.total.toLocaleString('th-TH')}`).join(' • '); }
+function pairDueText_(due){ return `${due.codes.join(', ')} โอนแล้ว • เหลือโอน ${money(due.left)}`; }
 function buildPairReceiptHTML_(main, iso, d){
   return buildReceiptCardHTML('pair-'+main, iso, d, null, computePairReceiptData_(pairBillCodes_(d, main), iso, d));
 }
@@ -11375,13 +11381,12 @@ function pairBillBarHtml_(code){
   if(isFeeExempt(code)) return '';
   const codes = pairBillCodes_(dayData, code); if(!codes.length) return '';
   const m = computePairReceiptData_(codes, currentDate, dayData);
-  const paid = m.parts.filter(x=>dayData.billingPaid[x.code]), left = m.parts.filter(x=>!dayData.billingPaid[x.code]);
   const c = escapeHtml(code);
   return `<div class="pairbill" data-pairbill="${c}">
       <span class="pb-t">🔗 บิลรวม ${codes.map(escapeHtml).join(' + ')} · <b class="num">${money(m.total)}</b></span>
       <label class="pb-ck"><input type="checkbox" data-pairmerge="${c}" ${(dayData.billMerge||{})[code]===true?'checked':''}> ส่งใบเดียว</label>
       <button class="iconbtn" data-viewpair="${c}" aria-label="ดูบิลรวม">🧾</button>
-      ${paid.length && left.length ? `<span class="pb-paid">${paid.map(x=>escapeHtml(x.code)).join(', ')} โอนแล้ว เหลือ ${money(left.reduce((s,x)=>s+x.total,0))} — ในบิลรวมยังเป็นยอดเต็ม</span>` : ''}
+      ${m.due ? `<span class="pb-paid">${escapeHtml(pairDueText_(m.due))}</span>` : ''}
     </div><div id="receipt-pair-${c}"></div>`;
 }
 function togglePairReceipt_(code){
@@ -11401,7 +11406,7 @@ function togglePairReceipt_(code){
   holder.querySelector('[data-pairprint]').addEventListener('click', ()=>window.print());
   holder.querySelector('[data-pairimg]').addEventListener('click', ()=>saveReceiptAsImage('pair-'+code));
   holder.querySelector('[data-paircopy]').addEventListener('click', async ()=>{
-    const txt = receiptCopyText_(m, iso, m.extra, '', [`(${pairSplitText_(m)})`]);
+    const txt = receiptCopyText_(m, iso, m.extra, '', [`(${pairSplitText_(m)})`, ...(m.due ? [pairDueText_(m.due)] : [])]);
     try{ await navigator.clipboard.writeText(txt); }catch(e){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
     showToast('คัดลอกข้อความบิลรวมแล้ว'); logActivity_(`คัดลอกข้อความบิลรวม ${codes.join('+')}`);
   });
@@ -11478,6 +11483,7 @@ function buildReceiptCardHTML(code, iso, d, cardId, merged){
       <div class="totline"><span>ค่าใช้จ่ายเพิ่มเติม / เคลม (+/-)</span><span class="num">${merged ? extra.toLocaleString('th-TH') : `<input type="number" step="1" data-extra="${code}" value="${extra||''}" placeholder="0" style="width:80px;background:#fff;border:1px solid #ccc;border-radius:5px;padding:3px 6px;color:var(--text);text-align:right;font-size:12.5px;">`}</span></div>
       ${merged ? `<div class="totline" data-pairsplit><span>ยอดตามรหัสสาขา</span><span class="num">${escapeHtml(pairSplitText_(merged))}</span></div>` : ''}
       <div class="grand"><span>รวมเงินทั้งหมด</span><span class="num" id="grandtotal-${code}">${money(total)}</span></div>
+      ${merged && merged.due ? `<div class="totline r-due" data-pairdue><b>${escapeHtml(pairDueText_(merged.due))}</b></div>` : ''}
       ${claimNotes.length ? `<div class="kv" style="margin-top:6px;font-size:12px;color:var(--text-dim);">${claimNotes.map(n=>`📌 ${escapeHtml(n)}`).join('<br>')}</div>` : ''}
       <div class="r-signrow"><div class="bahttext" id="bahttext-${code}">(${bahtText(total)})</div><div class="sign">ผู้รับเงิน ...........................</div></div>
       <div class="thanks">🦀 ${escapeHtml(bi.sellerName)} ขอขอบคุณที่ให้เราดูแลออเดอร์คุณ 🦀</div>

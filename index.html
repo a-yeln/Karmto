@@ -11366,7 +11366,7 @@ function computePairReceiptData_(codes, iso, d){
     billNo: [parts[0].billNo, ...codes.slice(1)].join('+'), claimNotes: parts.flatMap(x=>x.claimNotes),
   };
 }
-function pairSplitText_(m){ return m.parts.map(x=>`${x.code} = ${x.total.toLocaleString('th-TH')}`).join(' + '); }
+function pairSplitText_(m){ return m.parts.map(x=>`${x.code}: ${x.total.toLocaleString('th-TH')}`).join(' • '); }
 function buildPairReceiptHTML_(main, iso, d){
   return buildReceiptCardHTML('pair-'+main, iso, d, null, computePairReceiptData_(pairBillCodes_(d, main), iso, d));
 }

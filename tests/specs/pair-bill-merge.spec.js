@@ -55,7 +55,7 @@ const seed = () => ({
   await page.click('#bb-16T [data-viewbill]');
   await page.click('[data-viewpair="16"]');
   const v = await page.evaluate(() => { const r = document.getElementById('receiptcard-pair-16'); return { t: r.innerText, inputs: r.querySelectorAll('input').length, single: document.getElementById('receipt-16T').innerHTML.length, over: Array.from(r.querySelectorAll('td')).some(x => x.scrollWidth > x.clientWidth + 1) }; });
-  check('ใบบิลรวม: 10 + 5 = 15 กก., แยกยอดตามรหัส, ไม่มีช่องแก้ตัวเลข, บิลย่อยที่เปิดค้างถูกปิด', v.t.includes('10 + 5 = 15 กก.') && /16 = [\d,]+ \+ 16T = [\d,]+/.test(v.t) && v.inputs === 0 && v.single === 0 && !v.over, v);
+  check('ใบบิลรวม: 10 + 5 = 15 กก., แยกยอดตามรหัส, ไม่มีช่องแก้ตัวเลข, บิลย่อยที่เปิดค้างถูกปิด', v.t.includes('10 + 5 = 15 กก.') && /16: [\d,]+ • 16T: [\d,]+/.test(v.t) && v.inputs === 0 && v.single === 0 && !v.over, v);
   if(SHOT){ await (await page.$('#receiptcard-pair-16')).screenshot({ path: path.join(SHOT, 'pair-bill.png') }); }
 
   const copied = await page.evaluate(async () => { let t = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { t = x; } }, configurable: true }); document.querySelector('[data-paircopy]').click(); await new Promise(r => setTimeout(r, 50)); return t; });

@@ -66,5 +66,28 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('รูปตารางจำนวนไม่ผอมยาว', sv.and.ratio < 1.5, sv.and.ratio);
   const wr = await page.evaluate(() => (window.__writes || []).filter(x => !/^actlog:/.test(x.key)).map(x => x.key));
   check('ไม่มีการเขียนข้อมูล', wr.length === 0, wr);
+
+  // ---- 25/12 AY: หมายเหตุที่พิมพ์เอง (เช่น ยอดออฟฟิศเกิน 1 กก.) แตะวันที่ในตาราง → ขึ้นในกล่องของรูปจำนวนสินค้า ----
+  const NOTE = 'กุ้งตัดปาก ยอดรวมออฟฟิศ 58 กก. รวมรายสาขาได้ 57 กก. เกิน 1 กก. แจ้งออฟฟิศแล้ว';
+  const total0 = t.tot.join('|');
+  await page.click('#monthLedger [data-feeday="2026-11-03"]');
+  await page.fill('#dashNoteTextarea', NOTE);
+  await page.evaluate(() => saveDashNote_());
+  await page.waitForSelector('#monthLedger [data-monthfeenote="2026-11-03"]', { timeout: 15000 });
+  const nt = await page.evaluate(async () => {
+    const o = CanvasRenderingContext2D.prototype.fillText; let txt = []; CanvasRenderingContext2D.prototype.fillText = function (x, ...a) { txt.push(String(x)); return o.call(this, x, ...a); };
+    const done = async () => { await new Promise(r => setTimeout(r, 60)); for (let i = 0; i < 80 && document.getElementById('feeImgSave').disabled; i++) await new Promise(r => setTimeout(r, 100)); const t = txt.join(''); txt = []; return t; };
+    const btn = k => document.querySelector(`#feeImgSheet [data-fi=${k}]`);
+    feeImgOpen_(1); const on = await done(); btn('nq').click(); const off = await done(); btn('nq').click(); await done(); btn('dt').click(); const only = await done(); btn('t0').click(); const tab0 = await done(), hid = btn('nq').style.display === 'none'; feeImgClose_();
+    CanvasRenderingContext2D.prototype.fillText = o;
+    const keys = (window.__writes || []).filter(x => !/^(actlog:|dayRevs$)/.test(x.key)).map(x => x.key + ':' + JSON.stringify(x.path || x.ops || ''));
+    const tot = [...document.querySelectorAll('#monthLedger tr.fee-total-row td')].map(x => x.textContent).join('|');
+    closedMonths_ = { '2026-11': { at: 1 } }; const n0 = window.__writes.length; openDayNoteModalFor_('2026-11-04', '', 'feeNote'); document.getElementById('dashNoteTextarea').value = 'x'; await saveDashNote_(); const locked = window.__writes.length === n0; closedMonths_ = {}; closeDashNoteModal_();
+    return { on, off, only, tab0, hid, keys, tot, locked, over: document.documentElement.scrollWidth - innerWidth };
+  });
+  check('หมายเหตุวันที่ 3 ขึ้นในรูปตั้งแต่เปิด และเรียงก่อนวันที่ 16', sq(nt.on).includes(sq(NOTE)) && sq(nt.on).indexOf(sq(NOTE)) < sq(nt.on).indexOf(sq(C)), nt.on);
+  check('ปุ่ม 📝 ปิดหมายเหตุได้ / ปิด 📋 เหลือแต่หมายเหตุ / รูปตารางไม่ใส่เอง', !sq(nt.off).includes('ออฟฟิศ') && sq(nt.off).includes(sq(C)) && sq(nt.only).includes(sq(NOTE)) && !sq(nt.only).includes(sq(C)) && !nt.tab0.includes('ออฟฟิศ') && nt.hid, nt);
+  check('ใส่หมายเหตุ = เขียนช่องหมายเหตุวันนั้นที่เดียว ยอดรวมไม่เปลี่ยน', nt.keys.length === 1 && /2026-11-03/.test(nt.keys[0]) && nt.tot === total0 && nt.over <= 0, nt);
+  check('เดือนที่ปิดแล้วไม่เขียน', nt.locked, nt.locked);
   await finish(browser);
 })();

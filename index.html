@@ -4299,6 +4299,8 @@ button.plc{cursor:pointer;} .plc.pos{background:color-mix(in srgb,#8FC1FA var(--
 #monthLedger table.fl2 tr.fee-total-row td,#monthLedger table.fl2 tr.fee-total-row td:is(.fee-kg-col,.fee-qty-col,.fee-sum-col,.fee-cum-col,.fee-amt-col){background:#1F3F86!important;color:#fff!important;border-radius:0;border-top:0;padding-top:9px!important;padding-bottom:9px!important;font-size:14px;} #monthLedger table.fl2 tr.fee-total-row td:is(.fee-kg-col,.fee-sum-col,.fee-cum-col){color:#FFE48F!important;}
 #monthLedger table.fl2 .fee-note-icons{gap:1px;} #monthLedger table.fl2 td.fee-note-col{white-space:nowrap;} #monthLedger table.fl2 .fee-ns-row td{text-align:left!important;} #monthLedger table.fl2 .fee-ns-txt{margin:0;white-space:normal;}
 #monthLedger tr.fee-ns-row[hidden]{display:none;}
+#monthLedger .fee-daybtn{padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;line-height:inherit;min-width:0;min-height:0;cursor:pointer;box-shadow:none;} #monthLedger .fee-daybtn:active{transform:scale(.92);}
+.fee-dayhint{margin:6px 2px 0;font-size:12.5px;font-weight:600;color:#45506B;text-align:center;} html[data-theme=neon] .fee-dayhint{color:#C9D3F2;}
 #monthLedger .fee-cut{display:inline-flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap;} #monthLedger .fee-cut s{color:#C01E2E;text-decoration:line-through;text-decoration-thickness:1.5px;font-size:.92em;} #monthLedger .fee-cut b{font-weight:800;}
 html[data-theme=neon] #monthLedger .fee-cut s{color:#FF9AA6;}
 @media (max-width:520px){#monthLedger .fee-cut{flex-direction:column;align-items:center;gap:0;line-height:1.05;}}
@@ -9393,7 +9395,7 @@ async function getMonthDays(monthVal){
     const totals = computeFeeTotals(d.orders, d);
     const fee = computeFee(totals);
     const hasOrders = Object.keys(d.orders||{}).some(c=>orderRowHasOrder_(d.orders[c]));
-    return {iso, totals, fee, hasOrders, note: d.feeNote||'', noStock: noStockSummaryText_(d), miss: feeMiss_(d, totals)};
+    return {iso, totals, fee, hasOrders, note: String(d.feeNote||''), noStock: noStockSummaryText_(d), miss: feeMiss_(d, totals)};
   });
 }
 // สินค้าที่สั่งไว้แต่ไม่ได้ส่งครบ (ไม่มีสินค้า/ส่งขาด) — ฐานเดียวกับตาราง Brand Fee (ไม่นับสาขาแยกส่ง) แสดงผลอย่างเดียว ยอดรวม/เงินใช้จำนวนที่ส่งจริงเหมือนเดิม
@@ -9452,7 +9454,7 @@ async function renderMonthFee(){
         const fut = blank && r.iso > feeToday_; // AY 20–21/12: วันที่ยังไม่ถึงไม่ต้องโชว์เป็นแถวว่างยาว (ซ่อนด้วย CSS; วันผ่านมาแล้วที่ไม่มีออเดอร์ยังโชว์ กรอกหมายเหตุได้)
         const icons = (r.noStock ? `<button type="button" class="fee-ns-btn" data-feens="${r.iso}" title="${escapeHtml('ไม่มีสินค้า (ไม่นับ fee): '+r.noStock)}" aria-label="ไม่มีสินค้าวันนี้" aria-expanded="false">📦</button>` : '') + (r.note ? `<button type="button" class="monthfee-note-btn" data-monthfeenote="${r.iso}" title="${escapeHtml(r.note)}" aria-label="ดู/แก้ไขหมายเหตุ">📝</button>` : '');
         return `<tr class="${fut?'fee-future':''}"${blank?' style="color:var(--text-faint);"':''}>
-          <td class="fee-note-col"><span class="dateic" title="${formatDDMMYYYY(r.iso)}">${calIconHTML_(r.iso,'sm')}</span>${icons ? `<span class="fee-note-icons">${icons}</span>` : ''}</td>
+          <td class="fee-note-col">${fut ? `<span class="dateic" title="${formatDDMMYYYY(r.iso)}">${calIconHTML_(r.iso,'sm')}</span>` : `<button type="button" class="dateic fee-daybtn" data-feeday="${r.iso}" title="${formatDDMMYYYY(r.iso)} แตะเพื่อใส่หมายเหตุ" aria-label="ใส่หมายเหตุวันที่ ${formatDDMMYYYY(r.iso)}">${calIconHTML_(r.iso,'sm')}</button>`}${icons ? `<span class="fee-note-icons">${icons}</span>` : ''}</td>
           ${PRODUCTS.map(p=>`<td class="num${p.id==='p7'?' fee-qty-col fee-g-start':''}">${r.miss[p.id] ? `<span class="fee-cut" title="ออเดอร์ ${n0_(r.miss[p.id].ordered)} ส่งจริง ${n0_(r.totals[p.id])}"><s aria-label="ออเดอร์">${n0_(r.miss[p.id].ordered)}</s><b>${n0_(r.totals[p.id])}</b></span>` : cell(r.totals[p.id])}</td>`).join('')}
           <td class="num fee-kg-col fee-g-start">${cell(r.fee.kg)}</td>
           <td class="num fee-amt-col fee-g-start">${cell(r.fee.kgAmt)}</td>
@@ -9462,7 +9464,7 @@ async function renderMonthFee(){
         </tr>${r.noStock ? `<tr class="fee-ns-row" hidden><td colspan="13"><span class="fee-ns-txt">📦 ไม่มีสินค้า: ${escapeHtml(r.noStock)}</span></td></tr>` : ''}`;
       }).join('')}
       ${totalRow}
-    </table></div>`;
+    </table></div><div class="fee-dayhint">📝 แตะวันที่เพื่อใส่หมายเหตุ</div>`;
     // กดไอคอน 📝 เพื่อเปิดดู/แก้ไขหมายเหตุ Brand Fee ของวันนั้นๆ ได้เหมือนเดิม (ใช้ modal UI เดียวกับปุ่ม 📝 บนแดชบอร์ด
     // แต่ระบุฟิลด์เป็น feeNote ชัดเจน — คนละฟิลด์กับ dashNote ของแดชบอร์ด ไม่เชื่อมกัน) ไม่ต้องมีกล่อง input ค้างอยู่ทุกแถว
     // ให้บรรทัดห่างกันเหมือนเดิมอีกต่อไป
@@ -9471,8 +9473,9 @@ async function renderMonthFee(){
       const t = btn.closest('tr').nextElementSibling; if(!t || !t.classList.contains('fee-ns-row')) return;
       t.hidden = !t.hidden; btn.setAttribute('aria-expanded', String(!t.hidden)); btn.classList.toggle('on', !t.hidden);
     }));
-    ledgerEl.querySelectorAll('[data-monthfeenote]').forEach(btn=>btn.addEventListener('click', ()=>{
-      const iso = btn.getAttribute('data-monthfeenote');
+    // AY 25/12: ใส่หมายเหตุวันที่ยังไม่มีหมายเหตุได้จากตารางเลย (เดิมมีแต่ปุ่มแก้ของวันที่มีแล้ว)
+    ledgerEl.querySelectorAll('[data-monthfeenote],[data-feeday]').forEach(btn=>btn.addEventListener('click', ()=>{
+      const iso = btn.getAttribute('data-monthfeenote') || btn.getAttribute('data-feeday');
       const row = ledgerRows.find(x=>x.iso===iso);
       openDayNoteModalFor_(iso, row ? row.note : '', 'feeNote');
     }));
@@ -9500,7 +9503,7 @@ async function renderMonthFee(){
 const FEE_SHORT_ = {p1:'แช่', p2:'ดอง', p3:'ตัดปาก', p4:'ปูจืด', p5:'หมึก', p6:'เชอรี่', p7:'นางรม'};
 // ---- 📷 บันทึกตาราง Brand Fee เป็นรูป (AY สั่ง 24/12) — วาดเองบน canvas จากตัวเลขชุดเดียวกับตาราง; เปิดมาเป็นจำนวนล้วน ไม่มีราคา; ไม่เขียนข้อมูล ----
 let feeImgCtx_ = null, feeImgBlob_ = null, feeImgUrl_ = '', feeImgSeq_ = 0;
-const feeImgOpt_ = {p:[1,1,1,1,1,1,1], kg:1, fee:0, cum:0, nt:0, dt:1, half:0, tab:0}; // dt = กล่องรายละเอียดประจำเดือนในรูปจำนวนสินค้า; tab 0 = ตารางรายวัน, 1 = จำนวนสินค้า (หัวข้อโอนให้บริษัททวีโชค)
+const feeImgOpt_ = {p:[1,1,1,1,1,1,1], kg:1, fee:0, cum:0, nt:0, dt:1, nq:1, half:0, tab:0}; // dt = กล่องรายละเอียดประจำเดือนในรูปจำนวนสินค้า, nq = หมายเหตุที่พิมพ์เองในกล่องเดียวกัน; tab 0 = ตารางรายวัน, 1 = จำนวนสินค้า (หัวข้อโอนให้บริษัททวีโชค)
 const feeImgPic_ = {};
 function feeImgLoad_(){
   if(!feeImgPic_.ready) feeImgPic_.ready = Promise.all(PRODUCTS.map(p=>p.id).concat('chef').map(k=>new Promise(res=>{ const im = new Image(); im.onload = im.onerror = ()=>res(); im.src = KM_PIC_[k]; feeImgPic_[k] = im; }))
@@ -9581,10 +9584,10 @@ function feeImgQtyItems_(ctx, half){
   const day = r=>Number(r.iso.slice(8,10)), rows = ctx.rows.filter(r=>r.hasOrders && (half===0 || (half===1 ? day(r)<=15 : day(r)>15)));
   return PRODUCTS.map(p=>{ const qty = Math.round(rows.reduce((a,r)=>a+Number(r.totals[p.id]||0),0)*100)/100; return {p, qty, amt: qty*(p.id==='p7'?3:5)}; });
 }
-// วัน+สินค้าที่สั่งแต่ไม่ได้ส่งครบ ในช่วง/สินค้าที่เลือกไว้
+// บรรทัดในกล่องรายละเอียดประจำเดือน: สินค้าที่สั่งแต่ไม่ได้ส่งครบ (📋) + หมายเหตุที่พิมพ์เอง (📝) ในช่วงที่เลือก เรียงตามวัน
 function feeImgMiss_(ctx, O){
   const day = r=>Number(r.iso.slice(8,10));
-  return ctx.rows.filter(r=>O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)).flatMap(r=>PRODUCTS.filter((p,i)=>O.p[i] && r.miss[p.id]).map(p=>({iso:r.iso, text:feeMissText_(p, r.miss[p.id])})));
+  return ctx.rows.filter(r=>O.half===0 || (O.half===1 ? day(r)<=15 : day(r)>15)).flatMap(r=>(O.dt ? PRODUCTS.filter((p,i)=>O.p[i] && r.miss[p.id]).map(p=>({iso:r.iso, text:feeMissText_(p, r.miss[p.id])})) : []).concat(O.nq && r.note.trim() ? [{iso:r.iso, text:r.note.trim()}] : []));
 }
 async function feeImgQtyDraw_(ctx, me){
   const O = feeImgOpt_, N = '"Roboto Condensed","Noto Sans Thai",sans-serif', H = '"Noto Sans Thai",sans-serif', f = v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -9593,7 +9596,7 @@ async function feeImgQtyDraw_(ctx, me){
   const foot = []; if(O.kg){ const kg = its.filter(i=>i.p.id!=='p7'), oy = its.find(i=>i.p.id==='p7'); if(kg.length) foot.push(['รวม', f(kg.reduce((a,i)=>a+i.qty,0)), 'กก.']); if(oy) foot.push(['นางรม', f(oy.qty), oy.p.unit]); }
   if(O.fee) foot.push(['รวมเงิน', f(its.reduce((a,i)=>a+i.amt,0)), 'บาท']);
   const fh = foot.length ? 74 : 0, h1 = h0 + nr*(bh+gap) + (fh ? fh : -gap), cv = document.createElement('canvas'), mg = cv.getContext('2d'), NF = '600 17px '+H, lh = 26; mg.font = NF;
-  const miss = (O.dt ? feeImgMiss_(ctx, O) : []).map(m=>{ const ls = feeImgWrap_(mg, m.text, W-pad*2-88); return {iso:m.iso, ls, h:Math.max(46, ls.length*lh)+14}; });
+  const miss = feeImgMiss_(ctx, O).map(m=>{ const ls = feeImgWrap_(mg, m.text, W-pad*2-88); return {iso:m.iso, ls, h:Math.max(46, ls.length*lh)+14}; });
   const mh = miss.length ? 48 + miss.reduce((a,m)=>a+m.h,0) + 6 : 0, h = h1 + (mh ? gap+mh : 0) + pad, sc = Math.min(2, Math.sqrt(16e6/(W*h))); // iPhone วาดรูปได้ไม่เกินราว 16 ล้านจุด
   cv.width = W*sc; cv.height = h*sc; const g = cv.getContext('2d'); g.scale(sc,sc);
   const tx = (t,x,y,font,col,al)=>{ g.font = font; g.fillStyle = col; g.textAlign = al||'left'; g.textBaseline = 'middle'; g.fillText(t,x,y); return g.measureText(t).width; };
@@ -9619,11 +9622,11 @@ async function feeImgQtyDraw_(ctx, me){
 function feeImgClose_(){ const o = document.getElementById('feeImgSheet'); if(o) o.remove(); }
 function feeImgOpen_(tab){
   if(!feeImgCtx_){ showToast('รอตารางโหลดก่อน'); return; }
-  feeImgOpt_.tab = tab===1 ? 1 : 0; feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; feeImgOpt_.nt = 0; feeImgOpt_.dt = 1; feeImgOpt_.half = 0; feeImgOpt_.p.fill(1); feeImgOpt_.kg = 1; // ครบทุกสินค้า ทั้งเดือน + เปิดใหม่ทุกครั้ง = ไม่มีเงิน/หมายเหตุในรูป (กันเผลอส่งออกไป)
+  feeImgOpt_.tab = tab===1 ? 1 : 0; feeImgOpt_.fee = 0; feeImgOpt_.cum = 0; feeImgOpt_.nt = 0; feeImgOpt_.dt = 1; feeImgOpt_.nq = 1; feeImgOpt_.half = 0; feeImgOpt_.p.fill(1); feeImgOpt_.kg = 1; // ครบทุกสินค้า ทั้งเดือน + เปิดใหม่ทุกครั้ง = ไม่มีเงินในรูป (กันเผลอส่งออกไป); หมายเหตุ: รูปตาราง = ปิด, รูปจำนวนสินค้า = เปิด (AY อยากให้ออฟฟิศเห็น กด 📝 ปิดได้)
   feeImgClose_(); const o = document.createElement('div'); o.id = 'feeImgSheet'; o.className = 'fimg'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','บันทึกตารางเป็นรูป');
   const chip = (k,inner,lb,cls)=>`<button type="button" data-fi="${k}" class="${cls||''}" aria-label="${lb}" title="${lb}">${inner}</button>`;
   o.innerHTML = `<div class="fimg-c"><div class="fimg-t" role="group" aria-label="เลือกรูปที่จะบันทึก">${chip('t0','📊 ตาราง','ตารางรายวัน')}${chip('t1','📦 จำนวนสินค้า','จำนวนสินค้า โอนให้บริษัททวีโชค')}</div><div class="fimg-p">${PRODUCTS.map((p,i)=>chip('p'+i, `<img src="${KM_PIC_[p.id]}" alt="">`, p.name)).join('')}</div>
-    <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','ใส่ยอดเงิน','m')}${chip('cum','📈','เงินสะสม','m')}${chip('nt','📝','ใส่หมายเหตุ')}${chip('dt','📋','รายละเอียดประจำเดือน')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
+    <div class="fimg-r">${chip('kg','⚖️','รวม กก.')}${chip('fee','💵','ใส่ยอดเงิน','m')}${chip('cum','📈','เงินสะสม','m')}${chip('nt','📝','ใส่หมายเหตุ')}${chip('dt','📋','ออเดอร์ที่ไม่มีสินค้า')}${chip('nq','📝','หมายเหตุที่พิมพ์เอง')}<span class="fimg-sp"></span>${chip('h0','🗓️','ทั้งเดือน')}${chip('h1','<b class="num">1–15</b>','วันที่ 1–15')}${chip('h2','<b class="num">16+</b>','วันที่ 16 ถึงสิ้นเดือน')}</div>
     <div class="fimg-v"><img id="feeImgOut" alt="ตัวอย่างรูปที่จะบันทึก"></div>
     <div class="fimg-b"><button type="button" data-fi="x" aria-label="ปิด" title="ปิด">✕</button><button type="button" id="feeImgSave" data-fi="save" disabled>💾 บันทึกรูป</button></div></div>`;
   document.body.appendChild(o); feeImgSync_(); feeImgDraw_();
@@ -9640,7 +9643,7 @@ function feeImgOpen_(tab){
     feeImgSync_(); feeImgDraw_();
   });
 }
-function feeImgSync_(){ const O = feeImgOpt_; document.querySelectorAll('#feeImgSheet [data-fi]').forEach(b=>{ const k = b.getAttribute('data-fi'); if(k==='x' || k==='save') return; const v = /^p\d$/.test(k) ? O.p[+k[1]] : /^h\d$/.test(k) ? O.half === +k[1] : /^t\d$/.test(k) ? O.tab === +k[1] : O[k]; b.setAttribute('aria-pressed', String(!!v)); if(k==='cum' || k==='nt') b.style.display = O.tab===1 ? 'none' : ''; if(k==='dt') b.style.display = O.tab===1 && feeImgCtx_ && feeImgCtx_.rows.some(r=>Object.keys(r.miss).length) ? '' : 'none'; }); }
+function feeImgSync_(){ const O = feeImgOpt_; document.querySelectorAll('#feeImgSheet [data-fi]').forEach(b=>{ const k = b.getAttribute('data-fi'); if(k==='x' || k==='save') return; const v = /^p\d$/.test(k) ? O.p[+k[1]] : /^h\d$/.test(k) ? O.half === +k[1] : /^t\d$/.test(k) ? O.tab === +k[1] : O[k]; b.setAttribute('aria-pressed', String(!!v)); if(k==='cum' || k==='nt') b.style.display = O.tab===1 ? 'none' : ''; if(k==='dt') b.style.display = O.tab===1 && feeImgCtx_ && feeImgCtx_.rows.some(r=>Object.keys(r.miss).length) ? '' : 'none'; if(k==='nq') b.style.display = O.tab===1 && feeImgCtx_ && feeImgCtx_.rows.some(r=>r.note.trim()) ? '' : 'none'; }); }
 async function feeImgSave_(){
   const blob = feeImgBlob_; if(!blob || !feeImgCtx_) return;
   const name = `${feeImgOpt_.tab===1 ? 'product-qty' : 'brand-fee'}-${feeImgCtx_.monthVal}.png`;
@@ -11903,6 +11906,7 @@ async function saveDashNote_(){
   const iso = dashNoteModalIso_ || currentDate;
   const field = dashNoteModalField_ || 'dashNote';
   const value = document.getElementById('dashNoteTextarea').value;
+  if(isMonthClosed_(iso)){ showToast('เดือนนี้ปิดแล้ว ปลดล็อกเดือนในหน้าตั้งค่าก่อน แล้วค่อยใส่หมายเหตุ'); return; }
   try{
     const fresh = await writeDayFieldPath_(iso, [field], value);
     logActivity_(`${field==='feeNote'?'แก้หมายเหตุ Brand Fee':'แก้บันทึกวันนี้'} — วันที่ ${formatDDMMYYYY(iso)}`);
@@ -21837,7 +21841,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-25.4';
+const APP_BUILD = '2026-12-25.5';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

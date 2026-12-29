@@ -5,8 +5,8 @@ const { launch, openApp, makeChecker } = require('../helpers');
 // 🚚 ชื่อรถ/คนส่งของบิลขนส่ง ขึ้นในวงเล็บหลัง "จ่ายให้": ฟอร์มล็อต / นำเข้าเป็นก้อน / แก้บิล / บิลเก่าอ่านจากหมายเหตุล็อต (ไม่เขียนข้อมูล)
 const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots');
 const T = '2026-12-28';
-const KP = 'ขุนพล(พี่เบียร์)🍻';
-const lot = (bid, i, d, note, more) => Object.assign({ id: `${bid}-${i}`, billId: bid, productId: ['p4', 'p7'][i], seller: 'ตลาดทะเลไทย📦', sellerNote: 'เจ้ตุ้ม', buyDate: d, qtyTotal: 10, pricePerKg: 130, extra: 100, note, draws: [] }, more);
+const KP = 'รถเอ(พี่บี)🍻';
+const lot = (bid, i, d, note, more) => Object.assign({ id: `${bid}-${i}`, billId: bid, productId: ['p4', 'p7'][i], seller: 'ตลาดทะเลไทย📦', sellerNote: 'เจ้ซี', buyDate: d, qtyTotal: 10, pricePerKg: 130, extra: 100, note, draws: [] }, more);
 const tb = (bid, d, more) => Object.assign({ id: 'lt' + bid, billId: bid, payee: 'ขนส่ง🛻', amount: 200, buyDate: d, productLabel: '🦀ปู', paid: false, paidDate: null }, more);
 const tail = ' • ส่วนค่าขนส่ง ฿100 (จ่ายแยกให้ ขนส่ง🛻)';
 const lots = [
@@ -14,11 +14,11 @@ const lots = [
   lot('billB', 0, '2026-12-26', 'Lalamoveกระบะ' + tail), lot('billB', 1, '2026-12-26', 'Lalamoveกระบะ' + tail),
   lot('billC', 0, '2026-12-20', 'ของสวยมาก'), // ไม่มีส่วนค่าขนส่ง = หมายเหตุทั่วไป ห้ามขึ้นเป็นชื่อรถ
   lot('billD', 0, '2026-12-19', 'ของแช่แข็ง' + tail, { transPayeeNote: '' }), // บิลใหม่ที่ไม่ได้ใส่ชื่อรถ
-  lot('billE', 0, '2026-12-13', 'ขุนพล(พี่เบียร์)🍺' + tail)
+  lot('billE', 0, '2026-12-13', 'รถเอ(พี่บี)🍺' + tail)
 ];
 const store = () => ({
   rawLots: JSON.parse(JSON.stringify(lots)),
-  lotProductBills: ['billA', 'billB', 'billC', 'billD', 'billE'].map(b => ({ id: 'lp' + b, billId: b, seller: 'ตลาดทะเลไทย📦', sellerNote: 'เจ้ตุ้ม', amount: 1300, buyDate: lots.find(l => l.billId === b).buyDate, productLabel: '🦀ปู', paid: false, paidDate: null })),
+  lotProductBills: ['billA', 'billB', 'billC', 'billD', 'billE'].map(b => ({ id: 'lp' + b, billId: b, seller: 'ตลาดทะเลไทย📦', sellerNote: 'เจ้ซี', amount: 1300, buyDate: lots.find(l => l.billId === b).buyDate, productLabel: '🦀ปู', paid: false, paidDate: null })),
   lotTransportBills: [tb('billA', T), tb('billB', '2026-12-26', { amount: 599 }), tb('billC', '2026-12-20'), tb('billD', '2026-12-19', { payeeNote: '' }), tb('billE', '2026-12-13', { payee: 'พี่พัฒน์', note: 'เที่ยวพิเศษ' })]
 });
 
@@ -44,7 +44,7 @@ const store = () => ({
   }));
   check('1 old bill shows carrier in brackets', old.row === `ขนส่ง🛻 (${KP})`, old.row);
   check('1 all-expense list: per-bill name; general note / blank new bill stay without name',
-    JSON.stringify(old.exp) === JSON.stringify([`ขนส่ง🛻 (${KP})`, 'ขนส่ง🛻 (Lalamoveกระบะ)', 'ขนส่ง🛻', 'ขนส่ง🛻', 'พี่พัฒน์ (ขุนพล(พี่เบียร์)🍺)']), old.exp);
+    JSON.stringify(old.exp) === JSON.stringify([`ขนส่ง🛻 (${KP})`, 'ขนส่ง🛻 (Lalamoveกระบะ)', 'ขนส่ง🛻', 'ขนส่ง🛻', 'พี่พัฒน์ (รถเอ(พี่บี)🍺)']), old.exp);
   check('1 display only: no lot/bill writes', old.writes === 0, old.writes);
   fs.mkdirSync(SHOT_DIR, { recursive: true });
 
@@ -53,7 +53,7 @@ const store = () => ({
   check('2 chips deduped, newest first', JSON.stringify(await chips()) === JSON.stringify(['🚚 ' + KP, '🚚 Lalamoveกระบะ']), await chips());
   await page.evaluate(() => { const s = document.getElementById('lotTransportPayee'); s.value = 'พี่พัฒน์'; s.dispatchEvent(new Event('change')); });
   await page.waitForTimeout(150);
-  check('2 chips follow payee', JSON.stringify(await chips()) === JSON.stringify(['🚚 ขุนพล(พี่เบียร์)🍺']), await chips());
+  check('2 chips follow payee', JSON.stringify(await chips()) === JSON.stringify(['🚚 รถเอ(พี่บี)🍺']), await chips());
   await page.evaluate(() => {
     const s = document.getElementById('lotTransportPayee'); s.value = 'ขนส่ง🛻'; s.dispatchEvent(new Event('change'));
     setCardFoldByH3('เพิ่มล็อตใหม่', false);
@@ -85,7 +85,7 @@ const store = () => ({
   const mk = await page.evaluate(ls => ({
     named: lotBillMissingOps_(ls.map(l => ({ ...l, id: 'o' + l.id, billId: 'old1' })), [], []).transportOps[0].push,
     blank: lotBillMissingOps_(ls.map(l => ({ ...l, billId: 'old2', transPayeeNote: '' })), [], []).transportOps[0].push,
-    legacy: lotBillMissingOps_([{ id: 'x', billId: 'old3', buyDate: '2026-12-01', extra: 50, note: 'ขุนพล • ส่วนค่าขนส่ง ฿50', productId: 'p4' }], [], []).transportOps[0].push
+    legacy: lotBillMissingOps_([{ id: 'x', billId: 'old3', buyDate: '2026-12-01', extra: 50, note: 'รถเอ • ส่วนค่าขนส่ง ฿50', productId: 'p4' }], [], []).transportOps[0].push
   }), nw.ls);
   check('3 recreated bill keeps carrier / blank stays blank / legacy bill shape unchanged', mk.named.payeeNote === 'Lalamoveกระบะ' && mk.named.amount === 333 && mk.blank.payeeNote === '' && !('payeeNote' in mk.legacy), mk);
 
@@ -95,6 +95,12 @@ const store = () => ({
   await page.evaluate(() => document.querySelector('[data-lottransedit="ltbillA"]').click());
   await page.waitForTimeout(150);
   check('4 edit box prefilled', (await page.inputValue('#lottranscarrier-ltbillA')) === KP);
+  // ล็อตโหลดไม่ได้ (ช่องว่าง) แล้วกดบันทึก → ห้ามเขียนชื่อว่างทับ
+  await page.evaluate(() => { document.getElementById('lottranscarrier-ltbillA').value = ''; document.getElementById('lottranscarrier-ltbillA').setAttribute('data-shown', ''); document.querySelector('[data-lottransfieldsave="ltbillA"]').click(); });
+  await page.waitForTimeout(300);
+  check('4 unchanged box writes no payeeNote, old name still shown', await page.evaluate(() => !('payeeNote' in window.__store.lotTransportBills.find(b => b.id === 'ltbillA')) && [...document.querySelectorAll('#lotTransportList .n')].some(x => x.textContent.includes('รถเอ(พี่บี)🍻'))));
+  await page.evaluate(() => document.querySelector('[data-lottransedit="ltbillA"]').click());
+  await page.waitForTimeout(150);
   await page.fill('#lottranscarrier-ltbillA', '<b>รถใหม่</b>');
   await page.evaluate(() => document.querySelector('[data-lottransfieldsave="ltbillA"]').click());
   await page.waitForTimeout(300);
@@ -112,7 +118,7 @@ const store = () => ({
   // 5) นำเข้าเป็นก้อน: ชื่อรถ= ต่อบรรทัด และจากบรรทัด "ทุกบิล"
   await page.evaluate(() => { settings.purchaseSellers = ['พี่พัฒน์', 'ตลาดทะเลไทย📦', 'ขนส่ง🛻']; });
   await page.evaluate(() => setCardFoldByH3('นำเข้าบิลล็อตเป็นก้อน', false));
-  await page.fill('#lotImportText', ['ทุกบิล | ผู้ขาย=ตลาดทะเลไทย | จ่ายให้=ขนส่ง | ชื่อรถ=ขุนพล',
+  await page.fill('#lotImportText', ['ทุกบิล | ผู้ขาย=ตลาดทะเลไทย | จ่ายให้=ขนส่ง | ชื่อรถ=รถเอ',
     '2026-12-01 | ปู=10@130 | ค่าส่ง=100 | รวม=1400',
     '2026-12-02 | ปู=10@130 | ค่าส่ง=100 | ชื่อรถ=Lalamove | หมายเหตุ=ของสวย | รวม=1400',
     '2026-12-03 | ปู=10@130 | รวม=1300',
@@ -120,11 +126,11 @@ const store = () => ({
   await page.evaluate(() => previewLotImport_());
   await page.waitForTimeout(200);
   const pv = await page.evaluate(() => ({ t: document.getElementById('lotImportPreview').textContent, ok: document.querySelectorAll('[data-lotimp="ok"]').length, err: document.querySelectorAll('[data-lotimp="err"]').length }));
-  check('5 preview shows names; name without ship fee flagged', pv.ok === 3 && pv.err === 1 && pv.t.includes('ขนส่ง🛻 (ขุนพล)') && pv.t.includes('ขนส่ง🛻 (Lalamove)'), pv);
+  check('5 preview shows names; name without ship fee flagged', pv.ok === 3 && pv.err === 1 && pv.t.includes('ขนส่ง🛻 (รถเอ)') && pv.t.includes('ขนส่ง🛻 (Lalamove)'), pv);
   await page.evaluate(() => saveLotImport_());
   await page.waitForTimeout(300);
   const im = await page.evaluate(() => window.__store.lotTransportBills.filter(b => b.buyDate < '2026-12-10').map(b => [b.buyDate, b.payee, b.payeeNote, b.amount]));
-  check('5 imported bills carry names', JSON.stringify(im) === JSON.stringify([['2026-12-01', 'ขนส่ง🛻', 'ขุนพล', 100], ['2026-12-02', 'ขนส่ง🛻', 'Lalamove', 100]]), im);
+  check('5 imported bills carry names', JSON.stringify(im) === JSON.stringify([['2026-12-01', 'ขนส่ง🛻', 'รถเอ', 100], ['2026-12-02', 'ขนส่ง🛻', 'Lalamove', 100]]), im);
   check('5 no whole-array set', await page.evaluate(() => window.__writes.filter(w => w.op === 'set' && /^(rawLots|lot(Product|Transport)Bills)/.test(w.key)).length) === 0);
 
   // แคปจอรายการบิล + ล้นจอ (หน้าใหม่ ข้อมูลเดิม) ทุกธีม

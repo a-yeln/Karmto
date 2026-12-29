@@ -4903,7 +4903,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
     <div id="purchSecLotImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
       <h3>📥 นำเข้าบิลล็อตเป็นก้อน</h3>
       <div class="hint">วาง 1 บรรทัด = 1 บิล (บรรทัด "ทุกบิล | ผู้ขาย=…" ใส่ครั้งเดียวใช้ทุกบรรทัด, ชื่อไม่ต้องใส่อีโมจิ) → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
-      <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | ชื่อรถ=ขุนพล(พี่เบียร์) | รวม=8200"></textarea>
+      <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | ชื่อรถ=พี่เอ | รวม=8200"></textarea>
       <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="lotImportTplBtn" type="button" style="flex:0 0 auto;width:auto;">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="lotImportPreviewBtn" type="button" style="flex:1;">👀 ดูก่อนบันทึก</button></div>
       <div id="lotImportPreview" style="margin-top:8px;"></div>
       <button class="btn" id="lotImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
@@ -4930,7 +4930,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       <div class="lot-grid" style="margin-top:8px;">
         <div class="field"><label>🚚 ค่าขนส่งทั้งทริป</label><input type="number" step="1" id="lotTransportTotal" placeholder="0"></div>
         <div class="field"><label>จ่ายให้ใคร</label><select id="lotTransportPayee"><option value="">— ไม่ระบุ —</option></select></div>
-        <div class="field lot-wide"><label>ชื่อรถ/คนส่ง <span class="subhint">(ขึ้นในวงเล็บหลังชื่อขนส่ง)</span></label><input type="text" id="lotTransportPayeeNote" maxlength="80" placeholder="เช่น ขุนพล(พี่เบียร์) / Lalamove กระบะ"><div id="lotCarrierChips" class="carrier-chips"></div></div>
+        <div class="field lot-wide"><label>ชื่อรถ/คนส่ง <span class="subhint">(ขึ้นในวงเล็บหลังชื่อขนส่ง)</span></label><input type="text" id="lotTransportPayeeNote" maxlength="80" placeholder="เช่น พี่เอ / Lalamove กระบะ"><div id="lotCarrierChips" class="carrier-chips"></div></div>
         <div class="field lot-wide"><label>หมายเหตุ</label><input type="text" id="lotNote" placeholder="เช่น ตลาดใหม่ คุณสมชาย"></div>
       </div>
       <div id="lotFormTotal" class="hint" style="margin-top:4px;font-weight:700;color:var(--accent-ink);"></div>
@@ -17550,7 +17550,7 @@ async function renderLotTransportList(){
             ${(b.payee && !settings.purchaseSellers.includes(b.payee) ? [b.payee, ...settings.purchaseSellers] : settings.purchaseSellers).map(s=>`<option value="${escapeHtml(s)}" ${s===b.payee?'selected':''}>${escapeHtml(s)}</option>`).join('')}
           </select>
           <label style="margin-top:6px;">ชื่อรถ/คนส่ง (ขึ้นในวงเล็บ)</label>
-          <input type="text" id="lottranscarrier-${escapeHtml(b.id)}" maxlength="80" value="${escapeHtml(carrier)}" placeholder="เช่น ขุนพล(พี่เบียร์)">
+          <input type="text" id="lottranscarrier-${escapeHtml(b.id)}" maxlength="80" value="${escapeHtml(carrier)}" data-shown="${escapeHtml(carrier)}" placeholder="เช่น พี่เอ / Lalamove กระบะ">
           <label style="margin-top:6px;">ความคิดเห็น/หมายเหตุ (ถ้ามี)</label>
           <input type="text" id="lottransnote-${escapeHtml(b.id)}" value="${escapeHtml(b.note)}" placeholder="เช่น ค่าขนส่งเที่ยวพิเศษ">
           <div style="display:flex;gap:6px;margin-top:6px;">
@@ -17655,12 +17655,13 @@ async function renderLotTransportList(){
     const noteInput = document.getElementById(`lottransnote-${id}`);
     const payeeInput = document.getElementById(`lottranspayee-${id}`);
     const carrierInput = document.getElementById(`lottranscarrier-${id}`);
+    // ชื่อรถ: เขียนเฉพาะเมื่อแก้ช่องนี้จริง — ถ้าล็อตโหลดไม่ได้ช่องจะว่าง ห้ามบันทึกว่างทับชื่อของบิลเก่า
     const newAmount = Number((amtInput && amtInput.value) || 0);
     if(newAmount<=0){ showToast('กรอกยอดบิลให้ถูกต้องก่อน'); return; }
     lotTransActionInFlight = true;
     btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
     try{
-      await writeRootArrayOp_('lotTransportBills', {matchField:'id', matchValue:id, set:{amount:newAmount, payee:(payeeInput && payeeInput.value) || '', payeeNote:(carrierInput && carrierInput.value.trim()) || '', note:(noteInput && noteInput.value.trim()) || ''}}, arr=>{lotTransportBillsCache_=arr;});
+      await writeRootArrayOp_('lotTransportBills', {matchField:'id', matchValue:id, set:{amount:newAmount, payee:(payeeInput && payeeInput.value) || '', ...(carrierInput && carrierInput.value.trim()!==carrierInput.getAttribute('data-shown') ? {payeeNote:carrierInput.value.trim()} : {}), note:(noteInput && noteInput.value.trim()) || ''}}, arr=>{lotTransportBillsCache_=arr;});
       logActivity_(`แก้ไขบิลค่าขนส่งล็อต ยอด ${money(newAmount)}`);
       lotTransportFieldEditId = null;
       await renderLotTransportList();

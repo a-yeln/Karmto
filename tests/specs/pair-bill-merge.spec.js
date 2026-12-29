@@ -35,16 +35,17 @@ const seed = () => ({
       const r = computePairReceiptData_(codes, iso, dayData), a = codes.map(c => computeReceiptData(c, iso, dayData));
       return { sub: r.subtotal, extra: r.extra, total: r.total, sumLines: r.items.reduce((s, i) => s + i.amount, 0) - r.parts.reduce((s, x) => s + x.billDiscAmt, 0),
         wantSub: a[0].subtotal + a[1].subtotal, wantTotal: a[0].total + a[1].total,
-        items: r.items.map(i => [i.p ? i.p.id : i.name, i.qty, i.amount, (i.qtyParts || []).join('+'), i.from || '', i.shortLine ? 'short' : '']), no: r.billNo, notes: r.claimNotes };
+        items: r.items.map(i => [i.p ? i.p.id : i.name, i.qty, i.amount, i.shortLine ? 'short' : '']), no: r.billNo, disc: r.discLines.map(x => [x.kind, x.qty || 0, x.amount]), wantDisc: a.flatMap(x => x.discLines).reduce((s, x) => s + x.amount, 0), notes: r.claimNotes };
     };
     return { c16: pairBillCodes_(dayData, '16'), c16T: pairBillCodes_(dayData, '16T'), c13: pairBillCodes_(dayData, '13'), c02: pairBillCodes_(dayData, '02'),
       r16: one(['16', '16T']), r13: one(['13', '13S']), fee: computeFeeTotals(dayData.orders, dayData), all: computeTotals(dayData.orders), p3: priceOnDate('p3', iso), p1: priceOnDate('p1', iso) };
   }, T);
   check('จับคู่ 16+16T เปิดจากฝั่งไหนก็ได้, 13+13S ได้, 02 ไม่มีคู่', m.c16.join() === '16,16T' && m.c16T.join() === '16,16T' && m.c13.join() === '13,13S' && m.c02.length === 0, m);
-  check('16: กุ้งตัดปาก 10+5=15 บรรทัดเดียว ยอด = 15×ราคา', JSON.stringify(m.r16.items) === JSON.stringify([['p1', 3, 3 * m.p1, '3', '', ''], ['p3', 15, 15 * m.p3, '10+5', '', '']]), m.r16.items);
-  check('16: ยอดรวม = บิล 2 ใบบวกกัน + เลขบิล/หมายเหตุครบ', m.r16.total === m.r16.wantTotal && m.r16.sub === m.r16.wantSub && m.r16.no === '26122616+16T' && m.r16.notes.join() === 'ของเพิ่ม', m.r16);
+  check('16: กุ้งตัดปาก 10+5=15 บรรทัดเดียว ยอด = 15×ราคา', JSON.stringify(m.r16.items) === JSON.stringify([['p1', 3, 3 * m.p1, ''], ['p3', 15, 15 * m.p3, '']]), m.r16.items);
+  check('16: ยอดรวม = บิล 2 ใบบวกกัน + เลขบิล/หมายเหตุครบ', m.r16.total === m.r16.wantTotal && m.r16.sub === m.r16.wantSub && m.r16.no === '26122616' && m.r16.notes.join() === 'ของเพิ่ม', m.r16);
   check('13+13S (ราคาพิเศษ/ลด/ขาด/ชดเชยเงิน): ยอดยังเท่าบิล 2 ใบ และผลรวมบรรทัดตรงผลรวมย่อย', m.r13.total === m.r13.wantTotal && m.r13.sub === m.r13.wantSub && m.r13.sumLines === m.r13.sub && m.r13.extra === 30, m.r13);
-  check('13+13S: กุ้งแช่คนละราคา = แยกบรรทัดบอกรหัส, กุ้งตัดปากลดเท่ากัน = 7+3', m.r13.items.filter(i => i[0] === 'p1').map(i => i[4]).join() === '13,13,13S' && m.r13.items.find(i => i[0] === 'p3')[3] === '7+3', m.r13.items);
+  check('13+13S: กุ้งแช่คนละราคา = แยกบรรทัด, กุ้งตัดปากลดเท่ากัน = 10 บรรทัดเดียว', m.r13.items.filter(i => i[0] === 'p1').map(i => i[1]).join() === '3,1,2' && m.r13.items.filter(i => i[0] === 'p3').map(i => i[1]).join() === '10', m.r13.items);
+  check('13+13S: ส่วนลดต่อหน่วยเท่ากันรวมบรรทัดเดียว (5 × 10 = 50) ยอดส่วนลดรวมเท่าเดิม', JSON.stringify(m.r13.disc.filter(x => x[0] === 'unit')) === '[["unit",10,50]]' && m.r13.disc.reduce((s, x) => s + x[2], 0) === m.r13.wantDisc, m.r13.disc);
   check('Brand fee กุ้งตัดปากไม่นับแยกส่ง (10+7) แต่ยอดร้านนับครบ (25)', m.fee.p3 === 17 && m.all.p3 === 25, [m.fee.p3, m.all.p3]);
 
   await page.evaluate(async () => { await switchTab('billing'); });
@@ -55,11 +56,12 @@ const seed = () => ({
   await page.click('#bb-16T [data-viewbill]');
   await page.click('[data-viewpair="16"]');
   const v = await page.evaluate(() => { const r = document.getElementById('receiptcard-pair-16'); return { t: r.innerText, inputs: r.querySelectorAll('input').length, single: document.getElementById('receipt-16T').innerHTML.length, over: Array.from(r.querySelectorAll('td')).some(x => x.scrollWidth > x.clientWidth + 1) }; });
-  check('ใบบิลรวม: 10 + 5 = 15 กก., แยกยอดตามรหัส, ไม่มีช่องแก้ตัวเลข, บิลย่อยที่เปิดค้างถูกปิด', v.t.includes('10 + 5 = 15 กก.') && /16: [\d,]+ • 16T: [\d,]+/.test(v.t) && v.inputs === 0 && v.single === 0 && !v.over, v);
+  const clean = t => t.includes('15 กก.') && !/10 \+ 5|16T|บิลรวม|แยกส่ง|แยกบิล/.test(t);
+  check('ใบบิล: โชว์ 15 กก. อย่างเดียว ไม่มี 10 + 5 / รหัส 16T / คำว่าบิลรวม, ไม่มีช่องแก้ตัวเลข, บิลย่อยที่เปิดค้างถูกปิด', clean(v.t) && v.inputs === 0 && v.single === 0 && !v.over, v);
   if(SHOT){ await (await page.$('#receiptcard-pair-16')).screenshot({ path: path.join(SHOT, 'pair-bill.png') }); }
 
   const copied = await page.evaluate(async () => { let t = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { t = x; } }, configurable: true }); document.querySelector('[data-paircopy]').click(); await new Promise(r => setTimeout(r, 50)); return t; });
-  check('ข้อความคัดลอก: 10 + 5 = 15 และยอดตรงใบบิล', copied.includes('10 + 5 = 15 กก.  กุ้งตัดปาก') && copied.includes(`= ${(15 * m.p3).toLocaleString('th-TH')}`) && copied.includes('26122616+16T'), copied);
+  check('ข้อความคัดลอก: 15 กก. อย่างเดียว ยอดตรงใบบิล', clean(copied) && copied.includes(`= ${(15 * m.p3).toLocaleString('th-TH')}`) && copied.includes('#26122616\n'), copied);
 
   const before = await page.evaluate(() => billImageJobs_());
   await page.click('[data-pairmerge="16"]');
@@ -69,16 +71,16 @@ const seed = () => ({
   check('ติ๊ก "ส่งใบเดียว" = ได้ใบรวมแทน 2 ใบ (ไม่ซ้ำ) คู่อื่นไม่เปลี่ยน', after.jobs.join() === '02,13,pair-16,13S', after.jobs);
   check('เขียนแค่ billMerge.16 แบบ patch — ออเดอร์/สถานะจ่ายไม่ถูกแตะ', after.w.length === 1 && after.w[0].op === 'patchField' && after.w[0].path.join('.') === 'billMerge.16' && after.orders === JSON.stringify(seed()['day:' + T].orders), after.w);
   const off = await page.evaluate(async () => { const w = await renderOffscreenReceipt('pair-16', 420); const t = w.innerText; w.remove(); return t; });
-  check('รูปบิลทุกใบ: ใบรวมวาดได้', off.includes('10 + 5 = 15 กก.'));
+  check('รูปบิลทุกใบ: ใบรวมวาดได้', clean(off));
 
   await page.evaluate(iso => { dayData.billingPaid['16'] = { paid: true, paidDate: iso }; renderBillingList(); }, T);
   const paidT = await page.$eval('[data-pairbill="16"]', e => e.innerText);
   check('จ่ายแล้วบางส่วน = เตือนยอดที่เหลือ', paidT.includes('16 โอนแล้ว • เหลือโอน') && paidT.includes((5 * m.p3).toLocaleString('th-TH')), paidT);
   await page.click('[data-viewpair="16"]');
   const due = await page.evaluate(async () => { let t = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { t = x; } }, configurable: true }); document.querySelector('[data-paircopy]').click(); await new Promise(r => setTimeout(r, 50)); return [document.querySelector('#receiptcard-pair-16 [data-pairdue]').innerText, t]; });
-  check('จ่ายแล้วบางส่วน: ใบบิลและข้อความคัดลอกบอกยอดเหลือโอน', due.every(x => x.includes('16 โอนแล้ว • เหลือโอน ฿1,350')), due[0]);
-  const odd = await page.evaluate(iso => { const d = normalizeDay_({ orders: { '16': { p1: 2.5 }, '16T': { p1: 2.5 } } }); const r = computePairReceiptData_(['16', '16T'], iso, d); return { n: r.items.map(i => [i.amount, i.from]), t: r.total, w: computeReceiptData('16', iso, d).total + computeReceiptData('16T', iso, d).total }; }, T);
-  check('ทศนิยมปัดแล้วคูณไม่ลงตัว = แยกบรรทัด ยอดยังเท่า 2 ใบ', odd.n.length === 2 && odd.n[1][1] === '16T' && odd.t === odd.w, odd);
+  check('จ่ายแล้วบางส่วน: ใบบิลและข้อความคัดลอกบอกยอดเหลือโอน ไม่บอกรหัส', due.every(x => x.includes('โอนแล้วบางส่วน • เหลือโอน ฿1,350')) && clean(due[1]), due[0]);
+  const odd = await page.evaluate(iso => { const d = normalizeDay_({ orders: { '16': { p1: 2.5 }, '16T': { p1: 2.5 } } }); const r = computePairReceiptData_(['16', '16T'], iso, d); return { n: r.items.map(i => i.amount), t: r.total, w: computeReceiptData('16', iso, d).total + computeReceiptData('16T', iso, d).total }; }, T);
+  check('ทศนิยมปัดแล้วคูณไม่ลงตัว = แยกบรรทัด ยอดยังเท่า 2 ใบ', odd.n.length === 2 && odd.t === odd.w, odd);
   if(SHOT){ await page.evaluate(() => { delete dayData.billingPaid['16']; renderBillingList(); }); await (await page.$('#billingList')).screenshot({ path: path.join(SHOT, 'pair-list.png') }); }
 
   // ตารางจำนวน

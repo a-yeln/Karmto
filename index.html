@@ -591,8 +591,6 @@ table.plain td.num{text-align:right;}
 .pairbill .pb-ck input{width:auto;margin:0;}
 .pairbill .pb-paid{flex:1 1 100%;font-size:11.5px;color:var(--danger-ink);}
 .receipt .r-due{justify-content:flex-end;color:#A8322A;font-size:13.5px;}
-.receipt .rq-sum{white-space:nowrap;}
-.receipt .rq-sum small{font-size:11px;color:#8C6A3E;}
 .bqty{margin:0 0 12px;padding:10px;border:1px solid var(--border-soft);border-radius:12px;background:var(--surface);min-width:0;}
 .bqty-h{font-size:13.5px;font-weight:700;color:var(--text);}
 .bqty-tabs{display:flex;gap:6px;margin:8px 0;}
@@ -10418,7 +10416,7 @@ async function saveReceiptAsImage(code){
     const canvas = await html2canvas(node, snapOpts_(2, true));
     canvas.toBlob(async (blob)=>{
       if(!blob){ showToast('สร้างรูปภาพไม่สำเร็จ'); return; }
-      const fileName = `bill-${code}-${currentDate}.png`;
+      const fileName = `bill-${String(code).replace(/^pair-/,'')}-${currentDate}.png`;
       await saveImageToDevice_(blob, fileName, 'บันทึกรูปภาพแล้ว (โฟลเดอร์ดาวน์โหลด)');
     }, 'image/png');
   }catch(e){
@@ -10495,7 +10493,7 @@ async function saveAllReceiptsAsImages(){
       const node = wrapper.querySelector('.receipt');
       const canvas = await html2canvas(node, snapOpts_(2, true));
       const blob = await canvasToBlobAsync(canvas);
-      if(blob) files.push({code, fileName: `bill-${code}-${currentDate}.png`, blob});
+      if(blob) files.push({code, fileName: `bill-${code.replace(/^pair-/,'')}-${currentDate}.png`, blob});
     }catch(e){ /* ข้ามบิลสาขานี้ไป ทำใบที่เหลือต่อ */ }
     finally{ if(wrapper) wrapper.remove(); }
   }
@@ -11246,7 +11244,7 @@ async function renderBackorderCard_(){
 // ข้อความ/HTML ของบรรทัดส่วนลดใต้ตาราง (ใช้ร่วมกันทั้งการ์ดบิลและตัวคัดลอก 2 จุด)
 function receiptDiscLabel_(dl){
   if(dl.kind==='unit') return `ส่วนลด ${dl.p.name} ${dl.perUnit} บาท/${dl.p.unit} × ${dl.qty}`;
-  return (dl.capped ? 'ส่วนลด (จำกัดตามยอดบิล)' : (dl.type==='pct' ? `ส่วนลด ${dl.value}%` : 'ส่วนลด')) + (dl.from ? ` (บิล ${dl.from})` : '');
+  return dl.capped ? 'ส่วนลด (จำกัดตามยอดบิล)' : (dl.type==='pct' ? `ส่วนลด ${dl.value}%` : 'ส่วนลด');
 }
 // คำว่า "ส่วนลด" นำหน้า = ตัวอักษรแดง กรอบแดงมุมมน (ข้อความคัดลอกไม่เปลี่ยน)
 function receiptDiscLabelHtml_(dl){
@@ -11264,8 +11262,6 @@ function receiptDiscText_(discLines){
     ? `ส่วนลด ${dl.p.name} ${dl.perUnit} บาท/${dl.p.unit} x ${dl.qty} (-${dl.amount.toLocaleString('th-TH')})`
     : `${receiptDiscLabel_(dl)} -${dl.amount.toLocaleString('th-TH')}`);
 }
-// บิลรวม: "10 + 5 = " นำหน้าจำนวนรวม (บิลปกติไม่มี qtyParts = ว่าง)
-function receiptQtySum_(it){ return it.qtyParts && it.qtyParts.length>1 ? it.qtyParts.join(' + ')+' = ' : ''; }
 // ข้อความคัดลอก LINE ของแถวสินค้า/ชดเชย/อื่นๆ (ใช้ร่วมกัน 2 จุด)
 function receiptItemText_(it){
   const unit = it.p ? (it.p.id==='p7'?'กระปุก':it.p.unit) : '';
@@ -11274,7 +11270,7 @@ function receiptItemText_(it){
   if(it.shortLine) return `${it.qty} ${unit}  ${it.p.name}  — ส่งขาด = 0`;
   if(it.noStock) return `${it.qty} ${unit}  ${it.p.name}  — ไม่มีสินค้า = 0`;
   const pr = it.discUnit ? `${it.price}→${it.netPrice}` : `${it.price}`;
-  return `${receiptQtySum_(it)}${it.qty} ${unit}  ${it.p.name}${it.from ? ' ['+it.from+']' : ''}${it.note ? ' ('+it.note+')' : ''}  ${pr} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` + (it.bo ? `\n   ↳ ได้รับ ${it.bo.recv} · ค้างส่ง ${it.bo.qty} — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}` : '');
+  return `${it.qty} ${unit}  ${it.p.name}${it.note ? ' ('+it.note+')' : ''}  ${pr} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}` + (it.bo ? `\n   ↳ ได้รับ ${it.bo.recv} · ค้างส่ง ${it.bo.qty} — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}` : '');
 }
 function computeReceiptData(code, iso, d){
   iso = iso || currentDate; d = d || dayData;
@@ -11335,6 +11331,7 @@ function computeReceiptData(code, iso, d){
 }
 // ---- บิลรวมสาขา (ปกติ + แยกส่ง ของเลขเดียวกัน เช่น 16 + 16T / 16S) ----
 // แสดงผลอย่างเดียวบนออเดอร์ 2 รหัสเดิม: ไม่รวม/ไม่ย้ายข้อมูล ไม่แตะ Brand fee — ทุกยอดมาจาก computeReceiptData ของแต่ละรหัสแล้วบวกกัน
+// AY 29/12: ใบบิล/รูป/ข้อความที่ส่งสาขา โชว์เฉพาะจำนวนรวม หน้าตาเหมือนบิลปกติ ไม่มี "10 + 5" ไม่มีรหัสแยกส่ง — รายละเอียดแยกรหัสดูในแอป (แถบบิลรวม/หน้าสาขา)
 // คืน [รหัสปกติ, รหัสแยกส่ง...] เฉพาะวันที่มีออเดอร์ทั้งสองฝั่ง; มีสาขาปกติเลขซ้ำ (01 กับ 1) = ไม่รวม เพราะไม่รู้ว่าเป็นของใคร
 function pairBillCodes_(d, code){
   const codes = Object.entries((d && d.orders)||{}).filter(([c,row])=>orderRowHasOrder_(row) && branchSameGroup_(c, code)).map(([c])=>c).sort(pairCodeCmp_);
@@ -11342,23 +11339,27 @@ function pairBillCodes_(d, code){
 }
 function computePairReceiptData_(codes, iso, d){
   const parts = codes.map(code=>Object.assign({code}, computeReceiptData(code, iso, d)));
-  const both = pid=>parts.filter(x=>x.items.some(it=>it.p && !it.comp && it.p.id===pid)).length>1;
   const items = [], seen = {};
   parts.forEach(pt=>pt.items.forEach(it=>{
-    // รวมบรรทัดเฉพาะของที่ราคา/ส่วนลด/รายละเอียดเหมือนกันทุกอย่าง — ไม่งั้นแยกบรรทัดพร้อมบอกรหัส
+    // รวมบรรทัดเฉพาะของที่ราคา/ส่วนลด/รายละเอียดเหมือนกันทุกอย่าง — ไม่งั้นแยกบรรทัด
     const plain = it.p && !it.comp && !it.shortLine && !it.noStock && !it.bo;
     const key = plain ? [it.p.id, it.price, it.discUnit||0, it.note||''].join('|') : null;
     const m = key && seen[key];
     // รวมแล้วต้องคูณเลขลงตัวตรงกับผลบวก (จำนวนมีทศนิยมอาจปัดต่างกัน 1 บาท) — ไม่ตรง = แยกบรรทัด
     if(m && Math.round((m.qty+it.qty)*(it.price-(it.discUnit||0)))===m.amount+it.amount){
-      m.qtyParts.push(it.qty); m.qty = Math.round((m.qty+it.qty)*100)/100; m.amount += it.amount;
+      m.qty = Math.round((m.qty+it.qty)*100)/100; m.amount += it.amount;
       return;
     }
-    const line = Object.assign({}, it, {src:pt.code});
-    if(key && !m){ line.qtyParts = [it.qty]; seen[key] = line; }
+    const line = Object.assign({}, it);
+    if(key && !m) seen[key] = line;
     items.push(line);
   }));
-  items.forEach(it=>{ if(it.p && !it.comp && !(it.qtyParts && it.qtyParts.length>1) && both(it.p.id)) it.from = it.src; });
+  // ส่วนลดต่อหน่วยที่เท่ากัน = บรรทัดเดียว (แสดงอย่างเดียว หักในแถวสินค้าแล้ว)
+  const discLines = [];
+  parts.forEach(pt=>pt.discLines.forEach(dl=>{
+    const m = dl.kind==='unit' && discLines.find(x=>x.kind==='unit' && x.p.id===dl.p.id && x.perUnit===dl.perUnit);
+    if(m){ m.qty = Math.round((m.qty+dl.qty)*100)/100; m.amount += dl.amount; } else discLines.push(Object.assign({}, dl));
+  }));
   const rank = it=>it.custom ? 200 : it.comp ? 100 : PRODUCTS.findIndex(p=>p.id===it.p.id);
   items.sort((a,b)=>rank(a)-rank(b));
   const sum = f=>parts.reduce((s,x)=>s+x[f], 0);
@@ -11366,13 +11367,12 @@ function computePairReceiptData_(codes, iso, d){
   const paid = parts.filter(x=>d.billingPaid[x.code]), left = parts.filter(x=>!d.billingPaid[x.code]);
   const due = paid.length && left.length ? {codes: paid.map(x=>x.code), left: left.reduce((s,x)=>s+x.total,0)} : null;
   return {
-    parts, due, items, discLines: parts.flatMap(x=>x.discLines.map(dl=>dl.kind==='bill' ? Object.assign({}, dl, {from:x.code}) : dl)),
+    parts, due, items, discLines,
     subtotal: sum('subtotal'), extra: sum('extra'), total: sum('total'), bi: parts[0].bi, buyer: parts[0].buyer,
-    billNo: [parts[0].billNo, ...codes.slice(1)].join('+'), claimNotes: parts.flatMap(x=>x.claimNotes),
+    billNo: parts[0].billNo, claimNotes: parts.flatMap(x=>x.claimNotes),
   };
 }
-function pairSplitText_(m){ return m.parts.map(x=>`${x.code}: ${x.total.toLocaleString('th-TH')}`).join(' • '); }
-function pairDueText_(due){ return `${due.codes.join(', ')} โอนแล้ว • เหลือโอน ${money(due.left)}`; }
+function pairDueText_(due){ return `โอนแล้วบางส่วน • เหลือโอน ${money(due.left)}`; }
 function buildPairReceiptHTML_(main, iso, d){
   return buildReceiptCardHTML('pair-'+main, iso, d, null, computePairReceiptData_(pairBillCodes_(d, main), iso, d));
 }
@@ -11386,7 +11386,7 @@ function pairBillBarHtml_(code){
       <span class="pb-t">🔗 บิลรวม ${codes.map(escapeHtml).join(' + ')} · <b class="num">${money(m.total)}</b></span>
       <label class="pb-ck"><input type="checkbox" data-pairmerge="${c}" ${(dayData.billMerge||{})[code]===true?'checked':''}> ส่งใบเดียว</label>
       <button class="iconbtn" data-viewpair="${c}" aria-label="ดูบิลรวม">🧾</button>
-      ${m.due ? `<span class="pb-paid">${escapeHtml(pairDueText_(m.due))}</span>` : ''}
+      ${m.due ? `<span class="pb-paid">${escapeHtml(`${m.due.codes.join(', ')} โอนแล้ว • เหลือโอน ${money(m.due.left)}`)}</span>` : ''}
     </div><div id="receipt-pair-${c}"></div>`;
 }
 function togglePairReceipt_(code){
@@ -11406,7 +11406,7 @@ function togglePairReceipt_(code){
   holder.querySelector('[data-pairprint]').addEventListener('click', ()=>window.print());
   holder.querySelector('[data-pairimg]').addEventListener('click', ()=>saveReceiptAsImage('pair-'+code));
   holder.querySelector('[data-paircopy]').addEventListener('click', async ()=>{
-    const txt = receiptCopyText_(m, iso, m.extra, '', [`(${pairSplitText_(m)})`, ...(m.due ? [pairDueText_(m.due)] : [])]);
+    const txt = receiptCopyText_(m, iso, m.extra, '', m.due ? [pairDueText_(m.due)] : []);
     try{ await navigator.clipboard.writeText(txt); }catch(e){ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
     showToast('คัดลอกข้อความบิลรวมแล้ว'); logActivity_(`คัดลอกข้อความบิลรวม ${codes.join('+')}`);
   });
@@ -11455,7 +11455,7 @@ function buildReceiptCardHTML(code, iso, d, cardId, merged){
         <div class="rheadmeta">
           <div class="rbillno">#${billNo}</div>
           <div class="rdate">${formatDDMMYYYY(iso)}</div>
-          ${merged ? '<div class="rsepnote">บิลรวม</div>' : isFeeExempt(code) ? '<div class="rsepnote">ส่งแยกบิล</div>' : ''}
+          ${!merged && isFeeExempt(code) ? '<div class="rsepnote">ส่งแยกบิล</div>' : ''}
         </div>
       </div>
       <hr>
@@ -11474,14 +11474,13 @@ function buildReceiptCardHTML(code, iso, d, cardId, merged){
           ? `<tr class="r-nostock" data-shortline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${it.p.emoji} ${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ส่งขาด</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
           : it.noStock
           ? `<tr class="r-nostock" data-nostockline="${it.p.id}"><td><s>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</s></td><td><s>${it.p.emoji} ${escapeHtml(it.p.name)}</s> <span class="nostock-tag">ไม่มีสินค้า</span></td><td class="num num"><s>${it.price}</s></td><td class="num num">0</td></tr>`
-          : `<tr><td${it.qtyParts ? ' class="rq-sum"' : ''}>${receiptQtySum_(it) ? `<small>${receiptQtySum_(it)}</small>` : ''}${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.emoji} ${it.p.name}${it.from ? ` <small class="item-note">[${escapeHtml(it.from)}]</small>` : ''}${it.note ? ` <small class="item-note">(${escapeHtml(it.note)})</small>` : ''}</td><td class="num num">${it.discUnit ? `<s class="discdim">${it.price}</s> ${it.netPrice}` : it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
+          : `<tr><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.emoji} ${it.p.name}${it.note ? ` <small class="item-note">(${escapeHtml(it.note)})</small>` : ''}</td><td class="num num">${it.discUnit ? `<s class="discdim">${it.price}</s> ${it.netPrice}` : it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
             + (it.bo ? `<tr class="r-bo" data-boline="${it.p.id}"><td colspan="4">↳ ได้รับ ${it.bo.recv} · <b>ค้างส่ง ${it.bo.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</b> — ${it.bo.sent ? 'ส่งชดเชยแล้ว' : 'ร้านส่งชดเชยให้ (ไม่คิดเงินเพิ่ม)'}</td></tr>` : '')
         ).join('')}
       </table>
       ${receiptDiscHtml_(discLines)}
       <div class="totline"><span>ผลรวมย่อย</span><span class="num">${subtotal.toLocaleString('th-TH')}</span></div>
       <div class="totline"><span>ค่าใช้จ่ายเพิ่มเติม / เคลม (+/-)</span><span class="num">${merged ? extra.toLocaleString('th-TH') : `<input type="number" step="1" data-extra="${code}" value="${extra||''}" placeholder="0" style="width:80px;background:#fff;border:1px solid #ccc;border-radius:5px;padding:3px 6px;color:var(--text);text-align:right;font-size:12.5px;">`}</span></div>
-      ${merged ? `<div class="totline" data-pairsplit><span>ยอดตามรหัสสาขา</span><span class="num">${escapeHtml(pairSplitText_(merged))}</span></div>` : ''}
       <div class="grand"><span>รวมเงินทั้งหมด</span><span class="num" id="grandtotal-${code}">${money(total)}</span></div>
       ${merged && merged.due ? `<div class="totline r-due" data-pairdue><b>${escapeHtml(pairDueText_(merged.due))}</b></div>` : ''}
       ${claimNotes.length ? `<div class="kv" style="margin-top:6px;font-size:12px;color:var(--text-dim);">${claimNotes.map(n=>`📌 ${escapeHtml(n)}`).join('<br>')}</div>` : ''}
@@ -22083,7 +22082,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-26.1';
+const APP_BUILD = '2026-12-29.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

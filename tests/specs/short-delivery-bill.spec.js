@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // ส่งขาด (day.shortQty): ออเดอร์เต็มเหมือนเดิม แต่บิล/เงินทุกจุด/Brand fee คิดจากจำนวนที่ส่งจริง + บรรทัด "ส่งขาด" ฿0 ในบิล
 // + หมวดรายจ่าย "ค่าส่ง/ลาล่า"
@@ -26,7 +26,7 @@ const seed = paid => ({
 
   // เปิดบิลสาขา 21 → ใส่ส่งขาดนางรม 1
   await page.click('[data-viewbill="21"]');
-  await page.waitForSelector('#receipt-21 [data-nsshort="p7"]', { timeout: 5000 });
+  await openRcGroup(page, '21', 'ship');
   await page.evaluate(() => { window.__writes = []; });
   await page.fill('#receipt-21 [data-nsshort="p7"]', '1');
   await page.dispatchEvent('#receipt-21 [data-nsshort="p7"]', 'change');

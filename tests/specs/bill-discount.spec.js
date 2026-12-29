@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // ส่วนลดทั้งบิล (day.billDiscount[code] = {type:'baht'|'pct', value}) + แผง "➕ ส่วนลด" ทุกสินค้า ทุกสาขา
 // ฐาน = ยอดบิลหลังส่วนลดต่อหน่วย ก่อน billExtra; ปัดบาทเต็ม ไม่เกินฐาน; ยอดเดียวกันทุกจุด (branchBillAmount/ใบบิล/P&L/สลิป/ค้างโอน)
@@ -141,7 +141,7 @@ const seed = (over = {}) => ({
   check('ออเดอร์เล็กลง: ส่วนลดถูกจำกัดเท่าฐาน ยอดบิล = 0 ไม่ติดลบ', (await amt('02')) === 0 && capRc.bda === P.p3 && capRc.sub === 0 && capRc.dl.join() === `bill::${P.p3}:cap`, [await amt('02'), capRc]);
   await page.evaluate(() => { document.getElementById('receipt-02') && (document.getElementById('receipt-02').innerHTML = ''); });
   await page.evaluate(() => toggleReceipt('02'));
-  await page.waitForSelector('#receipt-02 [data-bdhint]', { timeout: 5000 });
+  check('ถูกจำกัด: ปุ่มส่วนลดที่พับอยู่มี ⚠️', /⚠️/.test(await page.locator('#receipt-02 [data-rcgrp="disc"]').textContent()));
   const hint02 = await page.evaluate(() => document.querySelector('#receipt-02 [data-bdhint]').textContent);
   const lbl02 = await page.evaluate(() => document.querySelector('#receipt-02 [data-billdisc]').textContent);
   check('มีป้ายบอกว่าถูกจำกัด (ในแผงและบนใบบิล)', /จำกัด/.test(hint02) && /จำกัด/.test(lbl02), [hint02, lbl02]);
@@ -160,10 +160,10 @@ const seed = (over = {}) => ({
   await page.evaluate(async () => { await setUnitDiscount_('23', 'p7', '', null); await setUnitPrice_('23', 'p7', '', null); });
   check('p7: ล้างค่าแล้วกลับ 270', (await amt('23')) === 270);
   await page.evaluate(() => { document.getElementById('receipt-23').innerHTML = ''; toggleReceipt('23'); });
-  await page.click('#receipt-23 [data-discopen]');
+  await openRcGroup(page, '23', 'disc');
   await page.waitForSelector('#receipt-23 [data-nsdisc="p7"]', { timeout: 5000 });
   const p7lbl = await page.evaluate(() => document.querySelector('#receipt-23 [data-discprod="p7"]').textContent);
-  check('p7: ป้ายช่องใช้หน่วย "กระปุก" (ไม่ใช่ กก.)', /ลด ฿\/กระปุก/.test(p7lbl) && /ราคาขายพิเศษ ฿\/กระปุก/.test(p7lbl) && !/กก\./.test(p7lbl), p7lbl);
+  check('p7: ป้ายช่องใช้หน่วย "กระปุก" (ไม่ใช่ กก.)', /27\/กระปุก/.test(p7lbl) && !/กก\./.test(p7lbl), p7lbl);
 
   // ---- สลิปยอดตรง + ค้างโอน ----
   await set('13S', 'baht', '100');
@@ -202,14 +202,14 @@ const seed = (over = {}) => ({
   // ---- UI: ปุ่ม + แผง + สลับ ฿↔% ----
   await page.evaluate(() => { const h = document.getElementById('receipt-21'); if (h) h.innerHTML = ''; });
   await page.click('[data-viewbill="21"]');
-  await page.waitForSelector('#receipt-21 [data-discopen="21"]', { timeout: 5000 });
-  check('ปุ่ม "➕ ส่วนลด" โผล่ในบิลสาขาปกติ (21) และยังไม่มีช่องกรอก', (await page.locator('#receipt-21 [data-discopen]').count()) === 1 && (await page.locator('#receipt-21 [data-bdval]').count()) === 0 && /➕ ส่วนลด/.test(await page.locator('#receipt-21 [data-discopen]').textContent()));
+  await page.waitForSelector('#receipt-21 [data-rcgrp="disc"]', { timeout: 5000 });
+  check('ปุ่ม "ส่วนลด" โผล่ในบิลสาขาปกติ (21) และยังไม่มีช่องกรอก', !(await page.locator('#receipt-21 [data-bdval]').isVisible()) && /ส่วนลด$/.test(await page.locator('#receipt-21 [data-rcgrp="disc"]').textContent()));
   await clearW();
-  await page.click('#receipt-21 [data-discopen="21"]');
+  await openRcGroup(page, '21', 'disc');
   await page.waitForSelector('#receipt-21 [data-bdval]', { timeout: 5000 });
   check('เปิดแผง: ไม่เขียนข้อมูล', (await wr()).length === 0);
   check('แผงมีช่องต่อสินค้าที่ส่งจริงของ 21 (p1,p3) = ราคาขายพิเศษ + ลด ฿/หน่วย และช่องลดทั้งบิล', (await page.locator('#receipt-21 [data-nsprice]').count()) === 2 && (await page.locator('#receipt-21 [data-nsdisc]').count()) === 2 && (await page.locator('#receipt-21 [data-bdtype]').count()) === 2);
-  check('ค่าเริ่มต้นตัวสลับ = ฿ และไม่มีช่องหมายเหตุท้ายบิลของแผงเอง (ใช้ช่องหมายเหตุบิลเดิม 1 ช่อง; มีแต่ช่องรายละเอียดสินค้า data-nsnote)', (await page.getAttribute('#receipt-21 [data-bdtype="baht"]', 'aria-pressed')) === 'true' && (await page.locator('#receipt-21 [data-billnote]').count()) === 1 && (await page.locator('#receipt-21 [data-discbar] input[type=text]:not([data-nsnote])').count()) === 0 && /หมายเหตุบิล/.test(await page.locator('#receipt-21 .disc-panel').textContent()));
+  check('ค่าเริ่มต้นตัวสลับ = ฿ และไม่มีช่องหมายเหตุท้ายบิลของแผงเอง (ใช้ช่องหมายเหตุบิลเดิม 1 ช่อง; มีแต่ช่องรายละเอียดสินค้า/ส่วนลด)', (await page.getAttribute('#receipt-21 [data-bdtype="baht"]', 'aria-pressed')) === 'true' && (await page.locator('#receipt-21 [data-billnote]').count()) === 1 && (await page.locator('#receipt-21 [data-discbar] input[type=text]:not([data-nsnote]):not([data-bdnote])').count()) === 0);
   // กรอก ฿ ผ่านช่อง
   await page.fill('#receipt-21 [data-bdval]', '50');
   await page.dispatchEvent('#receipt-21 [data-bdval]', 'change');
@@ -280,8 +280,7 @@ const seed = (over = {}) => ({
 
   // ---- ลดทั้งบิลทำงานเมื่อมีค่า % ค้าง ปิด/เปิดบิลใหม่ = โชว์ช่องเลย ----
   await page.evaluate(() => { document.getElementById('receipt-21').innerHTML = ''; toggleReceipt('21'); });
-  await page.waitForSelector('#receipt-21 [data-bdval]', { timeout: 5000 });
-  check('มีส่วนลดค้างอยู่ → โชว์ช่องเลย (ไม่ซ่อนหลังปุ่ม)', (await page.locator('#receipt-21 [data-discopen]').count()) === 0);
+  check('มีส่วนลดค้างอยู่ → ปุ่มส่วนลดโชว์ยอดลด', /-฿/.test(await page.locator('#receipt-21 [data-rcgrp="disc"]').textContent()));
 
   // ---- ด่านบล็อก ----
   // เดือนปิด

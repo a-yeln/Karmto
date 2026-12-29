@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // ราคาขายพิเศษต่อหน่วย (day.unitPrice[code][pid]) — ทุกสินค้า ทุกสาขา วันนั้นวันเดียว
 // เคสจริง: สาขาแยกส่งสั่งส่วนตัวตอนบ่าย ไปซื้อร้านอื่นให้ → บิลโชว์ราคาจริง (ปกติ+10) แล้วหักส่วนลด 10/กก. = ยอดเท่าราคาปกติ
@@ -25,9 +25,9 @@ const seed = paid => ({
 
   // ช่องกรอกอยู่หลังปุ่ม
   await page.click('[data-viewbill="13S"]');
-  await page.waitForSelector('#receipt-13S [data-discopen="13S"]', { timeout: 5000 });
-  check('ก่อนกดปุ่ม: ไม่มีช่องราคาพิเศษ/ส่วนลด', (await page.locator('#receipt-13S [data-nsprice]').count()) === 0 && (await page.locator('#receipt-13S [data-nsdisc]').count()) === 0);
-  await page.click('#receipt-13S [data-discopen="13S"]');
+  await page.waitForSelector('#receipt-13S [data-rcgrp="disc"]', { timeout: 5000 });
+  check('ก่อนกดปุ่ม: ไม่มีช่องราคาพิเศษ/ส่วนลด', !(await page.locator('#receipt-13S [data-nsprice="p3"]').isVisible()) && !(await page.locator('#receipt-13S [data-nsdisc="p3"]').isVisible()));
+  await openRcGroup(page, '13S', 'disc');
   await page.waitForSelector('#receipt-13S [data-nsprice="p3"]', { timeout: 5000 });
   check('กดปุ่มแล้วเห็นทั้งช่องราคาพิเศษและช่องส่วนลด', (await page.locator('#receipt-13S [data-nsprice="p3"]').count()) === 1 && (await page.locator('#receipt-13S [data-nsdisc="p3"]').count()) === 1);
 
@@ -106,8 +106,7 @@ const seed = paid => ({
   // สาขาปกติ (21) ตั้งราคาพิเศษได้แล้ว (เลิกจำกัดเฉพาะแยกส่ง) — มีค่าค้างอยู่ = ช่องโผล่เลย ยกเลิกได้
   check('สาขาปกติ: ตั้งราคาพิเศษได้ → ยอด 3 × SP', (await page.evaluate(sp => setUnitPrice_('21', 'p3', String(sp), null), SP)) === true && (await amt('21')) === 3 * SP);
   await page.evaluate(() => { document.getElementById('receipt-21').innerHTML = ''; toggleReceipt('21'); });
-  await page.waitForSelector('#receipt-21 [data-nsprice="p3"]', { timeout: 5000 });
-  check('สาขาปกติที่มีราคาพิเศษค้าง: ช่องโผล่ให้เห็นเลย (ไม่ซ่อนหลังปุ่ม)', (await page.locator('#receipt-21 [data-nsprice="p3"]').count()) === 1 && (await page.locator('#receipt-21 [data-discopen]').count()) === 0);
+  check('สาขาปกติที่มีราคาพิเศษค้าง: ปุ่มส่วนลดบอก "มีแล้ว" แม้พับอยู่', /มีแล้ว/.test(await page.locator('#receipt-21 [data-rcgrp="disc"]').textContent()));
   check('สาขาปกติ: ยกเลิกราคาพิเศษได้', (await page.evaluate(() => setUnitPrice_('21', 'p3', '', null))) === true && (await amt('21')) === 3 * P3);
 
   // เดือนปิด → บล็อก

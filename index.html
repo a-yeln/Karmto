@@ -2047,6 +2047,9 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .lotimp-bill{border:1px solid var(--border,#ddd);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.5;}
 .lotimp-bill[data-lotimp="dup"]{opacity:.6;}
 .lotimp-bill[data-lotimp="err"]{border-color:var(--danger);}
+.carrier-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.carrier-chips:empty{display:none;}
+.carrier-chips button{border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:6px 12px;min-height:36px;max-width:100%;font-family:inherit;font-size:13px;text-align:left;cursor:pointer;}
 .lotimp-head{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
 .lotimp-badge{margin-left:auto;font-size:12px;font-weight:700;}
 .lotimp-sum{text-align:right;font-weight:700;}
@@ -4900,7 +4903,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
     <div id="purchSecLotImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
       <h3>📥 นำเข้าบิลล็อตเป็นก้อน</h3>
       <div class="hint">วาง 1 บรรทัด = 1 บิล (บรรทัด "ทุกบิล | ผู้ขาย=…" ใส่ครั้งเดียวใช้ทุกบรรทัด, ชื่อไม่ต้องใส่อีโมจิ) → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
-      <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | รวม=8200"></textarea>
+      <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | ชื่อรถ=พี่เอ | รวม=8200"></textarea>
       <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="lotImportTplBtn" type="button" style="flex:0 0 auto;width:auto;">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="lotImportPreviewBtn" type="button" style="flex:1;">👀 ดูก่อนบันทึก</button></div>
       <div id="lotImportPreview" style="margin-top:8px;"></div>
       <button class="btn" id="lotImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
@@ -4927,6 +4930,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       <div class="lot-grid" style="margin-top:8px;">
         <div class="field"><label>🚚 ค่าขนส่งทั้งทริป</label><input type="number" step="1" id="lotTransportTotal" placeholder="0"></div>
         <div class="field"><label>จ่ายให้ใคร</label><select id="lotTransportPayee"><option value="">— ไม่ระบุ —</option></select></div>
+        <div class="field lot-wide"><label>ชื่อรถ/คนส่ง <span class="subhint">(ขึ้นในวงเล็บหลังชื่อขนส่ง)</span></label><input type="text" id="lotTransportPayeeNote" maxlength="80" placeholder="เช่น พี่เอ / Lalamove กระบะ"><div id="lotCarrierChips" class="carrier-chips"></div></div>
         <div class="field lot-wide"><label>หมายเหตุ</label><input type="text" id="lotNote" placeholder="เช่น ตลาดใหม่ คุณสมชาย"></div>
       </div>
       <div id="lotFormTotal" class="hint" style="margin-top:4px;font-weight:700;color:var(--accent-ink);"></div>
@@ -12957,9 +12961,10 @@ async function buildAllExpenseRows_(){
     });
   }
   const transportBills = await loadLotTransportBills();
+  const carrierLots = await lotsForCarrier_(transportBills);
   transportBills.forEach(b=>{
     const delay = b.paid ? null : Math.round((new Date(today)-new Date(b.buyDate))/86400000);
-    rows.push({iso:b.buyDate, label:`🚚 ค่าขนส่งล็อต${b.productLabel?` — ${b.productLabel}`:''}`, amount:b.amount, paid:b.paid, paidDate:b.paidDate||null, delay, seller:b.payee||'', type:'pt', key:`pt:${b.id}`, billId:b.id});
+    rows.push({iso:b.buyDate, label:`🚚 ค่าขนส่งล็อต${b.productLabel?` — ${b.productLabel}`:''}`, amount:b.amount, paid:b.paid, paidDate:b.paidDate||null, delay, seller:b.payee||'', sellerNote:lotCarrierOf_(b, carrierLots), type:'pt', key:`pt:${b.id}`, billId:b.id});
   });
   const productBills = await loadLotProductBills();
   productBills.forEach(b=>{
@@ -14980,6 +14985,53 @@ async function loadLotTransportBills(){
   // (ถ้าบันทึกขึ้นเซิร์ฟเวอร์ล้มเหลว เช่นเน็ตมีปัญหา จะได้ไม่ทำให้แคชในเครื่องเพี้ยนไปจากเซิร์ฟเวอร์แบบไม่รู้ตัว)
   return JSON.parse(JSON.stringify(lotTransportBillsCache_));
 }
+// ชื่อรถ/คนส่งของบิลขนส่ง (แสดงในวงเล็บหลัง "จ่ายให้") — อ่านอย่างเดียว ไม่เขียนข้อมูล
+// ลำดับ: payeeNote ในบิล (รวมค่าว่างที่ตั้งใจลบ) → transPayeeNote ในล็อตของบิลเดียวกัน → บิลเก่าก่อนมีช่องนี้: ข้อความหน้า
+// "• ส่วนค่าขนส่ง" ในหมายเหตุล็อต (ตรวจข้อมูลจริง 29/12/2026 ครบทุกบิล 37 ใบแล้วว่าเป็นชื่อรถ/คนส่งทั้งหมด) — บิลใหม่ไม่เข้าทางนี้
+const LOT_CARRIER_MAX = 80;
+function lotCarrierFromLots_(rows){
+  const own = (rows||[]).find(l=>l && l.transPayeeNote!=null);
+  if(own) return String(own.transPayeeNote).trim();
+  for(const l of (rows||[])){
+    const n = String((l && l.note) || ''), i = n.indexOf('• ส่วนค่าขนส่ง');
+    if(i>0 && n.slice(0,i).trim()) return n.slice(0,i).trim();
+  }
+  return '';
+}
+function lotCarrierOf_(bill, lots){
+  if(!bill) return '';
+  if(bill.payeeNote!=null) return String(bill.payeeNote).trim();
+  return bill.billId==null ? '' : lotCarrierFromLots_((lots||[]).filter(l=>l && String(l.billId||l.id)===String(bill.billId)));
+}
+// ล็อตโหลดไม่ได้ = แค่ไม่มีชื่อในวงเล็บ ไม่ทำให้รายการบิลทั้งหน้าพัง
+async function lotsForCarrier_(bills){
+  if(!(bills||[]).some(b=>b && b.payeeNote==null)) return [];
+  try{ return await loadRawLots(); }catch(e){ return []; }
+}
+// ชื่อที่เคยใช้ เรียงใหม่→เก่า (ชื่อเดียวกันต่างแค่อีโมจิ/ช่องว่าง = นับเป็นชื่อเดียว ใช้แบบล่าสุด) เลือกผู้รับไว้ = เฉพาะของผู้รับนั้น
+function lotCarrierNames_(bills, lots, payee){
+  const seen = new Set(), out = [];
+  (bills||[]).slice().sort((a,b)=>String(b.buyDate||'').localeCompare(String(a.buyDate||''))).forEach(b=>{
+    if(payee && (b.payee||'')!==payee) return;
+    const n = lotCarrierOf_(b, lots), k = lotImportNorm_(n);
+    if(k && !seen.has(k)){ seen.add(k); out.push(n); }
+  });
+  return out.slice(0,4);
+}
+let lotCarrierSeq_ = 0;
+async function renderLotCarrierChips_(){
+  const box = document.getElementById('lotCarrierChips'), inp = document.getElementById('lotTransportPayeeNote');
+  if(!box || !inp) return;
+  const seq = ++lotCarrierSeq_;
+  let names = [];
+  try{
+    const bills = await loadLotTransportBills();
+    names = lotCarrierNames_(bills, await lotsForCarrier_(bills), document.getElementById('lotTransportPayee').value);
+  }catch(e){}
+  if(seq!==lotCarrierSeq_) return;
+  box.innerHTML = names.map((n,i)=>`<button type="button" data-carrier="${i}">🚚 ${escapeHtml(n)}</button>`).join('');
+  box.querySelectorAll('[data-carrier]').forEach(b=>b.addEventListener('click', ()=>{ inp.value = names[Number(b.getAttribute('data-carrier'))]; }));
+}
 async function saveLotTransportBills(bills){ await window.storage.set('lotTransportBills', JSON.stringify(bills)); lotTransportBillsCache_ = bills; }
 // บันทึกของเสีย/ตัดทิ้ง — ของเหลือที่เก็บนานเกินเกณฑ์อายุที่ตั้งไว้ (settings.shelfLifeDays) จนต้องตัดทิ้ง
 // แคชแบบเดียวกับบิลค่าขนส่งล็อตข้างบน
@@ -16001,7 +16053,7 @@ function lotBillMissingOps_(lots, productBills, transportBills){
       const transportAmount = Math.round(rows.reduce((s,l)=>s+Number(l.extra||0),0)*100)/100;
       if(transportAmount>0){
         const productLabels = rows.map(l=>{ const p=PRODUCTS.find(x=>x.id===l.productId); return p?`${p.emoji}${p.name}`:''; }).filter(Boolean);
-        transportOps.push({push:{id:'lt'+bid, billId: bid, payee:'', amount: transportAmount, buyDate: rows[0].buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}});
+        transportOps.push({push:{id:'lt'+bid, billId: bid, payee:'', ...(rows.some(l=>l.transPayeeNote!=null) ? {payeeNote: lotCarrierFromLots_(rows)} : {}), amount: transportAmount, buyDate: rows[0].buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}});
       }
     }
   });
@@ -16142,6 +16194,8 @@ function renderLotForm(){
   };
   const dateEl = document.getElementById('lotBuyDate');
   dateEl.value = currentDate;
+  payeeEl.onchange = renderLotCarrierChips_;
+  renderLotCarrierChips_();
   document.getElementById('lotTransportTotal').oninput = renderLotFormTotal_; // ค่าขนส่งเปลี่ยน ผลรวมก็ต้องอัปเดตสดๆด้วย
   renderLotItemRows();
 }
@@ -16236,7 +16290,8 @@ function addLotItemRow(){
 }
 // แกนบันทึกบิลล็อต 1 ใบ (ล็อตต่อสินค้า + บิลสินค้า + บิลขนส่ง + บันทึกกิจกรรม) — ใช้ร่วมกันระหว่างฟอร์ม "เพิ่มล็อตใหม่"
 // กับ "นำเข้าบิลล็อตเป็นก้อน" ให้ข้อมูลที่ได้เหมือนกันทุกตัวอักษร (ล็อตใหม่ draws:[] เสมอ ไม่มีการตัดต้นทุนอัตโนมัติ)
-async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTotal, transportPayee, note}){
+async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTotal, transportPayee, transportPayeeNote, note}){
+    const carrier = String(transportPayeeNote||'').trim().slice(0, LOT_CARRIER_MAX);
     const validRows = rows;
     const totalQtyAll = validRows.reduce((s,r)=>s+Number(r.qty), 0);
     const billId = uid('bill');
@@ -16245,14 +16300,15 @@ async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTot
     const newLots = [];
     validRows.forEach((r,i)=>{
       const transportShare = totalQtyAll>0 ? Math.round((Number(r.qty)/totalQtyAll)*transportTotal*100)/100 : 0;
-      const transportNote = transportTotal>0 ? ` • ส่วนค่าขนส่ง ${money(transportShare)}${transportPayee?` (จ่ายแยกให้ ${transportPayee})`:''}` : '';
+      const transportNote = transportTotal>0 ? ` • ส่วนค่าขนส่ง ${money(transportShare)}${transportPayee?` (จ่ายแยกให้ ${transportPayee}${carrier?' · '+carrier:''})`:''}` : '';
       const p = PRODUCTS.find(x=>x.id===r.productId);
       productLabels.push(`${p.emoji}${p.name}`);
       productAmountTotal += Number(r.qty)*Number(r.price);
       newLots.push({
         id: `${billId}-${i}`, productId: r.productId, seller, sellerNote, buyDate,
         qtyTotal: Number(r.qty), pricePerKg: Number(r.price), extra: transportShare,
-        note: `${note}${transportNote}`.trim(), draws:[], billId
+        note: `${note}${transportNote}`.trim(), draws:[], billId,
+        ...(transportTotal>0 ? {transPayeeNote: carrier} : {})
       });
     });
     // เดิม toast ตอน error บอกว่า "ข้อมูลที่กรอกไว้ยังอยู่ ยังไม่หาย" ทุกครั้งไม่ว่าจะพังตรงจุดไหนในลำดับบันทึก 3 ขั้นนี้
@@ -16268,7 +16324,7 @@ async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTot
       await writeRootArrayOp_('lotProductBills', {push:{id:'lp'+billId, billId, seller, sellerNote, amount: productAmountTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}}, arr=>{lotProductBillsCache_=arr;});
       productBillsSaved = true;
       if(transportTotal>0){
-        await writeRootArrayOp_('lotTransportBills', {push:{id:uid('lt'), billId, payee: transportPayee, amount: transportTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}}, arr=>{lotTransportBillsCache_=arr;});
+        await writeRootArrayOp_('lotTransportBills', {push:{id:uid('lt'), billId, payee: transportPayee, payeeNote: carrier, amount: transportTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}}, arr=>{lotTransportBillsCache_=arr;});
       }
       logActivity_(`ซื้อล็อตใหม่ ${productLabels.join(' ')} ${seller||''} ${money(productAmountTotal)}${transportTotal>0?` + ค่าขนส่ง ${money(transportTotal)}`:''} — ซื้อวันที่ ${formatDDMMYYYY(buyDate)}`.replace(/\s+/g,' '));
     }catch(stepErr){
@@ -16302,6 +16358,7 @@ async function addLot(){
   const buyDate = document.getElementById('lotBuyDate').value || currentDate;
   const transportTotal = Number(document.getElementById('lotTransportTotal').value||0);
   const transportPayee = document.getElementById('lotTransportPayee').value;
+  const transportPayeeNote = document.getElementById('lotTransportPayeeNote').value.trim();
   const note = document.getElementById('lotNote').value.trim();
   const validRows = lotFormRows.filter(r=>Number(r.qty)>0 && Number(r.price)>0);
   if(validRows.length===0){ showToast('กรอกอย่างน้อย 1 สินค้า พร้อมจำนวนซื้อและราคาให้ครบ'); return; }
@@ -16310,15 +16367,16 @@ async function addLot(){
   const btnOrigText = btn.textContent;
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
   try{
-    await saveLotBillCore_({seller, sellerNote, buyDate, rows: validRows, transportTotal, transportPayee, note});
+    await saveLotBillCore_({seller, sellerNote, buyDate, rows: validRows, transportTotal, transportPayee, transportPayeeNote, note});
     // ล็อต/บิลที่สำคัญบันทึกสำเร็จแล้วจริงตรงนี้ — "จำผู้ขายล่าสุด" เป็นแค่ความสะดวก ถ้าพังไม่ควรทำให้ทั้งฟอร์มดูเหมือน
     // บันทึกไม่สำเร็จ (เดี๋ยวคนกดบันทึกซ้ำ ได้ล็อต/สต๊อกซ้ำสองแบบเดียวกับปัญหาข้างบน) เลยกันพังแยกไว้ต่างหาก ไม่ throw ต่อ
     settings.lastLotSeller = seller;
     try{ await writeSettingsFieldPath_(['lastLotSeller'], seller); }catch(_){}
     lotFormRows = [{rid: ++lotFormRowSeq, productId:'p4', qty:'', price:''}];
-    document.getElementById('lotTransportTotal').value=''; document.getElementById('lotTransportPayee').value=''; document.getElementById('lotNote').value=''; document.getElementById('lotSellerNote').value='';
+    document.getElementById('lotTransportTotal').value=''; document.getElementById('lotTransportPayee').value=''; document.getElementById('lotTransportPayeeNote').value=''; document.getElementById('lotNote').value=''; document.getElementById('lotSellerNote').value='';
     renderLotItemRows();
     showToast(`เพิ่มล็อตแล้ว ${validRows.length} รายการ`);
+    renderLotCarrierChips_();
     await renderLotProductBillList();
     await renderLotTransportList();
     await renderLotList();
@@ -16338,6 +16396,7 @@ const LOT_IMPORT_ALIAS_ = {'นางรม':'p7','หอยนางรม':'p7
 const LOT_IMPORT_KEYS_ = {
   'ผู้ขาย':'seller','seller':'seller', 'หมายเหตุผู้ขาย':'sellerNote','sellernote':'sellerNote',
   'ค่าส่ง':'ship','ship':'ship', 'จ่ายให้':'payee','payee':'payee','carrier':'payee',
+  'ชื่อรถ':'payeeNote','ชื่อรถ/คนส่ง':'payeeNote','คนส่ง':'payeeNote','รายละเอียดขนส่ง':'payeeNote','payeenote':'payeeNote',
   'หมายเหตุ':'note','note':'note', 'รวม':'total','total':'total'
 };
 function lotImportPid_(name){
@@ -16383,13 +16442,13 @@ function parseLotImport_(text, existingLots, sellers){
       parts.slice(1).forEach(tok=>{
         const eq = tok.indexOf('=');
         const k = eq<0 ? tok : tok.slice(0,eq).trim(), f = LOT_IMPORT_KEYS_[k] || LOT_IMPORT_KEYS_[k.toLowerCase()];
-        if(eq>=0 && (f==='seller'||f==='sellerNote'||f==='payee'||f==='note')) defs[f] = tok.slice(eq+1).trim();
-        else herr.push(`บรรทัด "ทุกบิล" ใส่ได้แค่ ผู้ขาย= / หมายเหตุผู้ขาย= / จ่ายให้= / หมายเหตุ= — ไม่เข้าใจ "${tok}"`);
+        if(eq>=0 && (f==='seller'||f==='sellerNote'||f==='payee'||f==='payeeNote'||f==='note')) defs[f] = tok.slice(eq+1).trim();
+        else herr.push(`บรรทัด "ทุกบิล" ใส่ได้แค่ ผู้ขาย= / หมายเหตุผู้ขาย= / จ่ายให้= / ชื่อรถ= / หมายเหตุ= — ไม่เข้าใจ "${tok}"`);
       });
-      if(herr.length) bills.push({lineNo: idx+1, raw: line, buyDate:null, seller:'', sellerNote:'', rows:[], transportTotal:0, transportPayee:'', note:'', total:null, errors:herr, dup:false, itemTotal:0, grandTotal:0});
+      if(herr.length) bills.push({lineNo: idx+1, raw: line, buyDate:null, seller:'', sellerNote:'', rows:[], transportTotal:0, transportPayee:'', transportPayeeNote:'', note:'', total:null, errors:herr, dup:false, itemTotal:0, grandTotal:0});
       return;
     }
-    const b = {lineNo: idx+1, raw: line, buyDate:null, seller:defs.seller||'', sellerNote:defs.sellerNote||'', rows:[], transportTotal:0, transportPayee:defs.payee||'', note:defs.note||'', total:null, errors:[], dup:false};
+    const b = {lineNo: idx+1, raw: line, buyDate:null, seller:defs.seller||'', sellerNote:defs.sellerNote||'', rows:[], transportTotal:0, transportPayee:defs.payee||'', transportPayeeNote:defs.payeeNote||'', note:defs.note||'', total:null, errors:[], dup:false};
     b.buyDate = lotImportDate_(parts[0]);
     if(!b.buyDate) b.errors.push(`วันที่ "${parts[0]||''}" อ่านไม่ได้ (ใช้ 2026-12-01 หรือ 1/12/2026)`);
     parts.slice(1).forEach(tok=>{
@@ -16402,7 +16461,7 @@ function parseLotImport_(text, existingLots, sellers){
           const n = Number(v.replace(/,/g,''));
           if(!(n>=0) || v==='') b.errors.push(`${k} "${v}" ไม่ใช่ตัวเลข`);
           else if(field==='ship') b.transportTotal = n; else b.total = n;
-        }else b[field==='seller'?'seller':field==='sellerNote'?'sellerNote':field==='payee'?'transportPayee':'note'] = v;
+        }else b[field==='seller'?'seller':field==='sellerNote'?'sellerNote':field==='payee'?'transportPayee':field==='payeeNote'?'transportPayeeNote':'note'] = v;
         return;
       }
       const pid = lotImportPid_(k);
@@ -16415,6 +16474,8 @@ function parseLotImport_(text, existingLots, sellers){
     if(!b.rows.length) b.errors.push('ไม่มีสินค้า');
     if(b.buyDate && typeof isMonthClosed_==='function' && isMonthClosed_(b.buyDate)) b.errors.push('เดือนนี้ปิดแล้ว 🔒 — เปิดเดือนก่อนถ้าจะเพิ่ม');
     if(b.note.length>120 || b.sellerNote.length>120) b.errors.push('หมายเหตุยาวเกิน 120 ตัว');
+    if(b.transportPayeeNote.length>LOT_CARRIER_MAX) b.errors.push(`ชื่อรถยาวเกิน ${LOT_CARRIER_MAX} ตัว`);
+    if(b.transportPayeeNote && !(b.transportTotal>0) && b.transportPayeeNote!==defs.payeeNote) b.errors.push('ใส่ ชื่อรถ= แต่ไม่ได้ใส่ ค่าส่ง=');
     if(!b.seller) b.errors.push('ไม่ได้ใส่ ผู้ขาย=');
     else{ const r = lotImportResolveName_(b.seller, sellers); b.seller = r.name; if(r.err) b.errors.push('ผู้ขาย '+r.err); }
     if(b.transportPayee){ const r = lotImportResolveName_(b.transportPayee, sellers); b.transportPayee = r.name; if(r.err) b.errors.push('จ่ายให้ '+r.err); }
@@ -16462,7 +16523,7 @@ async function previewLotImport_(){
     return `<div class="lotimp-bill" data-lotimp="${st}">
       <div class="lotimp-head"><b>${b.buyDate?formatDDMMYYYY(b.buyDate):'วันที่?'}</b> · ${escapeHtml(b.seller||'?')}${b.sellerNote?` <span class="subhint">(${escapeHtml(b.sellerNote)})</span>`:''}<span class="lotimp-badge">${badge}</span></div>
       ${items}
-      ${b.transportTotal>0?`<div>🚚 ค่าส่ง ${money(b.transportTotal)}${b.transportPayee?` → ${escapeHtml(b.transportPayee)}`:''}</div>`:''}
+      ${b.transportTotal>0?`<div>🚚 ค่าส่ง ${money(b.transportTotal)}${b.transportPayee||b.transportPayeeNote?` → ${escapeHtml(b.transportPayee||'ไม่ระบุผู้รับ')}`:''}${b.transportPayeeNote?` (${escapeHtml(b.transportPayeeNote)})`:''}</div>`:''}
       ${b.note?`<div class="subhint">📝 ${escapeHtml(b.note)}</div>`:''}
       <div class="lotimp-sum">รวม ${money(b.grandTotal)}</div>
       ${b.dup?'<div class="lotimp-msg">มีล็อตวันนี้ของผู้ขายนี้อยู่แล้ว — ไม่บันทึกซ้ำ (ถ้าเป็นบิลที่ 2 ของวันจริง ใช้ฟอร์ม "เพิ่มล็อตใหม่")</div>':''}
@@ -16486,7 +16547,7 @@ async function saveLotImport_(){
   try{
     for(const b of bills){
       saveBtn.textContent = `กำลังบันทึก ${done+1}/${bills.length}…`;
-      await saveLotBillCore_({seller:b.seller, sellerNote:b.sellerNote, buyDate:b.buyDate, rows:b.rows, transportTotal:b.transportTotal, transportPayee:b.transportPayee, note:b.note});
+      await saveLotBillCore_({seller:b.seller, sellerNote:b.sellerNote, buyDate:b.buyDate, rows:b.rows, transportTotal:b.transportTotal, transportPayee:b.transportPayee, transportPayeeNote:b.transportPayeeNote, note:b.note});
       done++;
     }
     showToast(`นำเข้าแล้ว ${done} บิล`);
@@ -16499,6 +16560,7 @@ async function saveLotImport_(){
     lotImportParsed_ = null; lotImportInFlight_ = false;
     saveBtn.disabled = false; saveBtn.style.display = 'none';
     if(done){
+      renderLotCarrierChips_();
       await renderLotProductBillList();
       await renderLotTransportList();
       await renderLotList();
@@ -17461,14 +17523,16 @@ async function renderLotTransportList(){
   const otherUnpaid = allBills.filter(b=>b.buyDate!==currentDate && !b.paid);
   const otherHint = otherUnpaid.length ? `<div class="hint" style="margin-top:8px;">ยังมีค่าขนส่งล็อตค้างจ่ายจากวันอื่นอีก ${otherUnpaid.length} รายการ (รวม ${money(otherUnpaid.reduce((s,b)=>s+Number(b.amount||0),0))}) — ไปที่วันที่ซื้อของบิลนั้นเพื่อจ่ายค่ะ</div>` : '';
   if(bills.length===0){ wrap.innerHTML = `<div class="empty">ยังไม่มีค่าขนส่งล็อตวันนี้</div>${otherHint}`; updateBillSummaryVisibility(); return; }
+  const carrierLots = await lotsForCarrier_(allBills);
   const sorted = bills.slice().sort((a,b)=> (a.paid===b.paid) ? String(b.buyDate).localeCompare(String(a.buyDate)) : (a.paid?1:-1));
   wrap.innerHTML = sorted.map(b=>{
+    const carrier = lotCarrierOf_(b, carrierLots);
     const showDatePicker = lotTransportEditingId===b.id;
     const fieldEditOpen = lotTransportFieldEditId===b.id;
     const rowKey = 'lottrans-'+b.id;
     return `<div class="branchbill billrow" style="padding:8px 10px;">
       <div class="toprow">
-        <div class="left" data-billrowtoggle="${escapeHtml(rowKey)}" style="cursor:pointer;"><div class="n">${escapeHtml(b.payee)||'ไม่ระบุผู้รับ'}${b.note?` (${escapeHtml(b.note)})`:''}</div></div>
+        <div class="left" data-billrowtoggle="${escapeHtml(rowKey)}" style="cursor:pointer;"><div class="n">${escapeHtml(b.payee)||'ไม่ระบุผู้รับ'}${carrier?` (${escapeHtml(carrier)})`:''}</div>${b.note && b.note!==carrier?`<div class="hint">💬 ${escapeHtml(b.note)}</div>`:''}</div>
         <div class="amtcol">
           <div class="amt num">${money(b.amount)}</div>${paidTagHtml(b.paid, b.paidDate)}
           ${b.paid && b.paidAmount!=null && billPaidDiffHtml({transferAmount:b.paidAmount, billedAmount:b.amount}, b.amount) ? `<div style="color:var(--text-faint);font-size:11.5px;">${billPaidDiffHtml({transferAmount:b.paidAmount, billedAmount:b.amount}, b.amount).replace(/^ /,'')}</div>`:''}
@@ -17483,8 +17547,10 @@ async function renderLotTransportList(){
           <label style="margin-top:6px;">ผู้รับ (ถ้ามี)</label>
           <select id="lottranspayee-${escapeHtml(b.id)}">
             <option value="">— ไม่ระบุ —</option>
-            ${settings.purchaseSellers.map(s=>`<option value="${escapeHtml(s)}" ${s===b.payee?'selected':''}>${escapeHtml(s)}</option>`).join('')}
+            ${(b.payee && !settings.purchaseSellers.includes(b.payee) ? [b.payee, ...settings.purchaseSellers] : settings.purchaseSellers).map(s=>`<option value="${escapeHtml(s)}" ${s===b.payee?'selected':''}>${escapeHtml(s)}</option>`).join('')}
           </select>
+          <label style="margin-top:6px;">ชื่อรถ/คนส่ง (ขึ้นในวงเล็บ)</label>
+          <input type="text" id="lottranscarrier-${escapeHtml(b.id)}" maxlength="80" value="${escapeHtml(carrier)}" data-shown="${escapeHtml(carrier)}" placeholder="เช่น พี่เอ / Lalamove กระบะ">
           <label style="margin-top:6px;">ความคิดเห็น/หมายเหตุ (ถ้ามี)</label>
           <input type="text" id="lottransnote-${escapeHtml(b.id)}" value="${escapeHtml(b.note)}" placeholder="เช่น ค่าขนส่งเที่ยวพิเศษ">
           <div style="display:flex;gap:6px;margin-top:6px;">
@@ -17588,12 +17654,14 @@ async function renderLotTransportList(){
     const amtInput = document.getElementById(`lottransamt-${id}`);
     const noteInput = document.getElementById(`lottransnote-${id}`);
     const payeeInput = document.getElementById(`lottranspayee-${id}`);
+    const carrierInput = document.getElementById(`lottranscarrier-${id}`);
+    // ชื่อรถ: เขียนเฉพาะเมื่อแก้ช่องนี้จริง — ถ้าล็อตโหลดไม่ได้ช่องจะว่าง ห้ามบันทึกว่างทับชื่อของบิลเก่า
     const newAmount = Number((amtInput && amtInput.value) || 0);
     if(newAmount<=0){ showToast('กรอกยอดบิลให้ถูกต้องก่อน'); return; }
     lotTransActionInFlight = true;
     btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
     try{
-      await writeRootArrayOp_('lotTransportBills', {matchField:'id', matchValue:id, set:{amount:newAmount, payee:(payeeInput && payeeInput.value) || '', note:(noteInput && noteInput.value.trim()) || ''}}, arr=>{lotTransportBillsCache_=arr;});
+      await writeRootArrayOp_('lotTransportBills', {matchField:'id', matchValue:id, set:{amount:newAmount, payee:(payeeInput && payeeInput.value) || '', ...(carrierInput && carrierInput.value.trim()!==carrierInput.getAttribute('data-shown') ? {payeeNote:carrierInput.value.trim()} : {}), note:(noteInput && noteInput.value.trim()) || ''}}, arr=>{lotTransportBillsCache_=arr;});
       logActivity_(`แก้ไขบิลค่าขนส่งล็อต ยอด ${money(newAmount)}`);
       lotTransportFieldEditId = null;
       await renderLotTransportList();
@@ -22173,7 +22241,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-29.2';
+const APP_BUILD = '2026-12-30.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23182,7 +23250,8 @@ function sfLotExtraHtml_(k, i, l){
     const bid = sysLot ? (sysLot.billId||sysLot.id) : '';
     const tl = ((sfCtx && sfCtx.tbills) || []).filter(x=>x.billId===bid);
     extraEff = sysLot ? sfN(sysLot.extra) : 0;
-    trans = `<div style="font-size:12px;color:var(--text-dim);margin-top:3px;">🚚 ค่าขนส่ง ${tl.length ? money(sfR(tl.reduce((s2,x)=>s2+sfN(x.amount),0))) : '-'}${extraEff ? ` (ในต้นทุนล็อตนี้ ${money(extraEff)})` : ''}</div>`
+    const carrierTxt = tl.length===1 ? lotCarrierOf_(tl[0], (sfCtx && sfCtx.lots) || []) : '';
+    trans = `<div style="font-size:12px;color:var(--text-dim);margin-top:3px;">🚚 ค่าขนส่ง ${tl.length ? money(sfR(tl.reduce((s2,x)=>s2+sfN(x.amount),0))) : '-'}${extraEff ? ` (ในต้นทุนล็อตนี้ ${money(extraEff)})` : ''}${carrierTxt ? ` · ${sfEsc(tl[0].payee||'ขนส่ง')} (${sfEsc(carrierTxt)})` : ''}</div>`
       + hint(l.transShared ? 'บิลนี้ซื้อหลายล็อตพร้อมกันจากหน้าซื้อล็อต — แก้ค่าขนส่งที่หน้าล็อต' : 'กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน ถึงจะแก้ค่าขนส่ง/หมายเหตุในฟอร์มได้');
   }else if(!known){
     extraEff = 0;
@@ -23192,6 +23261,8 @@ function sfLotExtraHtml_(k, i, l){
     const lockAmt = paidSys || drawn;
     extraEff = lockAmt && tb ? sfN(tb.extra) : sfN(l.trans);
     const dateOk = !!l.transPaid && !paidSys;
+    const tbLive = tb && tb.billId ? ((sfCtx && sfCtx.tbills) || []).find(x=>x.id===tb.billId) : null;
+    const carrierTxt1 = lotCarrierOf_(tbLive, (sfCtx && sfCtx.lots) || []);
     trans = `<div style="display:flex;gap:4px;align-items:center;margin-top:3px;flex-wrap:wrap;">
         <span style="flex:none;font-size:12px;">🚚</span>
         <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|trans" value="${sfEsc(l.trans)}" ${lockAmt?'disabled':''} placeholder="ค่าขนส่ง" aria-label="ค่าขนส่งล็อตนี้" style="flex:1;min-width:70px;padding:6px;">
@@ -23201,6 +23272,7 @@ function sfLotExtraHtml_(k, i, l){
         <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;"><input type="checkbox" data-sfltpay="${k}|${i}" ${l.transPaid?'checked':''} style="width:18px;height:18px;flex:none;"> จ่ายค่าขนส่งแล้ว</label>
         <input type="date" data-sfltdate="${k}|${i}" value="${sfEsc(l.transPaid ? (l.transPaidDate||'') : '')}" ${dateOk?'':'disabled'} aria-label="วันที่จ่ายค่าขนส่ง" style="flex:1;min-width:130px;padding:6px;">
       </div>`
+      + (carrierTxt1 ? hint(`ชื่อรถ/คนส่ง: ${sfEsc(carrierTxt1)}`) : '')
       + (paidSys ? hint(`ในระบบ: ✅ จ่ายค่าขนส่งแล้ว${tb.paidDate?' '+sfEsc(formatDDMMYYYY(tb.paidDate)):''} — เอาติ๊กออก = ยกเลิกจ่าย (ต้องยืนยัน) · แก้ยอด/ผู้รับที่หน้าล็อต`) : '')
       + (!paidSys && drawn ? hint('ล็อตนี้ถูกเบิกแล้ว — เปลี่ยนยอดค่าขนส่งที่หน้าล็อต (กระทบต้นทุนรอบเบิก)') : '')
       + (tb && !sfEq(tb.extra, tb.amount) ? hint(`ค่าขนส่งในต้นทุนล็อต ${money(sfN(tb.extra))} ≠ บิลขนส่ง ${money(sfN(tb.amount))} (แก้บิลที่หน้าล็อตแบบไม่ปรับต้นทุน) — ถ้าแก้ยอดในฟอร์ม ต้นทุนล็อตจะเท่ากับยอดใหม่`) : '');

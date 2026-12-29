@@ -35,7 +35,7 @@ const seed = () => ({
       const r = computePairReceiptData_(codes, iso, dayData), a = codes.map(c => computeReceiptData(c, iso, dayData));
       return { sub: r.subtotal, extra: r.extra, total: r.total, sumLines: r.items.reduce((s, i) => s + i.amount, 0) - r.parts.reduce((s, x) => s + x.billDiscAmt, 0),
         wantSub: a[0].subtotal + a[1].subtotal, wantTotal: a[0].total + a[1].total,
-        items: r.items.map(i => [i.p ? i.p.id : i.name, i.qty, i.amount, i.shortLine ? 'short' : '']), no: r.billNo, notes: r.claimNotes };
+        items: r.items.map(i => [i.p ? i.p.id : i.name, i.qty, i.amount, i.shortLine ? 'short' : '']), no: r.billNo, disc: r.discLines.map(x => [x.kind, x.qty || 0, x.amount]), wantDisc: a.flatMap(x => x.discLines).reduce((s, x) => s + x.amount, 0), notes: r.claimNotes };
     };
     return { c16: pairBillCodes_(dayData, '16'), c16T: pairBillCodes_(dayData, '16T'), c13: pairBillCodes_(dayData, '13'), c02: pairBillCodes_(dayData, '02'),
       r16: one(['16', '16T']), r13: one(['13', '13S']), fee: computeFeeTotals(dayData.orders, dayData), all: computeTotals(dayData.orders), p3: priceOnDate('p3', iso), p1: priceOnDate('p1', iso) };
@@ -45,6 +45,7 @@ const seed = () => ({
   check('16: ยอดรวม = บิล 2 ใบบวกกัน + เลขบิล/หมายเหตุครบ', m.r16.total === m.r16.wantTotal && m.r16.sub === m.r16.wantSub && m.r16.no === '26122616' && m.r16.notes.join() === 'ของเพิ่ม', m.r16);
   check('13+13S (ราคาพิเศษ/ลด/ขาด/ชดเชยเงิน): ยอดยังเท่าบิล 2 ใบ และผลรวมบรรทัดตรงผลรวมย่อย', m.r13.total === m.r13.wantTotal && m.r13.sub === m.r13.wantSub && m.r13.sumLines === m.r13.sub && m.r13.extra === 30, m.r13);
   check('13+13S: กุ้งแช่คนละราคา = แยกบรรทัด, กุ้งตัดปากลดเท่ากัน = 10 บรรทัดเดียว', m.r13.items.filter(i => i[0] === 'p1').map(i => i[1]).join() === '3,1,2' && m.r13.items.filter(i => i[0] === 'p3').map(i => i[1]).join() === '10', m.r13.items);
+  check('13+13S: ส่วนลดต่อหน่วยเท่ากันรวมบรรทัดเดียว (5 × 10 = 50) ยอดส่วนลดรวมเท่าเดิม', JSON.stringify(m.r13.disc.filter(x => x[0] === 'unit')) === '[["unit",10,50]]' && m.r13.disc.reduce((s, x) => s + x[2], 0) === m.r13.wantDisc, m.r13.disc);
   check('Brand fee กุ้งตัดปากไม่นับแยกส่ง (10+7) แต่ยอดร้านนับครบ (25)', m.fee.p3 === 17 && m.all.p3 === 25, [m.fee.p3, m.all.p3]);
 
   await page.evaluate(async () => { await switchTab('billing'); });

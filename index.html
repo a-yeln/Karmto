@@ -11354,6 +11354,12 @@ function computePairReceiptData_(codes, iso, d){
     if(key && !m) seen[key] = line;
     items.push(line);
   }));
+  // ส่วนลดต่อหน่วยที่เท่ากัน = บรรทัดเดียว (แสดงอย่างเดียว หักในแถวสินค้าแล้ว)
+  const discLines = [];
+  parts.forEach(pt=>pt.discLines.forEach(dl=>{
+    const m = dl.kind==='unit' && discLines.find(x=>x.kind==='unit' && x.p.id===dl.p.id && x.perUnit===dl.perUnit);
+    if(m){ m.qty = Math.round((m.qty+dl.qty)*100)/100; m.amount += dl.amount; } else discLines.push(Object.assign({}, dl));
+  }));
   const rank = it=>it.custom ? 200 : it.comp ? 100 : PRODUCTS.findIndex(p=>p.id===it.p.id);
   items.sort((a,b)=>rank(a)-rank(b));
   const sum = f=>parts.reduce((s,x)=>s+x[f], 0);
@@ -11361,7 +11367,7 @@ function computePairReceiptData_(codes, iso, d){
   const paid = parts.filter(x=>d.billingPaid[x.code]), left = parts.filter(x=>!d.billingPaid[x.code]);
   const due = paid.length && left.length ? {codes: paid.map(x=>x.code), left: left.reduce((s,x)=>s+x.total,0)} : null;
   return {
-    parts, due, items, discLines: parts.flatMap(x=>x.discLines),
+    parts, due, items, discLines,
     subtotal: sum('subtotal'), extra: sum('extra'), total: sum('total'), bi: parts[0].bi, buyer: parts[0].buyer,
     billNo: parts[0].billNo, claimNotes: parts.flatMap(x=>x.claimNotes),
   };

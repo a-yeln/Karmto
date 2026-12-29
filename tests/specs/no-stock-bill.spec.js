@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // ป้าย "ไม่มีสินค้า" (day.noStock): ออเดอร์ไม่เปลี่ยน แต่เงินทุกจุดไม่นับสินค้าที่ไม่มี + บิลโชว์ขีดฆ่า ฿0 + Brand fee ไม่นับและมีป้ายบอก
 // กฎเหล็ก: เขียนแค่ noStock ทีละช่อง (patchField) ไม่แตะ orders; บิลที่ติ๊กจ่ายแล้วถูกบล็อก; เดือนปิดถูกบล็อก
@@ -80,6 +80,7 @@ const prices = page => page.evaluate(() => ({ p1: priceOnDate('p1', currentDate)
 
   // ยกเว้นสาขา 01 (ได้ของ)
   await page.evaluate(() => { window.__writes = []; });
+  await openRcGroup(page, '01', 'ship');
   await page.click('[data-nsbranch="p6"]');
   await page.waitForFunction(() => dayData.noStock.branch['01'] && dayData.noStock.branch['01'].p6 === false && !noStockBusy_, null, { timeout: 8000 });
   const w2 = await page.evaluate(() => window.__writes.filter(x => x.key === 'day:2026-11-16').map(x => JSON.stringify(x.path)));

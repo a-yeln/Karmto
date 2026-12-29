@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // ค้างส่ง (บิลเต็ม) + ส่งชดเชย (คีย์รวม backorders)
 // กฎ: บิล/fee/ค้างโอนไม่เปลี่ยน; จำนวนของออกจากร้าน (shippedTotals_) ตรงความจริงทั้งวันค้างและวันส่งชดเชย
@@ -24,7 +24,7 @@ const seed = () => ({
 
   // ===== วันที่ 1: ตั้งค้างส่งนางรม 1 =====
   await page.click('[data-viewbill="21"]');
-  await page.waitForSelector('#receipt-21 [data-nsbo="p7"]', { timeout: 5000 });
+  await openRcGroup(page, '21', 'ship');
   await page.evaluate(() => { window.__writes = []; });
   await page.fill('#receipt-21 [data-nsbo="p7"]', '1');
   await page.dispatchEvent('#receipt-21 [data-nsbo="p7"]', 'change');

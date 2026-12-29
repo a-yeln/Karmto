@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // รายละเอียดต่อสินค้า (day.itemNote[code][pid]) — วงเล็บเล็กต่อท้ายชื่อสินค้าในใบบิล เช่น "กุ้งตัดปาก (ไซส์รอง)" — ไม่กระทบยอดเงิน
 const TODAY = '2026-11-16';
@@ -93,10 +93,10 @@ const seed = over => ({ ['day:' + TODAY]: mkDay(Object.assign({ orders: { '13S':
   // UI: แผง
   await page.evaluate(() => { document.getElementById('receipt-21').innerHTML = ''; });
   await page.click('[data-viewbill="21"]');
-  await page.waitForSelector('#receipt-21 [data-discopen]', { timeout: 5000 });
-  check('สาขาที่ไม่มีรายละเอียด/ส่วนลด: ปุ่มชื่อ "➕ ส่วนลด / รายละเอียด" และยังไม่มีช่องกรอก', /➕ ส่วนลด \/ รายละเอียด/.test(await page.locator('#receipt-21 [data-discopen]').textContent()) && (await page.locator('#receipt-21 [data-nsnote]').count()) === 0);
+  await page.waitForSelector('#receipt-21 [data-rcgrp="disc"]', { timeout: 5000 });
+  check('สาขาที่ไม่มีรายละเอียด/ส่วนลด: ปุ่มส่วนลดไม่มีสรุป และช่องกรอกพับอยู่', /ส่วนลด$/.test(await page.locator('#receipt-21 [data-rcgrp="disc"]').textContent()) && !(await page.locator('#receipt-21 [data-nsnote="p3"]').isVisible()));
   await clearW();
-  await page.click('#receipt-21 [data-discopen]');
+  await openRcGroup(page, '21', 'disc');
   await page.waitForSelector('#receipt-21 [data-nsnote="p3"]', { timeout: 5000 });
   check('เปิดแผง: มีช่องรายละเอียด (text, maxlength 40, aria-label) ต่อสินค้าที่ส่งจริง และไม่เขียนข้อมูล', await page.evaluate(() => { const i = document.querySelector('#receipt-21 [data-nsnote="p3"]'); return i.type === 'text' && i.maxLength === 40 && /รายละเอียด/.test(i.getAttribute('aria-label')) && document.querySelectorAll('#receipt-21 [data-nsnote]').length === 1; }) && (await wr()).length === 0);
   check('ไม่ใช้ attribute data-billnote* ซ้ำ (ช่องหมายเหตุบิลยังมี 1 ช่อง)', (await page.locator('#receipt-21 [data-billnote]').count()) === 1 && (await page.locator('#receipt-21 [data-billnoteshow]').count()) === 1);
@@ -105,7 +105,7 @@ const seed = over => ({ ['day:' + TODAY]: mkDay(Object.assign({ orders: { '13S':
   await page.waitForFunction(() => dayData.itemNote['21'] && dayData.itemNote['21'].p3 === 'เกรดรอง' && !noStockBusy_, null, { timeout: 8000 });
   await page.waitForTimeout(500);
   await page.waitForSelector('#receipt-21 .item-note', { timeout: 5000 });
-  check('กรอกผ่านช่อง: เก็บค่า + การ์ดบิลวาดใหม่โชว์ (เกรดรอง) + มีค่าค้าง → แผงโชว์ช่องเลย', (await page.locator('#receipt-21 .item-note').textContent()) === '(เกรดรอง)' && (await page.locator('#receipt-21 [data-discopen]').count()) === 0 && (await page.inputValue('#receipt-21 [data-nsnote="p3"]')) === 'เกรดรอง');
+  check('กรอกผ่านช่อง: เก็บค่า + การ์ดบิลวาดใหม่โชว์ (เกรดรอง) + กลุ่มยังเปิดอยู่หลังบันทึก', (await page.locator('#receipt-21 .item-note').textContent()) === '(เกรดรอง)' && (await page.locator('#receipt-21 [data-nsnote="p3"]').isVisible()) && (await page.inputValue('#receipt-21 [data-nsnote="p3"]')) === 'เกรดรอง');
   check('ยอด 21 ไม่เปลี่ยน', (await amt('21')) === base21);
   await page.evaluate(() => { document.querySelectorAll('#mNav').forEach(n => n.style.display = 'none'); });
   await page.locator('#bb-21').screenshot({ path: path.join(SHOT_DIR, 'item-note-bill.png') }).catch(() => {});

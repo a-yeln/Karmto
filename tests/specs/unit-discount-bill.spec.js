@@ -1,5 +1,5 @@
 const path = require('path');
-const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
+const { launch, mkDay, openApp, makeChecker, stripBanner, openRcGroup } = require('../helpers');
 
 // ส่วนลดต่อหน่วย (day.unitDiscount[code][pid]) — ทุกสินค้า ทุกสาขา (ซ่อนหลังปุ่ม "➕ ส่วนลด")
 // ใบบิล: แถวสินค้าบรรทัดเดียว (ราคาเดิมขีดฆ่า → ราคาหลังลด) + บรรทัด "ส่วนลด ... (-50)" ใต้ตาราง (แสดงอย่างเดียว ไม่หักซ้ำ); ยอดบิลทุกจุด (branchBillAmount) ลดตาม; Brand fee/จำนวนรายเดือน/ออเดอร์/ราคาขายไม่เปลี่ยน
@@ -25,16 +25,16 @@ const seed = paid => ({
 
   // ช่องส่วนลด: ทุกสาขา แต่ซ่อนหลังปุ่ม
   await page.click('[data-viewbill="21"]');
-  await page.waitForSelector('#receipt-21 [data-nsshort="p3"]', { timeout: 5000 });
-  check('สาขาปกติ (21) ยังไม่มีส่วนลด: ช่องกรอกซ่อนอยู่หลังปุ่ม', (await page.locator('#receipt-21 [data-nsdisc]').count()) === 0);
+  await page.waitForSelector('#receipt-21 [data-rcgrp="disc"]', { timeout: 5000 });
+  check('สาขาปกติ (21) ยังไม่มีส่วนลด: ช่องกรอกซ่อนอยู่หลังปุ่ม', !(await page.locator('#receipt-21 [data-nsdisc="p3"]').isVisible()));
   await page.click('[data-viewbill="13S"]');
-  await page.waitForSelector('#receipt-13S [data-discopen="13S"]', { timeout: 5000 });
-  check('สาขาแยกส่ง (13S) ยังไม่มีส่วนลด: เห็นปุ่ม ➕ ส่วนลด แต่ยังไม่มีช่องกรอก', (await page.locator('#receipt-13S [data-nsdisc]').count()) === 0 && (await page.locator('#receipt-13S [data-discopen]').count()) === 1);
-  check('สาขาปกติ (21) ก็มีปุ่ม ➕ ส่วนลด (ใช้ได้ทุกสาขา)', (await page.locator('#receipt-21 [data-discopen]').count()) === 1);
+  await page.waitForSelector('#receipt-13S [data-rcgrp="disc"]', { timeout: 5000 });
+  check('สาขาแยกส่ง (13S) ยังไม่มีส่วนลด: เห็นปุ่ม ➕ ส่วนลด แต่ยังไม่มีช่องกรอก', !(await page.locator('#receipt-13S [data-nsdisc="p3"]').isVisible()));
+  check('สาขาปกติ (21) ก็มีปุ่ม ➕ ส่วนลด (ใช้ได้ทุกสาขา)', (await page.locator('#receipt-21 [data-rcgrp="disc"]').count()) === 1);
   await page.evaluate(() => { window.__writes = []; });
-  await page.click('#receipt-13S [data-discopen="13S"]');
+  await openRcGroup(page, '13S', 'disc');
   await page.waitForSelector('#receipt-13S [data-nsdisc="p3"]', { timeout: 5000 });
-  check('กดปุ่มแล้วช่องกรอกโผล่ + ปุ่มหาย', (await page.locator('#receipt-13S [data-nsdisc="p3"]').count()) === 1 && (await page.locator('#receipt-13S [data-discopen]').count()) === 0);
+  check('กดปุ่มแล้วช่องกรอกโผล่', (await page.locator('#receipt-13S [data-nsdisc="p3"]').isVisible()));
   check('กดเปิดช่องไม่เขียนข้อมูลอะไร', (await page.evaluate(() => window.__writes.length)) === 0);
 
   // ใส่ส่วนลด 10 ฿/กก. ผ่านช่องในบิล
@@ -120,8 +120,7 @@ const seed = paid => ({
 
   // สาขาปกติ (21) ตั้งส่วนลดได้แล้ว (เลิกจำกัดเฉพาะแยกส่ง): ช่องเปิดผ่านปุ่ม, ตั้ง/เพิ่ม/ลด/ยกเลิกได้, ยอดบิลตาม, Brand fee ไม่เปลี่ยน
   await page.evaluate(() => { document.getElementById('receipt-21').innerHTML = ''; toggleReceipt('21'); });
-  await page.waitForSelector('#receipt-21 [data-discopen="21"]', { timeout: 5000 });
-  await page.click('#receipt-21 [data-discopen="21"]');
+  await openRcGroup(page, '21', 'disc');
   await page.waitForSelector('#receipt-21 [data-nsdisc="p3"]', { timeout: 5000 });
   check('สาขาปกติ: กดปุ่ม ➕ ส่วนลด แล้วช่องส่วนลดโผล่', (await page.locator('#receipt-21 [data-nsdisc="p3"]').count()) === 1);
   await page.evaluate(() => { window.__writes = []; });
@@ -131,8 +130,7 @@ const seed = paid => ({
   check('สาขาปกติ: ลดลง (20→4) ได้', (await page.evaluate(() => setUnitDiscount_('21', 'p3', '4', null))) === true && (await amt('21')) === 3 * P3 - 12);
   check('สาขาปกติ: Brand fee ไม่เปลี่ยนเพราะส่วนลด (นับ p3 = 3 กก.)', (await page.evaluate(() => computeFeeTotals(dayData.orders, dayData).p3)) === 3);
   await page.evaluate(() => { document.getElementById('receipt-21').innerHTML = ''; toggleReceipt('21'); });
-  await page.waitForSelector('#receipt-21 [data-nsdisc="p3"]', { timeout: 5000 });
-  check('สาขาปกติที่มีส่วนลดค้าง: ช่องส่วนลดโผล่ให้เห็นเลย (ไม่ซ่อนหลังปุ่ม)', (await page.locator('#receipt-21 [data-discopen]').count()) === 0);
+  check('สาขาปกติที่มีส่วนลดค้าง: ปุ่มส่วนลดโชว์ยอด -฿12 แม้พับอยู่', /-฿12/.test(await page.locator('#receipt-21 [data-rcgrp="disc"]').textContent()));
   check('สาขาปกติ: ยกเลิก (→0) ได้', (await page.evaluate(() => setUnitDiscount_('21', 'p3', '', null))) === true && (await amt('21')) === 3 * P3);
 
   // เดือนปิด → บล็อก

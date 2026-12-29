@@ -1880,26 +1880,41 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .nostock-chip{border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:6px 12px;min-height:34px;font-family:inherit;font-size:13px;cursor:pointer;}
 .nostock-chip.on{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger-ink);font-weight:700;}
 .nostock-chip:disabled{opacity:.5;}
-.short-in{display:inline-flex;align-items:center;gap:4px;font-size:13px;border:1.5px solid var(--border);border-radius:999px;padding:3px 6px 3px 10px;background:var(--surface-2);}
-.short-in.on{border-color:var(--danger);color:var(--danger-ink);font-weight:700;}
-.short-in input{width:58px;min-height:30px;padding:2px 6px;font-size:14px;}
-.short-in small{color:var(--text-dim);font-weight:400;}
 .r-bo td{font-size:12px;color:#8a5a00;background:#fff7e6;}
 .r-cmp td{color:#1f6b3a;}
 .disc-tag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--danger-ink,#9a3412);border:1px solid currentColor;border-radius:6px;padding:0 4px;margin-left:4px;vertical-align:middle;}
-.disc-panel{flex-direction:column;align-items:stretch;gap:8px;padding:8px 10px;border:1.5px dashed var(--border);border-radius:12px;min-width:0;}
-.disc-prod{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;}
-.disc-pn{flex:1 1 100%;font-size:13px;font-weight:600;min-width:0;}
-.disc-pn small{color:var(--text-dim);font-weight:400;}
-.disc-bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0;}
+.disc-panel{min-width:0;}
+.disc-bill{display:grid;grid-template-columns:auto 72px minmax(0,1fr);gap:6px;align-items:center;}
+.rcg-tabs{display:grid;gap:8px;}
+.rcg-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:44px;padding:6px 4px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface,#fff);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.rcg-tab small{font-size:11.5px;font-weight:800;color:var(--danger-ink);overflow-wrap:anywhere;}
+.rcg-tab.has{border-color:var(--danger);}
+.rcg-tab[aria-expanded="true"]{background:var(--surface-2);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.rcg-pane{padding:10px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface,#fff);min-width:0;}
+.rcg-pane .rc-note{margin-top:0;}
+.rcg-t{font-size:12px;font-weight:800;margin-bottom:5px;}
+.rcg-h,.rcg-r{display:grid;gap:6px;align-items:center;min-width:0;}
+.rcg-ship .rcg-h,.rcg-ship .rcg-r{grid-template-columns:minmax(0,1fr) 58px 54px 54px;}
+.rcg-disc .rcg-h,.rcg-disc .rcg-r{grid-template-columns:minmax(0,1.15fr) 58px 54px minmax(0,1fr);}
+.rcg-h{font-size:11px;font-weight:700;color:var(--text-dim);text-align:center;line-height:1.2;padding-bottom:4px;}
+.rcg-h span:first-child{text-align:left;}
+.rcg-r{padding:5px 0;border-top:1px solid var(--border-soft,var(--border));}
+.rcg-disc{margin-top:12px;}
+.rcg-n{font-size:12.5px;font-weight:700;line-height:1.25;min-width:0;overflow-wrap:anywhere;}
+.rcg-n small{display:block;font-size:11px;font-weight:400;color:var(--text-dim);}
+.rcg-pane .rcg-r input,.disc-bill input{width:100%;min-width:0;min-height:38px;margin:0;padding:4px 6px;font-size:14px;border-radius:10px;}
+.rcg-pane input[type=number]{text-align:center;}
+.rcg-pane input.on{border-color:var(--danger);color:var(--danger-ink);font-weight:700;}
+.rcg-c{min-width:0;text-align:center;} .rcg-c small{display:block;font-size:10.5px;color:var(--text-dim);}
+.rcg-x{text-align:center;color:var(--text-dim);}
+.rcg-no{min-height:38px;padding:2px 4px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text-dim);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.rcg-no.on{border-color:#B3344D;background:#B3263A;color:#fff;}
+.rcg-no:disabled{opacity:.5;}
 .disc-seg{display:inline-flex;border:1.5px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface-2);}
-.disc-seg button{min-width:48px;min-height:44px;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:700;color:var(--text-dim);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease;}
+.disc-seg button{min-width:44px;min-height:44px;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:700;color:var(--text-dim);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease;}
 .disc-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text,#fff);}
-.disc-bill .short-in input{width:92px;min-height:36px;}
-.short-in.note-in{flex:1 1 100%;min-width:0;border-radius:14px;}
-.short-in.note-in input{width:auto;flex:1 1 auto;min-width:0;}
 .item-note{font-size:.8em;font-weight:400;color:#93897C;}
-.disc-hint{font-size:12px;color:var(--text-dim);min-width:0;overflow-wrap:anywhere;}
+.disc-hint{margin-top:6px;font-size:12px;color:var(--text-dim);min-width:0;overflow-wrap:anywhere;}
 .receipt .discline{margin:3px 2px;}
 .receipt .discdim{opacity:.55;}
 .receipt .disc-tag{display:inline-block;font-weight:700;color:#C62828;border:1.5px solid #C62828;border-radius:999px;padding:0 8px;line-height:1.5;}
@@ -3166,10 +3181,6 @@ table.pm-table tr.pm-tot td{font-weight:800;background:var(--surface-3);}
 .nostock-card .nostock-chip{display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:7px 10px;border-radius:14px;background:linear-gradient(180deg,var(--paper),color-mix(in srgb,var(--paper) 85%,var(--card-bd,var(--border))));}
 .nostock-chip.on{color:#fff!important;border-color:#B3344D!important;background:linear-gradient(135deg,#FF7A6B,#D93A63)!important;box-shadow:0 2px 0 #9E2141!important;}
 .nostock-lbl{color:var(--text);font-weight:800;flex-basis:100%;}
-.nostock-bar[data-shortbar]{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;}
-.nostock-bar[data-shortbar] .nostock-lbl{grid-column:1/-1;}
-.nostock-bar[data-shortbar] .short-in{display:grid;grid-template-columns:minmax(0,1fr) 54px auto;align-items:center;gap:4px;border-radius:12px;padding:3px 5px 3px 8px;font-size:12px;font-weight:700;white-space:nowrap;}
-.nostock-bar[data-shortbar] .short-in input{width:54px;min-height:28px;padding:2px 4px;text-align:center;font-weight:800;}
 /* ของเหลือ: รูปสินค้าย่อตามจอ (เห็นครบทุกตัว ไม่ต้องเลื่อน) */
 @media (max-width:767px){
   .ltile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));overflow:visible;gap:6px;padding:2px;}
@@ -5549,7 +5560,7 @@ function numP(pid, n){
   if(pid==='p7') return Number(n).toLocaleString('th-TH', {maximumFractionDigits:2});
   return Math.round(Number(n)).toLocaleString('th-TH');
 }
-function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billingPaid:{}, billExtra:{}, billNote:{}, billNoteShowOnBill:{}, billClaimNotes:{}, noStock:{all:{}, branch:{}}, shortQty:{}, unitDiscount:{}, unitPrice:{}, billDiscount:{}, itemNote:{}, expenses:[], personalIncome:[], personalExpense:[], purchases:[], purchaseGroupPayment:{}, messageOverrides:{}, feeNote:'', dashNote:''}; }
+function emptyDay(){ return {orders:{}, leftoverOut:{}, leftoverSince:{}, billingPaid:{}, billExtra:{}, billNote:{}, billNoteShowOnBill:{}, billClaimNotes:{}, noStock:{all:{}, branch:{}}, shortQty:{}, unitDiscount:{}, unitPrice:{}, billDiscount:{}, billDiscNote:{}, itemNote:{}, expenses:[], personalIncome:[], personalExpense:[], purchases:[], purchaseGroupPayment:{}, messageOverrides:{}, feeNote:'', dashNote:''}; }
 // ร้านลูกค้านอกเครือ (รหัสขึ้นต้นด้วยตัวอักษร เช่น ST = ร้านส้มตำมหาชน) — ไม่ใช่สาขาทวีโชค: โชว์ชื่อร้านอย่างเดียว ไม่มีคำว่า "สาขา" (AY 18/12/2026)
 // แค่ป้ายชื่อ — Brand fee ยังนับตามปกติ (isFeeExempt ดูแค่ติ๊ก "แยกส่ง")
 function isShopCode_(code){ return /^[A-Za-z]/.test(String(code||'')); }
@@ -5888,6 +5899,7 @@ function normalizeDay_(d){
   d.unitDiscount = (d.unitDiscount && typeof d.unitDiscount==='object') ? d.unitDiscount : {}; // ส่วนลดต่อหน่วย {code:{pid:บาท/หน่วย}} (ดู unitDiscountOf_) — วันเก่าไม่มีฟิลด์นี้ = ไม่มีส่วนลด
   d.unitPrice = (d.unitPrice && typeof d.unitPrice==='object') ? d.unitPrice : {}; // ราคาขายพิเศษต่อหน่วยของสาขานั้นในวันนั้น {code:{pid:บาท/หน่วย}} (ดู unitPriceOf_)
   d.billDiscount = (d.billDiscount && typeof d.billDiscount==='object') ? d.billDiscount : {}; // ส่วนลดทั้งบิลของสาขานั้นในวันนั้น {code:{type:'baht'|'pct', value}} (ดู billDiscountOf_) — วันเก่าไม่มีฟิลด์นี้ = ไม่มีส่วนลด
+  d.billDiscNote = (d.billDiscNote && typeof d.billDiscNote==='object') ? d.billDiscNote : {}; // รายละเอียดส่วนลดทั้งบิล {code:ข้อความสั้น} ต่อท้ายคำว่าส่วนลดในใบบิล (ดู billDiscNoteOf_) — แยกช่องจาก billDiscount เพื่อไม่แตะค่าที่คิดเงิน
   d.itemNote = (d.itemNote && typeof d.itemNote==='object') ? d.itemNote : {}; // รายละเอียดต่อสินค้าในบิล {code:{pid:ข้อความสั้น}} (ดู itemNoteOf_) — วันเก่าไม่มีฟิลด์นี้ = ไม่มีรายละเอียด
   d.billNoteShowOnBill = d.billNoteShowOnBill || {}; // ติ๊กเลือกได้ว่า billNote ของสาขานั้นจะโชว์ในบิลที่พิมพ์/คัดลอกด้วยหรือไม่ (ค่าเริ่มต้น false เหมือนพฤติกรรมเดิมของ billNote ก่อนมีช่องนี้)
   d.billMerge = (d.billMerge && typeof d.billMerge==='object') ? d.billMerge : {}; // {รหัสสาขาหลัก:true} = วันนี้ส่งบิลรวม (ปกติ+แยกส่ง) ใบเดียว — มีผลแค่ตอนบันทึกรูปบิลทุกใบ ไม่เกี่ยวกับยอดเงิน/Fee
@@ -6865,7 +6877,7 @@ function billRow_(d, code, row){
   PRODUCTS.forEach(p=>{ if(out[p.id]!=null) out[p.id] = deliveredQty_(d, code, row, p.id); });
   return out;
 }
-// ---- ส่วนลด (ทุกสินค้า ทุกสาขา — ซ่อนหลังปุ่ม "➕ ส่วนลด" ในบิลสาขา) ----
+// ---- ส่วนลด (ทุกสินค้า ทุกสาขา — อยู่ในกลุ่ม "🏷️ ส่วนลด" ใต้บิลสาขา) ----
 // (1) ส่วนลดต่อหน่วย d.unitDiscount[code][pid] = บาท/หน่วย  (2) ราคาขายพิเศษ d.unitPrice[code][pid] = บาท/หน่วย (แทนราคากลางของสาขา+วันนั้น)
 // (3) ส่วนลดทั้งบิล d.billDiscount[code] = {type:'baht'|'pct', value} (% ใช้กับทั้งบิลเท่านั้น)
 // "ตัวคิดเงิน" ไม่เช็คสินค้า/สาขา: ค่าที่ตั้งไว้แล้วต้องไม่เปลี่ยนเงียบๆ (เช่น ติ๊กแยกส่งออกทีหลัง) — ตัวตั้งค่า (setUnitDiscount_/setUnitPrice_/setBillDiscount_) เป็นด่านเดียวที่เช็ค
@@ -6916,6 +6928,10 @@ function cleanItemNote_(raw){
 }
 function itemNoteOf_(d, code, pid){
   return cleanItemNote_(((d && d.itemNote && d.itemNote[code]) || {})[pid]);
+}
+// รายละเอียดส่วนลดทั้งบิล (d.billDiscNote[code]) เช่น "ค่าจัดส่งพิเศษ" — โชว์ต่อท้ายบรรทัดส่วนลดเมื่อมีส่วนลดทั้งบิลเท่านั้น ไม่กระทบยอดเงิน
+function billDiscNoteOf_(d, code){
+  return cleanItemNote_(((d && d.billDiscNote) || {})[code]);
 }
 // ยอดบิลหลังส่วนลดต่อหน่วย ก่อนส่วนลดทั้งบิล/billExtra (ไม่ปัดรวม — เหมือนสูตรเดิมของ branchBillAmount ที่ไม่มีส่วนลด)
 function billGrossAfterUnit_(d, code, row0, iso){
@@ -10546,18 +10562,54 @@ function noStockSummaryText_(d){
   });
   return parts.join(' · ');
 }
-function noStockBranchChipsHtml_(code){
+// ตาราง "ของไม่ครบ" ใต้ใบบิล: 1 แถว = 1 สินค้าในบิล (ไม่มีของ / ส่งขาด / ค้างส่ง) — ตัวบันทึกเดิมทุกตัว (toggleNoStock_/setShortQty_/setBackorderQty_)
+function shipIssueHtml_(code){
   const row = dayData.orders[code] || {};
   const prods = PRODUCTS.filter(p=>Number(row[p.id]||0)>0);
   if(!prods.length) return '';
-  return `<div class="nostock-bar" data-nostockbar="${escapeHtml(code)}"><span class="nostock-lbl">📦 สาขานี้ไม่มีสินค้า:</span>${prods.map(p=>{
-    const on = isNoStock_(dayData, code, p.id);
-    return `<button type="button" class="nostock-chip${on?' on':''}" data-nsbranch="${p.id}" aria-pressed="${on}">${p.emoji} ${escapeHtml(p.name)}${on?' ✕ ไม่มี':''}</button>`;
-  }).join('')}</div>
-  <div class="nostock-bar" data-shortbar="${escapeHtml(code)}"><span class="nostock-lbl">✂️ ส่งขาด (ใส่จำนวนที่ขาด)</span>${prods.filter(p=>!isNoStock_(dayData, code, p.id)).map(p=>{
-    const sh = shortQtyOf_(dayData, code, p.id), ord = Number(row[p.id]||0);
-    return `<label class="short-in${sh?' on':''}">${p.emoji} ${escapeHtml(p.name)} <input type="number" inputmode="decimal" min="0" max="${ord}" step="0.1" data-nsshort="${p.id}" value="${sh||''}" placeholder="0" aria-label="${escapeHtml('ส่งขาด '+p.name+' (สั่ง '+ord+')')}"><small>/${ord}</small></label>`;
-  }).join('')}</div>`;
+  return `<div class="rcg rcg-ship" data-shipbar="${escapeHtml(code)}"><div class="rcg-h"><span>สินค้า</span><span>ไม่มีของ</span><span>ส่งขาด</span><span>ค้างส่ง</span></div>${prods.map(p=>{
+    const on = isNoStock_(dayData, code, p.id), ord = Number(row[p.id]||0), sh = shortQtyOf_(dayData, code, p.id), nm = escapeHtml(p.name);
+    const bos = backordersFrom_(currentDate, code).filter(b=>b.pid===p.id), q = bos.reduce((s,b)=>s+boQty_(b),0), sent = bos.some(b=>b.status==='sent');
+    return `<div class="rcg-r"><span class="rcg-n">${p.emoji} ${nm}<small>สั่ง ${ord} ${escapeHtml(p.unit)}</small></span>`
+      + `<button type="button" class="rcg-no${on?' on':''}" data-nsbranch="${p.id}" aria-pressed="${on}" aria-label="${nm} ไม่มีของ">${on?'✕ ไม่มี':'มีของ'}</button>`
+      + (on ? '<span class="rcg-x">–</span><span class="rcg-x">–</span>'
+        : `<input class="${sh?'on':''}" type="number" inputmode="decimal" min="0" max="${ord}" step="0.1" data-nsshort="${p.id}" value="${sh||''}" placeholder="0" aria-label="${escapeHtml('ส่งขาด '+p.name+' (สั่ง '+ord+')')}">`
+        + `<span class="rcg-c"><input class="${q?'on':''}" type="number" inputmode="decimal" min="0" max="${ord}" step="0.1" data-nsbo="${p.id}" value="${q||''}" placeholder="0"${sent?' disabled':''} aria-label="${escapeHtml('ค้างส่ง '+p.name+' (สั่ง '+ord+')')}">${sent?'<small>ส่งแล้ว</small>':''}</span>`)
+      + `</div>`;
+  }).join('')}<div class="disc-hint">ส่งขาด = หักเงินออกจากบิล • ค้างส่ง = คิดเงินเต็ม ร้านส่งชดเชยให้</div></div>`;
+}
+// สรุปสั้นบนปุ่มกลุ่มใต้ใบบิล (มีค่าแล้วเท่านั้น) — อ่านอย่างเดียว
+function rcGroupSummary_(code){
+  const row = dayData.orders[code] || {}, n = v=>Math.round(v*100)/100;
+  let no = 0, sh = 0, bo = 0, dt = 0;
+  PRODUCTS.filter(p=>Number(row[p.id]||0)>0).forEach(p=>{
+    if(isNoStock_(dayData, code, p.id)) no++;
+    else { sh += shortQtyOf_(dayData, code, p.id); bo += backorderQtyOf_(currentDate, code, p.id); }
+    if(unitPriceOf_(dayData, code, p.id) > 0 || itemNoteOf_(dayData, code, p.id)) dt++;
+  });
+  const bd = billDiscountOf_(dayData, code), amt = billDiscountAmountFor_(dayData, code, row, currentDate), off = amt + unitDiscountTotal_(dayData, code, row, currentDate);
+  const capped = bd && bd.type==='baht' && amt < Math.round(bd.value);
+  const note = (dayData.billNote && dayData.billNote[code]) || '';
+  return {
+    note: note ? (((dayData.billNoteShowOnBill||{})[code]) ? 'ลงในบิล' : 'มีแล้ว') : '',
+    ship: [no?`ไม่มี ${no}`:'', sh?`ขาด ${n(sh)}`:'', bo?`ค้าง ${n(bo)}`:''].filter(Boolean).join(' • '),
+    disc: off > 0 || bd ? `-${money(off)}${capped?' ⚠️':''}` : (dt || billDiscNoteOf_(dayData, code) ? 'มีแล้ว' : ''),
+  };
+}
+let rcOpen_ = {}; // กลุ่มที่เปิดอยู่ใต้ใบบิล {'วันที่|สาขา': 'note'|'ship'|'disc'} — จำแค่ตอนบิลเปิดอยู่ ปิดบิล = พับหมด
+function rcGroupsHtml_(code){
+  const e = escapeHtml(code), sum = rcGroupSummary_(code), open = rcOpen_[currentDate+'|'+code]||'';
+  const panes = {
+    note: `<div class="rc-note">
+      <input type="text" data-billnote="${e}" value="${escapeHtml(dayData.billNote&&dayData.billNote[code])}" placeholder="หมายเหตุบิลนี้" aria-label="หมายเหตุบิล" style="flex:1;font-size:12.5px;">
+      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-dim);white-space:nowrap;"><input type="checkbox" data-billnoteshow="${e}" ${(dayData.billNoteShowOnBill&&dayData.billNoteShowOnBill[code])?'checked':''}> ลงในบิล</label>
+    </div>`,
+    ship: shipIssueHtml_(code),
+    disc: unitDiscountBarHtml_(code),
+  };
+  const defs = [['note','📝','หมายเหตุ'],['ship','🚚','ของไม่ครบ'],['disc','🏷️','ส่วนลด']].filter(([g])=>panes[g]);
+  return `<div class="rcg-tabs" style="grid-template-columns:repeat(${defs.length},minmax(0,1fr));">${defs.map(([g,ic,t])=>`<button type="button" class="rcg-tab${sum[g]?' has':''}" data-rcgrp="${g}" aria-expanded="${open===g}"><span>${ic} ${t}</span>${sum[g]?`<small>${escapeHtml(sum[g])}</small>`:''}</button>`).join('')}</div>`
+    + defs.map(([g])=>`<div class="rcg-pane" data-rcpane="${g}"${open===g?'':' hidden'}>${panes[g]}</div>`).join('');
 }
 // บันทึกจำนวนส่งขาดของสาขา — ด่านเดียวกับ toggleNoStock_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสดก่อนเขียน; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
 async function setShortQty_(code, pid, raw, input){
@@ -10618,19 +10670,14 @@ function billDiscountLabel_(bd){
   if(!bd) return 'ไม่มี';
   return bd.type==='pct' ? `${bd.value}%` : `฿${bd.value}`;
 }
-// แผง "➕ ส่วนลด" ในบิลสาขา (ทุกสาขาที่มีออเดอร์ ทุกสินค้า) — ซ่อนหลังปุ่มเดียวจนกว่าจะกดเปิด (มีค่าค้างอยู่ = โชว์ช่องเลย)
-// ต่อสินค้าที่ส่งจริง > 0: "ราคาขายพิเศษ" + "ลด ฿/หน่วย"; ทั้งบิล: สลับ ฿ | % + ช่องตัวเลข; หมายเหตุใช้ช่อง "หมายเหตุบิล" เดิม (ไม่มีช่องหมายเหตุของตัวเอง)
+// กลุ่ม "ส่วนลด" ใต้ใบบิล (ทุกสาขาที่มีออเดอร์ เฉพาะสินค้าที่ส่งจริง): ลดทั้งบิล ฿|% + รายละเอียดที่ขึ้นต่อท้ายคำว่าส่วนลด, แล้ว 1 แถว = 1 สินค้า (ราคาพิเศษ / ลดต่อหน่วย / รายละเอียด)
 // typeOverride = ชนิดที่ผู้ใช้เพิ่งสลับ (ยังไม่บันทึก — ช่องตัวเลขว่างจนกว่าจะกรอกใหม่ ห้ามตีความค่าเดิมเป็นหน่วยใหม่)
-function unitDiscountBarHtml_(code, open, typeOverride){
+function unitDiscountBarHtml_(code, typeOverride){
   const row = dayData.orders[code] || {};
   if(!orderRowHasOrder_(row)) return '';
   const e = escapeHtml(code);
   const prods = PRODUCTS.filter(p=>deliveredQty_(dayData, code, row, p.id) > 0);
-  const bd = billDiscountOf_(dayData, code);
-  const hasVal = !!bd || prods.some(p=>unitDiscountOf_(dayData, code, p.id) > 0 || unitPriceOf_(dayData, code, p.id) > 0 || !!itemNoteOf_(dayData, code, p.id));
-  if(!open && !hasVal){
-    return `<div class="nostock-bar" data-discbar="${e}"><button type="button" class="nostock-chip" data-discopen="${e}">➕ ส่วนลด / รายละเอียด</button></div>`;
-  }
+  const bd = billDiscountOf_(dayData, code), dn = billDiscNoteOf_(dayData, code);
   const type = typeOverride || (bd ? bd.type : 'baht');
   const same = !!bd && bd.type===type;
   const amt = bd ? billDiscountAmountFor_(dayData, code, row, currentDate) : 0;
@@ -10639,26 +10686,24 @@ function unitDiscountBarHtml_(code, open, typeOverride){
   else if(bd){
     hint = `บันทึกไว้: ลดทั้งบิล ${billDiscountLabel_(bd)} = -${money(amt)}`;
     if(bd.type==='baht' && amt < Math.round(bd.value)) hint += ` ⚠️ ถูกจำกัดเหลือ ${money(amt)} ตามยอดบิลปัจจุบัน (ตั้งไว้ ฿${bd.value})`;
-  }
+  }else if(dn) hint = 'รายละเอียดนี้จะขึ้นในบิลเมื่อใส่ยอดลดทั้งบิล';
   const prodRows = prods.map(p=>{
-    const u = unitDiscountOf_(dayData, code, p.id);
-    const sp = unitPriceOf_(dayData, code, p.id);
-    const nt = itemNoteOf_(dayData, code, p.id);
-    return `<div class="disc-prod" data-discprod="${p.id}"><div class="disc-pn">${p.emoji} ${escapeHtml(p.name)} <small>ปกติ ${escapeHtml(money(priceOnDate(p.id, currentDate)))}/${escapeHtml(p.unit)}</small></div>`
-      + `<label class="short-in${sp?' on':''}">ราคาขายพิเศษ ฿/${escapeHtml(p.unit)} <input type="number" inputmode="decimal" min="0" step="0.01" data-nsprice="${p.id}" value="${sp||''}" placeholder="ปกติ" aria-label="${escapeHtml('ราคาขายพิเศษต่อ'+p.unit+' '+p.name)}"></label>`
-      + `<label class="short-in${u?' on':''}">ลด ฿/${escapeHtml(p.unit)} <input type="number" inputmode="decimal" min="0" step="0.01" data-nsdisc="${p.id}" value="${u||''}" placeholder="0" aria-label="${escapeHtml('ส่วนลดต่อ'+p.unit+' '+p.name)}"></label>`
-      + `<label class="short-in note-in${nt?' on':''}">รายละเอียด <input type="text" maxlength="${ITEM_NOTE_MAX_}" data-nsnote="${p.id}" value="${escapeHtml(nt)}" placeholder="เช่น ไซส์รอง" aria-label="${escapeHtml('รายละเอียดสินค้า '+p.name+' ที่จะขึ้นต่อท้ายชื่อในบิล')}"></label></div>`;
+    const u = unitDiscountOf_(dayData, code, p.id), sp = unitPriceOf_(dayData, code, p.id), nt = itemNoteOf_(dayData, code, p.id);
+    return `<div class="rcg-r" data-discprod="${p.id}"><span class="rcg-n">${p.emoji} ${escapeHtml(p.name)}<small>${escapeHtml(money(priceOnDate(p.id, currentDate)))}/${escapeHtml(p.unit)}</small></span>`
+      + `<input class="${sp?'on':''}" type="number" inputmode="decimal" min="0" step="0.01" data-nsprice="${p.id}" value="${sp||''}" placeholder="ปกติ" aria-label="${escapeHtml('ราคาขายพิเศษต่อ'+p.unit+' '+p.name)}">`
+      + `<input class="${u?'on':''}" type="number" inputmode="decimal" min="0" step="0.01" data-nsdisc="${p.id}" value="${u||''}" placeholder="0" aria-label="${escapeHtml('ส่วนลดต่อ'+p.unit+' '+p.name)}">`
+      + `<input class="${nt?'on':''}" type="text" maxlength="${ITEM_NOTE_MAX_}" data-nsnote="${p.id}" value="${escapeHtml(nt)}" placeholder="พิมพ์" aria-label="${escapeHtml('รายละเอียดสินค้า '+p.name+' ที่จะขึ้นต่อท้ายชื่อในบิล')}"></div>`;
   }).join('');
   const isPct = type==='pct';
-  return `<div class="nostock-bar disc-panel" data-discbar="${e}">
-    <span class="nostock-lbl">🏷️ ส่วนลด / รายละเอียด (เฉพาะบิลนี้ ไม่แตะราคากลาง)</span>
-    ${prodRows}
-    <div class="disc-bill"><span class="nostock-lbl">ลดทั้งบิล</span>
+  return `<div class="disc-panel" data-discbar="${e}">
+    <div class="rcg-t">ลดทั้งบิล</div>
+    <div class="disc-bill">
       <span class="disc-seg" role="group" aria-label="ชนิดส่วนลดทั้งบิล"><button type="button" data-bdtype="baht" aria-pressed="${!isPct}">฿</button><button type="button" data-bdtype="pct" aria-pressed="${isPct}">%</button></span>
-      <label class="short-in${same?' on':''}"><input type="number" inputmode="decimal" min="0" ${isPct?'max="100" ':''}step="${isPct?'0.01':'1'}" data-bdval="${e}" data-bdcur="${type}" value="${same?bd.value:''}" placeholder="0" aria-label="${isPct?'ส่วนลดทั้งบิลเป็นเปอร์เซ็นต์':'ส่วนลดทั้งบิลเป็นบาท'}"> <span>${isPct?'%':'บาท'}</span></label>
+      <input class="${same?'on':''}" type="number" inputmode="decimal" min="0" ${isPct?'max="100" ':''}step="${isPct?'0.01':'1'}" data-bdval="${e}" data-bdcur="${type}" value="${same?bd.value:''}" placeholder="0" aria-label="${isPct?'ส่วนลดทั้งบิลเป็นเปอร์เซ็นต์':'ส่วนลดทั้งบิลเป็นบาท'}">
+      <input class="${dn?'on':''}" type="text" maxlength="${ITEM_NOTE_MAX_}" data-bdnote="${e}" value="${escapeHtml(dn)}" placeholder="รายละเอียด" aria-label="รายละเอียดที่จะขึ้นต่อท้ายส่วนลดในบิล">
     </div>
     ${hint ? `<div class="disc-hint" data-bdhint>${escapeHtml(hint)}</div>` : ''}
-    <div class="disc-hint">หมายเหตุ: ใช้ช่อง "หมายเหตุบิล" ด้านบน (ติ๊ก "ลงในบิล" ถ้าจะให้ขึ้นในใบบิล)</div>
+    ${prodRows ? `<div class="rcg rcg-disc"><div class="rcg-h"><span>ต่อสินค้า</span><span>ราคาพิเศษ</span><span>ลด ฿/หน่วย</span><span>รายละเอียด</span></div>${prodRows}</div>` : ''}
   </div>`;
 }
 // บันทึกส่วนลดต่อหน่วย (ทุกสินค้า ทุกสาขา) — ด่านเดียวกับ setShortQty_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสดก่อนเขียน; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
@@ -10814,6 +10859,50 @@ async function setItemNote_(code, pid, raw, input){
     if(input && input.isConnected) input.disabled = false;
   }
 }
+// บันทึกรายละเอียดส่วนลดทั้งบิล — ด่านเดียวกับ setItemNote_; เขียนช่องเดียว ['billDiscNote', code] ไม่แตะ billDiscount/ยอดเงิน; ว่าง = ลบ
+async function setBillDiscNote_(code, raw, input){
+  if(code==null) return false;
+  const text = cleanItemNote_(String(raw==null?'':raw));
+  if(noStockBusy_){ showToast('กำลังบันทึกอยู่ รอสักครู่แล้วใส่ใหม่'); return false; }
+  if(isOffline_() || readOfflineQueue_().length){ showToast('ต้องต่อเน็ตก่อน'); return false; }
+  const iso = currentDate;
+  if(isMonthClosed_(iso)){ showToast('เดือนนี้ปิดแล้ว แก้ไม่ได้'); return false; }
+  noStockBusy_ = true;
+  if(input) input.disabled = true;
+  try{
+    let fresh;
+    try{ const r = await window.storage.get('day:'+iso); fresh = normalizeDay_(JSON.parse(r.value)); }
+    catch(e){ showToast('เช็คข้อมูลล่าสุดไม่ได้ ยังไม่ได้เปลี่ยน'); return false; }
+    if(text && !orderRowHasOrder_(fresh.orders[code])){ showToast(`สาขา ${code} ไม่มีออเดอร์วันนี้ ยังไม่ได้ตั้งรายละเอียดส่วนลด`); return false; }
+    const prev = billDiscNoteOf_(fresh, code);
+    if(prev === text) return true;
+    if(fresh.billingPaid[code]){
+      dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
+      if(iso===currentDate){ dayData = fresh; renderBillingList(); }
+      showToast(`บิลสาขา ${code} ติ๊กจ่ายแล้ว — ยกเลิกติ๊กจ่ายก่อน แล้วค่อยแก้รายละเอียดส่วนลด`);
+      return false;
+    }
+    const path = ['billDiscNote', code];
+    let saved;
+    try{ saved = await writeDayFieldPath_(iso, path, text); }
+    catch(e){ showToast('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'); return false; }
+    if(saved.billingPaid[code]){
+      let back = saved;
+      try{ back = await writeDayFieldPath_(iso, path, prev); }catch(e){}
+      if(iso===currentDate){ dayData = back; renderBillingList(); }
+      showToast(`บิลสาขา ${code} เพิ่งถูกติ๊กจ่าย — ยังไม่ได้เปลี่ยนรายละเอียดส่วนลด`);
+      return false;
+    }
+    if(iso===currentDate) dayData = saved;
+    logActivity_(`รายละเอียดส่วนลดทั้งบิล "${prev}" → "${text}" สาขา ${code} — บิลวันที่ ${formatDDMMYYYY(iso)}`);
+    showToast(text ? `บันทึกรายละเอียดส่วนลด (${text}) สาขา ${code}` : `ลบรายละเอียดส่วนลด สาขา ${code}`);
+    renderBillingList();
+    return true;
+  }finally{
+    noStockBusy_ = false;
+    if(input && input.isConnected) input.disabled = false;
+  }
+}
 // บันทึกส่วนลดทั้งบิล (฿ หรือ %) — ด่านเดียวกับ setUnitDiscount_ (ออฟไลน์/เดือนปิด/บิลจ่ายแล้ว บล็อก; อ่านวันสด; ย้อนค่าถ้าเพิ่งถูกติ๊กจ่าย)
 // เขียนช่องเดียวด้วย writeDayFieldPath_(['billDiscount', code], {type,value}) — ไม่แตะออเดอร์/ราคา/ส่วนลดต่อหน่วย/billExtra; ค่า 0/ว่าง = ยกเลิก
 // ค่าที่ไม่ถูกต้อง/เกินฐาน = ปฏิเสธพร้อมข้อความ (ไม่ปัดเงียบ): ฿ ต้องเป็นจำนวนเต็ม ≤ ยอดบิลหลังส่วนลดต่อหน่วย (ก่อน billExtra), % ≤ 100
@@ -10891,7 +10980,7 @@ function renderNoStockCard_(){
   wrap.innerHTML = `<div class="card dash-wide-card nostock-card" style="margin-bottom:16px;">
     <div class="ns-head">
       <span class="ns-ic" aria-hidden="true">📦</span>
-      <div class="ns-tt"><h3>ไม่มีสินค้าวันนี้</h3><div class="ns-how"><span class="ns-step"><b>👆</b>แตะ = ไม่มีทั้งวัน</span><span class="ns-step alt"><b>🧾</b>บางสาขา = เปิดบิล แตะ 📦</span></div></div>
+      <div class="ns-tt"><h3>ไม่มีสินค้าวันนี้</h3><div class="ns-how"><span class="ns-step"><b>👆</b>แตะ = ไม่มีทั้งวัน</span><span class="ns-step alt"><b>🧾</b>บางสาขา = เปิดบิล แตะ 🚚 ของไม่ครบ</span></div></div>
       <span class="ns-badge${nsOn?' on':''}">${nsOn ? nsOn+' รายการ' : 'ปกติ'}</span>
     </div>
     <div class="nostock-bar">${prods.map(p=>{
@@ -11029,17 +11118,6 @@ function backorderSummaryText_(iso){
   backordersFrom_(iso).forEach(b=>{ const p = PRODUCTS.find(x=>x.id===b.pid); parts.push(`ค้างส่ง ${p.name} ${boQty_(b)} (สาขา ${b.code}${b.status==='sent' ? ', ส่งแล้ว '+formatDDMMYYYY(b.sentIso) : ''})`); });
   compensationsOn_(iso).forEach(b=>{ const p = PRODUCTS.find(x=>x.id===b.pid); parts.push(`ส่งชดเชย ${p.name} ${boQty_(b)} (สาขา ${b.code}, ค้างจาก ${formatDDMMYYYY(b.fromIso)})`); });
   return parts.join(' · ');
-}
-// ช่องในบิลที่เปิด: ค้างส่ง (บิลเต็ม)
-function backorderBranchBarHtml_(code){
-  const row = dayData.orders[code] || {};
-  const prods = PRODUCTS.filter(p=>Number(row[p.id]||0)>0 && !isNoStock_(dayData, code, p.id));
-  if(!prods.length) return '';
-  return `<div class="nostock-bar" data-bobar="${escapeHtml(code)}"><span class="nostock-lbl">📦 ค้างส่ง (บิลเต็ม ร้านส่งชดเชย):</span>${prods.map(p=>{
-    const items = backordersFrom_(currentDate, code).filter(b=>b.pid===p.id);
-    const q = items.reduce((s,b)=>s+boQty_(b),0), sent = items.some(b=>b.status==='sent'), ord = Number(row[p.id]||0);
-    return `<label class="short-in${q?' on':''}">${p.emoji} ${escapeHtml(p.name)} <input type="number" inputmode="decimal" min="0" max="${ord}" step="0.1" data-nsbo="${p.id}" value="${q||''}" placeholder="0"${sent?' disabled':''} aria-label="${escapeHtml('ค้างส่ง '+p.name+' (สั่ง '+ord+')')}"><small>/${ord}${sent?' ส่งแล้ว':''}</small></label>`;
-  }).join('')}</div>`;
 }
 function boGuard_(isos){
   if(isOffline_() || readOfflineQueue_().length){ showToast('ต้องต่อเน็ตก่อน'); return false; }
@@ -11249,7 +11327,7 @@ function receiptDiscLabel_(dl){
 // คำว่า "ส่วนลด" นำหน้า = ตัวอักษรแดง กรอบแดงมุมมน (ข้อความคัดลอกไม่เปลี่ยน)
 function receiptDiscLabelHtml_(dl){
   const t = receiptDiscLabel_(dl), w = 'ส่วนลด';
-  return t.indexOf(w) === 0 ? `<span class="disc-tag">${w}</span>${escapeHtml(t.slice(w.length))}` : escapeHtml(t);
+  return t.indexOf(w) === 0 ? `<span class="disc-tag">${w}</span>${escapeHtml(t.slice(w.length))}${dl.note ? ` <small class="item-note">(${escapeHtml(dl.note)})</small>` : ''}` : escapeHtml(t);
 }
 function receiptDiscHtml_(discLines){
   if(!discLines || !discLines.length) return '';
@@ -11260,7 +11338,7 @@ function receiptDiscHtml_(discLines){
 function receiptDiscText_(discLines){
   return (discLines||[]).map(dl=> dl.kind==='unit'
     ? `ส่วนลด ${dl.p.name} ${dl.perUnit} บาท/${dl.p.unit} x ${dl.qty} (-${dl.amount.toLocaleString('th-TH')})`
-    : `${receiptDiscLabel_(dl)} -${dl.amount.toLocaleString('th-TH')}`);
+    : `${receiptDiscLabel_(dl)}${dl.note ? ' ('+dl.note+')' : ''} -${dl.amount.toLocaleString('th-TH')}`);
 }
 // ข้อความคัดลอก LINE ของแถวสินค้า/ชดเชย/อื่นๆ (ใช้ร่วมกัน 2 จุด)
 function receiptItemText_(it){
@@ -11313,7 +11391,9 @@ function computeReceiptData(code, iso, d){
   const billDiscAmt = billDiscountAmountFor_(d, code, row, iso);
   if(billDiscAmt > 0){
     const bdo = billDiscountOf_(d, code);
-    discLines.push({kind:'bill', type: bdo.type, value: bdo.value, amount: billDiscAmt, capped: bdo.type==='baht' && billDiscAmt < Math.round(bdo.value)});
+    const bl = {kind:'bill', type: bdo.type, value: bdo.value, amount: billDiscAmt, capped: bdo.type==='baht' && billDiscAmt < Math.round(bdo.value)};
+    const dn = billDiscNoteOf_(d, code); if(dn) bl.note = dn; // ไม่มีรายละเอียด = ไม่เพิ่มคีย์
+    discLines.push(bl);
   }
   const subtotal = items.reduce((s,it)=>s+it.amount,0) - billDiscAmt;
   const extra = Number(d.billExtra[code]||0);
@@ -11491,7 +11571,7 @@ function buildReceiptCardHTML(code, iso, d, cardId, merged){
 }
 async function toggleReceipt(code){
   const holder = document.getElementById('receipt-'+code);
-  if(holder.innerHTML){ holder.innerHTML=''; return; }
+  if(holder.innerHTML){ holder.innerHTML=''; delete rcOpen_[currentDate+'|'+code]; return; }
   const pairOpen = document.getElementById('receipt-pair-'+((pairBillCodes_(dayData, code)[0])||'')); if(pairOpen) pairOpen.innerHTML=''; // พิมพ์ทีละใบ
   holder.innerHTML = buildReceiptCardHTML(code) + `
     <div class="rc-tools">
@@ -11500,15 +11580,16 @@ async function toggleReceipt(code){
       <button class="rc-act" data-savebillimg="${code}" aria-label="บันทึกเป็นรูปภาพ"><span class="rc-ic" aria-hidden="true">🖼️</span>บันทึกเป็นรูปภาพ</button>
       <button class="rc-act" data-copybill="${code}" aria-label="คัดลอกข้อความบิล"><span class="rc-ic" aria-hidden="true">📋</span>คัดลอกข้อความบิล</button>
     </div>
-    <div class="rc-note">
-      <input type="text" data-billnote="${code}" value="${escapeHtml(dayData.billNote&&dayData.billNote[code])}" placeholder="+ หมายเหตุบิลนี้ (ถ้ามี)" style="flex:1;font-size:12.5px;">
-      <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-dim);white-space:nowrap;"><input type="checkbox" data-billnoteshow="${code}" ${(dayData.billNoteShowOnBill&&dayData.billNoteShowOnBill[code])?'checked':''}> ลงในบิล</label>
-    </div>
-    ${noStockBranchChipsHtml_(code)}
-    ${unitDiscountBarHtml_(code)}
-    ${backorderBranchBarHtml_(code)}
+    ${rcGroupsHtml_(code)}
     </div>`;
   const {items, discLines, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code);
+  // กลุ่มช่องกรอกใต้บิล: เปิดได้ทีละกลุ่ม แตะซ้ำ = พับ (แค่เปิด/ปิด ไม่เขียนข้อมูล)
+  holder.querySelectorAll('[data-rcgrp]').forEach(btn=>btn.addEventListener('click', ()=>{
+    const g = btn.getAttribute('data-rcgrp'), k = currentDate+'|'+code, on = btn.getAttribute('aria-expanded')!=='true';
+    if(on) rcOpen_[k] = g; else delete rcOpen_[k];
+    holder.querySelectorAll('[data-rcgrp]').forEach(x=>x.setAttribute('aria-expanded', String(on && x===btn)));
+    holder.querySelectorAll('[data-rcpane]').forEach(x=>{ x.hidden = !(on && x.getAttribute('data-rcpane')===g); });
+  }));
   holder.querySelector(`[data-savebillimg="${code}"]`).addEventListener('click', ()=>saveReceiptAsImage(code));
   holder.querySelectorAll('[data-nsbo]').forEach(inp=>inp.addEventListener('change', async ()=>{
     const ok = await setBackorderQty_(code, inp.getAttribute('data-nsbo'), inp.value, inp);
@@ -11538,27 +11619,37 @@ async function toggleReceipt(code){
       if(ok){ holder.innerHTML=''; toggleReceipt(code); }
       else inp.value = itemNoteOf_(dayData, code, inp.getAttribute('data-nsnote'));
     }));
+    // ยอดลดกับรายละเอียดอยู่ติดกัน: ระหว่างบันทึกช่องหนึ่ง ล็อกอีกช่องไว้ก่อน (กันพิมพ์แล้วหายตอนวาดใหม่) เสร็จแล้วพากลับไปช่องที่แตะไว้
+    const bn = bar0.querySelector('[data-bdnote]'), bv = bar0.querySelector('[data-bdval]');
+    const lockMate_ = (mate, sel)=>{
+      let want = false;
+      const f = ()=>{ want = true; }; mate.addEventListener('pointerdown', f); if(document.activeElement===mate) want = true;
+      setTimeout(()=>{ if(document.activeElement===mate) want = true; if(noStockBusy_ && mate.isConnected) mate.disabled = true; }, 0);
+      return ()=>{ mate.disabled = false; if(want){ const h = document.getElementById('receipt-'+code), el = h && h.querySelector(sel); if(el) el.focus(); } };
+    };
+    if(bn) bn.addEventListener('change', async ()=>{
+      const done = lockMate_(bv, '[data-bdval]');
+      const ok = await setBillDiscNote_(code, bn.value, bn);
+      if(ok){ holder.innerHTML=''; toggleReceipt(code); }
+      else bn.value = billDiscNoteOf_(dayData, code);
+      done();
+    });
     // ลดทั้งบิล: สลับ ฿ ↔ % = วาดแผงใหม่ด้วยช่องว่าง ไม่เขียนข้อมูล (ไม่ตีความค่าเดิมเป็นหน่วยใหม่)
     bar0.querySelectorAll('[data-bdtype]').forEach(btn=>btn.addEventListener('click', ()=>{
       const t = btn.getAttribute('data-bdtype');
       const cur = bar0.querySelector('[data-bdval]');
       if(cur && cur.getAttribute('data-bdcur')===t) return;
-      bar0.outerHTML = unitDiscountBarHtml_(code, true, t);
+      bar0.outerHTML = unitDiscountBarHtml_(code, t);
       wireDisc_();
       const f = holder.querySelector('[data-bdval]'); if(f) f.focus();
     }));
-    const bv = bar0.querySelector('[data-bdval]');
     if(bv) bv.addEventListener('change', async ()=>{
       const t = bv.getAttribute('data-bdcur');
+      const done = lockMate_(bn, '[data-bdnote]');
       const ok = await setBillDiscount_(code, t, bv.value, bv);
       if(ok){ holder.innerHTML=''; toggleReceipt(code); }
-      else{ const b2 = holder.querySelector('[data-discbar]'); if(b2){ b2.outerHTML = unitDiscountBarHtml_(code, true); wireDisc_(); } }
-    });
-    const openBtn = bar0.querySelector('[data-discopen]');
-    if(openBtn) openBtn.addEventListener('click', ()=>{
-      bar0.outerHTML = unitDiscountBarHtml_(code, true); // แค่เปิดช่อง ไม่เขียนข้อมูล
-      wireDisc_();
-      const f = holder.querySelector('[data-nsprice],[data-nsdisc],[data-nsnote],[data-bdval]'); if(f) f.focus();
+      else{ const b2 = holder.querySelector('[data-discbar]'); if(b2){ b2.outerHTML = unitDiscountBarHtml_(code); wireDisc_(); } }
+      done();
     });
   };
   wireDisc_();
@@ -22082,7 +22173,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-29.1';
+const APP_BUILD = '2026-12-29.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

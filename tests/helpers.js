@@ -133,4 +133,11 @@ function makeChecker(){
   return {check, finish};
 }
 
-module.exports = { chromium, launch: () => launch(chromium), stripBanner, installMockStorage, mkDay, openApp, makeChecker };
+// เปิดกลุ่มช่องกรอกใต้ใบบิล (note = หมายเหตุ, ship = ของไม่ครบ, disc = ส่วนลด) — เปิดอยู่แล้วไม่กดซ้ำ
+async function openRcGroup(page, code, group){
+  const sel = `#receipt-${code} [data-rcgrp="${group}"]`;
+  await page.waitForSelector(sel, {timeout: 5000});
+  if(await page.getAttribute(sel, 'aria-expanded') !== 'true') await page.click(sel);
+}
+
+module.exports = { openRcGroup, chromium, launch: () => launch(chromium), stripBanner, installMockStorage, mkDay, openApp, makeChecker };

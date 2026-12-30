@@ -57,7 +57,7 @@ const { launch, openApp, makeChecker } = require('../helpers');
     const sel = document.getElementById('branchSelect'); sel.value = 'ST'; renderProductInputs();
     const before = document.querySelector('.prodinput[data-pid="p4"]').value;
     const w0 = (window.__writes || []).length;
-    document.getElementById('clearRowBtn').click();
+    const c0 = window.confirm; window.confirm = () => true; document.getElementById('clearRowBtn').click(); window.confirm = c0;
     return { before, after: document.querySelector('.prodinput[data-pid="p4"]').value, wrote: (window.__writes || []).length - w0, saved: dayData.orders['ST'].p4 };
   });
   check('Clear button empties the boxes of a saved branch, writes nothing', clr.before === '2' && clr.after === '' && clr.wrote === 0 && clr.saved === 2, clr);

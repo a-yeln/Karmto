@@ -253,7 +253,7 @@ async function makeDrafts(page) {
     const cases = [
       ['เปลี่ยนวัน (loadForDate)', async page => { await page.evaluate(d => loadForDate(d), OTHER_DAY); }],
       ['✎ แก้ไขแถวในลิสต์', async page => { await page.click('#orderList [data-edit="02"]'); }],
-      ['ปุ่ม "ล้าง"', async page => { await page.click('#clearRowBtn'); }],
+      ['ปุ่ม "ล้าง"', async page => { await page.evaluate(() => { window.confirm = () => true; }); await page.click('#clearRowBtn'); }],
       ['เลือกสาขาจากดรอปดาวน์', async page => { await page.selectOption('#branchPick', '05'); }],
       ['แตะสาขาในตาราง (openBranchForm_)', async page => { await page.evaluate(() => openBranchForm_('05')); }],
       ['OCR/ร่าง LINE เติมฟอร์ม', async page => { await page.evaluate(() => fillOrderFormFromParsed_({ branchCode: '05', items: [] }, document.getElementById('orderImageStatus'), false)); }],

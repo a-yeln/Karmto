@@ -118,13 +118,14 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDa
     const forms = await page.evaluate(async () => {
       const open = card => { const h = card.querySelector('h3.collapsible'); if (h && !h.classList.contains('open')) h.click(); };
       open(document.getElementById('purchSecLot'));
+      document.querySelector('[data-lottile=p4]').click(); // การ์ดล็อตแบบใหม่เริ่มว่าง แตะรูปสินค้า = เพิ่มแถว
       const sf = [...document.querySelectorAll('#panel-purchase .card')].find(c => c.textContent.includes('ของขาด/มูลค่า')); open(sf);
       await new Promise(r => setTimeout(r, 500));
       const g = document.querySelector('.sf-grid').getBoundingClientRect();
-      const first = document.querySelector('.lot-row'), rowKids = [...first.children].filter(c => c.getBoundingClientRect().height > 10).map(c => Math.round(c.getBoundingClientRect().top));
+      const first = document.querySelector('.lf-row'), rowKids = [...first.children].filter(c => c.getBoundingClientRect().height > 10).map(c => { const r = c.getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
       return { sfH: Math.round(sf.getBoundingClientRect().height), lotH: Math.round(document.getElementById('purchSecLot').getBoundingClientRect().height), sfCols: getComputedStyle(document.querySelector('.sf-grid')).gridTemplateColumns.split(' ').length, lotRowOneLine: Math.max(...rowKids) - Math.min(...rowKids) <= 3, ids: ['shortfallSeller', 'shortfallBranch', 'shortfallProduct', 'shortfallOrdered', 'shortfallReceived', 'shortfallValue', 'shortfallNote', 'lotSeller', 'lotBuyDate', 'lotSellerNote', 'lotTransportTotal', 'lotTransportPayee', 'lotNote', 'addLotBtn', 'addShortfallBtn'].every(i => !!document.getElementById(i)), overflow: document.documentElement.scrollWidth > innerWidth };
     });
-    check('Shortfall form: 2-column grid, <= 430px tall (was ~560); lot form: item row (product • qty • price • ✕) on one line, <= 640px; all field ids kept', forms.sfCols === 2 && forms.sfH <= 430 && forms.lotRowOneLine && forms.lotH <= 640 && forms.ids && !forms.overflow, forms);
+    check('Shortfall form: 2-column grid, <= 430px tall (was ~560); lot form: item row (product • qty • price • ✕) on one line, <= 900px with number pad open (แบบ A ที่ AY เลือก); all field ids kept', forms.sfCols === 2 && forms.sfH <= 430 && forms.lotRowOneLine && forms.lotH <= 900 && forms.ids && !forms.overflow, forms);
 
     // น้ำแข็ง: ช่องจำนวนถุง
     const ice = await page.evaluate(async () => {

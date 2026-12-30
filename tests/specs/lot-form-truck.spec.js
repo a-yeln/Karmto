@@ -110,7 +110,7 @@ const old = (id, pid, price, seller) => ({ sellerNote: seller === 'มนต์'
     await page.setViewportSize({ width: w, height: 1000 });
     const o = await page.evaluate(th => {
       if (th) document.documentElement.setAttribute('data-theme', th); else document.documentElement.removeAttribute('data-theme');
-      const bad = [...document.querySelectorAll('#lotForm, #lotForm *')].filter(e => e.offsetParent && !e.closest('.lf-scene,svg,.carrier-chips') && !e.matches('input,select') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.id || e.className || e.tagName);
+      const bad = [...document.querySelectorAll('#lotForm, #lotForm *')].filter(e => e.offsetParent && !e.closest('.lf-scene,svg,.carrier-chips') && !e.matches('input,select,.ki-t') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.id || e.className || e.tagName);
       return { bad, h: document.querySelector('.lf-row').offsetHeight };
     }, th);
     check(`12 fits ${w}px ${th || 'macaron'}`, !o.bad.length && o.h <= 56, o);

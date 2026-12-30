@@ -44,7 +44,10 @@ const { launch, openApp, makeChecker } = require('../helpers');
 
   // ➕ สินค้าอื่น + หมายเหตุ
   await page.click('#customItemOpenBtn');
-  await page.fill('#customItemName', 'หัวกระสุน'); await page.fill('#customItemPrice', '90'); await page.fill('#customItemQty', '2'); await page.click('#customItemAddBtn');
+  await page.fill('#customItemName', 'หัวกระสุน'); await page.fill('#customItemPrice', '90'); await page.fill('#customItemQty', '2');
+  await page.click('#customItemOpenBtn'); await page.click('#saveRowBtn'); await page.waitForTimeout(200);
+  check('Half-typed other item: ➕ keeps it and save refuses instead of dropping it from the bill', (await page.inputValue('#customItemName')) === 'หัวกระสุน' && (await dayW()).length === 0);
+  await page.click('#customItemAddBtn');
   await page.click('[data-optile="p7"]');
   await page.click('#orderNoteBtn');
   await page.fill('#orderItemNote', 'ไซส์ใหญ่ <b>'); await page.fill('#orderBillNote', 'ส่งก่อน 10 โมง'); await page.check('#orderBillNoteShow');

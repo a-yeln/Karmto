@@ -7358,6 +7358,7 @@ function wireOrderPad_(){
   box.addEventListener('input', e=>{ if(!e.target.matches('.prodinput')) return; const v = orderNum_(e.target.value); if(v !== e.target.value) e.target.value = v; orderPadFresh_ = false; });
   box.addEventListener('keydown', e=>{ if(e.key === 'Enter' && e.target.matches('.prodinput')){ e.preventDefault(); orderPadKey_('next'); } });
   document.getElementById('customItemOpenBtn').addEventListener('click', ()=>{
+    if(customItemFormOpen && customFormPending_()){ document.getElementById('customItemName').focus(); return; } // กรอกค้างอยู่ ห้ามปิดทิ้ง
     customItemFormOpen = !customItemFormOpen;
     renderCustomItemsSection_();
     const nameInput = document.getElementById('customItemName');
@@ -7443,6 +7444,8 @@ async function saveOrderNotes_(iso, code, ch, row, queued){
 // และไม่เข้าระบบต้นทุนล็อต/สต๊อกใดๆ (เป็นแค่รายการบวกเข้าบิลเฉยๆ) — ถ้าสาขาไหนมีแต่สินค้าอื่นๆ ไม่มีสินค้าหลักเลยแม้แต่
 // รายการเดียว จุดที่เช็ค "สาขานี้มีออเดอร์วันนี้ไหม" หลายจุดในแอป (ยึดตาม PRODUCTS หลักเป็นหลักมาตั้งแต่แรก) จะยังไม่นับ
 // สาขานั้นว่าบันทึกแล้ว — ต้องมีสินค้าหลักอย่างน้อย 1 รายการคู่กันไปด้วยเสมอ
+// ฟอร์ม "สินค้าอื่น" มีค่าที่พิมพ์ไว้แต่ยังไม่กด "เพิ่ม" ไหม
+function customFormPending_(){ return ['customItemName','customItemPrice','customItemQty'].some(id=>{ const e = document.getElementById(id); return e && e.value.trim() !== ''; }); }
 function renderCustomItemsSection_(){
   const wrap = document.getElementById('customItemsSection');
   if(!wrap) return;
@@ -7544,7 +7547,7 @@ function wireBranchNextBtn_(){
     if(list.length < 2) return;
     const to = list[(Math.max(i,0)+step+list.length)%list.length];
     const drafts = orderDraftMem_ && orderDraftMem_.iso === currentDate && Object.keys(orderDraftMem_.drafts||{}).length;
-    if((orderFormDirty_() || drafts) && !confirm('ตัวเลขที่พิมพ์ไว้ยังไม่บันทึก — ข้ามไปสาขา ' + to + ' จะทิ้งตัวเลขนั้น ไปต่อไหม?')) return;
+    if((orderFormDirty_() || drafts || customFormPending_()) && !confirm('ตัวเลขที่พิมพ์ไว้ยังไม่บันทึก — ข้ามไปสาขา ' + to + ' จะทิ้งตัวเลขนั้น ไปต่อไหม?')) return;
     openBranchForm_(to, {noScroll:true});
   };
   document.getElementById('branchNextBtn').addEventListener('click', ()=>go(1));
@@ -7937,6 +7940,7 @@ async function saveRow(){
   const code = document.getElementById('branchSelect').value; // จับรหัส/วันที่ตอนกด — ใช้ตลอดทาง เปลี่ยนวัน/สาขากลางทางก็เขียนถูกที่
   const iso = currentDate;
   if(orderSaving_){ showToast('กำลังบันทึกสาขาอื่นอยู่ รอสักครู่แล้วกดบันทึกอีกครั้ง'); return false; }
+  if(customFormPending_()){ showToast('สินค้าอื่นยังไม่ได้กด "เพิ่ม" — กดเพิ่มหรือยกเลิกก่อน แล้วค่อยบันทึก'); return false; } // ไม่งั้นรายการหลุดบิลเงียบๆ
   const row = {};
   // ปัด 1 ตำแหน่งทศนิยม (ตรงกับ step="0.1" ของช่องกรอก) กันเศษทศนิยมแปลกๆ จากการคำนวณ float (เช่น 2.3000000000000003)
   document.querySelectorAll('.prodinput').forEach(inp=>{ row[inp.getAttribute('data-pid')] = Math.max(0, Math.round((Number(inp.value)||0)*10)/10); }); // ติดลบ/ไม่ใช่ตัวเลข = 0 (กันยอดบิลติดลบ)
@@ -25462,7 +25466,8 @@ async function init(){
   document.getElementById('clearRowBtn').addEventListener('click', ()=>{
     if(orderSaving_) return;
     const anyVal = customItemsStaged.length || orderFormDirty_() || [...document.querySelectorAll('.prodinput')].some(i=>Number(i.value||0) > 0);
-    if(anyVal && !confirm(`ล้างช่องที่กรอกของสาขา ${document.getElementById('branchSelect').value} ทั้งหมดไหม?`)) return;
+    const others = orderDraftMem_ && orderDraftMem_.iso === currentDate ? Object.keys(orderDraftMem_.drafts||{}) : []; // ร่างอีกฝั่ง (13/13T) ถูกล้างด้วย ต้องบอกให้ครบ
+    if((anyVal || others.length || customFormPending_()) && !confirm(`ล้างช่องที่กรอกของสาขา ${[...new Set([document.getElementById('branchSelect').value, ...others])].join(' และ ')} ทั้งหมดไหม?`)) return;
     editingCode=null; orderSavedView_ = null; clearOrderDrafts_(); renderProductInputs();
     const code = document.getElementById('branchSelect').value;
     const had = orderRowHasOrder_(dayData.orders[code]);
@@ -25813,7 +25818,7 @@ if(window.storage){ init(); } else { window.addEventListener('firebaseReady', in
 /* ไอคอนการ์ตูน (แบบที่ AY เลือก 22/12): สินค้า 7 ตัว ทุกจุด + เมนู/หัวการ์ด — แทนอิโมจิตอนแสดงผลเท่านั้น ข้อความที่คัดลอก/ส่ง LINE ยังเป็นอิโมจิเหมือนเดิม */
 .ki{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;background:center/contain no-repeat;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12));}
 .ki{position:relative;font-style:normal;}.ki-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;opacity:0;}
-.ltile-emoji .ki{width:1em;height:1em;vertical-align:0;}
+.lf-em .ki{width:1.15em;height:1.15em;}.ltile-emoji .ki{width:1em;height:1em;vertical-align:0;}
 .mnav-ic .ki{width:1.25em;height:1.25em;vertical-align:-.25em;}.dwn-ic .ki{width:1.35em;height:1.35em;vertical-align:-.3em;}
 .ki.ki-go{animation:kiWig .55s ease;}
 @keyframes kiWig{0%{transform:scale(1)}30%{transform:scale(1.2) rotate(-8deg)}60%{transform:scale(.95) rotate(5deg)}100%{transform:scale(1)}}

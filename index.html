@@ -2998,7 +2998,11 @@ html[data-theme=neon] .h3-info{background:#1B1236;color:#C9A6FF;}
 .lf-bin u span{animation:lfDrop .45s cubic-bezier(.3,1.4,.6,1);}@keyframes lfDrop{from{transform:translateY(-70px)}}
 .lf-bin em{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:1;font-style:normal;font-weight:700;font-size:13px;line-height:1.35;white-space:nowrap;color:#2a2348;background:#fff;border-radius:8px;padding:0 5px;}
 .lf-empty{margin:auto;font-size:14px;font-weight:700;color:#24446b;}
-.lf-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:9px 0 10px;}
+.lf-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0 10px;}
+.lf-more{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:7px 7px 10px;border:2px dashed #dcb93f;border-radius:18px;background:#fff8dc;}
+#lotForm .lf-tiles .lf-plus{background:#ffe68a;box-shadow:0 3px 0 #dcb93f;color:#2a2348;}
+.lf-tiles .lf-plus[aria-expanded=true]{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(150,100,0,.28)!important;}
+#lotForm .lf-more [data-lototheradd]{font-family:inherit;font-size:16px;font-weight:700;color:#2a2348;}
 .lf-tiles button{height:48px;padding:0;border:0;border-radius:14px;font-size:25px;line-height:1;cursor:pointer;background:linear-gradient(#fff,#ece8f8);box-shadow:inset 0 1px 0 #fff,0 3px 0 #cfc8e6;}
 .lf-tiles button.on{background:linear-gradient(#fff3bd,#ffdc62);box-shadow:inset 0 2px 5px rgba(150,100,0,.28);transform:translateY(3px);}
 .lf-row{display:grid;grid-template-columns:28px 60px auto 64px minmax(0,1fr) 30px;gap:5px;align-items:center;padding:4px 5px;border-radius:15px;margin-bottom:5px;background:#e6f0ff;color:#2a2348;}
@@ -3011,8 +3015,6 @@ html[data-theme=neon] .h3-info{background:#1B1236;color:#C9A6FF;}
 .lf-row small{font-size:13px;color:#40385f;white-space:nowrap;}
 .lf-row b{text-align:right;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums;}
 .lf-x{width:30px;height:44px;padding:0;border:0;background:none;color:#5d5678;font-size:17px;cursor:pointer;}
-.lf-other{display:block;width:100%;height:44px;margin:0 0 7px;border:2px dashed #a998e6;border-radius:15px;background:#f6f2ff;color:#43318f;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;}
-.lf-other small{font-weight:500;font-size:13px;color:#5d5678;}
 .lf-ship{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.2fr);gap:5px;}
 .lf-amt{position:relative;min-width:0;}.lf-amt i{position:absolute;left:8px;top:0;line-height:44px;font-style:normal;font-size:18px;z-index:1;}
 #lotForm .lf-amt input{padding-left:34px;font-weight:700;}
@@ -3026,13 +3028,10 @@ html[data-theme=neon] .h3-info{background:#1B1236;color:#C9A6FF;}
 .lf-pad button:active{transform:translateY(3px);box-shadow:none;}
 .lf-pad [data-lotkey=clear]{font-size:15px;background:#ffc9dc;box-shadow:0 3px 0 #e79db8;}
 .lf-pad [data-lotkey=prev],.lf-pad [data-lotkey=next]{background:#ffe68a;box-shadow:0 3px 0 #dcb93f;}
-.lf-notes{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;}.lf-notes[hidden]{display:none;}
 .lf-sum{display:grid;grid-template-columns:1fr auto;gap:1px 10px;margin:9px 4px 0;font-size:15px;color:var(--text);}
 .lf-sum b{text-align:right;font-variant-numeric:tabular-nums;}
 .lf-sum .lf-big{font-size:24px;font-weight:800;line-height:1.3;color:var(--accent-ink);}
-.lf-foot{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;margin-top:9px;}
-.lf-nb{height:50px;border:0;border-radius:16px;font-size:20px;background:#ddd2ff;box-shadow:0 3px 0 #b7a7ea;cursor:pointer;}
-#purchSecLot #addLotBtn{margin:0;height:50px;min-height:50px;border-radius:16px;font-size:17px;}
+#purchSecLot #addLotBtn{width:100%;margin:9px 0 0;height:50px;min-height:50px;border-radius:16px;font-size:17px;}
 #purchSecLot #addLotBtn:not(.fg-off):not(:disabled){background:linear-gradient(#a9d3ff,#7db8f7)!important;color:#152449!important;border:0;box-shadow:inset 0 1px 0 #fff,0 4px 0 #5a93d2;}
 .h3-info.lf-i{margin-left:0;padding:0;width:44px;height:44px;margin-block:-10px;border:0;background:none!important;box-shadow:none;}
 .h3-info.lf-i span{display:grid;place-items:center;width:22px;height:22px;margin:auto;border-radius:50%;background:#ddd2ff;color:#43318f;font-weight:800;font-size:13px;}
@@ -5001,7 +5000,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       </details>
       <div class="lf" id="lotForm"><div class="lf-wrap">
         <div class="lf-l">
-          <div class="lf-two"><select id="lotSeller" aria-label="ผู้ขาย"></select><input type="date" id="lotBuyDate" aria-label="วันที่ซื้อ"></div>
+          <div class="lf-two"><select id="lotSeller" aria-label="ผู้ขาย"></select><input type="text" id="lotSellerNote" list="lotSellerNames" placeholder="ชื่อร้าน" aria-label="ชื่อร้าน/เจ้าที่ซื้อ" autocomplete="off"><input type="date" id="lotBuyDate" aria-label="วันที่ซื้อ"><input type="text" id="lotNote" placeholder="หมายเหตุ" aria-label="หมายเหตุบิล" autocomplete="off"></div><datalist id="lotSellerNames"></datalist>
           <div class="lf-scene" aria-hidden="true"><div class="lf-truck" id="lotTruck">
             <svg viewBox="0 0 318 122"><defs><linearGradient id="lfPink" x2="0" y2="1"><stop stop-color="#ffd3e2"/><stop offset="1" stop-color="#f59cbc"/></linearGradient><linearGradient id="lfBlue" x2="0" y2="1"><stop stop-color="#eaf6ff"/><stop offset="1" stop-color="#9fc9f2"/></linearGradient></defs>
               <ellipse cx="158" cy="118" rx="150" ry="4" fill="#0003"/><path d="M5 9l6-6h222l-4 6z" fill="#fff"/><path d="M229 9l4-6v82l-4 6z" fill="#7fb0de"/><rect x="5" y="6" width="224" height="87" rx="9" fill="url(#lfBlue)"/>
@@ -5013,7 +5012,6 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
         <div class="lf-r">
           <div id="lotItemRows"></div>
           <datalist id="lotOtherNames"></datalist>
-          <button type="button" class="lf-other" id="addLotOtherBtn">➕ สินค้าอื่น <small>เช่น หัวกระสุน</small></button>
           <div class="lf-ship" id="lotShipRow">
             <div class="lf-amt"><i aria-hidden="true">🚚</i><input type="text" inputmode="none" autocomplete="off" id="lotTransportTotal" data-lotpad placeholder="0" aria-label="ค่าขนส่งทั้งทริป"></div>
             <select id="lotTransportPayee" aria-label="จ่ายค่าขนส่งให้ใคร"><option value="">จ่ายให้</option></select>
@@ -5023,9 +5021,8 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
         </div>
         <div class="lf-pad" id="lotPad" role="group" aria-label="แป้นตัวเลข"></div>
         <div class="lf-e">
-          <div class="lf-notes" id="lotNotes" hidden><input type="text" id="lotSellerNote" placeholder="ชื่อเจ้าในตลาด" aria-label="หมายเหตุผู้ขาย (ถ้ามี)"><input type="text" id="lotNote" placeholder="หมายเหตุบิล" aria-label="หมายเหตุ"></div>
           <div id="lotFormTotal" class="lf-sum"></div>
-          <div class="lf-foot"><button type="button" class="lf-nb" id="lotNotesBtn" aria-expanded="false" aria-label="ใส่หมายเหตุ">📝</button><button class="btn" id="addLotBtn">💾 บันทึกล็อต</button></div>
+          <button class="btn" id="addLotBtn">💾 บันทึกล็อต</button>
         </div>
       </div></div>
     </div>
@@ -16308,7 +16305,10 @@ function renderLotForm(){
     lotFormRows.forEach(r=>{ if(r.auto){ r.price = ''; const inp = document.querySelector(`[data-lotrowprice="${r.rid}"]`); if(inp) inp.value = ''; } });
     lotFormRows.forEach(r=>autofillLotRowPrice_(r.rid));
     renderLotFormTotal_();
+    const nm = document.getElementById('lotSellerNote'); if(nm.dataset.typed!=='1') nm.value = nm.defaultValue = ''; // ชื่อร้านของผู้ขายเดิมห้ามค้างระหว่างรอโหลด
+    autofillLotSellerNote_();
   };
+  autofillLotSellerNote_();
   const dateEl = document.getElementById('lotBuyDate');
   dateEl.value = currentDate;
   payeeEl.onchange = renderLotCarrierChips_;
@@ -16340,9 +16340,28 @@ function renderLotItemRows(){
       ${p ? `<span class="lf-em" role="img" aria-label="${escapeHtml(p.name)}">${p.emoji}</span>` : `<input type="text" class="lf-name" data-lotrowname="${row.rid}" value="${escapeHtml(row.customName||'')}" maxlength="40" list="lotOtherNames" placeholder="ชื่อสินค้า" aria-label="ชื่อสินค้าอื่น" autocomplete="off">`}
       <input type="text" inputmode="none" autocomplete="off" data-lotpad data-lotrowqty="${row.rid}" value="${escapeHtml(String(row.qty))}" placeholder="0" aria-label="${escapeHtml(nm)} จำนวน"><small>${p?'กก. ×':'×'}</small><input type="text" inputmode="none" autocomplete="off" data-lotpad data-lotrowprice="${row.rid}" value="${escapeHtml(String(row.price))}" placeholder="ราคา" aria-label="${escapeHtml(nm)} ราคาต่อหน่วย"><b data-lotrowsum="${row.rid}"></b><button type="button" class="lf-x" data-lotrowdel="${row.rid}" aria-label="เอา${escapeHtml(nm)}ออก">✕</button></div>`;
   }).join('');
-  document.getElementById('lotTiles').innerHTML = PRODUCTS.map(p=>`<button type="button" data-lottile="${p.id}" class="${lotFormRows.some(r=>r.productId===p.id)?'on':''}" title="${escapeHtml(p.name)}" aria-label="เพิ่ม${escapeHtml(p.name)}">${p.emoji}</button>`).join('');
+  renderLotTiles_();
   lotFormRows.forEach(row=>autofillLotRowPrice_(row.rid)); // เติมราคาล่าสุดให้ทุกแถวที่ยังไม่มีราคา
   renderLotFormTotal_();
+}
+// ปุ่มหลัก 3 ตัวที่ซื้อเป็นล็อตประจำ + ➕ (AY สั่ง 31/12) — ตัวอื่น/สินค้านอกรายการอยู่ใน ➕
+const LOT_MAIN_PIDS_ = ['p4','p6','p7'];
+let lotMoreOpen_ = false;
+function renderLotTiles_(){
+  const tile = p=>`<button type="button" data-lottile="${p.id}" class="${lotFormRows.some(r=>r.productId===p.id)?'on':''}" title="${escapeHtml(p.name)}" aria-label="เพิ่ม${escapeHtml(p.name)}">${p.emoji}</button>`;
+  document.getElementById('lotTiles').innerHTML = LOT_MAIN_PIDS_.map(id=>tile(PRODUCTS.find(p=>p.id===id))).join('')
+    + `<button type="button" class="lf-plus" id="lotMoreBtn" aria-expanded="${lotMoreOpen_}" aria-label="สินค้าตัวอื่น">➕</button>`
+    + (lotMoreOpen_ ? `<div class="lf-more">${PRODUCTS.filter(p=>!LOT_MAIN_PIDS_.includes(p.id)).map(tile).join('')}<button type="button" data-lototheradd aria-label="พิมพ์ชื่อสินค้าอื่นเอง เช่น หัวกระสุน">อื่นๆ</button></div>` : '');
+}
+// ชื่อร้านล่าสุดที่เคยซื้อกับผู้ขายนี้: เติมช่องให้เอง (แก้/ลบได้ พิมพ์เองแล้วไม่ทับ) + รายชื่อที่เคยใช้
+async function autofillLotSellerNote_(){
+  const inp = document.getElementById('lotSellerNote'), seller = document.getElementById('lotSeller').value;
+  let lots = []; try{ lots = await loadRawLots(); }catch(e){ return; }
+  if(document.getElementById('lotSeller').value!==seller) return;
+  const names = [...new Set(lots.filter(l=>l.seller===seller && String(l.sellerNote||'').trim()).reverse().sort((a,b)=>(b.buyDate||'').localeCompare(a.buyDate||'')).map(l=>String(l.sellerNote).trim()))];
+  document.getElementById('lotSellerNames').innerHTML = names.map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');
+  if(inp.dataset.typed==='1') return;
+  inp.value = inp.defaultValue = names[0] || ''; // defaultValue = ไม่นับว่ากรอกฟอร์มแล้ว ปุ่มบันทึกยังเทา
 }
 // ภาพของบนรถ: ถังละ 1 แถว ความสูง/จำนวนตามที่กรอก (ภาพอย่างเดียว ไม่ใช้คำนวณ)
 function renderLotScene_(){
@@ -16367,6 +16386,7 @@ function renderLotFormTotal_(){
 }
 function lotFocus_(sel){ const e = document.querySelector('#lotForm '+sel); if(e) e.focus({preventScroll:true}); }
 function addLotTile_(pid){
+  lotMoreOpen_ = false; renderLotTiles_();
   const open = lotFormRows.find(r=>r.productId===pid && !(Number(r.qty)>0)); // มีแถวว่างของตัวนี้อยู่แล้ว = กลับไปกรอกแถวเดิม; กรอกแล้วแตะซ้ำ = แถวใหม่ (ซื้อ 2 ราคา)
   const row = open || {rid: ++lotFormRowSeq, productId:pid, qty:'', price:'', auto:false};
   if(!open){ lotFormRows.push(row); renderLotItemRows(); }
@@ -16379,7 +16399,7 @@ function addLotOther_(){
   Object.values((dayData||{}).orders||{}).forEach(o=>((o&&o.custom)||[]).forEach(it=>it&&it.name&&names.add(it.name)));
   ((dayData||{}).purchases||[]).forEach(e=>e.customName&&names.add(e.customName));
   document.getElementById('lotOtherNames').innerHTML = [...names].map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');
-  lotFocus_(`[data-lotrowname="${row.rid}"]`);
+  document.querySelector(`#lotForm [data-lotrowname="${row.rid}"]`).focus();
 }
 // แป้นตัวเลข + ตัวดักเหตุการณ์ของการ์ด (ผูกครั้งเดียว) — ช่องตัวเลขใช้ inputmode=none: ไม่เด้งแป้นมือถือ แต่คีย์บอร์ดคอมพิมพ์ได้ปกติ
 let lotPadEl_ = null, lotPadFresh_ = false;
@@ -16393,7 +16413,7 @@ function lotPadKey_(k){
   lotPadFresh_ = false;
 }
 function lotFormInit_(){
-  const f = document.getElementById('lotForm'), pad = document.getElementById('lotPad'), $ = id=>document.getElementById(id);
+  const f = document.getElementById('lotForm'), pad = document.getElementById('lotPad');
   pad.innerHTML = [['1'],['2'],['3'],['back','⌫','ลบตัวท้าย'],['clear','ล้าง'],['4'],['5'],['6'],['prev','‹','ช่องก่อนหน้า'],['next','›','ช่องถัดไป'],['7'],['8'],['9'],['.','.','จุด'],['0']].map(([k,t,a])=>`<button type="button" data-lotkey="${k}" aria-label="${a||t||k}">${t||k}</button>`).join('');
   pad.addEventListener('pointerdown', e=>e.preventDefault()); // กดแป้นแล้วช่องที่เลือกไว้ต้องไม่หลุด
   f.addEventListener('focusin', e=>{
@@ -16410,6 +16430,7 @@ function lotFormInit_(){
       const row = lotFormRows.find(r=>r.rid===Number(el.getAttribute(id))); if(!row) return;
       if(id==='data-lotrowqty') row.qty = el.value; else if(id==='data-lotrowname') row.customName = el.value; else { row.price = el.value; row.auto = false; }
     }
+    if(el.id==='lotSellerNote') el.dataset.typed = '1';
     if(el.matches('[data-lotpad]')) renderLotFormTotal_();
   });
   f.addEventListener('click', e=>{
@@ -16417,8 +16438,8 @@ function lotFormInit_(){
     if(b.dataset.lotkey) lotPadKey_(b.dataset.lotkey);
     else if(b.dataset.lottile) addLotTile_(b.dataset.lottile);
     else if(b.dataset.lotrowdel){ lotFormRows = lotFormRows.filter(r=>r.rid!==Number(b.dataset.lotrowdel)); f.classList.remove('pad-on'); renderLotItemRows(); }
-    else if(b.id==='addLotOtherBtn') addLotOther_();
-    else if(b.id==='lotNotesBtn'){ const n = $('lotNotes'); n.hidden = !n.hidden; b.setAttribute('aria-expanded', String(!n.hidden)); if(!n.hidden) $('lotSellerNote').focus(); }
+    else if('lototheradd' in b.dataset){ lotMoreOpen_ = false; addLotOther_(); }
+    else if(b.id==='lotMoreBtn'){ lotMoreOpen_ = !lotMoreOpen_; renderLotTiles_(); }
   });
 }
 // แกนบันทึกบิลล็อต 1 ใบ (ล็อตต่อสินค้า + บิลสินค้า + บิลขนส่ง + บันทึกกิจกรรม) — ใช้ร่วมกันระหว่างฟอร์ม "เพิ่มล็อตใหม่"
@@ -16556,7 +16577,7 @@ async function addLot(){
     try{ await writeSettingsFieldPath_(['lastLotSeller'], seller); }catch(_){}
     lotFormRows = [];
     document.getElementById('lotTransportTotal').value=''; document.getElementById('lotTransportPayee').value=''; document.getElementById('lotTransportPayeeNote').value=''; document.getElementById('lotNote').value=''; document.getElementById('lotSellerNote').value='';
-    document.getElementById('lotNotes').hidden = true; document.getElementById('lotForm').classList.remove('pad-on','ship-on');
+    delete document.getElementById('lotSellerNote').dataset.typed; autofillLotSellerNote_(); document.getElementById('lotForm').classList.remove('pad-on','ship-on');
     await lotTruckGo_();
     renderLotItemRows();
     showToast([validRows.length?`เพิ่มล็อตแล้ว ${validRows.length} รายการ`:'', others.length?`ต้นทุนซื้อสินค้าอื่น ${others.length} รายการ (วันที่ ${formatDDMMYYYY(buyDate)})`:''].filter(Boolean).join(' + '));
@@ -22664,7 +22685,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.3';
+const APP_BUILD = '2026-12-31.4';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

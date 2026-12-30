@@ -118,6 +118,7 @@ const store = () => ({
   // 5) นำเข้าเป็นก้อน: ชื่อรถ= ต่อบรรทัด และจากบรรทัด "ทุกบิล"
   await page.evaluate(() => { settings.purchaseSellers = ['พี่พัฒน์', 'ตลาดทะเลไทย📦', 'ขนส่ง🛻']; });
   await page.evaluate(() => setCardFoldByH3('นำเข้าบิลล็อตเป็นก้อน', false));
+  await page.evaluate(() => purchHubSet_('t-lot', { noScroll: true }));
   await page.fill('#lotImportText', ['ทุกบิล | ผู้ขาย=ตลาดทะเลไทย | จ่ายให้=ขนส่ง | ชื่อรถ=รถเอ',
     '2026-12-01 | ปู=10@130 | ค่าส่ง=100 | รวม=1400',
     '2026-12-02 | ปู=10@130 | ค่าส่ง=100 | ชื่อรถ=Lalamove | หมายเหตุ=ของสวย | รวม=1400',

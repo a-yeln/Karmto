@@ -33,7 +33,7 @@ const GOOD = [
       await switchTab('purchase');
       const h = document.querySelector('#purchSecBulkDraw > h3');
       window.__startFolded = h.nextElementSibling.classList.contains('collapsed');
-      if (window.__startFolded) h.click();
+      purchHubSet_('t-draw', { noScroll: true });
       window.__writes.length = 0;
     });
     await page.waitForTimeout(300);

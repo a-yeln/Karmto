@@ -44,7 +44,7 @@ function seedStore(){
       rawLotsCache_ = null;
       await loadClosedMonths_();
       window.__writes = [];
-      await switchTab('purchase');
+      await switchTab('purchase'); purchHubSet_('t-retro', { noScroll: true });
     });
     await page.waitForSelector('#lotRetroBox', { timeout: 10000 });
     await stripBanner(page);

@@ -4489,7 +4489,7 @@ html[data-theme=neon] .cmp-toprow .cmp-nav.cn2{background:#26294A;box-shadow:0 2
 html[data-theme=neon] :is(.gx,#purchaseFormGapWarning){background:#1B1D35;border-color:#8A6A1E;} html[data-theme=neon] :is(.gx,.gx-row,.gx-tx){color:#E6E8FF;} html[data-theme=neon] .gx-h b{color:#FF9DB3;}
 /* ปุ่มบันทึกยาว + 2 ปุ่มท้ายแบ่งเท่ากัน */
 #purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq{flex:2 1 0!important;width:auto!important;min-width:0;display:flex!important;align-items:center;justify-content:center;gap:6px;}
-#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq::before{content:'💾 บันทึก';font-size:17px;font-weight:800;color:#173A66;}
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq::before{content:'บันทึก';font-size:17px;font-weight:800;color:#173A66;}
 #purchSecBuy .purch-actrow .purch-tabs{flex:2 1 0!important;min-width:0;}
 /* ตัดต้นทุนสต๊อกล็อต (กติกาตัดไม่เปลี่ยน กดค้าง 1 วิ เหมือนเดิม) */
 .lot-row:has(> .lot-row-top){padding:0 10px 10px;border:1.5px solid #BFD6F2;overflow:hidden;box-shadow:0 3px 0 #BFD6F2;}
@@ -4658,6 +4658,53 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
   body.dash-nav-expanded .dk-even #shelfLifeSettings .lname{font-size:10.5px;letter-spacing:-.3px;} body.dash-nav-expanded .dk-even #shelfLifeSettings .lrow{gap:3px;padding:6px 5px;} body.dash-nav-expanded .dk-even #shelfLifeSettings input{width:40px;padding:6px 2px;}
   body.dash-nav-expanded .dk-even .pmx :is(th,td){font-size:10.5px;letter-spacing:-.3px;padding-left:1px!important;padding-right:1px!important;} body.dash-nav-expanded .dk-even .pmx thead th span{font-size:8px;}
 }
+
+/* ===== หน้าซื้อแบบใหม่ 3A+3B (AY เลือก 31/12) — หัวสรุป 3 ช่อง + ทางลัด 8 ปุ่ม + 3 โซน + ลิ้นชักลงย้อนหลัง • หน้าตา/การจัดวางอย่างเดียว ===== */
+.li-copy{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M8 8h12v12H8z'/%3E%3Cpath d='M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'/%3E%3C/svg%3E");}.li-find{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M10.5 10.5m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E");}
+#purchSecBuy .purch-actrow #addPurchaseBtn.purch-save-sq::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M5 4h11l3 3v13H5z'/%3E%3Cpath d='M8 4v5h7V4'/%3E%3Cpath d='M8 20v-6h8v6'/%3E%3C/svg%3E") center/24px no-repeat;background-position:calc(50% - 34px) center;padding-left:26px;}
+.li-grid{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z'/%3E%3C/svg%3E");}
+#panel-purchase .ph-off{display:none!important;}
+.ph{margin:0 0 6px;}
+.ph-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px;border-radius:20px;background:linear-gradient(120deg,#CFE4FF,#FFF0B8 55%,#FFD3E4);background-size:200% 100%;box-shadow:0 4px 0 rgba(120,140,180,.35);animation:phSea 9s ease-in-out infinite alternate;}
+@keyframes phSea{to{background-position:100% 0}}
+.ph-sum button{position:relative;min-width:0;min-height:50px;border:0;border-radius:14px;background:var(--paper,#fff);color:var(--text);font-family:inherit;text-align:left;padding:5px 8px;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(60,80,120,.10);}
+.ph-sum small{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--text-dim);white-space:nowrap;}
+.ph-sum small .ki{width:17px;height:17px;}
+.ph-sum b{display:block;font-size:18px;font-weight:800;line-height:1.25;white-space:nowrap;}
+.ph-sum .ph-due.on b{color:var(--danger-ink);}
+.ph-sum b.wait{font-size:12px;color:var(--text-dim);}
+.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 7px;margin-top:9px;}
+.ph-t,.ph-tool{--c:#8FC3FA;position:relative;min-width:0;font-family:inherit;color:var(--text);cursor:pointer;border:1.5px solid color-mix(in srgb,var(--c) 60%,var(--paper,#fff));border-radius:18px;background:linear-gradient(180deg,var(--paper,#fff),color-mix(in srgb,var(--c) 30%,var(--paper,#fff)));box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#5b6b85);text-align:center;transition:transform .16s,box-shadow .16s;-webkit-tap-highlight-color:transparent;}
+.ph-t{padding:6px 2px 6px;min-height:70px;}
+.ph-t:nth-child(3n+2),.ph-tool:nth-child(3n+2){--c:#F6CF55;} .ph-t:nth-child(3n),.ph-tool:nth-child(3n){--c:#F59CBC;}
+.ph-t:active,.ph-tool:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 70%,#5b6b85);}
+.ph-ic{display:block;height:36px;} .ph-ic .ki{width:36px;height:36px;vertical-align:0;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));}
+.ph-l{display:block;font-size:13px;font-weight:800;line-height:1.25;white-space:nowrap;}
+.ph-t.on,.ph-tool.on{border-color:#F08A3E;background:linear-gradient(180deg,#FFF3C4,#FFD0DF);color:#4A2300;box-shadow:0 2px 0 #E0902C,0 0 0 2.5px #F08A3E;transform:translateY(2px);}
+.ph-tool.on small{color:#4A2300;}
+.ph-n{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#C9253C;color:#fff;font-style:normal;font-size:11.5px;font-weight:800;line-height:20px;box-shadow:0 0 0 2px var(--paper,#fff);z-index:1;}
+.ph-n[hidden]{display:none;}
+.ph-back{display:flex;align-items:center;gap:5px;margin:10px 0 2px;min-height:44px;padding:0 16px 0 10px;border:1.5px solid var(--field-bd);border-radius:14px;background:var(--paper,#fff);color:var(--text);font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--field-bd);}
+.ph-back[hidden]{display:none;} #phEmpty{margin-top:8px;} #phEmpty[hidden]{display:none;}
+.phz{display:flex;align-items:center;gap:6px;margin:14px 2px 6px;font-size:16px;color:var(--text);}
+.phz .ki{width:26px;height:26px;} .phz::after{content:"";flex:1;height:0;border-top:2.5px dotted var(--field-bd);}
+.ph-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-top:4px;}
+.ph-tool{padding:7px 2px 6px;min-height:84px;}
+.ph-tool .ki{display:block;width:34px;height:34px;margin:0 auto 2px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));}
+.ph-tool b{display:block;font-size:12.5px;line-height:1.25;white-space:nowrap;} .ph-tool small{display:block;font-size:10.5px;line-height:1.3;color:var(--text-dim);white-space:nowrap;}
+.ph-drawer{overflow:visible;}
+/* แถบลัดเล็ก: โผล่เฉพาะตอนเลื่อนผ่านทางลัดใหญ่ไปแล้ว (ไม่กินที่บนหน้า) */
+#purchSecBar.ph-bar{margin-bottom:-34px!important;height:34px;box-sizing:border-box;visibility:hidden;opacity:0;transition:opacity .18s;}
+#purchSecBar.ph-bar.show{visibility:visible;opacity:1;}
+#panel-purchase .ph-in{animation:ayPop .24s ease-out;}
+@media (max-width:380px){.ph-sum b{font-size:16px;} .ph-sum button{padding:5px 6px;} .ph-l{font-size:12.5px;} .ph-tool b{font-size:11.5px;} .ph-tool small{font-size:9.5px;}}
+@media (min-width:768px){.ph-grid{grid-template-columns:repeat(8,minmax(0,1fr));} .ph-sum b{font-size:22px;} .ph-sum button{padding:7px 14px;}}
+@media (min-width:820px){
+  #panel-purchase .dk-cols.ph-one{display:block;max-width:560px;margin:0 auto;} #panel-purchase .dk-cols.ph-one.ph-wide{max-width:720px;}
+  #panel-purchase .ph-one .dk-stick{position:static;}
+}
+html[data-theme=neon] .ph-sum{background:linear-gradient(120deg,#173A66,#4A3A12 55%,#5A1F3E);box-shadow:0 4px 0 #0c0b1c;}
+@media (prefers-reduced-motion:reduce){.ph-sum,#panel-purchase .ph-in{animation:none;}}
 </style>
 </head>
 <body>
@@ -5010,15 +5057,35 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
   </div>
 
   <div class="panel" id="panel-purchase">
-    <nav class="psec-bar" id="purchSecBar" aria-label="ไปยังหัวข้อในหน้านี้">
+    <nav id="purchHub" class="ph" aria-label="หน้าซื้อ">
+      <div class="ph-sum">
+        <button type="button" data-phsum="buy"><small><span class="ki ki-moneybag" aria-hidden="true"></span>ต้นทุนวันนี้</small><b class="num" id="phCost">…</b></button>
+        <button type="button" data-phsum="lots"><small><span class="ki ki-ice" aria-hidden="true"></span>ค้างสต๊อก</small><b class="num" id="phPend">…</b></button>
+        <button type="button" data-phsum="bill" class="ph-due"><small><span class="ki ki-wallet" aria-hidden="true"></span>รอจ่ายวันนี้</small><b class="num" id="phDue">…</b></button>
+      </div>
+      <div class="ph-grid">
+        <button type="button" class="ph-t" data-phub="buy" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-cart"></span></span><span class="ph-l">ซื้อ</span><i class="ph-n num" data-phn="buy" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="bill" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-receipt"></span></span><span class="ph-l">บิล</span><i class="ph-n num" data-phn="bill" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="exp" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-coins"></span></span><span class="ph-l">รายจ่าย</span><i class="ph-n num" data-phn="exp" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="settle" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-ice"></span></span><span class="ph-l">ตัดล็อต</span><i class="ph-n num" data-phn="settle" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="addlot" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-truck"></span></span><span class="ph-l">เพิ่มล็อต</span><i class="ph-n num" data-phn="addlot" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="lots" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-boxes"></span></span><span class="ph-l">ล็อตที่มี</span><i class="ph-n num" data-phn="lots" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="tools" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-folder"></span></span><span class="ph-l">ลงย้อนหลัง</span><i class="ph-n num" data-phn="tools" hidden></i></button>
+        <button type="button" class="ph-t" data-phub="sum" aria-pressed="false"><span class="ph-ic" aria-hidden="true"><span class="ki ki-chart"></span></span><span class="ph-l">สรุป</span><i class="ph-n num" data-phn="sum" hidden></i></button>
+      </div>
+      <button type="button" class="ph-back" id="phBack" hidden><i class="li li-grid" aria-hidden="true"></i><span>ดูทั้งหน้า</span></button>
+      <div id="phEmpty" class="okline" role="status" hidden></div>
+    </nav>
+    <nav class="psec-bar ph-bar" id="purchSecBar" aria-label="ไปยังหัวข้อในหน้านี้">
       <button type="button" class="on" data-psec="purchSecBuy">🛒 ซื้อ</button>
-      <button type="button" data-psec="purchSecLot">📦 ล็อต</button>
-      <button type="button" data-psec="purchSecExp">💸 รายจ่าย</button>
       <button type="button" data-psec="purchSecBill">🧾 บิล</button>
+      <button type="button" data-psec="purchSecExp">💸 รายจ่าย</button>
+      <button type="button" data-psec="purchSecLot">📦 ล็อต</button>
+      <button type="button" data-psec="purchSecTools">📂 ย้อนหลัง</button>
       <button type="button" data-psec="purchSecMonth">📊 สรุป</button>
     </nav>
-    <div id="pendingStockValueCard"></div>
-    <div class="card dash-wide-card purch-compact" id="purchSecBuy">
+    <div class="phz"><span class="ki ki-house" aria-hidden="true"></span><b>วันนี้</b></div>
+    <div data-ph="buy" class="card dash-wide-card purch-compact" id="purchSecBuy">
       <h3>🛒 บันทึกต้นทุนซื้อวันนี้ <button type="button" class="pw-btn" id="purchWarnBtn" aria-controls="purchaseFormGapWarning" aria-expanded="false" hidden><span aria-hidden="true">⚠️</span><i class="num" aria-hidden="true"></i></button></h3>
       <div id="purchaseFormGapWarning" hidden></div>
       <!-- รอบ 15 (AY เลือกแบบ D + เม้น): สินค้า = ปุ่มรูป 7 ช่องแถวเดียว • ผู้ขาย + ยอดรวมบรรทัดเดียว • 4 กล่องตัวเลขบรรทัดเดียว (ทำได้ด้วย)
@@ -5035,12 +5102,12 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       <div id="purchLotEditHint" class="hint" style="color:var(--accent-ink);"></div>
       <!-- รอบ 14 (AY: "จัดองค์ประกอบใหม่ อย่าใช้พื้นที่เยอะ อะไรจับใส่บรรทัดเดียวกันได้ ให้การ์ดสั้น") — ตัวเลขสั้นๆ 3 ช่องบรรทัดเดียว, ทำได้+หมายเหตุบรรทัดเดียว, ปุ่มช่วยเป็นไอคอนเล็กข้างปุ่มบันทึก -->
       <div class="purch-pads">
-        <div class="ppad pp-q"><label for="purchQty">ซื้อ (<span id="purchBuyUnitLabel">กก.</span>)</label><div class="purch-qty-wrap"><input type="number" step="0.01" id="purchQty" placeholder="0" inputmode="decimal"><button type="button" class="purch-fill-btn" id="purchFillOrderBtn" title="ดึงยอดออเดอร์ของวันนี้" aria-label="ดึงยอดออเดอร์ของสินค้านี้ของวันนี้">📋</button></div></div>
+        <div class="ppad pp-q"><label for="purchQty">ซื้อ (<span id="purchBuyUnitLabel">กก.</span>)</label><div class="purch-qty-wrap"><input type="number" step="0.01" id="purchQty" placeholder="0" inputmode="decimal"><button type="button" class="purch-fill-btn" id="purchFillOrderBtn" title="ดึงยอดออเดอร์ของวันนี้" aria-label="ดึงยอดออเดอร์ของสินค้านี้ของวันนี้"><i class="li li-copy" aria-hidden="true"></i></button></div></div>
         <div class="ppad pp-p"><label for="purchPrice">ราคา/หน่วย</label><input type="number" step="0.01" id="purchPrice" placeholder="0" inputmode="decimal"></div>
         <div class="ppad pp-x"><label for="purchExtra">ค่าใช้จ่าย</label><input type="number" step="1" id="purchExtra" placeholder="0" inputmode="decimal"></div>
         <div class="ppad pp-s"><label for="purchSellable">ทำได้ (<span id="purchSellUnitLabel">กก.</span>)</label><input type="number" step="0.01" id="purchSellable" placeholder="=ซื้อ" inputmode="decimal"></div>
       </div>
-      <div class="field purch-note-field purch-note1"><input type="text" id="purchNote" placeholder="📝 หมายเหตุ เช่น ซื้อที่พี่ฝน" aria-label="หมายเหตุ"></div>
+      <div class="field purch-note-field purch-note1"><input type="text" id="purchNote" placeholder="หมายเหตุ เช่น ซื้อที่พี่ฝน" aria-label="หมายเหตุ"></div>
       <div id="purchMarginHint" class="purch-margin" style="display:none;"></div>
       <div id="purchStagedList"></div>
       <div class="purch-actrow">
@@ -5071,37 +5138,13 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
         </div>
       </div>
     </div>
-    <div id="purchSecBulkDraw" class="card dash-wide-card purch-compact ayx-card" data-tone="peach">
-      <h3>🔥 เบิกก้อน <span class="subhint">(ย้อนหลัง)</span></h3>
-      <div class="hint">วางข้อความเบิกหลายวันในครั้งเดียว (1 บรรทัด = 1 วัน) ระบบเลือกล็อตเก่าสุดก่อนให้ แล้วให้ดูก่อนบันทึก • หลังเครื่องหมาย &gt; คือทำได้กี่ถุง/กระปุก • ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เองทีหลัง</div>
-      <div class="bdraw-grid">
-        <div>
-          <textarea id="bulkDrawText" spellcheck="false" autocomplete="off" aria-label="ข้อความเบิกหลายวัน" placeholder="2026-12-10 | ปู=3หิ้ว&gt;16 | เชอรี่=2หิ้ว&gt;11 | นางรม=6หลอด+8หลอด&gt;237"></textarea>
-          <div class="bdraw-btns"><button class="btn secondary" id="bulkDrawTplBtn" type="button">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="bulkDrawPreviewBtn" type="button">👀 ดูก่อนบันทึก</button></div>
-        </div>
-        <div id="bulkDrawPreview" data-nofold="1"></div>
-      </div>
-      <button class="btn" id="bulkDrawSaveBtn" type="button" style="display:none;"></button>
-    </div>
-    <div id="lotRetroCard"></div>
-    <div id="lotSettleCards"></div>
-    <div class="card dash-wide-card" data-no-collapse="1">
-      <div id="lotListToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-        <h3 style="margin:0;">📋 ล็อตที่มีอยู่ <span class="subhint">(แยกตามบิล)</span></h3>
-        <span id="lotListChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">▾</span>
-      </div>
-      <div id="lotListBody">
-        <div class="hint">เบิกใช้ล็อตวัตถุดิบที่ซื้อไว้ (ปูจืด/เชอรี่/นางรม ฯลฯ) — ถ้ายังไม่มีล็อตให้เบิก ไปเพิ่มล็อตใหม่ได้ที่หัวข้อ "📦 เพิ่มล็อตใหม่" ด้านล่าง</div>
-        <div id="lotList" class="loading">กำลังโหลด…</div>
-      </div>
-    </div>
-    <div class="card dash-wide-card">
+    <div data-ph="buy" id="purchSecList" class="card dash-wide-card">
       <h3>📋 รายการต้นทุนซื้อวันนี้ <span class="subhint">(รายละเอียดแยกสินค้า)</span></h3>
       <div class="hint">เช็คว่าที่เพิ่งกรอกไปถูกต้องหรือเปล่า ก่อนไปดูสรุปตามผู้ขาย</div>
       <div id="purchaseGapsToday" style="margin-bottom:8px;"></div>
       <div id="purchaseList" class="loading">กำลังโหลด…</div>
     </div>
-    <div id="purchSecBill" class="card dash-wide-card" data-no-collapse="1">
+    <div data-ph="bill" id="purchSecBill" class="card dash-wide-card" data-no-collapse="1">
       <div id="billSummaryToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
         <h3 style="margin:0;">🧾 สรุปบิลวันนี้ <span class="subhint">(รอจ่าย/จ่ายแล้ว)</span></h3>
         <span id="billSummaryChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">▾</span>
@@ -5128,63 +5171,7 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       </div>
       </div>
     </div>
-    <div id="purchSecBillImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
-      <h3>🧾 ลงบิลซื้อสดเป็นก้อน <span class="subhint">(ย้อนหลัง)</span></h3>
-      <div class="hint">วาง 1 บรรทัด = 1 บิล → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ลงเป็นรายการต้นทุนซื้อของวันนั้น สถานะรอจ่าย (ไม่เติมช่องของเหลือให้) • สินค้าที่วันนั้นลงไว้แล้วจะข้าม ไม่ลงซ้ำ • บิลที่จ่ายแล้วเพิ่มจากตรงนี้ไม่ได้</div>
-      <textarea id="billImportText" rows="6" spellcheck="false" autocomplete="off" aria-label="ข้อความบิลซื้อหลายวัน" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-02 | ผู้ขาย=มนต์ | กุ้งแช่=10@100&gt;12 | หมึก=3@50 | นางรม=2@100+20&gt;30 | รวม=1370"></textarea>
-      <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="billImportTplBtn" type="button" style="flex:0 0 auto;width:auto;">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="billImportPreviewBtn" type="button" style="flex:1;">👀 ดูก่อนบันทึก</button></div>
-      <div id="billImportPreview" data-nofold="1" style="margin-top:8px;"></div>
-      <button class="btn" id="billImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
-    </div>
-    <div id="purchSecLotImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
-      <h3>📥 นำเข้าบิลล็อตเป็นก้อน</h3>
-      <div class="hint">วาง 1 บรรทัด = 1 บิล (บรรทัด "ทุกบิล | ผู้ขาย=…" ใส่ครั้งเดียวใช้ทุกบรรทัด, ชื่อไม่ต้องใส่อีโมจิ) → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
-      <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | ชื่อรถ=พี่เอ | รวม=8200"></textarea>
-      <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="lotImportTplBtn" type="button" style="flex:0 0 auto;width:auto;">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="lotImportPreviewBtn" type="button" style="flex:1;">👀 ดูก่อนบันทึก</button></div>
-      <div id="lotImportPreview" style="margin-top:8px;"></div>
-      <button class="btn" id="lotImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
-    </div>
-    <div id="purchSecLot" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
-      <h3>📦 เพิ่มล็อตใหม่ <button type="button" class="h3-info lf-i" data-lotinfo aria-expanded="false" aria-label="ล็อตคืออะไร?"><span aria-hidden="true">i</span></button></h3>
-      <details class="pl-note lot-info" id="lotInfoBox"><summary><span aria-hidden="true">💡</span> ล็อตคืออะไร?</summary>
-        <div class="lot-steps">
-          <div class="lot-step"><span class="lot-step-ic" aria-hidden="true">🛒</span><b>ซื้อทีเดียว</b><small>หลายสินค้า/บิล<br>ปูจืด+เชอรี่+นางรม</small></div>
-          <i class="lot-step-ar" aria-hidden="true">➜</i>
-          <div class="lot-step"><span class="lot-step-ic" aria-hidden="true">📦</span><b>เก็บเป็นล็อต</b><small>ของดิบรอเบิก<br>ยังไม่เป็นต้นทุน</small></div>
-          <i class="lot-step-ar" aria-hidden="true">➜</i>
-          <div class="lot-step"><span class="lot-step-ic" aria-hidden="true">🍳</span><b>เบิกทีละวัน</b><small>ต้นทุนต่อหน่วย<br>ตามที่เบิกจริง</small></div>
-        </div>
-        <div class="lot-truck"><span aria-hidden="true">🚚</span> ค่าขนส่งจ่ายแยกคนขนได้ — ระบบแบ่งตามน้ำหนักให้เอง</div>
-      </details>
-      <div class="lf" id="lotForm"><div class="lf-wrap">
-        <div class="lf-l">
-          <div class="lf-two"><select id="lotSeller" aria-label="ผู้ขาย"></select><input type="text" id="lotSellerNote" list="lotSellerNames" placeholder="ชื่อร้าน" aria-label="ชื่อร้าน/เจ้าที่ซื้อ" autocomplete="off"><input type="date" id="lotBuyDate" aria-label="วันที่ซื้อ"><input type="text" id="lotNote" placeholder="หมายเหตุ" aria-label="หมายเหตุบิล" autocomplete="off"></div><datalist id="lotSellerNames"></datalist>
-          <div class="lf-scene" aria-hidden="true"><div class="lf-truck" id="lotTruck">
-            <svg viewBox="0 0 318 122"><defs><linearGradient id="lfPink" x2="0" y2="1"><stop stop-color="#ffd3e2"/><stop offset="1" stop-color="#f59cbc"/></linearGradient><linearGradient id="lfBlue" x2="0" y2="1"><stop stop-color="#eaf6ff"/><stop offset="1" stop-color="#9fc9f2"/></linearGradient></defs>
-              <ellipse cx="158" cy="118" rx="150" ry="4" fill="#0003"/><path d="M5 9l6-6h222l-4 6z" fill="#fff"/><path d="M229 9l4-6v82l-4 6z" fill="#7fb0de"/><rect x="5" y="6" width="224" height="87" rx="9" fill="url(#lfBlue)"/>
-              <path d="M236 30h38q8 0 13 8l15 24q9 2 9 11v24h-75z" fill="url(#lfPink)"/><path d="M246 38h26q5 0 8 5l11 19h-45z" fill="#dff2ff" stroke="#fff" stroke-width="2"/><path d="M251 58l12-18h7l-12 18z" fill="#fff9"/><rect x="246" y="69" width="13" height="4" rx="2" fill="#a94a6e"/><rect x="302" y="74" width="9" height="10" rx="4" fill="#ffe98a"/><rect x="3" y="93" width="309" height="9" rx="4" fill="#4a4470"/>
-              <g class="lf-wh"><circle cx="52" cy="102" r="16" fill="#2c2746"/><circle cx="52" cy="102" r="8" fill="#e9e6f5"/><path d="M45 102h14M52 95v14" stroke="#8b84ab" stroke-width="2"/></g><g class="lf-wh"><circle cx="186" cy="102" r="16" fill="#2c2746"/><circle cx="186" cy="102" r="8" fill="#e9e6f5"/><path d="M179 102h14M186 95v14" stroke="#8b84ab" stroke-width="2"/></g><g class="lf-wh"><circle cx="274" cy="102" r="16" fill="#2c2746"/><circle cx="274" cy="102" r="8" fill="#e9e6f5"/><path d="M267 102h14M274 95v14" stroke="#8b84ab" stroke-width="2"/></g></svg>
-            <div class="lf-bins" id="lotBins"></div></div></div>
-          <div class="lf-tiles" id="lotTiles" role="group" aria-label="แตะเพิ่มสินค้า"></div>
-        </div>
-        <div class="lf-r">
-          <div id="lotItemRows"></div>
-          <datalist id="lotOtherNames"></datalist>
-          <div class="lf-ship" id="lotShipRow">
-            <div class="lf-amt"><i aria-hidden="true">🚚</i><input type="text" inputmode="none" autocomplete="off" id="lotTransportTotal" data-lotpad placeholder="0" aria-label="ค่าขนส่งทั้งทริป"></div>
-            <select id="lotTransportPayee" aria-label="จ่ายค่าขนส่งให้ใคร"><option value="">จ่ายให้</option></select>
-            <input type="text" id="lotTransportPayeeNote" maxlength="80" placeholder="ชื่อรถ" aria-label="ชื่อรถ/คนส่ง (ขึ้นในวงเล็บหลังชื่อขนส่ง)" autocomplete="off">
-          </div>
-          <div id="lotCarrierChips" class="carrier-chips"></div>
-        </div>
-        <div class="lf-pad" id="lotPad" role="group" aria-label="แป้นตัวเลข"></div>
-        <div class="lf-e">
-          <div id="lotFormTotal" class="lf-sum"></div>
-          <button class="btn" id="addLotBtn">💾 บันทึกล็อต</button>
-        </div>
-      </div></div>
-    </div>
-    <div id="purchSecExp" class="card dash-wide-card purch-compact">
+    <div data-ph="exp" id="purchSecExp" class="card dash-wide-card purch-compact">
       <h3>💸 รายจ่ายกิจการวันนี้</h3>
       <div class="exp-row2">
         <div class="field"><label for="expCategory">หมวด</label><select id="expCategory"></select></div>
@@ -5220,8 +5207,118 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       </div>
       <button class="btn" id="addExpenseBtn">+ เพิ่มรายจ่าย</button>
     </div>
-    <div class="card dash-wide-card ayx-card" data-tone="pink">
-      <h3>📉 ของขาด/มูลค่าที่ต้องชดใช้</h3>
+    <div class="phz"><span class="ki ki-boxes" aria-hidden="true"></span><b>ล็อต</b></div>
+    <div data-ph="addlot" id="purchSecLot" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
+      <h3>📦 เพิ่มล็อตใหม่ <button type="button" class="h3-info lf-i" data-lotinfo aria-expanded="false" aria-label="ล็อตคืออะไร?"><span aria-hidden="true">i</span></button></h3>
+      <details class="pl-note lot-info" id="lotInfoBox"><summary><span aria-hidden="true">💡</span> ล็อตคืออะไร?</summary>
+        <div class="lot-steps">
+          <div class="lot-step"><span class="lot-step-ic" aria-hidden="true">🛒</span><b>ซื้อทีเดียว</b><small>หลายสินค้า/บิล<br>ปูจืด+เชอรี่+นางรม</small></div>
+          <i class="lot-step-ar" aria-hidden="true">➜</i>
+          <div class="lot-step"><span class="lot-step-ic" aria-hidden="true">📦</span><b>เก็บเป็นล็อต</b><small>ของดิบรอเบิก<br>ยังไม่เป็นต้นทุน</small></div>
+          <i class="lot-step-ar" aria-hidden="true">➜</i>
+          <div class="lot-step"><span class="lot-step-ic" aria-hidden="true">🍳</span><b>เบิกทีละวัน</b><small>ต้นทุนต่อหน่วย<br>ตามที่เบิกจริง</small></div>
+        </div>
+        <div class="lot-truck"><span aria-hidden="true">🚚</span> ค่าขนส่งจ่ายแยกคนขนได้ — ระบบแบ่งตามน้ำหนักให้เอง</div>
+      </details>
+      <div class="lf" id="lotForm"><div class="lf-wrap">
+        <div class="lf-l">
+          <div class="lf-two"><select id="lotSeller" aria-label="ผู้ขาย"></select><input type="text" id="lotSellerNote" list="lotSellerNames" placeholder="ชื่อร้าน" aria-label="ชื่อร้าน/เจ้าที่ซื้อ" autocomplete="off"><input type="date" id="lotBuyDate" aria-label="วันที่ซื้อ"><input type="text" id="lotNote" placeholder="หมายเหตุ" aria-label="หมายเหตุบิล" autocomplete="off"></div><datalist id="lotSellerNames"></datalist>
+          <div class="lf-scene" aria-hidden="true"><div class="lf-truck" id="lotTruck">
+            <svg viewBox="0 0 318 122"><defs><linearGradient id="lfPink" x2="0" y2="1"><stop stop-color="#ffd3e2"/><stop offset="1" stop-color="#f59cbc"/></linearGradient><linearGradient id="lfBlue" x2="0" y2="1"><stop stop-color="#eaf6ff"/><stop offset="1" stop-color="#9fc9f2"/></linearGradient></defs>
+              <ellipse cx="158" cy="118" rx="150" ry="4" fill="#0003"/><path d="M5 9l6-6h222l-4 6z" fill="#fff"/><path d="M229 9l4-6v82l-4 6z" fill="#7fb0de"/><rect x="5" y="6" width="224" height="87" rx="9" fill="url(#lfBlue)"/>
+              <path d="M236 30h38q8 0 13 8l15 24q9 2 9 11v24h-75z" fill="url(#lfPink)"/><path d="M246 38h26q5 0 8 5l11 19h-45z" fill="#dff2ff" stroke="#fff" stroke-width="2"/><path d="M251 58l12-18h7l-12 18z" fill="#fff9"/><rect x="246" y="69" width="13" height="4" rx="2" fill="#a94a6e"/><rect x="302" y="74" width="9" height="10" rx="4" fill="#ffe98a"/><rect x="3" y="93" width="309" height="9" rx="4" fill="#4a4470"/>
+              <g class="lf-wh"><circle cx="52" cy="102" r="16" fill="#2c2746"/><circle cx="52" cy="102" r="8" fill="#e9e6f5"/><path d="M45 102h14M52 95v14" stroke="#8b84ab" stroke-width="2"/></g><g class="lf-wh"><circle cx="186" cy="102" r="16" fill="#2c2746"/><circle cx="186" cy="102" r="8" fill="#e9e6f5"/><path d="M179 102h14M186 95v14" stroke="#8b84ab" stroke-width="2"/></g><g class="lf-wh"><circle cx="274" cy="102" r="16" fill="#2c2746"/><circle cx="274" cy="102" r="8" fill="#e9e6f5"/><path d="M267 102h14M274 95v14" stroke="#8b84ab" stroke-width="2"/></g></svg>
+            <div class="lf-bins" id="lotBins"></div></div></div>
+          <div class="lf-tiles" id="lotTiles" role="group" aria-label="แตะเพิ่มสินค้า"></div>
+        </div>
+        <div class="lf-r">
+          <div id="lotItemRows"></div>
+          <datalist id="lotOtherNames"></datalist>
+          <div class="lf-ship" id="lotShipRow">
+            <div class="lf-amt"><i aria-hidden="true">🚚</i><input type="text" inputmode="none" autocomplete="off" id="lotTransportTotal" data-lotpad placeholder="0" aria-label="ค่าขนส่งทั้งทริป"></div>
+            <select id="lotTransportPayee" aria-label="จ่ายค่าขนส่งให้ใคร"><option value="">จ่ายให้</option></select>
+            <input type="text" id="lotTransportPayeeNote" maxlength="80" placeholder="ชื่อรถ" aria-label="ชื่อรถ/คนส่ง (ขึ้นในวงเล็บหลังชื่อขนส่ง)" autocomplete="off">
+          </div>
+          <div id="lotCarrierChips" class="carrier-chips"></div>
+        </div>
+        <div class="lf-pad" id="lotPad" role="group" aria-label="แป้นตัวเลข"></div>
+        <div class="lf-e">
+          <div id="lotFormTotal" class="lf-sum"></div>
+          <button class="btn" id="addLotBtn"><i class="li li-save" aria-hidden="true"></i> บันทึกล็อต</button>
+        </div>
+      </div></div>
+    </div>
+    <div data-ph="settle" id="lotSettleCards"></div>
+    <div data-ph="lots" id="purchSecLotList" class="card dash-wide-card" data-no-collapse="1">
+      <div id="lotListToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+        <h3 style="margin:0;">📋 ล็อตที่มีอยู่ <span class="subhint">(แยกตามบิล)</span></h3>
+        <span id="lotListChevron" style="font-size:14px;color:var(--accent-ink);flex:none;">▾</span>
+      </div>
+      <div id="lotListBody">
+        <div class="hint">เบิกใช้ล็อตวัตถุดิบที่ซื้อไว้ (ปูจืด/เชอรี่/นางรม ฯลฯ) — ถ้ายังไม่มีล็อตให้เบิก แตะปุ่ม "เพิ่มล็อต" ด้านบน</div>
+        <div id="lotList" class="loading">กำลังโหลด…</div>
+      </div>
+    </div>
+    <div data-ph="lots" id="pendingStockValueCard"></div>
+    <div class="phz"><span class="ki ki-folder" aria-hidden="true"></span><b>ย้อนหลัง</b></div>
+    <div data-ph="tools" id="purchSecTools" class="card dash-wide-card ph-drawer" data-no-collapse="1">
+      <h3>📂 ลงย้อนหลัง <span class="subhint">(แตะเพื่อเปิด)</span></h3>
+      <div class="ph-tools">
+        <button type="button" class="ph-tool" data-phub="t-lot" aria-pressed="false"><span class="ki ki-inbox" aria-hidden="true"></span><b>นำเข้าล็อต</b><small>หลายบิลล็อต</small><i class="ph-n num" data-phn="t-lot" hidden></i></button>
+        <button type="button" class="ph-tool" data-phub="t-bill" aria-pressed="false"><span class="ki ki-docs" aria-hidden="true"></span><b>ลงบิลก้อน</b><small>บิลซื้อสด</small><i class="ph-n num" data-phn="t-bill" hidden></i></button>
+        <button type="button" class="ph-tool" data-phub="t-draw" aria-pressed="false"><span class="ki ki-boxes" aria-hidden="true"></span><b>เบิกก้อน</b><small>เบิกหลายวัน</small><i class="ph-n num" data-phn="t-draw" hidden></i></button>
+        <button type="button" class="ph-tool" data-phub="t-retro" aria-pressed="false"><span class="ki ki-calc" aria-hidden="true"></span><b>ตัดย้อนหลัง</b><small>ต้นทุนที่ค้าง</small><i class="ph-n num" data-phn="t-retro" hidden></i></button>
+      </div>
+    </div>
+    <div data-ph="t-lot" id="purchSecLotImport" class="ph-off card dash-wide-card lot-compact ayx-card" data-tone="peach">
+      <h3>📥 นำเข้าบิลล็อตเป็นก้อน</h3>
+      <div class="hint">วาง 1 บรรทัด = 1 บิล (บรรทัด "ทุกบิล | ผู้ขาย=…" ใส่ครั้งเดียวใช้ทุกบรรทัด, ชื่อไม่ต้องใส่อีโมจิ) → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
+      <textarea id="lotImportText" rows="6" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-01 | ผู้ขาย=ตลาดทะเลไทย | นางรม=20@180 | ปู=25@130 | เชอรี่=10@110 | ค่าส่ง=250 | จ่ายให้=ขนส่ง | ชื่อรถ=พี่เอ | รวม=8200"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="lotImportTplBtn" type="button" style="flex:0 0 auto;width:auto;"><i class="li li-copy" aria-hidden="true"></i> ใส่ตัวอย่าง</button><button class="btn secondary" id="lotImportPreviewBtn" type="button" style="flex:1;"><i class="li li-find" aria-hidden="true"></i> ดูก่อนบันทึก</button></div>
+      <div id="lotImportPreview" style="margin-top:8px;"></div>
+      <button class="btn" id="lotImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
+    </div>
+    <div data-ph="t-bill" id="purchSecBillImport" class="ph-off card dash-wide-card lot-compact ayx-card" data-tone="peach">
+      <h3>🧾 ลงบิลซื้อสดเป็นก้อน <span class="subhint">(ย้อนหลัง)</span></h3>
+      <div class="hint">วาง 1 บรรทัด = 1 บิล → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ลงเป็นรายการต้นทุนซื้อของวันนั้น สถานะรอจ่าย (ไม่เติมช่องของเหลือให้) • สินค้าที่วันนั้นลงไว้แล้วจะข้าม ไม่ลงซ้ำ • บิลที่จ่ายแล้วเพิ่มจากตรงนี้ไม่ได้</div>
+      <textarea id="billImportText" rows="6" spellcheck="false" autocomplete="off" aria-label="ข้อความบิลซื้อหลายวัน" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-02 | ผู้ขาย=มนต์ | กุ้งแช่=10@100&gt;12 | หมึก=3@50 | นางรม=2@100+20&gt;30 | รวม=1370"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="billImportTplBtn" type="button" style="flex:0 0 auto;width:auto;"><i class="li li-copy" aria-hidden="true"></i> ใส่ตัวอย่าง</button><button class="btn secondary" id="billImportPreviewBtn" type="button" style="flex:1;"><i class="li li-find" aria-hidden="true"></i> ดูก่อนบันทึก</button></div>
+      <div id="billImportPreview" data-nofold="1" style="margin-top:8px;"></div>
+      <button class="btn" id="billImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
+    </div>
+    <div data-ph="t-draw" id="purchSecBulkDraw" class="ph-off card dash-wide-card purch-compact ayx-card" data-tone="peach">
+      <h3><span class="ki ki-boxes" aria-hidden="true"></span> เบิกก้อน <span class="subhint">(ย้อนหลัง)</span></h3>
+      <div class="hint">วางข้อความเบิกหลายวันในครั้งเดียว (1 บรรทัด = 1 วัน) ระบบเลือกล็อตเก่าสุดก่อนให้ แล้วให้ดูก่อนบันทึก • หลังเครื่องหมาย &gt; คือทำได้กี่ถุง/กระปุก • ยังไม่ตัดต้นทุน — ไปกด "✅ ตัด" เองทีหลัง</div>
+      <div class="bdraw-grid">
+        <div>
+          <textarea id="bulkDrawText" spellcheck="false" autocomplete="off" aria-label="ข้อความเบิกหลายวัน" placeholder="2026-12-10 | ปู=3หิ้ว&gt;16 | เชอรี่=2หิ้ว&gt;11 | นางรม=6หลอด+8หลอด&gt;237"></textarea>
+          <div class="bdraw-btns"><button class="btn secondary" id="bulkDrawTplBtn" type="button"><i class="li li-copy" aria-hidden="true"></i> ใส่ตัวอย่าง</button><button class="btn secondary" id="bulkDrawPreviewBtn" type="button"><i class="li li-find" aria-hidden="true"></i> ดูก่อนบันทึก</button></div>
+        </div>
+        <div id="bulkDrawPreview" data-nofold="1"></div>
+      </div>
+      <button class="btn" id="bulkDrawSaveBtn" type="button" style="display:none;"></button>
+    </div>
+    <div class="ph-off" data-ph="t-retro" id="lotRetroCard"></div>
+    <div class="phz"><span class="ki ki-chart" aria-hidden="true"></span><b>สรุป</b></div>
+    <div data-ph="sum" id="purchSecMonth" class="card dash-wide-card">
+      <h3 class="h3-withsel"><span class="h3-t">📊 สรุปต้นทุนรายเดือน</span> <select id="purMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
+      <div id="purMonthSummary" class="loading">กำลังโหลด…</div>
+    </div>
+    <div data-ph="sum" class="card dash-wide-card">
+      <h3><span class="ki ki-doclist" aria-hidden="true"></span> รายการต้นทุนซื้อทั้งหมด</h3>
+      <div class="aex-filter">
+        <div class="aex-seg" role="group" aria-label="กรองสถานะ">
+          <button class="tab active" data-expfilter="all">ทั้งหมด</button>
+          <button class="tab" data-expfilter="unpaid">ค้างจ่าย</button>
+          <button class="tab" data-expfilter="paid">จ่ายแล้ว</button>
+        </div>
+        <select id="expSellerFilter" aria-label="กรองเฉพาะคู่ค้า"><option value="">— ทุกคู่ค้า —</option></select>
+      </div>
+      <div id="expSellerTotal" class="aex-seller-total"></div>
+      <div id="allExpenseList" class="loading">กำลังโหลด…</div>
+    </div>
+    <div data-ph="sum" class="card dash-wide-card ayx-card" data-tone="pink">
+      <h3><span class="ki ki-warn" aria-hidden="true"></span> ของขาด/มูลค่าที่ต้องชดใช้</h3>
       <details class="pl-note"><summary><span class="iico" aria-hidden="true">i</span>ใช้ตอนไหน</summary><div class="hint">กรณีจัดของให้สาขาไม่ครบ (เช่น สั่ง 15 ได้รับ 10) ต้องสั่งใหม่ไปให้ครบแต่มีคนต้องรับผิดชอบส่วนต่างเอง (ไม่จำเป็นต้องเป็นผู้ส่งเสมอไป บางทีก็เป็นความผิดพลาดของร้านเอง) — บันทึกไว้เป็นยอดค้างเฉยๆ (ไม่กระทบต้นทุน/รายจ่ายจริงใดๆ ในระบบ) ไว้เอาไปหักตอนจ่ายค่าแรงเองภายหลัง</div></details>
       <div class="sf-grid">
         <div class="field"><label>ผู้รับผิดชอบ</label><select id="shortfallSeller"></select></div>
@@ -5234,23 +5331,6 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       </div>
       <button class="btn" id="addShortfallBtn" style="margin-top:4px;">+ บันทึกของขาด</button>
       <div id="shortfallList" style="margin-top:12px;"></div>
-    </div>
-    <div id="purchSecMonth" class="card dash-wide-card">
-      <h3 class="h3-withsel"><span class="h3-t">📊 สรุปต้นทุนรายเดือน</span> <select id="purMonthInput" class="h3sel" aria-label="เลือกเดือน"></select></h3>
-      <div id="purMonthSummary" class="loading">กำลังโหลด…</div>
-    </div>
-    <div class="card dash-wide-card">
-      <h3>⏳ รายการต้นทุนซื้อทั้งหมด</h3>
-      <div class="aex-filter">
-        <div class="aex-seg" role="group" aria-label="กรองสถานะ">
-          <button class="tab active" data-expfilter="all">ทั้งหมด</button>
-          <button class="tab" data-expfilter="unpaid">ค้างจ่าย</button>
-          <button class="tab" data-expfilter="paid">จ่ายแล้ว</button>
-        </div>
-        <select id="expSellerFilter" aria-label="กรองเฉพาะคู่ค้า"><option value="">— ทุกคู่ค้า —</option></select>
-      </div>
-      <div id="expSellerTotal" class="aex-seller-total"></div>
-      <div id="allExpenseList" class="loading">กำลังโหลด…</div>
     </div>
   </div>
 
@@ -15700,11 +15780,112 @@ async function computeAllPendingStockValue_(){
   items.sort((a,b)=>b.value-a.value);
   return {totalValue: Math.round(totalValue*100)/100, items};
 }
+// ---- 🛒 หน้าซื้อแบบใหม่ 3A+3B: หัวสรุป + ทางลัด (จัดการแสดงผลอย่างเดียว ไม่เขียนข้อมูล) ----
+// โหมด: 'all' = ทั้งหน้าแบ่งโซน • อื่นๆ = โชว์เฉพาะการ์ดที่ data-ph ตรงกัน • 't-*' = เครื่องมือลงย้อนหลัง (ซ่อนในโหมด all แต่ปุ่มอยู่ในลิ้นชัก)
+let purchHubMode_ = 'all';
+const purchHubSt_ = {pend:null, prod:null, trans:null, settle:0, retro:0, gaps:0, lotAt:{}}; // ค่าจากตัววาดการ์ดเดิม (ไม่คิดเงินเอง ไม่ยิงโหลดเพิ่ม)
+const PURCH_HUB_EMPTY_ = {settle:'วันนี้ไม่มีล็อตรอตัดต้นทุน', 't-retro':'ไม่มีต้นทุนค้างตัดย้อนหลัง'};
+function purchHubUnfold_(card){
+  card.querySelectorAll(':scope > .card-body.collapsed').forEach(b=>{ b.classList.remove('collapsed'); const h = card.querySelector(':scope > h3.collapsible'); if(h) h.classList.add('open'); });
+  card.classList.remove('cf-folded');
+  card.querySelectorAll(':scope > [id$="Toggle"]').forEach(t=>{ const b = document.getElementById(t.id.replace(/Toggle$/, 'Body')); if(b && b.style.display === 'none') t.click(); });
+}
+function purchHubApply_(unfold){
+  const panel = document.getElementById('panel-purchase'); if(!panel) return;
+  const m = purchHubMode_, tool = m.startsWith('t-');
+  let shown = 0;
+  panel.querySelectorAll('[data-ph]').forEach(c=>{
+    const k = c.getAttribute('data-ph');
+    const on = m === 'all' ? !k.startsWith('t-') : (k === m || (tool && k === 'tools'));
+    const was = !c.classList.contains('ph-off');
+    c.classList.toggle('ph-off', !on);
+    if(!on) return;
+    if(k === m && (c.classList.contains('card') || c.querySelector(':scope > .card'))) shown++;
+    if(m !== 'all'){
+      if(unfold) (c.classList.contains('card') ? [c] : [...c.querySelectorAll(':scope > .card')]).forEach(purchHubUnfold_);
+      if(!was && unfold){ c.classList.remove('ph-in'); void c.offsetWidth; c.classList.add('ph-in'); }
+    }
+  });
+  panel.querySelectorAll('.phz').forEach(z=>z.classList.toggle('ph-off', m !== 'all'));
+  panel.querySelectorAll('[data-phub]').forEach(b=>{ const k = b.getAttribute('data-phub'), on = k === m || (tool && k === 'tools'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.getElementById('phBack').hidden = m === 'all';
+  const em = document.getElementById('phEmpty'), okTxt = (m !== 'all' && !shown) ? PURCH_HUB_EMPTY_[m] : '';
+  const at = purchHubSt_.lotAt[m], ready = at === currentDate; // บอกว่า "ไม่มีค้าง" ได้เฉพาะเมื่อวาดจากล็อตที่โหลดสำเร็จของวันนี้จริง
+  em.hidden = !okTxt; em.className = ready ? 'okline' : 'noteline';
+  em.textContent = !okTxt ? '' : ready ? '✅ ' + okTxt : at === 'fail' ? '⚠️ โหลดล็อตไม่ขึ้น ข้อมูลไม่หาย ลองรีเฟรชหน้า' : 'กำลังโหลด…';
+  const cols = panel.querySelector(':scope > .dk-cols');
+  if(cols){ // จอกว้าง: เหลือคอลัมน์เดียวที่มีของ = วางกลางจอ
+    const has = sel=>[...cols.querySelectorAll(':scope > ' + sel + ' > [data-ph]')].some(c=>!c.classList.contains('ph-off'));
+    const L = has('.dk-l'), R = has('.dk-r');
+    cols.classList.toggle('ph-one', m !== 'all' && L !== R); cols.classList.toggle('ph-wide', R && !L);
+  }
+}
+function purchHubLot_(key, iso, fail){ // การ์ดล็อตวาดเสร็จ/โหลดพลาด → อัปเดตข้อความช่องว่าง (โหลดพลาด = ไม่โชว์ตัวเลขเก่า)
+  purchHubSt_.lotAt[key] = fail ? 'fail' : iso;
+  if(fail){ purchHubSt_[key === 't-retro' ? 'retro' : 'settle'] = 0; purchHubDraw_(); }
+  purchHubApply_(!document.getElementById('phEmpty').hidden);
+}
+function purchHubSet_(mode, opts){
+  purchHubMode_ = mode; purchHubApply_(true);
+  try{ fitAllOneLine_(); }catch(e){}
+  if(!(opts && opts.noScroll)){
+    const top = document.getElementById(mode.startsWith('t-') ? 'phBack' : 'purchHub'); if(!top) return;
+    const r = top.getBoundingClientRect(), off = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--psec-top'))||0) + 8;
+    if(mode.startsWith('t-') || r.top < off) window.scrollTo({top: Math.max(0, r.top + window.scrollY - off), behavior:'smooth'});
+  }
+}
+// เปิดดูทีละการ์ดอยู่ → การ์ดนั้นไม่พับเองหลังบันทึก/ซิงค์
+function purchHubKeepOpen_(){
+  const id = {buy:'purchSecBuy', lots:'purchSecLotList'}[purchHubMode_]; if(id) purchHubUnfold_(document.getElementById(id));
+}
+// พาไปหาของที่อยู่ในการ์ดที่ถูกซ่อนอยู่ (เช่นแตะแถวตัดย้อนหลัง → การ์ดตัดล็อต) — เปิดการ์ดนั้นให้ก่อน
+function purchHubShowFor_(el){
+  const c = el && el.closest('#panel-purchase [data-ph]');
+  if(c && c.classList.contains('ph-off')) purchHubSet_(c.getAttribute('data-ph'), {noScroll:true});
+}
+function purchHubGoForm_(){ // กด ✎ แก้รายการซื้อ → พาไปฟอร์มซื้อ
+  const c = document.getElementById('purchSecBuy'); purchHubShowFor_(c); purchHubUnfold_(c);
+  c.scrollIntoView({behavior:'smooth', block:'start'});
+}
+// เลขบนหัวหน้าซื้อ: สูตรเดียวกับการ์ด "รายการต้นทุนซื้อวันนี้" / "เงินค้างสต๊อก" / "สรุปบิลวันนี้" — โหลดไม่ครบ = ไม่โชว์เลข
+function purchHubDraw_(){
+  const costEl = document.getElementById('phCost'); if(!costEl || !dayData) return;
+  const put = (id, v, txt)=>{ const e = document.getElementById(id); e.textContent = v == null ? txt : money(v); e.classList.toggle('wait', v == null); };
+  const list = dayData.purchases || [], pay = dayData.purchaseGroupPayment || {}, st = purchHubSt_;
+  put('phCost', list.reduce((s,e)=>s+purchaseCostTotal(e),0));
+  put('phPend', st.pend, st.lotAt.pend === 'fail' ? 'โหลดไม่ขึ้น' : 'กำลังโหลด');
+  let due = null, n = 0;
+  if(st.prod && st.trans && st.prod.iso === currentDate && st.trans.iso === currentDate && !st.prod.fail && !st.trans.fail){
+    due = 0; const add = v=>{ due += Number(v||0); n++; };
+    const by = {}; list.filter(e=>!e.fromLot).forEach(e=>{ const k = e.seller||'ไม่ระบุ'; by[k] = (by[k]||0) + purchaseCostTotal(e); });
+    Object.keys(by).forEach(k=>{ const i = pay[k] || {}; if(!i.paid) add(by[k] + Number(i.extra||0)); });
+    st.prod.unpaid.concat(st.trans.unpaid).forEach(add);
+    (dayData.expenses||[]).filter(e=>!e.paid).forEach(e=>add(e.amount));
+  }
+  put('phDue', due, (st.prod && st.prod.fail) || (st.trans && st.trans.fail) ? 'โหลดไม่ขึ้น' : 'กำลังโหลด');
+  document.querySelector('.ph-due').classList.toggle('on', due > 0);
+  const num = {bill:n, settle:st.settle, buy:st.gaps, 't-retro':st.retro};
+  const what = {bill:'รอจ่าย', settle:'รอตัด', buy:'เรื่องต้องเช็ค', 't-retro':'รายการค้างตัด'};
+  document.querySelectorAll('[data-phn]').forEach(i=>{ const k = i.getAttribute('data-phn'), v = num[k]||0; i.hidden = !v; i.textContent = v; if(what[k]) i.setAttribute('aria-label', `${what[k]} ${v}`); });
+}
+function purchHubBills_(kind, all, fail){
+  purchHubSt_[kind] = {iso: currentDate, fail: !!fail, unpaid: fail ? [] : all.filter(b=>b.buyDate===currentDate && !b.paid).map(b=>b.amount)};
+  purchHubDraw_();
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest && e.target.closest('[data-phub],[data-phsum],#phBack'); if(!t) return;
+  const m = t.id === 'phBack' ? 'all' : (t.getAttribute('data-phub') || t.getAttribute('data-phsum'));
+  const same = t.hasAttribute('data-phub') && purchHubMode_ === m;
+  purchHubSet_(same ? (m.startsWith('t-') ? 'tools' : 'all') : m);
+});
 let pendingStockValueOpen = false; // พับรายละเอียดแยกตามสินค้าไว้เป็นค่าเริ่มต้น เห็นแค่ยอดรวมก่อน กดกางดูแยกตามสินค้าเอง
 async function renderPendingStockValueCard_(){
   const wrap = document.getElementById('pendingStockValueCard');
   if(!wrap) return;
-  const {totalValue, items} = await computeAllPendingStockValue_();
+  let totalValue, items;
+  try{ ({totalValue, items} = await computeAllPendingStockValue_()); }
+  catch(e){ purchHubSt_.pend = null; purchHubSt_.lotAt.pend = 'fail'; purchHubDraw_(); throw e; }
+  purchHubSt_.pend = totalValue; purchHubSt_.lotAt.pend = ''; purchHubDraw_();
   if(items.length===0){ wrap.innerHTML=''; return; }
   wrap.innerHTML = `<div class="card dash-wide-card" style="border-color:var(--accent);">
     <div id="pendingStockValueToggle" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px;">
@@ -15797,17 +15978,21 @@ function lotTankDrawsHtml_(r){
 async function renderLotSettleCards_(){
   const wrap = document.getElementById('lotSettleCards');
   if(!wrap) return;
-  const mySeq = ++lotSettleCardsSeq_;
-  let lots = await loadRawLots();
-  if(mySeq !== lotSettleCardsSeq_) return; // มีการเรียกซ้อนทับมาใหม่กว่าระหว่างรอโหลด ทิ้งรอบเก่าไป กันตัดต้นทุนอัตโนมัติซ้ำซ้อน
-  const rows = await computeLotSettleRows_(lots);
+  const mySeq = ++lotSettleCardsSeq_, hubIso = currentDate;
+  let lots, rows;
+  try{
+    lots = await loadRawLots();
+    if(mySeq !== lotSettleCardsSeq_) return; // มีการเรียกซ้อนทับมาใหม่กว่าระหว่างรอโหลด ทิ้งรอบเก่าไป
+    rows = await computeLotSettleRows_(lots);
+  }catch(e){ if(mySeq === lotSettleCardsSeq_){ purchHubLot_('settle', hubIso, true); purchHubLot_('t-retro', hubIso, true); } throw e; }
   if(mySeq !== lotSettleCardsSeq_) return;
   // ห้ามตัดต้นทุนเอง/สร้างรายการต้นทุนซื้อเองโดยเด็ดขาดถ้าผู้ใช้ไม่ได้กดยืนยันเอง (คำสั่งตรงจากผู้ใช้ หลังเจอปัญหาจริงจากฟีเจอร์
   // ตัดต้นทุนอัตโนมัติที่เคยมี — เคยตัดเกินยอดออเดอร์จริงไปโดยไม่มีใครรู้ตัว และมีเคสรายการที่ลบไปแล้วดูเหมือนโผล่กลับมาเอง) —
   // การ์ดนี้ทำหน้าที่แค่ "แสดง" ค้างตัดต้นทุน + ค่าแนะนำในช่องกรอก (r.suggested) ให้ผู้ใช้ดูก่อนตัดสินใจเองเท่านั้น ไม่มีการ
   // เขียนข้อมูลใดๆ จากฟังก์ชันนี้เลย ต้องกดปุ่ม "✅ ตัด" เองทุกครั้งไม่มีข้อยกเว้น
-  renderLotRetroCard_(lots).catch(()=>{}); // การ์ด 🧮 ย้อนหลัง (อ่านอย่างเดียว) — ไม่รอ ไม่ให้การ์ดตัดต้นทุนช้าลง
-  if(rows.length===0){ wrap.innerHTML=''; return; }
+  renderLotRetroCard_(lots).catch(()=>{ if(mySeq === lotSettleCardsSeq_) purchHubLot_('t-retro', hubIso, true); }); // การ์ด 🧮 ย้อนหลัง (อ่านอย่างเดียว) — ไม่รอ ไม่ให้การ์ดตัดต้นทุนช้าลง
+  purchHubSt_.settle = rows.filter(r=>!r.matched).length; purchHubDraw_();
+  if(rows.length===0){ wrap.innerHTML=''; purchHubLot_('settle', hubIso); return; }
   const activeRows = rows.filter(r=>!r.matched);
   const matchedRows = rows.filter(r=>r.matched);
   const rowHtml = (r)=>{
@@ -15846,6 +16031,7 @@ async function renderLotSettleCards_(){
   </div>`;
   // ปุ่มตัด = กดค้าง 1 วินาที (กันนิ้วลั่น) — click/แตะสั้นไม่ตัด; ครบเวลาแล้วเรียก confirmLotSettle_(pid) เหมือนเดิมทุกอย่าง
   wireLotHold_(wrap);
+  purchHubLot_('settle', hubIso);
   wrap.querySelectorAll('[data-lottanktoggle]').forEach(tk=>tk.addEventListener('click', ()=>{
     const pid = tk.getAttribute('data-lottanktoggle');
     lotTankOpen_[pid] = !lotTankOpen_[pid];
@@ -15997,7 +16183,7 @@ async function loadLotRetroData_(lots, today){
 async function renderLotRetroCard_(preloadedLots){
   const wrap = document.getElementById('lotRetroCard');
   if(!wrap) return;
-  const mySeq = ++lotRetroSeq_;
+  const mySeq = ++lotRetroSeq_, hubIso = currentDate;
   const today = todayISO();
   const lots = preloadedLots || await loadRawLots();
   const data = await loadLotRetroData_(lots, today);
@@ -16009,7 +16195,8 @@ async function renderLotRetroCard_(preloadedLots){
   try{ audit = await computeLotCostedQtyAudit_(auditLots, data.dayMap); }catch(e){}
   if(mySeq !== lotRetroSeq_) return;
   const warns = lotRetroWarnings_(lots, audit, today);
-  if(!plan.rows.length && !warns.length && !plan.leftover.length){ wrap.innerHTML=''; return; }
+  purchHubSt_.retro = plan.rows.length; purchHubDraw_();
+  if(!plan.rows.length && !warns.length && !plan.leftover.length){ wrap.innerHTML=''; purchHubLot_('t-retro', hubIso); return; }
   const totalCost = plan.rows.reduce((s,r)=>s+r.cost,0);
   const rowHtml = r=>{
     const lockNote = r.locked ? ' 🔒' : '';
@@ -16045,6 +16232,7 @@ async function renderLotRetroCard_(preloadedLots){
     document.getElementById('lotRetroBody').style.display = lotRetroOpen_ ? '' : 'none';
     document.getElementById('lotRetroChevron').textContent = lotRetroOpen_ ? '▾' : '▸';
   });
+  purchHubLot_('t-retro', hubIso);
   wrap.querySelectorAll('[data-lretro]').forEach(b=>b.addEventListener('click', ()=>{
     const [iso, pid, qty] = b.getAttribute('data-lretro').split('|');
     lotRetroGo_(iso, pid, Number(qty));
@@ -16071,6 +16259,7 @@ function lotRetroApplyPrefill_(wrap){
   if(fold && fold.contains(inp)) fold.style.display = '';
   const row = inp.closest('.lot-row');
   if(row){
+    purchHubShowFor_(row);
     row.classList.remove('lretro-flash'); void row.offsetWidth; row.classList.add('lretro-flash');
     setTimeout(()=>{ try{ row.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} }, 50);
   }
@@ -18411,8 +18600,8 @@ async function renderLotTransportList(){
   if(!wrap) return;
   wrap.innerHTML = '<div class="loading">กำลังโหลด…</div>';
   let allBills;
-  try{ allBills = await loadLotTransportBills(); }
-  catch(e){ wrap.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ (เน็ตมีปัญหา?) ลองรีเฟรชหน้าใหม่ — ข้อมูลไม่ได้หาย แค่โหลดไม่ขึ้น</div>'; return; }
+  try{ allBills = await loadLotTransportBills(); purchHubBills_('trans', allBills); }
+  catch(e){ purchHubBills_('trans', [], true); wrap.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ (เน็ตมีปัญหา?) ลองรีเฟรชหน้าใหม่ — ข้อมูลไม่ได้หาย แค่โหลดไม่ขึ้น</div>'; return; }
   // การ์ดนี้อยู่ใต้ "สรุปบิลวันนี้" เลยโชว์เฉพาะบิลที่ซื้อวันที่กำลังดูอยู่เท่านั้น (เดิมโชว์ทุกบิลค้างจ่ายทุกวันปนกันตลอด ดูแล้วงงว่าทำไมตามไปทุกวัน)
   const bills = allBills.filter(b=>b.buyDate===currentDate);
   const otherUnpaid = allBills.filter(b=>b.buyDate!==currentDate && !b.paid);
@@ -18576,8 +18765,8 @@ async function renderLotProductBillList(){
   if(!wrap) return;
   wrap.innerHTML = '<div class="loading">กำลังโหลด…</div>';
   let allBills;
-  try{ allBills = await loadLotProductBills(); }
-  catch(e){ wrap.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ (เน็ตมีปัญหา?) ลองรีเฟรชหน้าใหม่ — ข้อมูลไม่ได้หาย แค่โหลดไม่ขึ้น</div>'; return; }
+  try{ allBills = await loadLotProductBills(); purchHubBills_('prod', allBills); }
+  catch(e){ purchHubBills_('prod', [], true); wrap.innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ (เน็ตมีปัญหา?) ลองรีเฟรชหน้าใหม่ — ข้อมูลไม่ได้หาย แค่โหลดไม่ขึ้น</div>'; return; }
   // การ์ดนี้อยู่ใต้ "สรุปบิลวันนี้" เลยโชว์เฉพาะบิลที่ซื้อวันที่กำลังดูอยู่เท่านั้น (เดิมโชว์ทุกบิลค้างจ่ายทุกวันปนกันตลอด ดูแล้วงงว่าทำไมตามไปทุกวัน)
   const bills = allBills.filter(b=>b.buyDate===currentDate);
   const otherUnpaid = allBills.filter(b=>b.buyDate!==currentDate && !b.paid);
@@ -19286,7 +19475,7 @@ function startEditPurchase(id){
       if(lotEditHint) lotEditHint.textContent = `📦 บิลนี้มี ${siblings.length} รายการ — แก้แถวนี้ในฟอร์ม หรือลบ/เพิ่มรายการอื่นในรายการที่พักไว้ด้านล่าง แล้วกด "บันทึกการแก้ไข" เพื่อบันทึกทั้งบิลพร้อมกัน`;
       document.getElementById('addPurchaseBtn').textContent = '💾 บันทึกการแก้ไข (ทั้งบิล)';
       renderPurchStagedList();
-      window.scrollTo({top:0, behavior:'smooth'});
+      purchHubGoForm_();
       return;
     }
   }
@@ -19322,7 +19511,7 @@ function startEditPurchase(id){
     : '';
   document.getElementById('addPurchaseBtn').textContent = '💾 บันทึกการแก้ไข';
   renderPurchStagedList();
-  window.scrollTo({top:0, behavior:'smooth'});
+  purchHubGoForm_();
 }
 let purchActsOn_ = false; // ปุ่ม "✏️ แก้ไข" มุมบนตารางต้นทุนซื้อ — เปิดแล้วค่อยโชว์ ✎/✕ ท้ายแถว
 let purchSellerOn_ = false; // รอบ 9 (AY): ผู้ขายในตารางต้นทุนซื้อ ซ่อนไว้ แตะหัวคอลัมน์ "· ผู้ขาย" เพื่อโชว์/ซ่อน
@@ -19336,6 +19525,7 @@ function ptTotalHtml_(list, totalCost){
     + `<div class="ptt-chips">${chip('ok','✓','จ่ายแล้ว',paid)}${chip('wait','⏳','รอจ่าย',wait)}${chip('lot','📦','จากล็อต',lot)}</div></div>`;
 }
 function renderPurchaseList(){
+  purchHubDraw_();
   renderPurchaseGapsToday_(); // fire-and-forget — เช็คแจ้งเตือนข้อมูลไม่ครบเฉพาะวันที่กำลังดูอยู่ ไม่บล็อกการเรนเดอร์ตารางหลัก
   const wrap = document.getElementById('purchaseList');
   const list = dayData.purchases || [];
@@ -19352,7 +19542,7 @@ function renderPurchaseList(){
     return s + (sellPrice - purchaseCostPerUnit(e)) * sq;
   }, 0);
   // รอบ 6: ตารางบรรทัดเดียวต่อรายการ + ปุ่ม ✎/✕ ซ่อนไว้ จนกด "✏️ แก้ไข" มุมบนตาราง
-  wrap.innerHTML = `<div class="pt-tools"><button type="button" class="pt-edit-tg${purchActsOn_?' on':''}" data-ptedit aria-pressed="${purchActsOn_?'true':'false'}">${purchActsOn_?'✓ เสร็จ':'✏️ แก้ไข'}</button></div><div class="scrollx${purchActsOn_?' pt-acts-on':''}${purchSellerOn_?' pt-seller-on':''}"><table class="plain purch-table">
+  wrap.innerHTML = `<div class="pt-tools"><button type="button" class="pt-edit-tg${purchActsOn_?' on':''}" data-ptedit aria-pressed="${purchActsOn_?'true':'false'}">${purchActsOn_?'✓ เสร็จ':'<i class="li li-edit" aria-hidden="true"></i> แก้ไข'}</button></div><div class="scrollx${purchActsOn_?' pt-acts-on':''}${purchSellerOn_?' pt-seller-on':''}"><table class="plain purch-table">
     <tr><th class="pt-seller-th" data-ptseller role="button" tabindex="0" aria-pressed="${purchSellerOn_?'true':'false'}" title="แตะเพื่อโชว์/ซ่อนผู้ขาย">สินค้า <small class="pt-seller-lb">· ${purchSellerOn_?'ซ่อน':'ดู'}ผู้ขาย</small></th><th class="num">ซื้อ <small>× ราคา</small></th><th class="num">ทำได้</th><th class="num">ต้นทุน <small>/หน่วยขาย</small></th><th class="num">ขาย <small>/หน่วย</small></th><th class="num">กำไร <small>/หน่วย</small></th><th>สถานะ</th><th class="pt-act"></th></tr>
     ${list.map(e=>{
       // สินค้าอื่นๆ (นอกแคตตาล็อก) ไม่มี productId จริง — ใช้ชื่อ/ราคาขายที่พิมพ์เองแทนการค้น PRODUCTS/priceOnDate ทุกจุด
@@ -21158,7 +21348,7 @@ async function renderTodayCommand_(){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(iso||'')) return;
     if(currentDate !== iso) await loadForDate(iso);
     await switchTab('purchase');
-    const sec = document.getElementById('billSecLotProduct');
+    const sec = document.getElementById('billSecLotProduct'); purchHubShowFor_(sec);
     if(sec && sec.scrollIntoView) sec.scrollIntoView({behavior:'smooth', block:'start'}); else window.scrollTo({top:0, behavior:'smooth'});
   }));
   el.querySelectorAll('[data-cmdgo]').forEach(b=>b.addEventListener('click', async ()=>{
@@ -22420,6 +22610,7 @@ function cmdKItems_(q){
   items.push({label:'➕ เพิ่มรายจ่ายกิจการ', kind:'งาน', keys:'รายจ่าย expense จ่าย', run: ()=>openDashExpenseModal_()});
   items.push({label:'💬 ข้อความสั่งของ (ม๊ะก๊าด / มนต์ / พี่พัฒน์)', kind:'งาน', keys:'สั่งของ สั่งกุ้ง ข้อความ คัดลอก ม๊ะก๊าด มนต์ พัฒน์', run: async ()=>{ await switchTab('order'); openMsgCard_(); }});
   items.push({label:'จับคู่ยอดโอนกับบิล', kind:'งาน', keys:'จับคู่ สลิป โอน ยอดโอน กระทบยอด slip', run: async ()=>{ await switchTab('billing'); const i = document.getElementById('slipMatchAmount'); if(i){ i.scrollIntoView({block:'center'}); i.focus(); } }});
+  [['t-bill','ลงบิลซื้อก้อน (ย้อนหลัง)','บิลซื้อสด วาง'],['t-draw','เบิกก้อน (ย้อนหลัง)','เบิกล็อต วาง'],['t-lot','นำเข้าล็อตก้อน (ย้อนหลัง)','บิลล็อต วาง'],['t-retro','ตัดต้นทุนย้อนหลัง','ตัดล็อต ค้างตัด']].forEach(x=>items.push({label:x[1], kind:'งาน', keys:'ซื้อ ย้อนหลัง '+x[2], run: async ()=>{ await switchTab('purchase'); purchHubSet_(x[0]); }}));
   items.push({label:'📅 ไปวันนี้', kind:'วันที่', keys:'วันนี้ today', run: ()=>{ const iso = todayISO(); if(iso !== currentDate) return loadForDate(iso); }});
   settings.branches.forEach(b=>items.push({label: `🏪 ${branchDisplayName(b)}`, kind: orderRowHasOrder_((dayData.orders||{})[b.code]) ? 'ออเดอร์ • บันทึกแล้ว' : 'ออเดอร์', keys: `${b.code} สาขา ${b.area||''}`, run: async ()=>{ await switchTab('order'); openBranchForm_(b.code); }}));
   const iso = cmdKParseDate_(q);
@@ -22631,6 +22822,7 @@ async function switchTab(name){
   const tabChanged_ = switchTab.lastName_ !== name; const switchAt_ = Date.now();
   if(switchTab.lastName_ !== name){
     switchTab.lastName_ = name; playIntroMotion_();
+    if(name==='purchase') purchHubSet_('all', {noScroll:true}); // เข้าหน้าใหม่ = เห็นทั้งหน้าก่อน
     if(name!=='order'){ orderBackFabOn_ = false; try{ updateOrderBackFab_(); }catch(e){} }
     // สลับหน้าแล้วเริ่มที่บนสุดเสมอ (เรียกซ้ำหน้าเดิมตอนเปลี่ยนวัน/รีเฟรช ไม่เลื่อน)
     try{ window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; const m=document.querySelector('.dash-wide-main'); if(m) m.scrollTop=0; }catch(e){}
@@ -23223,6 +23415,7 @@ async function loadForDate(iso){
     orderSavedView_ = null;
     renderStats(); refreshOrderTab();
     updateTopbarCollapsedDate();
+    purchHubSt_.settle = 0; purchHubDraw_(); purchHubApply_(); // หน้าซื้อ: ข้อความ/ป้ายล็อตของวันเก่าห้ามค้างไปวันใหม่
     await switchTab(document.querySelector('.tab.active').getAttribute('data-tab'));
   } finally {
     dateNavInFlight_ = false;
@@ -23295,6 +23488,7 @@ function isListEmpty(elId){
   return !!(first && first.classList && first.classList.contains('empty'));
 }
 function updateBillSummaryVisibility(){
+  purchHubDraw_();
   const sections = [
     {wrapId:'billSecSeller', listId:'purchaseGroups'},
     {wrapId:'billSecLotProduct', listId:'lotProductBillList'},
@@ -23351,6 +23545,7 @@ function updatePurchaseFormAutoFold(purchaseFormGaps){
   }
   const hasOrders = Object.values(dayData.orders||{}).some(r=>PRODUCTS.some(p=>Number(r[p.id]||0)>0) || (r.custom||[]).length>0);
   const incomplete = hasOrders && purchaseFormGaps.length>0;
+  purchHubSt_.gaps = incomplete ? purchaseFormGaps.length : 0; purchHubDraw_();
   if(warnEl){
     warnEl.innerHTML = incomplete ? purchaseFormGaps.map(g=>gapRowHtml_(g)).join('') : '';
     // AY เม้น 23/12: คำเตือนเก็บในไอคอน ⚠️ มุมขวาหัวการ์ด มีเลขแดงบอกจำนวนเรื่อง เด้งเรียกให้แตะ — แตะแล้วค่อยกางรายละเอียด
@@ -23370,6 +23565,7 @@ function updateLotListAutoFold(){
   const hasData = (dayData.purchases||[]).length>0;
   body.style.display = hasData ? 'none' : '';
   chevron.textContent = hasData ? '▸' : '▾';
+  purchHubKeepOpen_();
 }
 // น้ำแข็ง: ถ้าช่องหมวดเป็น "น้ำแข็ง" และกรอกตัวเลขไว้ในช่องรายละเอียด (หมายถึงจำนวนถุงที่ซื้อ) คำนวณราคาให้อัตโนมัติเป็น
 // จำนวน*40 ลงช่องจำนวนเงินให้เลย — เป็นแค่ค่าเริ่มต้นที่คำนวณให้ ไม่ได้ล็อกช่องจำนวนเงินไว้ แก้ไขทับเองได้เสมอ (เผื่อบางวัน
@@ -25754,7 +25950,7 @@ function deskLayout_(){
     }
   });
 }
-if(deskMq_){ if(deskMq_.addEventListener) deskMq_.addEventListener('change', deskLayout_); else if(deskMq_.addListener) deskMq_.addListener(deskLayout_); }
+if(deskMq_){ if(deskMq_.addEventListener) deskMq_.addEventListener('change', ()=>{ deskLayout_(); purchHubApply_(); }); else if(deskMq_.addListener) deskMq_.addListener(()=>{ deskLayout_(); purchHubApply_(); }); }
 function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง
@@ -25811,7 +26007,7 @@ document.addEventListener('click', e=>{
 });
 async function init(){
   initCollapsibleSettings();
-  deskLayout_();
+  deskLayout_(); purchHubApply_();
   document.getElementById('newPriceDate').value = todayISO();
   populateEnglishMonthSelect_('monthInput', todayISO().slice(0,7));
   document.querySelectorAll('#monthInput option').forEach(o=>{ o.textContent = o.textContent.replace(/^([A-Z][a-z]{2})[a-z]*/, '$1'); }); // ชื่อเดือนย่อ ให้หัวการ์ดอยู่บรรทัดเดียวบนมือถือ (Nov 2026)
@@ -26099,7 +26295,8 @@ async function init(){
   }
   // แถบหัวข้อบนสุดของหน้าซื้อ: แตะ = เลื่อนไปการ์ดนั้น (กางให้ถ้าพับอยู่) · ตำแหน่งแถบติดใต้หัวจอ
   { const bar = document.getElementById('purchSecBar');
-    const setTop = ()=>{ const w = document.getElementById('dwhStickyWrap'); const h = w ? Math.round(w.getBoundingClientRect().height) : 0; document.documentElement.style.setProperty('--psec-top', h + 'px'); };
+    const setTop = ()=>{ const w = document.getElementById('dwhStickyWrap'); const h = w ? Math.round(w.getBoundingClientRect().height) : 0; document.documentElement.style.setProperty('--psec-top', h + 'px');
+      bar.classList.toggle('show', document.getElementById('purchHub').getBoundingClientRect().bottom < h + 4); };
     setTop(); window.addEventListener('resize', setTop); window.addEventListener('scroll', ()=>{ if(document.getElementById('panel-purchase').classList.contains('active')) setTop(); }, {passive:true});
     // อยู่หัวข้อไหน ปุ่มนั้นเปลี่ยนสี (หน้าอื่นทำอยู่แล้วใน gsec)
     let spyRaf = 0, spyLock = 0;
@@ -26113,6 +26310,7 @@ async function init(){
     bar.addEventListener('click', e=>{
       const b = e.target.closest('[data-psec]'); if(!b) return; spyLock = Date.now() + 1400;
       const card = document.getElementById(b.getAttribute('data-psec')); if(!card) return;
+      if(card.classList.contains('ph-off')) purchHubSet_('all', {noScroll:true});
       bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
       const h3 = card.querySelector('h3.collapsible'); const body = card.querySelector('.card-body');
       if(h3 && body && body.classList.contains('collapsed')) h3.click();

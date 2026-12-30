@@ -18,7 +18,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.evaluate(() => setCardFoldByH3('บันทึกต้นทุนซื้อวันนี้', false)); // วันนี้มีรายการแล้ว การ์ดพับเองอัตโนมัติ — กางก่อนวัดขนาด
   await page.waitForTimeout(500);
   const bar = await page.evaluate(() => [...document.querySelectorAll('#purchSecBar [data-psec]')].map(b => [b.dataset.psec, !!document.getElementById(b.dataset.psec)]));
-  check('Top pill bar has 5 main sections, each pointing to an existing card', bar.length === 5 && bar.every(x => x[1]), bar);
+  check('Top pill bar has 6 main sections, each pointing to an existing card', bar.length === 6 && bar.every(x => x[1]), bar);
   const card = await page.evaluate(() => { const c = document.getElementById('purchSecBuy').getBoundingClientRect(); return { h: Math.round(c.height), w: Math.round(c.width) }; });
   check('Buy form card is compact (fits one 844px screen)', card.h < 640, card);
   const rows = await page.evaluate(() => { const t = id => Math.round(document.getElementById(id).getBoundingClientRect().top); return { prod: t('purchProduct'), seller: t('purchSeller'), qty: t('purchQty'), price: t('purchPrice'), extra: t('purchExtra'), sell: t('purchSellable') }; });
@@ -28,6 +28,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   check('Descriptions removed (oyster note, "ซื้อวันต่อวัน" hint, expense subhint/footer)', !txt.includes('หอยนางรมซื้อเป็น กก.') && !txt.includes('ซื้อวันต่อวัน (ม๊ะก๊าด') && !txt.includes('ไม่ใช่การซื้อสินค้า') && !txt.includes('ดูและเปลี่ยนสถานะจ่าย/รอจ่ายได้ที่การ์ด'));
 
   // แถบลัด → เลื่อนไปการ์ดที่เลือก + ไฮไลต์ปุ่ม
+  await page.evaluate(() => scrollTo(0, 900)); await page.waitForTimeout(400); // แถบลัดเล็กโผล่เมื่อเลื่อนผ่านทางลัดใหญ่
   await page.click('#purchSecBar [data-psec="purchSecExp"]');
   await page.waitForTimeout(900);
   const jump = await page.evaluate(() => ({ top: Math.round(document.getElementById('purchSecExp').getBoundingClientRect().top), on: document.querySelector('#purchSecBar .on').dataset.psec }));

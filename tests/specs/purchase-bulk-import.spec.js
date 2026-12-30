@@ -24,7 +24,7 @@ const LOT = { id: 'L1', productId: 'p7', seller: 'ตลาด', buyDate: '2026-
       await switchTab('purchase');
       const h = document.querySelector('#purchSecBillImport > h3');
       window.__startFolded = h.nextElementSibling.classList.contains('collapsed');
-      if (window.__startFolded) h.click();
+      purchHubSet_('t-bill', { noScroll: true });
       window.__writes.length = 0;
     });
     await page.waitForTimeout(300);

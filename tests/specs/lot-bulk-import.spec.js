@@ -25,7 +25,7 @@ const DEC = [
     await page.evaluate(async () => {
       settings.purchaseSellers = Array.from(new Set([...(settings.purchaseSellers || []), 'ตลาดทะเลไทย', 'ขนส่ง']));
       rawLotsCache_ = null; lotProductBillsCache_ = null; lotTransportBillsCache_ = null;
-      await switchTab('purchase');
+      await switchTab('purchase'); purchHubSet_('t-lot', { noScroll: true });
       const h = [...document.querySelectorAll('#panel-purchase h3')].find(x => x.textContent.includes('นำเข้าบิลล็อต'));
       if (h && h.nextElementSibling && h.nextElementSibling.classList.contains('collapsed')) h.click();
     });

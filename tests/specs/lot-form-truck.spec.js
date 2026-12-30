@@ -5,7 +5,7 @@ const { launch, openApp, makeChecker, mkDay } = require('../helpers');
 // 📦 การ์ดเพิ่มล็อตใหม่ แบบรถขนของ: แตะรูปสินค้า, แป้นตัวเลข, สรุป 3 บรรทัด, ➕ สินค้าอื่น (ลงต้นทุนซื้อของวันที่ซื้อ ไม่ใช่ล็อต)
 const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots');
 const T = '2026-12-28', S = 'ตลาดทะเลไทย📦';
-const old = (id, pid, price, seller) => ({ id, billId: id, productId: pid, seller, buyDate: '2026-12-20', qtyTotal: 1, pricePerKg: price, extra: 0, note: '', draws: [] });
+const old = (id, pid, price, seller) => ({ sellerNote: seller === 'มนต์' ? '' : 'เจ้ซี', id, billId: id, productId: pid, seller, buyDate: '2026-12-20', qtyTotal: 1, pricePerKg: price, extra: 0, note: '', draws: [] });
 (async () => {
   fs.mkdirSync(SHOT_DIR, { recursive: true });
   const { check, finish } = makeChecker();
@@ -25,6 +25,8 @@ const old = (id, pid, price, seller) => ({ id, billId: id, productId: pid, selle
   const st = () => page.evaluate(() => ({ rows: lotFormRows, sum: [...document.querySelectorAll('#lotFormTotal b')].map(x => x.textContent), off: document.getElementById('addLotBtn').classList.contains('fg-off') }));
 
   check('1 starts empty, pad hidden, save grey', await page.evaluate(() => !lotFormRows.length && !document.getElementById('lotPad').offsetParent && document.getElementById('addLotBtn').classList.contains('fg-off')));
+  check('1 four buttons only; + opens the other 4 products and อื่นๆ', await page.evaluate(() => { const n = () => document.querySelectorAll('#lotTiles button').length, a = n(); document.getElementById('lotMoreBtn').click(); const b = n(); document.getElementById('lotMoreBtn').click(); return a === 4 && b === 9 && n() === 4; }));
+  check('1 shop name visible and prefilled from the last bill of this seller', (await page.locator('#lotSellerNote').isVisible()) && (await page.inputValue('#lotSellerNote')) === 'เจ้ซี');
   // แตะรูป → แถวใหม่ ราคาล่าสุดเติมเอง แป้นขึ้น
   await page.click('[data-lottile=p7]'); await page.clock.runFor(100);
   await key('20'); let s = await st();
@@ -35,11 +37,11 @@ const old = (id, pid, price, seller) => ({ id, billId: id, productId: pid, selle
   await page.click('[data-lottile=p4]'); await page.clock.runFor(100); await key('10');
   // เปลี่ยนผู้ขาย: ราคาที่ระบบเติมเองต้องเปลี่ยนตาม ราคาที่พิมพ์เองต้องอยู่
   await page.selectOption('#lotSeller', 'มนต์'); await page.clock.runFor(100); s = await st();
-  check('4 seller change: typed 180 kept, auto 130 cleared (มนต์ has no crab price)', s.rows[0].price === '180' && s.rows[1].price === '', s.rows);
+  check('4 seller change: typed 180 kept, auto 130 cleared (มนต์ has no crab price)', s.rows[0].price === '180' && s.rows[1].price === '' && (await page.inputValue('#lotSellerNote')) === '', s.rows);
   await page.selectOption('#lotSeller', S); await page.clock.runFor(100);
   check('4 back to old seller: 130 again', (await st()).rows[1].price === '130');
   // ช่องขาด = ไม่บันทึกเงียบๆ
-  await page.click('#addLotOtherBtn'); await page.fill('.lf-name', 'หัวกระสุน'); 
+  await page.click('#lotMoreBtn'); await page.click('[data-lototheradd]'); await page.fill('.lf-name', 'หัวกระสุน'); 
   const n5 = await page.evaluate(async () => { const n = window.__writes.length; await addLot(); return window.__writes.length - n; });
   check('5 incomplete other row blocks saving, nothing written', n5 === 0 && /หัวกระสุน/.test(await page.textContent('#toast')));
   check('5 name suggestions from today orders', await page.evaluate(() => [...document.querySelectorAll('#lotOtherNames option')].some(o => o.value === 'หัวกระสุน')));
@@ -49,12 +51,12 @@ const old = (id, pid, price, seller) => ({ id, billId: id, productId: pid, selle
   check('6 three-line summary 5,500 / 300 / 5,800', JSON.stringify(s.sum) === JSON.stringify(['฿5,500', '฿300', '฿5,800']), s.sum);
   await page.locator('#lotTransportTotal').click(); await page.clock.runFor(500);
   await card.screenshot({ path: path.join(SHOT_DIR, 'lot-form-420-pad.png') });
-  await page.click('#lotNotesBtn'); await page.fill('#lotNote', 'ทดสอบ');
+  await page.fill('#lotNote', 'ทดสอบ');
 
   // บันทึก: ล็อต 2 + บิลเงิน 4,900 (ไม่รวมสินค้าอื่น) + ขนส่ง 300 + ต้นทุนซื้อสินค้าอื่น 1 รายการของวันที่ซื้อ
   const save = page.evaluate(() => addLot()); await page.clock.runFor(1500); await save; await page.clock.runFor(300);
   const w = await page.evaluate(T => ({ lots: window.__allLots().slice(3), lp: window.__store.lotProductBills.slice(-1)[0], lt: window.__store.lotTransportBills.slice(-1)[0], pu: window.__store['day:' + T].purchases, sets: window.__writes.filter(x => x.op === 'set' && /rawL|lotP|lotT|^day:/.test(x.key)), rows: lotFormRows.length, ship: document.getElementById('lotTransportTotal').value }), T);
-  check('7 lots: 2, draws empty, transport split 200/100', w.lots.length === 2 && w.lots.every(l => l.draws.length === 0) && w.lots[0].extra === 200 && w.lots[1].extra === 100, w.lots);
+  check('7 lots: 2, draws empty, transport split 200/100', w.lots.length === 2 && w.lots.every(l => l.draws.length === 0 && l.sellerNote === 'เจ้ซี') && w.lots[0].extra === 200 && w.lots[1].extra === 100, w.lots);
   check('7 supplier lot bill 4,900 without the other item, transport bill 300', w.lp.amount === 4900 && w.lt.amount === 300 && w.lt.payeeNote === 'พี่เอ' && !w.lp.paid, w);
   const e = (w.pu || [])[0] || {};
   check('7 other item = one unpaid custom purchase on buy date', w.pu.length === 1 && e.customName === 'หัวกระสุน' && e.qty === 5 && e.price === 120 && e.extra === 0 && e.sellableQty === 5 && e.paid === false && e.seller === S, w.pu);
@@ -95,12 +97,15 @@ const old = (id, pid, price, seller) => ({ id, billId: id, productId: pid, selle
 
   // คีย์บอร์ดคอมพิมพ์ในช่องได้ + ตัวอักษรถูกตัด
   await page.evaluate(() => { document.getElementById('lotTruck').style.display = ''; renderLotItemRows(); setCardFoldByH3('เพิ่มล็อตใหม่', false); });
+  await page.fill('#lotSellerNote', 'ร้านใหม่'); await page.evaluate(() => renderLotForm()); await page.clock.runFor(100);
+  check('10 typed shop name survives re-render', (await page.inputValue('#lotSellerNote')) === 'ร้านใหม่');
   await page.click('[data-lottile=p7]'); await page.keyboard.type('1a2'); await page.clock.runFor(100);
   check('10 physical keyboard works, letters dropped', (await st()).rows[0].qty === '12');
-  await page.click('[data-lottile=p7]'); await page.keyboard.type('3'); await page.click('#addLotOtherBtn');
+  await page.click('[data-lottile=p7]'); await page.keyboard.type('3'); await page.click('#lotMoreBtn'); await page.click('[data-lototheradd]');
   await page.fill('.lf-name', 'แมงกะพรุนหัวกระสุน'); await page.locator('.lf-o [data-lotrowqty]').click(); await key('100.5'); await nx(); await key('1250');
   check('11 same product twice = 2 rows (2 prices)', (await st()).rows.length === 3);
 
+  await page.click('#lotMoreBtn');
   for (const w of [360, 390, 420, 768, 1280]) for (const th of ['', 'sea', 'mermaid', 'neon']) {
     await page.setViewportSize({ width: w, height: 1000 });
     const o = await page.evaluate(th => {

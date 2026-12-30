@@ -26,6 +26,9 @@ const T = '2026-12-28';
     snapOpts_(2, true).onclone(doc); const r = doc.querySelector('.receipt'); const cls = r.className; document.body.appendChild(document.importNode(r, true));
     const el = document.body.lastElementChild, cs = getComputedStyle(el), o = { live: live.classList.contains('rfit'), cls, w: el.offsetWidth, z: cs.zoom, pad: cs.paddingLeft }; el.remove(); return o; });
   check('รูปที่ส่งลูกค้า: ขนาดเต็ม 480 ไม่ติดค่าที่ย่อบนจอ', ex.live && !/rfit/.test(ex.cls) && ex.w === 480 && ex.z === '1' && ex.pad === '20px', ex);
+  // AY 31/12 "ขอพื้นที่ท้ายบิลซักหน่อย": ใต้บรรทัดเลขบิลต้องมีที่ว่าง ทั้งบนจอและรูปที่ส่ง
+  const tail = await page.evaluate(() => { const r = document.getElementById('receiptcard-16'), g = () => { const z = Number(getComputedStyle(r).zoom) || 1; return Math.round((r.getBoundingClientRect().bottom - r.querySelector('.rno').getBoundingClientRect().bottom) / z); }; const scr = g(); r.classList.remove('rfit'); const full = g(); r.classList.add('rfit'); return { scr, full }; });
+  check('ท้ายบิลมีที่ว่างอย่างน้อย 38px ทั้งบนจอและขนาดเต็ม', tail.scr >= 38 && tail.full >= 38, tail);
   await page.emulateMedia({ media: 'print' });
   const pr = await page.evaluate(() => { const c = getComputedStyle(document.getElementById('receiptcard-16')); return [c.zoom, c.paddingLeft]; });
   await page.emulateMedia({ media: 'screen' });

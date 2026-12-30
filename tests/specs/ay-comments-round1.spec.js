@@ -17,8 +17,8 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(400);
   await page.evaluate(() => openBranchForm_('03'));
   await page.waitForTimeout(400);
-  const grid = await page.evaluate(() => ({ save: !!document.querySelector('#productInputs #saveRowBtn'), clear: !!document.querySelector('#productInputs .pi-stack #clearRowBtn'), other: !!document.querySelector('#productInputs .pi-stack #customItemOpenBtn') }));
-  check('Save button sits inside the product grid; อื่นๆ + ล้าง stacked', grid.save && grid.clear && grid.other, grid);
+  const grid = await page.evaluate(() => ({ save: !!document.querySelector('#orderFormBtnRow #saveRowBtn'), clear: !!document.querySelector('#orderFormBtnRow #clearRowBtn'), other: !!document.querySelector('#orderTools #customItemOpenBtn') }));
+  check('Save + ล้าง sit in the number pad; สินค้าอื่น above it', grid.save && grid.clear && grid.other, grid);
   // re-render must keep the same buttons (listeners) — save still writes
   await page.evaluate(() => renderProductInputs());
   await page.fill('#productInputs input[data-pid="p2"]', '3');

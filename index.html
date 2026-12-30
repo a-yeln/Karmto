@@ -4186,7 +4186,7 @@ table.purch-table th,table.purch-table td{padding-left:6px;padding-right:6px;}
 .orderticket-00block .orderticket-bigname{font-size:38px;line-height:1.08;}
 .orderticket-numhead .orderticket-name.ot-br{font-size:20px;font-weight:600;}
 /* รอบ 22 — แดชบอร์ด: แถบหัวข้อลัด "ลดขนาดบรรทัดนี้" (ทุกหน้า) + การ์ดเทรนด์ Brand fee "ลดขนาดการ์ด" */
-.psec-bar{padding:4px 2px 2px!important;margin-bottom:4px!important;}
+.psec-bar{padding:4px 2px 0!important;margin-bottom:2px!important;} /* รอบ 26: AY "ลดช่องว่างบรรทัด" แถบหัวข้อลัด */
 .psec-bar button{min-height:28px!important;height:28px;padding:0 10px!important;font-size:13px!important;}
 #dashTrend .tr-head{margin-bottom:4px;}
 #dashTrend .tr-total b{font-size:21px;}
@@ -9076,7 +9076,7 @@ function leftoverTileHtml_(p, qty, idx){
   return `<div class="ltile${qty>0?'':' zero'}${img?' has-img':''}" data-tone="${LT_TONES[idx%LT_TONES.length]}">
     ${img ? `<img src="${escapeHtml(img)}" alt="">` : `<span class="ltile-emoji" aria-hidden="true">${p.emoji}</span>`}
     <button type="button" class="ltile-cam" data-ltimg="${p.id}" aria-label="เปลี่ยนรูป ${escapeHtml(p.name)}" title="เปลี่ยนรูป">📷</button>
-    <div class="ltile-cap"><div class="ltile-name">${escapeHtml(p.name)}</div><div class="ltile-qty num">${qtyTxt}<small> ${escapeHtml(p.unit)}</small></div></div>
+    <div class="ltile-cap"><div class="ltile-name">${escapeHtml(String(p.name).replace(/^เนื้อหอย/,'หอย'))}</div><div class="ltile-qty num">${qtyTxt}<small> ${escapeHtml(p.unit)}</small></div></div>
   </div>`;
 }
 function shrinkImageToDataUrl_(file){
@@ -22521,7 +22521,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.2';
+const APP_BUILD = '2026-12-31.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

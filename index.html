@@ -4906,6 +4906,14 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
       </div>
       </div>
     </div>
+    <div id="purchSecBillImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
+      <h3>🧾 ลงบิลซื้อสดเป็นก้อน <span class="subhint">(ย้อนหลัง)</span></h3>
+      <div class="hint">วาง 1 บรรทัด = 1 บิล → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ลงเป็นรายการต้นทุนซื้อของวันนั้น สถานะรอจ่าย (ไม่เติมช่องของเหลือให้) • สินค้าที่วันนั้นลงไว้แล้วจะข้าม ไม่ลงซ้ำ • บิลที่จ่ายแล้วเพิ่มจากตรงนี้ไม่ได้</div>
+      <textarea id="billImportText" rows="6" spellcheck="false" autocomplete="off" aria-label="ข้อความบิลซื้อหลายวัน" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;" placeholder="2026-12-02 | ผู้ขาย=มนต์ | กุ้งแช่=10@100&gt;12 | หมึก=3@50 | นางรม=2@100+20&gt;30 | รวม=1370"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;"><button class="btn secondary" id="billImportTplBtn" type="button" style="flex:0 0 auto;width:auto;">📋 ใส่ตัวอย่าง</button><button class="btn secondary" id="billImportPreviewBtn" type="button" style="flex:1;">👀 ดูก่อนบันทึก</button></div>
+      <div id="billImportPreview" data-nofold="1" style="margin-top:8px;"></div>
+      <button class="btn" id="billImportSaveBtn" type="button" style="display:none;margin-top:6px;"></button>
+    </div>
     <div id="purchSecLotImport" class="card dash-wide-card lot-compact ayx-card" data-tone="peach">
       <h3>📥 นำเข้าบิลล็อตเป็นก้อน</h3>
       <div class="hint">วาง 1 บรรทัด = 1 บิล (บรรทัด "ทุกบิล | ผู้ขาย=…" ใส่ครั้งเดียวใช้ทุกบรรทัด, ชื่อไม่ต้องใส่อีโมจิ) → กด "ดูก่อนบันทึก" เช็คทุกบิล → กด "บันทึก" เอง • ล็อตที่ได้เหมือนกรอกฟอร์มปกติ ยังไม่ตัดต้นทุน • บิลวันเดียวกัน+ผู้ขายเดียวกันที่มีแล้วจะข้าม</div>
@@ -16633,6 +16641,242 @@ async function renderLotStockSummary(){
   }).join('')}</div>`;
 }
 let lotDrawOpenId = null;
+// ---- 🧾 ลงบิลซื้อสดเป็นก้อน (ย้อนหลัง): วางหลายบิล → "ดูก่อนบันทึก" → AY กด "บันทึก" เอง ----
+// 1 บรรทัด = 1 บิล เช่น (เลขสมมติ)  2026-12-02 | ผู้ขาย=มนต์ | กุ้งแช่=10@100>12 | หมึก=3@50 | นางรม=2@100+20>30 | รวม=1370
+// จำนวนซื้อ@ราคา [+ค่าใช้จ่ายเพิ่ม] [>จำนวนที่ทำได้] — ลงเป็นรายการใน day.purchases รูปเดียวกับ addPurchase (paid:false)
+// เพิ่มรายการใหม่อย่างเดียว: ไม่แก้/ลบของเดิม ไม่แตะล็อต ไม่ตัดต้นทุนล็อต ไม่เติมของเหลือเอง • สินค้าที่วันนั้นมีซื้อสดอยู่แล้ว = ข้าม (ไม่ว่าผู้ขายไหน)
+const BILL_IMPORT_KEYS_ = {'ผู้ขาย':'seller', 'หมายเหตุ':'note', 'รวม':'total'};
+function billImportQty_(pid, v){
+  const t = String(v||'').trim();
+  if(/,(?!\d{3}(?!\d))/.test(t) || /\d\s+\d/.test(t)) return {err:'เลขมีจุลภาคหรือเว้นวรรคแปลกๆ — ทศนิยมใช้จุด เช่น 1.5'}; // 1,5 ห้ามกลายเป็น 15
+  const m = t.replace(/,/g,'').replace(/\s+/g,'').match(/^(\d+(?:\.\d+)?)@(\d+(?:\.\d+)?)(?:\+(\d+(?:\.\d+)?))?(?:>(\d+(?:\.\d+)?))?$/);
+  if(!m || !(Number(m[1])>0) || !(Number(m[2])>0)) return {err:'ต้องเป็น จำนวน@ราคา เช่น 3@50 หรือ 2@100+20>30'};
+  if([m[1],m[2],m[3],m[4]].some(x=>Number(x||0)>100000)) return {err:'เลขใหญ่ผิดปกติ'};
+  const out = {qty:Number(m[1]), price:Number(m[2]), extra:Number(m[3]||0), sellableQty: m[4]!==undefined ? Number(m[4]) : null};
+  const whole = sellableUnitIsWhole_(pid);
+  if(out.sellableQty!==null && !(out.sellableQty>0)) return {err:'จำนวนที่ทำได้ต้องมากกว่า 0'};
+  if(whole && out.sellableQty===null) return {err:'ต้องบอกว่าทำได้กี่กระปุก เช่น 2@100>30'}; // ไม่ใส่ = ต้นทุนต่อกระปุกผิดหลายเท่า → ไม่เดา
+  if(whole && !Number.isInteger(out.sellableQty)) return {err:'จำนวนกระปุกต้องเป็นเลขเต็ม'};
+  return out;
+}
+// รายการซื้อสดของสินค้านี้ที่มีอยู่แล้วในวัน (ไม่นับรายการที่มาจากล็อต และสินค้านอกรายการ)
+function billImportHave_(d, pid){ return ((d && d.purchases)||[]).filter(e=>e.productId===pid && !e.fromLot && !e.lotSettle); }
+// รหัสตายตัวต่อ วัน+สินค้า: ส่งคำขอเดิมซ้ำ/คำขอแรกถึงช้า = ทับแถวเดิมของตัวเอง ไม่กลายเป็น 2 แถว
+function billImportId_(iso, pid){ return 'pubi-'+iso+'-'+pid; }
+// บิลผู้ขายของวันนั้นจ่ายแล้วไหม (ธงกลุ่ม หรือมีรายการซื้อสดของผู้ขายนั้นที่ติ๊กจ่าย) → {paidDate, amount} | null
+function billImportPaid_(d, seller){
+  if(!d || !seller) return null;
+  const mine = (d.purchases||[]).filter(e=>!e.fromLot && !e.lotSettle && (e.seller||'ไม่ระบุ')===seller);
+  const pay = d.purchaseGroupPayment||{}, g = Object.prototype.hasOwnProperty.call(pay, seller) ? pay[seller] : null;
+  if(!(g && g.paid) && !mine.some(e=>e.paid)) return null;
+  return {paidDate:(g && g.paidDate)||null, amount:mine.reduce((s,e)=>s+purchaseCostTotal(e),0)+Number((g && g.extra)||0)};
+}
+const BILL_IMPORT_MAX_LINES_ = 100;
+// อ่านข้อความอย่างเดียว ไม่เขียนอะไร — days = {iso: ข้อมูลวันสด} (ไม่ส่ง = ยังไม่เช็คซ้ำ)
+function billImportPlan_(text, sellers, days, today){
+  const bills = [], seen = new Map();
+  let defSeller = '';
+  String(text||'').split(/\r?\n/).forEach((raw, idx)=>{
+    const line = raw.trim();
+    if(!line || line.startsWith('#')) return;
+    const toks = line.split('|').map(x=>x.trim()).filter(Boolean);
+    const b = {lineNo:idx+1, iso:null, seller:defSeller, note:'', total:null, rows:[], errs:[], warns:[]};
+    if(/^ทุกบิล/.test(toks[0]||'')){
+      toks.slice(1).forEach(tok=>{
+        const eq = tok.indexOf('=');
+        if(eq>0 && BILL_IMPORT_KEYS_[tok.slice(0,eq).trim()]==='seller') defSeller = tok.slice(eq+1).trim();
+        else b.errs.push(`บรรทัด "ทุกบิล" ใส่ได้แค่ ผู้ขาย= — ไม่เข้าใจ "${tok}"`);
+      });
+      if(b.errs.length) bills.push(b);
+      return;
+    }
+    bills.push(b);
+    b.iso = lotImportDate_(toks[0]);
+    if(!b.iso) b.errs.push(`วันที่ "${toks[0]||''}" อ่านไม่ได้ (ใช้ 2026-12-02 หรือ 2/12/2026)`);
+    else if(b.iso>today) b.errs.push('วันที่ยังมาไม่ถึง');
+    else if(isMonthClosed_(b.iso)) b.errs.push('เดือนนี้ปิดแล้ว 🔒 — เปิดเดือนก่อนถ้าจะเพิ่ม');
+    else if(b.iso<addDaysISO(today, -180)) b.warns.push('วันที่เก่ากว่า 6 เดือน — เช็คปีอีกที');
+    toks.slice(1).forEach(tok=>{
+      const eq = tok.indexOf('=');
+      if(eq<0){ b.errs.push(`ไม่เข้าใจ "${tok}"`); return; }
+      const k = tok.slice(0,eq).trim(), v = tok.slice(eq+1).trim();
+      const f = Object.prototype.hasOwnProperty.call(BILL_IMPORT_KEYS_, k) ? BILL_IMPORT_KEYS_[k] : null;
+      if(f==='total'){
+        const n = Number(v.replace(/,/g,''));
+        if(v==='' || !(n>=0)) b.errs.push(`รวม "${v}" ไม่ใช่ตัวเลข`); else b.total = n;
+        return;
+      }
+      if(f){ b[f] = v; return; }
+      const pid = lotImportPid_(k) || lotImportPid_(lotImportNorm_(k));
+      if(!pid){ b.errs.push(`ไม่รู้จักสินค้า/ช่อง "${k}"`); return; }
+      const q = billImportQty_(pid, v);
+      if(q.err){ b.errs.push(`${k}: ${q.err}`); return; }
+      const r = Object.assign({productId:pid, dup:null}, q);
+      const sq = q.sellableQty, ratio = sq===null ? null : sq/q.qty;
+      if(ratio!==null && (sellableUnitIsWhole_(pid) ? (ratio<8 || ratio>30) : (ratio<0.6 || ratio>1.6))) b.warns.push(`${k}: ทำได้ ${sq} จาก ${q.qty} กก. ดูผิดปกติ — เช็คเลขอีกที`);
+      if(b.iso){
+        const key = b.iso+'|'+pid;
+        if(seen.has(key)) b.errs.push(`${k} ของวันนี้มีซ้ำกับบรรทัด ${seen.get(key)}`); else seen.set(key, b.lineNo);
+        const have = days && days[b.iso] ? billImportHave_(days[b.iso], pid) : [];
+        const day = days && days[b.iso];
+        if(!have.length && day){
+          if((day.purchases||[]).some(e=>e.id===billImportId_(b.iso, pid))) b.errs.push(`${k}: รายการที่เคยลงจากตรงนี้ถูกแก้เป็นสินค้าอื่นแล้ว — แก้ที่วันนั้นแทน`);
+          if((day.purchases||[]).some(e=>e.productId===pid && (e.fromLot || e.lotSettle))) b.warns.push(`${k}: วันนี้มีต้นทุนจากล็อตของสินค้านี้อยู่แล้ว — เช็คว่าไม่ใช่บิลเดียวกัน`);
+        }
+        if(have.length) r.dup = {seller:have.map(e=>e.seller||'-').join(', '), amount:have.reduce((s,e)=>s+purchaseCostTotal(e),0)};
+      }
+      b.rows.push(r);
+    });
+    if(!b.rows.length && !b.errs.length) b.errs.push('ไม่มีสินค้า');
+    if(b.note.length>120) b.errs.push('หมายเหตุยาวเกิน 120 ตัว');
+    if(!b.seller) b.errs.push('ไม่ได้ใส่ ผู้ขาย=');
+    else{ const r = lotImportResolveName_(b.seller, sellers); b.seller = r.name; if(r.err) b.errs.push('ผู้ขาย '+r.err); }
+    const sum = Math.round(b.rows.reduce((s,r)=>s+purchaseCostTotal(r),0)*100)/100;
+    if(b.total===null){ if(!b.errs.length) b.errs.push('ไม่ได้ใส่ รวม= (ยอดท้ายบิล) — ต้องใส่เพื่อกันเลขผิด'); }
+    else if(!b.errs.length && Math.abs(b.total-sum)>0.009) b.errs.push(`ยอดไม่ตรง: คิดได้ ${money(sum)} แต่ใส่ รวม=${money(b.total)}`);
+    const paid = b.iso && b.rows.some(r=>!r.dup) ? billImportPaid_(days && days[b.iso], b.seller) : null;
+    if(paid) b.errs.push(`บิล ${b.seller} วันนี้จ่ายแล้ว ${money(paid.amount)}${paid.paidDate?` เมื่อ ${formatDDMMYYYY(paid.paidDate)}`:''} — เพิ่มของเข้าบิลที่จ่ายแล้วไม่ได้ ไปกดเป็น "รอจ่าย" ที่วันนั้นก่อน`);
+  });
+  if(bills.length>BILL_IMPORT_MAX_LINES_) bills[0].errs.push(`วางได้ครั้งละไม่เกิน ${BILL_IMPORT_MAX_LINES_} บิล (ตอนนี้ ${bills.length})`);
+  bills.forEach(b=>{ b.add = b.errs.length ? [] : b.rows.filter(r=>!r.dup); b.sum = b.add.reduce((s,r)=>s+purchaseCostTotal(r),0); });
+  const ready = bills.filter(b=>b.add.length), bad = bills.filter(b=>b.errs.length);
+  return {bills, ready, bad, sum:ready.reduce((s,b)=>s+b.sum,0), sig:JSON.stringify(ready.map(b=>[b.iso, b.seller, b.note, b.add]))};
+}
+// อ่านวันสดจากเซิร์ฟเวอร์ทุกวันที่จะลง — อ่านไม่ได้/มีของค้างส่ง = throw (ห้ามถือว่าวันว่าง ไม่งั้นลงซ้ำ)
+async function billImportDays_(isos){
+  if(isOffline_()) throw new Error('offline');
+  if(readOfflineQueue_().length){ try{ await flushOfflineQueue_(); }catch(e){} if(readOfflineQueue_().length) throw new Error('queue'); }
+  const values = isos.length ? await window.bulkGetStorageImpl(isos.map(iso=>'day:'+iso)) : {};
+  const out = {};
+  for(const iso of isos){
+    const raw = values ? values['day:'+iso] : null;
+    if(raw){ out[iso] = normalizeDay_(JSON.parse(raw)); continue; }
+    const one = await readDayFreshForPaid_(iso); // ไม่มีในชุด: ถามทีละวันให้แน่ใจว่าวันว่างจริง
+    if(one.fromCache) throw new Error('stale');
+    out[iso] = one.d;
+  }
+  return out;
+}
+async function billImportFreshPlan_(text){
+  await loadClosedMonths_(); // อีกเครื่องอาจเพิ่งปิดเดือน
+  const first = billImportPlan_(text, settings.purchaseSellers, null, todayISO());
+  if(first.bills.length>BILL_IMPORT_MAX_LINES_) return first; // ก้อนใหญ่เกิน: ล็อกปุ่มอยู่แล้ว ไม่ต้องยิงถามทุกวัน
+  const isos = [...new Set(first.bills.map(b=>b.iso).filter(Boolean))];
+  return billImportPlan_(text, settings.purchaseSellers, await billImportDays_(isos), todayISO());
+}
+let billImportPlanned_ = null, billImportInFlight_ = false;
+function fillBillImportTemplate_(){
+  const ta = document.getElementById('billImportText');
+  if(ta.value.trim()){ showToast('ช่องมีข้อความอยู่แล้ว — ลบออกก่อนถ้าจะใส่ตัวอย่าง'); return; }
+  ta.value = `# จำนวนซื้อ@ราคา +ค่าใช้จ่ายเพิ่ม >ทำได้กี่กก./กระปุก (บรรทัดที่ขึ้นต้น # ไม่ถูกบันทึก)\n# ${currentDate} | ผู้ขาย=มนต์ | กุ้งแช่=10@100>12 | หมึก=3@50 | นางรม=2@100+20>30 | รวม=1370\n`;
+  ta.dispatchEvent(new Event('input'));
+  ta.focus();
+}
+async function previewBillImport_(){
+  if(billImportInFlight_) return;
+  const ta = document.getElementById('billImportText'), out = document.getElementById('billImportPreview'), text = ta.value;
+  billImportPlanned_ = null; document.getElementById('billImportSaveBtn').style.display = 'none';
+  out.innerHTML = '<div class="hint">กำลังเช็คกับรายการที่ลงไว้แล้ว…</div>';
+  let plan;
+  try{ plan = await billImportFreshPlan_(text); }
+  catch(e){ if(ta.value===text) out.innerHTML = '<div class="lotimp-msg">เช็ครายการเดิมไม่ได้ (เน็ตมีปัญหา หรือมีข้อมูลค้างส่ง) — จึงยังไม่ให้บันทึก ลองใหม่อีกครั้ง</div>'; return; }
+  if(ta.value===text) renderBillImport_(plan, text); else out.innerHTML = '';
+}
+function renderBillImport_(plan, text){
+  const out = document.getElementById('billImportPreview'), saveBtn = document.getElementById('billImportSaveBtn');
+  if(!plan.bills.length){ out.innerHTML = '<div class="hint">ยังไม่มีบิล — วางข้อความ 1 บรรทัดต่อ 1 บิล</div>'; return; }
+  out.innerHTML = plan.bills.map(b=>{
+    const st = b.errs.length ? 'err' : b.add.length ? 'ok' : 'dup';
+    const badge = st==='err' ? '❌ แก้ก่อน' : st==='dup' ? '⏭️ ลงแล้ว — ข้าม' : b.add.length<b.rows.length ? '✅ ลงเฉพาะที่ขาด' : '✅ พร้อม';
+    const items = b.rows.map(r=>{ const p = PRODUCTS.find(x=>x.id===r.productId);
+      return `<div${r.dup?' style="opacity:.6;"':''}>${p.emoji} ${escapeHtml(p.name)} ${r.qty} กก. × ${money(r.price)}${r.extra?` + ${money(r.extra)}`:''} = <b>${money(purchaseCostTotal(r))}</b>${r.sellableQty!==null?` <span class="subhint">ทำได้ ${r.sellableQty} ${purchaseSellUnit(r.productId)}</span>`:''}${r.dup?`<div class="bdraw-warn">⏭️ วันนี้ลงไว้แล้วจาก ${escapeHtml(r.dup.seller)} ${money(r.dup.amount)} — ข้าม</div>`:''}</div>`; }).join('');
+    return `<div class="lotimp-bill" data-billimp="${st}"${st==='err'?' data-lotimp="err"':''}>
+      <div class="lotimp-head"><b>${b.iso?formatDDMMYYYY(b.iso):'วันที่?'}</b> · ${escapeHtml(b.seller||'?')}<span class="lotimp-badge">${badge}</span></div>
+      ${items}
+      ${b.note?`<div class="subhint">📝 ${escapeHtml(b.note)}</div>`:''}
+      ${b.add.length?`<div class="lotimp-sum">จะลง ${money(b.sum)}</div>`:''}
+      ${b.warns.map(w=>`<div class="bdraw-warn">⚠️ ${escapeHtml(w)}</div>`).join('')}
+      ${b.errs.map(e=>`<div class="lotimp-msg">⚠️ บรรทัด ${b.lineNo}: ${escapeHtml(e)}</div>`).join('')}
+    </div>`;
+  }).join('') + `<div class="lotimp-total">พร้อมบันทึก ${plan.ready.length} บิล รวม ${money(plan.sum)}${plan.bad.length?` · ต้องแก้ ${plan.bad.length} บรรทัด`:''}</div>`;
+  if(!plan.ready.length) return;
+  const ok = !plan.bad.length;
+  saveBtn.style.display = ''; saveBtn.disabled = !ok;
+  saveBtn.textContent = ok ? `💾 บันทึก ${plan.ready.length} บิล (${money(plan.sum)})` : '🔒 แก้จุดแดงก่อน';
+  if(ok) billImportPlanned_ = {plan, text};
+}
+async function saveBillImport_(){
+  if(billImportInFlight_) return;
+  const ta = document.getElementById('billImportText'), saveBtn = document.getElementById('billImportSaveBtn'), out = document.getElementById('billImportPreview');
+  if(!billImportPlanned_ || ta.value!==billImportPlanned_.text){ showToast('ข้อความเปลี่ยน — กด "ดูก่อนบันทึก" ใหม่ก่อน'); saveBtn.style.display = 'none'; return; }
+  billImportInFlight_ = true; saveBtn.disabled = true; saveBtn.textContent = 'กำลังเช็ค…'; ta.readOnly = true;
+  const planned = billImportPlanned_.plan; billImportPlanned_ = null;
+  let done = 0, sum = 0, replan = false, clashIso = null, clashNames = '';
+  const doneIsos = [], pulled = [], twins = [], names = ms=>ms.map(m=>(PRODUCTS.find(p=>p.id===m.e.productId)||{}).name||'').join(' ');
+  const total = planned.ready.length, isos = [...new Set(planned.ready.map(b=>b.iso))].sort();
+  try{
+    const now = await billImportFreshPlan_(ta.value);
+    if(now.bad.length || now.sig!==planned.sig){ // มีคนลงเพิ่มจากอีกเครื่องหลังกดดู — โชว์ผลใหม่ให้ดูก่อน ไม่บันทึก
+      saveBtn.style.display = 'none'; renderBillImport_(now, ta.value); replan = true;
+      showToast('รายการในระบบเปลี่ยนไปหลังกดดู — ยังไม่บันทึก เช็คใหม่ก่อน'); return;
+    }
+    for(const iso of isos){
+      const bills = planned.ready.filter(b=>b.iso===iso);
+      saveBtn.textContent = `กำลังบันทึก ${done+1}/${total}…`;
+      if(isOffline_() || readOfflineQueue_().length) throw new Error('offline');
+      const mine = [];
+      const ops = bills.flatMap(b=>{ const billId = b.add.length>1 ? uid('bill') : null;
+        return b.add.flatMap(r=>{ const e = Object.assign({id:billImportId_(iso, r.productId), paid:false}, billId?{billId}:{}, {productId:r.productId, seller:b.seller, qty:r.qty, price:r.price, extra:r.extra, sellableQty:r.sellableQty, note:b.note});
+          mine.push({e, b, r}); return [{remove:{matchField:'id', matchValue:e.id}}, {push:e}]; }); });
+      const hasAll = d=>mine.every(m=>(d.purchases||[]).some(e=>e.id===m.e.id));
+      const write = async ()=>{ const d = await writeDayArrayOp_(iso, 'purchases', ops); // 1 วัน = 1 คำขอ เข้าครบหรือไม่เข้าเลย
+        if(!hasAll(d)) throw new Error('incomplete'); return d; };
+      const ownPaid = (d, m)=>(d.purchases||[]).some(e=>e.id===m.e.id && e.paid);
+      let fresh;
+      try{ fresh = await write(); }
+      catch(err){ // เน็ตช้าอาจเข้าแล้วแต่ตอบกลับไม่ทัน — ส่งคำสั่งเดิมซ้ำได้ เพราะรหัสตายตัว ทับของตัวเอง ไม่เพิ่มแถว
+        if(isOffline_() || readOfflineQueue_().length) throw err;
+        const seen = (await billImportDays_([iso]))[iso]; // อ่านไม่ได้ = หยุด ให้กดดูใหม่ ห้ามส่งซ้ำแบบไม่รู้สถานะ
+        // แถวของเราเข้าไปแล้วและถูกกดจ่ายต่อแล้ว → คงไว้ ห้ามส่งซ้ำทับสถานะจ่าย
+        if(hasAll(seen) && mine.some(m=>ownPaid(seen, m))){ fresh = seen; dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh); }
+        else try{ fresh = await write(); }
+        catch(err2){ // ยังไม่ได้คำตอบอีก — ถามเซิร์ฟเวอร์ว่าเข้าจริงไหมก่อนบอกว่าพัง
+          fresh = (await billImportDays_([iso]))[iso];
+          if(!hasAll(fresh)) throw err2;
+          dayCache_[iso] = fresh; writeDayToLocalStorage_(iso, fresh);
+        }
+      }
+      // อีกเครื่องลงสินค้าเดียวกัน/กดจ่ายบิลนี้แทรกเข้ามาพอดี → ถอนเฉพาะรายการของเรา
+      const twin = m=>billImportHave_(fresh, m.e.productId).some(e=>e.id!==m.e.id);
+      const clash = mine.filter(m=>!ownPaid(fresh, m) && (twin(m) || billImportPaid_(fresh, m.b.seller)));
+      const paidTwin = mine.filter(m=>ownPaid(fresh, m) && twin(m)); // จ่ายแล้ว ห้ามถอนเอง — บอกให้เช็ค
+      if(paidTwin.length) twins.push(`${formatDDMMYYYY(iso)} ${names(paidTwin)}`);
+      if(clash.length){
+        clashIso = iso; clashNames = names(clash);
+        fresh = await writeDayArrayOp_(iso, 'purchases', clash.map(m=>({remove:{matchField:'id', matchValue:m.e.id}})));
+        clashIso = null;
+        pulled.push(`${formatDDMMYYYY(iso)} ${clashNames}`);
+      }
+      const kept = mine.filter(m=>!clash.includes(m));
+      if(kept.length) doneIsos.push(iso);
+      if(iso===currentDate) dayData = fresh;
+      done += bills.filter(b=>kept.some(m=>m.b===b)).length; sum += kept.reduce((s,m)=>s+purchaseCostTotal(m.e),0);
+    }
+    if(!pulled.length) ta.value = '';
+    out.innerHTML = `${done?`<div class="lotimp-total">✓ บันทึกแล้ว ${done} บิล รวม ${money(sum)}</div><div class="hint">บิลที่ยังไม่ได้จ่ายขึ้นเป็นรอจ่าย — บิลไหนจ่ายแล้วไปกดจ่ายที่วันนั้น</div>`:''}${pulled.length?`<div class="lotimp-msg">ไม่ได้ลง ${escapeHtml(pulled.join(', '))} เพราะอีกเครื่องเพิ่งลงหรือกดจ่ายไปพอดี — กด "ดูก่อนบันทึก" เพื่อเช็คอีกที</div>`:''}${twins.length?`<div class="lotimp-msg">⚠️ มีรายการซ้ำที่จ่ายแล้ว ${escapeHtml(twins.join(', '))} — เปิดวันนั้นแล้วเช็คว่าต้องลบอันไหน</div>`:''}`;
+    showToast(done ? `✓ ลงบิลซื้อแล้ว ${done} บิล` : 'ยังไม่ได้ลงบิล — อีกเครื่องเพิ่งแก้วันเดียวกัน');
+  }catch(e){
+    console.error('bill import', e);
+    out.innerHTML = `<div class="lotimp-msg">บันทึกแล้ว ${done}/${total} บิล แล้วเน็ตสะดุด — ข้อความยังอยู่ กด "ดูก่อนบันทึก" ใหม่ รายการที่เข้าแล้วจะขึ้น "ลงแล้ว — ข้าม" เอง ไม่ซ้ำ</div>${clashIso?`<div class="lotimp-msg">⚠️ วันที่ ${formatDDMMYYYY(clashIso)} อีกเครื่องลงสินค้าเดียวกันหรือกดจ่ายบิลนี้ไปพอดี และถอนรายการของเราออกให้ไม่สำเร็จ — เปิดวันนั้นแล้วเช็ค ${escapeHtml(clashNames)} ว่าซ้ำไหม</div>`:''}`;
+    showToast('ยังบันทึกไม่ครบ — กด "ดูก่อนบันทึก" ใหม่');
+  }finally{
+    billImportInFlight_ = false; ta.readOnly = false;
+    if(!replan) saveBtn.style.display = 'none'; // แผนใหม่: renderBillImport_ ตั้งปุ่มให้แล้ว
+  }
+  if(!done) return;
+  logActivity_(`🧾 ลงบิลซื้อสดเป็นก้อน ${done} บิล รวม ${money(sum)} — ${formatDDMMYYYY(doneIsos[0])} – ${formatDDMMYYYY(doneIsos[doneIsos.length-1])}`);
+  if(isos.includes(currentDate)){ renderPurchaseList(); renderPurchaseGroups(); }
+}
 // ---- 🔥 เบิกก้อน (ย้อนหลัง): วางข้อความเบิกหลายวัน → "ดูก่อนบันทึก" → AY กด "บันทึก" เอง ----
 // 1 บรรทัด = 1 วัน เช่น  2026-12-10 | ปู=3หิ้ว>16 | เชอรี่=2หิ้ว>11 | นางรม=6หลอด+8หลอด>237   (หลัง > = ทำได้กี่ถุง/กระปุก)
 // เลือกล็อตเก่าสุดก่อน (FIFO, เฉพาะล็อตที่ซื้อแล้ว ณ วันนั้น) • รอบเบิกใหม่ costedQty: 0 เสมอ — ห้ามตัดต้นทุนเอง AY กด "✅ ตัด" ในการ์ด 🧮
@@ -22272,7 +22516,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-30.2';
+const APP_BUILD = '2026-12-30.3';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -24754,7 +24998,7 @@ function initCollapsibleSettings(){
   // เพิ่มปุ่ม ^ พับ/กางให้ทุกหัวข้อ (การ์ด) ในทุกแท็บ ไม่ใช่แค่หน้าตั้งค่า — กันต้องเลื่อนจอยาวๆ เวลาข้อมูลเยอะ
   // หัวข้อนอกหน้าตั้งค่าที่พับไว้ก่อนเป็นค่าเริ่มต้น: "เพิ่มล็อตใหม่" เพราะยาว/ไม่ค่อยได้แก้บ่อย ส่วนที่เหลือเป็นการ์ดรายงาน/สรุปย้อนหลัง
   // (ดูเป็นครั้งคราว ไม่ใช่ทุกวัน) พับไว้ก่อนกันจอรกตั้งแต่เปิดแท็บมา กดกางดูได้เองเมื่อต้องการ
-  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'นำเข้าบิลล็อตเป็นก้อน', 'เบิกก้อน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
+  const collapsedByDefaultKeywords = ['เพิ่มล็อตใหม่', 'นำเข้าบิลล็อตเป็นก้อน', 'ลงบิลซื้อสดเป็นก้อน', 'เบิกก้อน', 'ของขาด/มูลค่าที่ต้องชดใช้', 'คาดการณ์วันนี้'];
   document.querySelectorAll('.panel .card').forEach(card=>{
     if(card.dataset.noCollapse) return; // การ์ดที่มีปุ่มกดบ่อยๆ แล้วเนื้อหาเปลี่ยนตลอด (เช่นเบิกล็อต) กันพับ/กางเองมั่ว
     const h3 = card.querySelector('h3');
@@ -25138,6 +25382,10 @@ async function init(){
   document.getElementById('lotImportTplBtn').addEventListener('click', fillLotImportTemplate_);
   document.getElementById('lotImportSaveBtn').addEventListener('click', saveLotImport_);
   document.getElementById('lotImportText').addEventListener('input', ()=>{ if(lotImportParsed_){ lotImportParsed_=null; document.getElementById('lotImportSaveBtn').style.display='none'; } });
+  document.getElementById('billImportPreviewBtn').addEventListener('click', previewBillImport_);
+  document.getElementById('billImportTplBtn').addEventListener('click', fillBillImportTemplate_);
+  document.getElementById('billImportSaveBtn').addEventListener('click', saveBillImport_);
+  document.getElementById('billImportText').addEventListener('input', ()=>{ billImportPlanned_ = null; document.getElementById('billImportSaveBtn').style.display = 'none'; });
   document.getElementById('bulkDrawTplBtn').addEventListener('click', fillBulkDrawTemplate_);
   document.getElementById('bulkDrawPreviewBtn').addEventListener('click', previewBulkDraw_);
   document.getElementById('bulkDrawSaveBtn').addEventListener('click', saveBulkDraw_);

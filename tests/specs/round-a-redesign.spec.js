@@ -158,10 +158,10 @@ function buildStore(withSep) {
       document.querySelector('#branchGrid [data-bgcode="02"]').click(); await new Promise(r => setTimeout(r, 600));
       const form = document.getElementById('orderFormCard').getBoundingClientRect();
       const inputs = [...document.querySelectorAll('#productInputs .prodinput')].map(i => Math.round(i.getBoundingClientRect().top));
-      return { firstRow, minH: Math.round(Math.min(...chips.map(r => r.height))), minW: Math.round(Math.min(...chips.map(r => r.width))), gridH: Math.round(document.getElementById('branchGridCard').getBoundingClientRect().height), formH: Math.round(form.height), perRow: inputs.filter(t => t === inputs[0]).length, overflow: document.documentElement.scrollWidth > innerWidth };
+      return { firstRow, minH: Math.round(Math.min(...chips.map(r => r.height))), minW: Math.round(Math.min(...chips.map(r => r.width))), gridH: Math.round(document.getElementById('branchGridCard').getBoundingClientRect().height), formH: Math.round(form.height), perRow: inputs.filter(t => Math.abs(t - inputs[0]) < 4).length, overflow: document.documentElement.scrollWidth > innerWidth };
     });
     check('Branch grid: 6 chips per row on mobile, tap target >= 44px high', o.firstRow === 6 && o.minH >= 44 && o.minW >= 36, o);
-    check('Order form card is compact: 3 product inputs per row, total height <= 395px (was 432), no overflow', o.perRow === 3 && o.formH <= 395 && !o.overflow, o);
+    check('Order form card (numpad 1C+): 7 products in one row, whole card fits a phone screen (<= 610px), no overflow', o.perRow === 7 && o.formH <= 610 && !o.overflow, o);
     check('Orders page is display-only: no storage writes', (await wCount(page)) === 0, await wCount(page));
     await page.close();
   }

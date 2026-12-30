@@ -520,7 +520,7 @@ table.plain td.num{text-align:right;}
    บางๆ คั่นแถว แบบใบเสร็จ/invoice หรูๆ ที่ไม่มีพื้นหลังสีปะทะกันเป็นแถบๆ เส้นคาดบนบางลง (จาก 5px เหลือ 3px) ให้ดู
    เรียบร้อยขึ้นไม่หนาเทอะทะ ยอดรวมใช้พื้นเข้มทึบแทน gradient 2 สี (สงบตา เป็นทางการกว่า) ยังคงพื้นขาวนวลสะอาด
    อ่านง่ายเวลาพิมพ์ออกกระดาษจริง (ไม่ใช้สีอ่อนเกินไปจนจางตอนพิมพ์ขาวดำ) */
-.receipt{text-align:left;background:#FFFDF9;color:var(--text);border:1px solid var(--border-soft);border-top:3px solid #B98B54;box-shadow:var(--dash-wide-shadow);border-radius:14px;padding:22px 20px 20px;font-family:'IBM Plex Sans Thai',sans-serif;width:480px;flex:none;margin:0 auto;}
+.receipt{text-align:left;background:#FFFDF9;color:var(--text);border:1px solid var(--border-soft);border-top:3px solid #B98B54;box-shadow:var(--dash-wide-shadow);border-radius:14px;padding:22px 20px 44px;font-family:'IBM Plex Sans Thai',sans-serif;width:480px;flex:none;margin:0 auto;}
 .receipt .rheadtop{display:flex;align-items:flex-start;gap:12px;}
 .receipt .receiptlogo{width:44px;height:44px;object-fit:contain;flex:none;margin-top:1px;border-radius:50%;border:1.5px solid rgba(185,139,84,.4);background:#FFF9EF;padding:3px;box-sizing:border-box;}
 .receipt .rheadinfo{flex:1;min-width:0;}
@@ -565,7 +565,7 @@ table.plain td.num{text-align:right;}
 }
 /* ใบบิลบนจอแคบ: ย่อให้เห็นครบทั้งใบ ไม่ต้องเลื่อนขวา (fitReceipts_) — เฉพาะหน้าจอ; รูปที่บันทึก/พิมพ์ใช้ขนาดเต็มเดิม */
 @media screen{
-  .receipt.rfit{width:var(--rw);zoom:var(--rz);padding:16px 14px;}
+  .receipt.rfit{width:var(--rw);zoom:var(--rz);padding:16px 14px 40px;}
   .rc-fit:has(>.receipt.rfit){overflow-x:hidden;}
   .receipt.rfit .rheadtop{gap:8px;} .receipt.rfit .rheadinfo .addr{margin-right:-28px;}
 }
@@ -22516,7 +22516,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-30.3';
+const APP_BUILD = '2026-12-31.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

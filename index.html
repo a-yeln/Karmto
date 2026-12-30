@@ -1683,6 +1683,118 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 @media (min-width:700px){#orderFormBtnRow{max-width:560px;margin-inline:auto;}}
 html[data-theme=neon] #productInputs{background:#14232B;border-color:#7A6A34;}
 @media (prefers-reduced-motion:reduce){.op-t.on .op-i{animation:none;}#orderFormCard[data-save="saving"] #saveRowBtn::before{animation:none;}}
+/* ---- ฟอร์มจดสต๊อกแบบ 2A+2B (AY เลือก 31/12 "เอาทั้ง 2"): แถบสัปดาห์ + ไทม์ไลน์ 5 ขั้นของวันนั้น แตะขั้นไหนกางขั้นนั้น ---- */
+.li-cal{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M4 5.5h16v14.5H4z'/%3E%3Cpath d='M4 10h16 M8.5 3v4.5 M15.5 3v4.5'/%3E%3Cpath fill='%23B9480C' stroke='none' d='M8 13.5h2v2H8z'/%3E%3Cpath fill='%23B9480C' stroke='none' d='M13.5 13.5h2v2h-2z'/%3E%3C/svg%3E");}
+.li-waste{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h13'/%3E%3Cpath d='M6.5 8.5v7 M9.5 8v8 M12.5 8.5v7'/%3E%3Cpath fill='%23FFDDBF' d='M16 12l4.5-4v8z'/%3E%3C/svg%3E");}
+.li-inbox{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M4 13v6.5h16V13h-4.5l-1 2h-5l-1-2z'/%3E%3Cpath d='M12 3v8 M8.5 7.5L12 11l3.5-3.5'/%3E%3C/svg%3E");}
+.li-ok{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M12 3l2.4 1.6 2.9-.2 1 2.7 2.3 1.8-.9 2.7.9 2.7-2.3 1.8-1 2.7-2.9-.2L12 21l-2.4-1.6-2.9.2-1-2.7-2.3-1.8.9-2.7-.9-2.7 2.3-1.8 1-2.7 2.9.2z'/%3E%3Cpath d='M8.5 12.2l2.4 2.3 4.6-4.8'/%3E%3C/svg%3E");}
+.li-lock{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M5 10.5h14v10H5z'/%3E%3Cpath d='M8 10.5v-3a4 4 0 0 1 8 0v3'/%3E%3Cpath d='M12 14.5v2.5'/%3E%3C/svg%3E");}
+.li-undo{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7h6a5 5 0 0 1 0 10H7'/%3E%3Cpath d='M9 3.5L5.5 7 9 10.5'/%3E%3C/svg%3E");}
+.li-flag{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 21V4'/%3E%3Cpath fill='%23FFDDBF' d='M6 4.5h11l-2.5 4 2.5 4H6z'/%3E%3C/svg%3E");}
+.li-none{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M12 12m-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0'/%3E%3Cpath d='M8.5 12.2l2.4 2.3 4.6-4.8'/%3E%3C/svg%3E");}
+.sfh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.sfseg{display:flex;flex:1 1 190px;gap:2px;padding:3px;border-radius:13px;background:#E1E7EF;}
+.sfseg .tab{flex:1;min-height:38px;margin:0;padding:4px 6px;border:0;border-radius:10px;background:none;box-shadow:none;color:#3F4A54;font-size:14px;font-weight:600;transform:none;}
+.sfseg .tab.active{background:#fff;color:#1F2B33;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.16);}
+.sfbt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:5px 12px;border-radius:13px;border:1.5px solid #CFDBEA;background:linear-gradient(180deg,#fff,#EAF0F9);box-shadow:0 3px 0 #C3D0E2;color:#1F2B33;font:600 14px/1.35 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.sfbt:active{transform:translateY(2px);box-shadow:0 1px 0 #C3D0E2;}.sfbt:disabled{opacity:1;background:#E7EAEE;border-color:#CBD1D8;box-shadow:none;color:#59626B;cursor:default;}.sfbt:disabled .li{filter:grayscale(1);opacity:.6;}
+.sfbt.y{color:#5A4300;background:linear-gradient(180deg,#FFF2B3,#FFD95A);border-color:#E9C54E;box-shadow:0 3px 0 #D9AE2C;}
+.sfbt.b{color:#0D3F73;background:linear-gradient(180deg,#E3F1FF,#9FD0FF);border-color:#6FAEE8;box-shadow:0 3px 0 #5A9ADA;}
+.sfbt.sm{min-height:36px;padding:3px 10px;font-size:13px;}
+#sfTools{margin-top:10px;padding:9px 10px;border-radius:15px;border:1.5px dashed var(--field-bd,var(--border));background:var(--surface);}#sfTools[hidden]{display:none;}
+#sfTools .sf-tb{display:flex;gap:7px;flex-wrap:wrap;}#sfTools .sf-tb .sfbt{flex:1 1 140px;}
+/* แถบสัปดาห์ */
+.sfpill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;line-height:1.5;background:#E1EEFF;color:#17508A;white-space:nowrap;}
+.sfpill.y{background:#FFF0B8;color:#664A00;}.sfpill.r{background:#FFE0DD;color:#8E1616;}
+.sfw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:7px -4px 0;}.sfw::-webkit-scrollbar{display:none;}
+.sfw-k{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px;box-sizing:border-box;}
+.sfw-d{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:3px 0 4px;border:0;border-radius:13px;background:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.sfw-d .c{display:block;width:100%;max-width:52px;border-radius:10px;overflow:hidden;background:#fff;border:1.5px solid #F2B8C0;box-shadow:0 2px 0 #E3A1AA;text-align:center;}
+.sfw-d .c b{display:block;background:linear-gradient(135deg,#D42E45,#AE2438);color:#fff;font-size:11px;font-weight:700;line-height:1.55;}
+.sfw-d .c i{display:block;font-style:normal;font-size:17px;font-weight:700;line-height:1.35;color:#1F2B33;}
+.sfw-d.on{background:#FFE48A;box-shadow:0 0 0 2px #E9B92E;}
+.sfw-d:disabled{cursor:default;}.sfw-d:disabled .c{border-color:#D5DAE0;box-shadow:none;background:#F1F3F5;}.sfw-d:disabled .c b{background:#6C747C;}.sfw-d:disabled .c i{color:#5F6870;}
+.sfring{position:relative;width:21px;height:21px;border-radius:50%;background:conic-gradient(#3D8FE3 var(--p,0%),#CBD6E3 0);display:flex;align-items:center;justify-content:center;color:#14508F;font-size:12px;font-weight:800;line-height:1;font-style:normal;}
+.sfring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;}
+.sfring.full{color:#fff;background:#2C76C4;}.sfring.full::before{display:none;}
+.sfring.sync{background:#1D6B4F;}.sfring.edit{background:#8A5B00;}
+.sfring.bad::after{content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#D42E45;box-shadow:0 0 0 2px #fff;}
+.sfw-d:disabled .sfring{visibility:hidden;}
+.sfw-key{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:4px;font-size:12px;color:var(--text-dim);}.sfw-key>span{display:inline-flex;align-items:center;gap:5px;}.sfw-key .sfpill{margin-left:auto;}.sfw-key .sfring{width:14px;height:14px;font-size:9px;}.sfw-key .sfring::before{inset:3px;}
+/* หัววัน */
+.sfd-nav{display:flex;gap:7px;align-items:center;}.sfd-nav .bnext{width:40px;}.sfd-nav .bnext:disabled{opacity:.45;box-shadow:none;}
+.sfd-nav .sf-daybtn{flex:0 1 auto;}
+.sfd-sum{display:flex;align-items:center;gap:8px;margin-top:9px;}.sfbar{flex:1;height:10px;border-radius:999px;background:#D7E0EA;overflow:hidden;}
+.sfbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8CC4FF,#8D7BEF);transition:width .5s cubic-bezier(.3,1.2,.5,1);}
+/* ไทม์ไลน์ */
+.sft{position:relative;margin:0 0 14px;}
+.sft-s{position:relative;padding:0 0 9px 36px;}
+.sft-s::before{content:"";position:absolute;left:13px;top:16px;bottom:-16px;width:4px;border-radius:4px;background:linear-gradient(180deg,#A9D0FA,#D8B4EE);}.sft-s:last-child::before{display:none;}
+.sft-no{position:absolute;left:0;top:11px;z-index:1;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:2.5px solid #5AA0EA;background:#fff;color:#14508F;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;font-style:normal;}
+.sft-s.ok .sft-no{background:#2C76C4;border-color:#2C76C4;color:#fff;}.sft-s.bad .sft-no{background:#C22239;border-color:#C22239;color:#fff;}
+.sft-s.now:not(.bad) .sft-no{border-color:#E0AE1E;background:#FFE48A;color:#5A4300;animation:sfPulse 1.8s ease-in-out infinite;}
+@keyframes sfPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,190,40,.6)}60%{box-shadow:0 0 0 8px rgba(240,190,40,0)}}
+.sft-h{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;box-sizing:border-box;padding:7px 11px;border:1.5px solid var(--border);border-radius:17px;background:var(--surface);color:var(--text);box-shadow:0 3px 0 var(--border);text-align:left;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.sft-h:active{transform:translateY(2px);box-shadow:0 1px 0 var(--border);}
+.sft-h .ki,.sft-h .li{width:27px;height:27px;vertical-align:0;}
+.sft-t{flex:1;min-width:0;}.sft-t>b{display:block;font-size:15.5px;font-weight:700;line-height:1.4;}
+.sft-t>span{display:flex;flex-wrap:wrap;gap:2px 5px;font-size:12.5px;line-height:1.5;color:var(--text-dim);}
+.sft-t .cx{display:inline-flex;align-items:center;gap:3px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--text) 9%,var(--surface));color:var(--text);font-weight:600;}.sft-t .cx .ki{width:18px;height:18px;}
+.sft-t .er{color:var(--danger-ink);font-weight:700;}
+.sft-s.now .sft-h{border-color:#E9B92E;}
+.sft-s.open .sft-h{border-color:#5AA0EA;box-shadow:0 0 0 2px #BBD9FA;}
+.sft-q{display:none;gap:7px;margin-top:7px;}.sft-s.need:not(.open) .sft-q{display:flex;}
+.sft-b{display:none;position:relative;z-index:1;margin:8px 0 3px -36px;padding:10px;border:1.5px solid var(--border);border-radius:18px;background:var(--surface);}
+.sft-s.open .sft-b{display:block;}.sft-s.pop .sft-b{animation:sfOpen .26s ease-out;}@keyframes sfOpen{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.sft-b .card{margin:10px 0 0!important;box-shadow:none!important;border-radius:14px!important;}
+.sfp{padding:9px 0;border-top:1.5px dashed var(--border);}.sfp:first-of-type{border-top:0;padding-top:2px;}
+.sfp-h{display:flex;align-items:center;gap:7px;min-height:30px;}.sfp-h>b{font-size:15px;font-weight:700;white-space:nowrap;}.sfp-h .r{margin-left:auto;font-size:13px;color:var(--text-dim);text-align:right;}.sfp-h .r b{color:var(--text);}
+.sfp-h .ki{width:1.55em;height:1.55em;}
+.sfk{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px;color:var(--text-dim);}.sfk b{color:var(--text);}
+.sfsub{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:13px;font-weight:700;color:var(--text);}
+.sfsub .ki,.sfsub .li{width:19px;height:19px;}
+.sfln{margin-top:5px;padding:7px;border-radius:13px;background:var(--surface-2);border:1px solid var(--border);}
+.sfln .g{display:grid;gap:5px;align-items:end;}.sfln .g+.g{margin-top:5px;}
+.sfln .g.f1{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 36px;}.sfln .g.f2{grid-template-columns:repeat(4,minmax(0,1fr));}
+.sfln .g.l1{grid-template-columns:minmax(0,1.35fr) minmax(0,.75fr) minmax(0,.9fr) 36px;}.sfln .g.d1{grid-template-columns:minmax(0,1.4fr) minmax(0,.75fr) minmax(0,.75fr) 36px;}
+.sfln label.l{display:block;min-width:0;margin:0;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--text-dim);}
+.sfln .g :is(input,select){display:block;width:100%;max-width:none!important;min-width:0;min-height:38px;height:38px;padding:5px 7px;}
+.sfln .iconbtn,.sfx{width:36px;height:38px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;}
+.sfadd{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+.sfmore{margin-top:9px;padding-top:9px;border-top:1.5px dashed var(--border);}.sfmore>small{display:block;font-size:12.5px;font-weight:600;color:var(--text-dim);}
+.sfchip{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:3px 11px;border-radius:12px;border:1.5px dashed #D9C88F;background:#FFFDF4;color:#51441D;font:600 13.5px/1.35 inherit;font-family:inherit;cursor:pointer;}
+.sfe{color:var(--danger-ink);font-size:12.5px;font-weight:600;}.sfe:not(:empty){margin-top:4px;}
+.sfr{display:grid;align-items:center;gap:7px;padding:6px 0;border-top:1.5px dashed var(--border);}.sfr:first-child,.sfr.th+.sfr{border-top:0;}
+.sfr.w{grid-template-columns:minmax(0,1fr) 92px 62px;}.sfr.e{grid-template-columns:minmax(0,1fr) 58px 66px 62px;gap:4px 6px;}
+.sfr.th{padding:0 0 3px;font-size:12px;font-weight:600;color:var(--text-dim);text-align:center;}
+.sfr .n{display:flex;align-items:center;gap:5px;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35;}.sfr .n .ki{width:1.6em;height:1.6em;}
+.sfr input{width:100%!important;min-width:0;min-height:38px;height:38px;padding:4px 5px!important;text-align:center;font-weight:700;}
+.sfr .sf-claim{flex:none;min-width:0;padding:5px 2px;}
+.sfr .c{text-align:center;font-variant-numeric:tabular-nums;}.sfr .c.big,.sfr .c.big *{font-weight:700!important;}.sfr .c.big{font-size:19px;border-radius:11px;background:var(--surface-2);}
+.sfr .fx{grid-column:1/-1;font-size:12px;color:var(--text-dim);line-height:1.45;}.sfr .fx b{font-size:12px!important;}.sfr .sfe{grid-column:1/-1;margin:0;}
+.sfok{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:6px;padding:5px 11px;border-radius:13px;background:#FFF6D6;border:1.5px solid #E9C54E;color:#3F3000;font-size:14px;font-weight:700;cursor:pointer;}.sfok input{width:20px;height:20px;flex:none;margin:0;}
+/* แถบซิงค์ */
+.sfsy{display:flex;align-items:center;gap:9px;margin-bottom:9px;padding:9px 11px;border-radius:16px;background:linear-gradient(90deg,#E3EEFF,#F1E9FF 55%,#FFE9F2);color:#1F2B33;}
+.sfsy .t{flex:1;min-width:0;font-size:12.5px;line-height:1.5;color:#3F4A54;}.sfsy .t b{display:block;font-size:14.5px;color:#1F2B33;}.sfsy .sfbar{margin-top:4px;background:#C7D3E3;}
+.sfsy .li{width:30px;height:30px;}
+#sfCheckBtn{width:100%;min-height:48px;margin-top:8px;font-size:15px;}
+.sf-tab .li{width:18px;height:18px;}.sf-tab.on .li{background-color:#fff;border-radius:50%;background-size:78%;width:21px;height:21px;}
+.sf-calg button i .li{width:12px;height:12px;vertical-align:0;}
+html[data-theme=neon] .sfchip{background:#14232B;border-color:#8F7C3C;color:#F3E7BC;}
+@media (min-width:820px){
+  .sft{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);grid-template-rows:repeat(5,auto) minmax(0,1fr);column-gap:16px;align-items:start;}
+  .sft:not(.all) .sft-s:not(.open){grid-column:1;grid-row:var(--r);}
+  .sft:not(.all) .sft-s.open{display:contents;}
+  .sft:not(.all) .sft-s.open .sft-h{grid-column:1;grid-row:var(--r);position:relative;margin:0 0 9px 36px;width:auto;}
+  .sft:not(.all) .sft-s.open .sft-no{position:relative;grid-column:1;grid-row:var(--r);left:0;top:11px;}
+  .sft:not(.all) .sft-b{grid-column:2;grid-row:1/span 6;margin:0;}
+  .sft:not(.all) .sft-s.open::before{display:none;}
+  .sfd{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.25fr);gap:0 22px;align-items:center;}.sfd .sfw-box{grid-column:2;grid-row:1/span 2;}.sfd .sfd-nav,.sfd .sfd-sum{grid-column:1;}.sfd .sf-calpop:not([hidden]){grid-column:1/-1;grid-row:3;}.sfd .sfw{margin-top:0;}
+  .sft.all{display:block;}.sft.all .sft-b{margin-left:0;}
+  .sfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 18px;}.sfgrid .sfp{border-top:0;padding-top:2px;}
+}
+@media (prefers-reduced-motion:reduce){.sft-s .sft-no{animation:none!important;}.sft-s.pop .sft-b{animation:none;}.sfbar i{transition:none;}}
+/*SF2END*/
 #orderBackFab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:60;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#fff;font-size:24px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.28);cursor:pointer;opacity:0;transform:translateY(14px) scale(.8);pointer-events:none;transition:opacity .2s ease,transform .25s cubic-bezier(.3,1.5,.5,1);}
 #orderBackFab.on{opacity:1;transform:none;pointer-events:auto;animation:fabBounce 1.6s ease-in-out .3s 2;}
 @keyframes fabBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
@@ -4492,8 +4604,6 @@ html[data-theme=neon] #monthLedger table.fl2 td{color:#EAF0FF!important;} html[d
 @media (min-width:820px){
   .dk-l > .card:first-child,.dk-r > .card:first-child{margin-top:0;}
   .dk-l .fee-hero{grid-template-columns:minmax(0,1fr);}
-  /* ฟอร์มจดสต๊อกแบบทีละวัน: การ์ดสินค้าวางคู่ (แถบวันที่ + รายจ่ายเต็มแถว) */
-  #sfBody:has(> .card > .sf-ph){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start;} #sfBody:has(> .card > .sf-ph) > *{min-width:0;} #sfBody:has(> .card > .sf-ph) > .card:first-child,#sfBody:has(> .card > .sf-ph) > :not(.card):not(#sfPayCard){grid-column:1/-1;}
   .dk-l .dbt-form .field{grid-template-columns:128px minmax(0,1fr);padding:7px 8px;gap:4px;} .dk-l .dbt-form .field label{font-size:12.5px;} .dk-l .dbt-form .field :is(input,select){padding-left:7px;padding-right:5px;font-size:13px;}
   .dk-r .feeimg-open.fee-addnote{width:34px;padding:0;font-size:17px;} .dk-r .fee-addnote span{display:none;} .dk-r .fee-addnote b{display:block;position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#C0304F;color:#fff;font-size:14px;line-height:16px;text-align:center;}
   .dk-r #monthLedger table.fl2 th,.dk-r #monthLedger table.fl2 th:nth-last-child(2){font-size:10.5px!important;padding:4px 1px!important;letter-spacing:-.2px;} .dk-r #monthLedger table.fl2 th img{height:26px;max-width:32px;}
@@ -22952,7 +23062,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.8';
+const APP_BUILD = '2026-12-31.9';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23326,6 +23436,8 @@ let sfDraft = null;      // {from, to, opening:{pid:qty}, days:{iso:{pid:cell}},
 let sfCtx = null;        // ข้อมูลจากระบบที่ใช้คำนวณ: ยอดออเดอร์รายวัน / ยกมาวันแรก / วัตถุดิบล็อตยกมา
 let sfView = 'day';
 let sfDay = null;
+// ขั้นที่กางอยู่ในไทม์ไลน์ของวัน (แค่หน้าจอ ไม่เก็บลงร่าง): null = ยังไม่เลือก → กางขั้นแรกที่ค้าง • 'all' = กางทุกขั้น (จำต่อเครื่อง) • '' = พับหมด
+let sfStep = (()=>{ try{ return localStorage.getItem('karmto.sfAllSteps')==='1' ? 'all' : null; }catch(e){ return null; } })();
 let sfGridField = 'close';
 let sfSaveTimer = null;
 let sfBusy = false;
@@ -23488,6 +23600,9 @@ async function sfLoadDraft_(key){
   let remote = null, local = null;
   try{ const r = await window.storage.get(key); remote = JSON.parse(r.value); }catch(e){}
   try{ const raw = localStorage.getItem(sfLsKey_(key)); local = raw ? JSON.parse(raw) : null; }catch(e){}
+  const okDates = d => !!d && (!d.from || (sfValidIso_(d.from) && sfValidIso_(d.to))); // ร่างที่วันที่เพี้ยน = ไม่ใช้ (วันที่ไหลไปอยู่ในหน้าจอหลายจุด)
+  if(!okDates(remote)) remote = null;
+  if(!okDates(local)) local = null;
   if(remote && local) return (String(local.savedAt||'') > String(remote.savedAt||'')) ? local : remote;
   return remote || local;
 }
@@ -23566,12 +23681,12 @@ function sfTabsHtml_(){
   const curIn = list.some(r=>r.key===sfKey);
   const tabs = list.map(r=>{
     const st = sfRangeStatus_(r);
-    const ic = st.closable ? '✅' : (st.done < st.total ? '⚠️' : '✏️');
+    const ic = `<i class="li li-${st.closable ? 'ok' : (st.done < st.total ? 'edit' : 'retry')}"></i>`;
     const tip = st.closable ? 'ซิงค์ครบแล้ว' : `กรอกครบ ${st.done}/${st.total} วัน • ซิงค์แล้ว ${st.synced}/${st.total} วัน`;
     return `<button type="button" class="sf-tab${r.key===sfKey?' on':''}" data-sfrange="${sfEsc(r.key)}" title="${sfEsc(tip)}"><span aria-hidden="true">${ic}</span>${sfEsc(sfRangeLabel_(r.draft))}</button>`;
   });
-  if(!curIn) tabs.push(`<button type="button" class="sf-tab on" data-sfrange="${sfEsc(sfKey)}">🆕 ช่วงใหม่</button>`);
-  if(curIn || !list.length) tabs.push(`<button type="button" class="sf-tab add" data-sfrange="+" aria-label="เพิ่มช่วงใหม่">➕ เพิ่มช่วง</button>`);
+  if(!curIn) tabs.push(`<button type="button" class="sf-tab on" data-sfrange="${sfEsc(sfKey)}"><i class="li li-edit" aria-hidden="true"></i>ช่วงใหม่</button>`);
+  if(curIn || !list.length) tabs.push(`<button type="button" class="sf-tab add" data-sfrange="+" aria-label="เพิ่มช่วงใหม่"><i class="li li-add" aria-hidden="true"></i>เพิ่มช่วง</button>`);
   return `<div class="sf-tabs" role="tablist" aria-label="ช่วงที่กรอก">${tabs.join('')}</div>`;
 }
 function sfWireTabs_(root){
@@ -23749,7 +23864,7 @@ function sfCompute_(){
           if(sfHas(row.kg) && kg<0){ errs.push(`${lab}: กก.ติดลบไม่ได้`); return; }
           if(row.kg!=='' && row.kg!=null && !isFinite(Number(row.kg))){ errs.push(`${lab}: กก.ไม่ใช่ตัวเลข`); return; }
           if(kg<=0){
-            if(sfN(row.yield)>0 || String(row.note||'').trim() || row.lotId) errs.push(`${lab}: ยังไม่ใส่กก.ที่เบิก (ถ้าจะลบรอบนี้ กด ✕)`);
+            if(sfN(row.yield)>0 || String(row.note||'').trim() || row.lotId) errs.push(`${lab}: ยังไม่ใส่กก.ที่เบิก (ถ้าจะลบรอบนี้ กดรูปถังขยะ)`);
             return;
           }
           if(p.id==='p7' && !sfHas(row.yield)) errs.push(`${lab}: ใส่จำนวนกระปุกที่ได้ด้วย`);
@@ -23851,36 +23966,41 @@ async function renderStockForm_(){
   const openNote = sfCtx.openSrc==='prev' ? `📦 ยกมาวันแรก = ปลายช่วง ${sfEsc(sfCtx.openLabel)} (ร่าง)`
     : sfCtx.openSrc==='prev-missing' ? '📦 ไม่มีช่วงที่ติดกันก่อนหน้า — ยกมาวันแรกใช้ข้อมูลในระบบแทน' : '';
   root.innerHTML = `${sfTabsHtml_()}<div class="card">
-      <h3>📋 ฟอร์มจดสต๊อกย้อนหลัง</h3>
+      <h3>📋 ฟอร์มจดสต๊อก</h3>
       ${openNote ? `<div class="sf-opennote">${openNote}</div>` : ''}
-      <div class="grid7 sf-dates">
-        <div class="field"><label class="prodlabel">ตั้งแต่วันที่</label><input type="date" id="sfFrom" value="${sfDraft.from}"></div>
-        <div class="field"><label class="prodlabel">ถึงวันที่</label><input type="date" id="sfTo" value="${sfDraft.to}"></div>
+      <div class="sfh">
+        <div class="sfseg" role="group" aria-label="มุมมอง">
+          <button class="tab ${sfView==='day'?'active':''}" data-sfview="day">ทีละวัน</button>
+          <button class="tab ${sfView==='grid'?'active':''}" data-sfview="grid">รวมหลายวัน</button>
+        </div>
+        <button type="button" class="sfbt" id="sfToolsBtn" aria-expanded="false" aria-controls="sfTools"><i class="li li-cal" aria-hidden="true"></i>ช่วงวันที่</button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn small secondary" id="sfRangeBtn">เปลี่ยนช่วงวันที่</button>
-        <button class="btn small secondary" id="sfReimportBtn">ดึงข้อมูลเดิมจากระบบใหม่</button>
+      <div id="sfTools" hidden>
+        <div class="grid7 sf-dates">
+          <div class="field"><label class="prodlabel">ตั้งแต่วันที่</label><input type="date" id="sfFrom" value="${sfEsc(sfDraft.from)}"></div>
+          <div class="field"><label class="prodlabel">ถึงวันที่</label><input type="date" id="sfTo" value="${sfEsc(sfDraft.to)}"></div>
+        </div>
+        <div class="sf-tb">
+          <button type="button" class="sfbt" id="sfRangeBtn"><i class="li li-cal" aria-hidden="true"></i>เปลี่ยนช่วงวันที่</button>
+          <button type="button" class="sfbt" id="sfReimportBtn"><i class="li li-inbox" aria-hidden="true"></i>ดึงข้อมูลเดิมจากระบบใหม่</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px;margin-top:10px;">
-        <button class="tab ${sfView==='day'?'active':''}" data-sfview="day">ทีละวัน</button>
-        <button class="tab ${sfView==='grid'?'active':''}" data-sfview="grid">รวมหลายวัน</button>
-      </div>
-      <div class="hint" id="sfSaveState" style="margin-top:6px;">ร่างบันทึกอัตโนมัติ — ติ๊ก "กรอกวันนี้ครบแล้ว" ทีละวัน แล้วกดซิงค์ (วันที่ยังไม่ครบไม่ถูกแตะ งวดยังไม่ปิด กรอกต่อได้)</div>
+      <div class="hint" id="sfSaveState" style="margin-top:6px;">ร่างบันทึกอัตโนมัติ — ติ๊ก "ครบแล้ว" ทีละวัน แล้วกดซิงค์ (วันที่ยังไม่ครบไม่ถูกแตะ งวดยังไม่ปิด กรอกต่อได้)</div>
     </div>
     <div id="sfBody"></div>
     <div class="card" data-no-collapse="1">
-      <div id="sfStatus" style="margin-bottom:10px;"></div>
+      <div id="sfStatus"></div>
       <div id="sfErrors"></div>
-      <button class="btn" id="sfCheckBtn" style="margin-top:8px;">🔄 ซิงค์วันที่กรอกครบแล้ว (ดูสิ่งที่จะเปลี่ยนก่อน)</button>
+      <button type="button" class="sfbt b" id="sfCheckBtn"><i class="li li-retry" aria-hidden="true"></i>ซิงค์วันที่ครบแล้ว (ดูก่อนลงระบบ)</button>
       <div id="sfPreview"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
-        <button class="btn small secondary" id="sfUndoBtn" style="width:auto;display:none;">↩️ ย้อนกลับการซิงค์ล่าสุด</button>
-        <button class="btn small secondary" id="sfCloseBtn" style="width:auto;">🏁 ปิดงวด</button>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;">
+        <button type="button" class="sfbt sm" id="sfUndoBtn" style="display:none;"><i class="li li-undo" aria-hidden="true"></i>ย้อนกลับการซิงค์ล่าสุด</button>
+        <button type="button" class="sfbt sm" id="sfCloseBtn"><i class="li li-flag" aria-hidden="true"></i>ปิดงวด</button>
       </div>
-
     </div>`;
   sfRenderBody_();
   document.querySelectorAll('[data-sfview]').forEach(b=>b.addEventListener('click', ()=>{ sfView = b.getAttribute('data-sfview'); renderStockForm_(); }));
+  document.getElementById('sfToolsBtn').addEventListener('click', e=>{ const t = document.getElementById('sfTools'); t.hidden = !t.hidden; e.currentTarget.setAttribute('aria-expanded', String(!t.hidden)); });
   document.getElementById('sfRangeBtn').addEventListener('click', sfChangeRange_);
   document.getElementById('sfReimportBtn').addEventListener('click', async ()=>{
     if(!confirm(`ดึงข้อมูลเดิมจากระบบใหม่ทั้งช่วง ${formatDDMMYYYY(sfDraft.from)} – ${formatDDMMYYYY(sfDraft.to)}? (ที่กรอกไว้ในฟอร์มของช่วงนี้จะถูกแทนด้วยข้อมูลในระบบตอนนี้)`)) return;
@@ -23903,7 +24023,7 @@ async function sfChangeRange_(){
   if(ov){ showToast(`ช่วงนี้ซ้อนกับช่วง ${sfRangeLabel_(ov.draft)} ที่มีอยู่แล้ว — เลือกวันที่ไม่ซ้อนกัน`); return; }
   const keep = new Set(sfDates(from,to));
   Object.keys(sfDraft.days).forEach(iso=>{ if(!keep.has(iso)) delete sfDraft.days[iso]; });
-  ['done','synced'].forEach(f=>{ Object.keys(sfDraft[f]||{}).forEach(iso=>{ if(!keep.has(iso)) delete sfDraft[f][iso]; }); });
+  ['done','synced','noWaste'].forEach(f=>{ Object.keys(sfDraft[f]||{}).forEach(iso=>{ if(!keep.has(iso)) delete sfDraft[f][iso]; }); });
   if(from!==sfDraft.from) sfDraft.opening = {};
   const missing = [...keep].filter(iso=>!sfDraft.days[iso]);
   sfDraft.from = from; sfDraft.to = to;
@@ -23914,7 +24034,9 @@ function sfRenderBody_(){
   const body = document.getElementById('sfBody');
   if(!body) return;
   const comp = sfCompute_();
+  if(sfStep===null) sfStep = sfFirstTodo_(comp, sfDay) || 'lot';
   body.innerHTML = sfView==='grid' ? sfGridHtml_(comp) : sfDayHtml_(comp);
+  sfWeekInit_(body);
   if(!body.dataset.sfBound){ body.dataset.sfBound = '1'; sfBindBody_(body); } // ผูกครั้งเดียวต่อกล่อง กันกดทีเดียวทำงานซ้ำหลายรอบ
   // เลือกวันเป็นตารางปฏิทิน (AY เม้น 05/12/2026) แทน dropdown — แตะวัน = ไปวันนั้น (แค่เปลี่ยนหน้าที่ดู ไม่เขียนอะไร)
   const dayBtn = document.getElementById('sfDayBtn'), calPop = document.getElementById('sfCalPop');
@@ -23930,7 +24052,7 @@ function sfRenderBody_(){
 function sfDayCalHtml_(comp, iso){
   const inRange = new Set(comp.dates), months = [];
   comp.dates.forEach(d=>{ const k = d.slice(0,7); if(!months.includes(k)) months.push(k); });
-  const mark = d => (sfIsSynced_(d) ? '🔄' : ((sfDraft.done||{})[d] ? '✓' : '')) + (comp.errors.some(e=>e.iso===d) ? '⚠️' : '');
+  const mark = d => (sfIsSynced_(d) ? '<i class="li li-retry" title="ซิงค์แล้ว"></i>' : ((sfDraft.done||{})[d] ? '✓' : '')) + (comp.errors.some(e=>e.iso===d) ? '<b title="มีจุดต้องแก้">!</b>' : '');
   const dow = ['S','M','T','W','T','F','S'].map((w,i)=>`<b class="${i===0?'sun':''}">${w}</b>`).join('');
   const body = months.map(k=>{
     const [y,m] = k.split('-').map(Number);
@@ -23963,7 +24085,7 @@ function sfLotExtraHtml_(k, i, l){
     const tl = ((sfCtx && sfCtx.tbills) || []).filter(x=>x.billId===bid);
     extraEff = sysLot ? sfN(sysLot.extra) : 0;
     const carrierTxt = tl.length===1 ? lotCarrierOf_(tl[0], (sfCtx && sfCtx.lots) || []) : '';
-    trans = `<div style="font-size:12px;color:var(--text-dim);margin-top:3px;">🚚 ค่าขนส่ง ${tl.length ? money(sfR(tl.reduce((s2,x)=>s2+sfN(x.amount),0))) : '-'}${extraEff ? ` (ในต้นทุนล็อตนี้ ${money(extraEff)})` : ''}${carrierTxt ? ` · ${sfEsc(tl[0].payee||'ขนส่ง')} (${sfEsc(carrierTxt)})` : ''}</div>`
+    trans = `<div style="font-size:12px;color:var(--text-dim);margin-top:3px;"><i class="ki ki-truck" aria-hidden="true"></i> ค่าขนส่ง ${tl.length ? money(sfR(tl.reduce((s2,x)=>s2+sfN(x.amount),0))) : '-'}${extraEff ? ` (ในต้นทุนล็อตนี้ ${money(extraEff)})` : ''}${carrierTxt ? ` · ${sfEsc(tl[0].payee||'ขนส่ง')} (${sfEsc(carrierTxt)})` : ''}</div>`
       + hint(l.transShared ? 'บิลนี้ซื้อหลายล็อตพร้อมกันจากหน้าซื้อล็อต — แก้ค่าขนส่งที่หน้าล็อต' : 'กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน ถึงจะแก้ค่าขนส่ง/หมายเหตุในฟอร์มได้');
   }else if(!known){
     extraEff = 0;
@@ -23976,7 +24098,7 @@ function sfLotExtraHtml_(k, i, l){
     const tbLive = tb && tb.billId ? ((sfCtx && sfCtx.tbills) || []).find(x=>x.id===tb.billId) : null;
     const carrierTxt1 = lotCarrierOf_(tbLive, (sfCtx && sfCtx.lots) || []);
     trans = `<div style="display:flex;gap:4px;align-items:center;margin-top:3px;flex-wrap:wrap;">
-        <span style="flex:none;font-size:12px;">🚚</span>
+        <i class="ki ki-truck" aria-hidden="true" style="width:22px;height:22px;"></i>
         <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|trans" value="${sfEsc(l.trans)}" ${lockAmt?'disabled':''} placeholder="ค่าขนส่ง" aria-label="ค่าขนส่งล็อตนี้" style="flex:1;min-width:70px;padding:6px;">
         <select data-sfl="${k}|${i}|transPayee" ${paidSys?'disabled':''} aria-label="จ่ายค่าขนส่งให้ใคร" style="flex:1.3;min-width:90px;padding:6px;">${sfSellerOptions_(l.transPayee||'')}</select>
       </div>
@@ -24002,108 +24124,212 @@ function sfSellerOptions_(cur){
   if(cur && !list.includes(cur)) list.unshift(cur);
   return (cur ? '' : `<option value="" selected>— ไม่ระบุ —</option>`) + list.map(s=>`<option value="${sfEsc(s)}" ${s===cur?'selected':''}>${sfEsc(s)}</option>`).join('');
 }
+function sfSyncChip_(iso){
+  return sfIsSynced_(iso) ? '<span class="sf-chip ok">✓ ซิงค์แล้ว</span>'
+    : ((sfDraft.synced||{})[iso] ? '<span class="sf-chip warn">แก้แล้ว ซิงค์ใหม่</span>' : '<span class="sf-chip">ยังไม่ซิงค์</span>');
+}
 function sfDoneRowHtml_(iso){
-  const done = !!(sfDraft.done||{})[iso];
-  const st = sfIsSynced_(iso) ? '<span class="sf-chip ok">🔄 ซิงค์แล้ว</span>'
-    : ((sfDraft.synced||{})[iso] ? '<span class="sf-chip warn">✏️ แก้หลังซิงค์ — ซิงค์ใหม่</span>' : '<span class="sf-chip">ยังไม่ซิงค์</span>');
+  const done = !!(sfDraft.done||{})[iso], st = sfSyncChip_(iso);
   // รอบ 11 (AY: "ย้ายขึ้นไปมีบรรทัดเดียว") — ติ๊ก "ครบ" อยู่บรรทัดเดียวกับปุ่มเลือกวัน
   return `<label class="sf-done" title="กรอกวันนี้ครบแล้ว" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-left:auto;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">
-      <span style="display:flex;align-items:center;gap:5px;"><input type="checkbox" data-sfdone="${iso}" ${done?'checked':''} aria-label="กรอกวันนี้ครบแล้ว" style="width:18px;height:18px;flex:none;margin:0;"> ครบแล้ว</span>${st}</label>`;
+      <span style="display:flex;align-items:center;gap:5px;"><input type="checkbox" data-sfdone="${iso}" ${done?'checked':''} aria-label="กรอกวันนี้ครบแล้ว" style="width:18px;height:18px;flex:none;margin:0;"> ครบแล้ว</span><span data-sfchip="${iso}">${st}</span></label>`;
+}
+// ---------- ไทม์ไลน์ 5 ขั้นของวัน (2A+2B) — อ่านร่าง/ผลคำนวณมาแสดงเท่านั้น ----------
+const SF_STEPS = [
+  {id:'lot', name:'ล็อต ซื้อ/เบิก', ic:'ki ki-boxes'}, {id:'fresh', name:'ซื้อสด', ic:'ki ki-cart'}, {id:'waste', name:'ของเสีย', ic:'li li-waste'},
+  {id:'left', name:'เหลือปลายวัน', ic:'ki ki-ice'}, {id:'exp', name:'รายจ่าย', ic:'ki ki-coins'}
+];
+const SF_DOW_TH = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const sfErrStep_ = msg => /^ซื้อสด/.test(msg) ? 'fresh' : (/^(ซื้อล็อต|เบิกล็อต|วัตถุดิบล็อต)/.test(msg) ? 'lot' : 'left');
+// สถานะ+สรุปของแต่ละขั้น: ok = มีข้อมูลแล้วและไม่มีจุดผิดของขั้นนั้น
+function sfStepInfo_(comp, iso){
+  const day = (sfDraft.days||{})[iso] || {}, res = comp.res[iso] || {}, out = {};
+  const errs = {lot:0, fresh:0, waste:0, left:0, exp:0};
+  const cx = (p, t) => `<span class="cx">${p.emoji}${t}</span>`;
+  const lot = [], waste = [], left = []; const sellers = new Map(); let raw = 0, bought = 0, moved = false;
+  PRODUCTS.forEach(p=>{
+    const c = day[p.id] || sfEmptyCell(), r = res[p.id]; if(!r) return;
+    r.errors.forEach(m=>{ errs[sfErrStep_(m)]++; });
+    raw += Math.max(0, r.rawOpen) + r.rawIn; bought += r.rawIn;
+    if(r.drawKg>0) lot.push(cx(p, `${r.drawKg} กก.`));
+    (c.fresh||[]).forEach(l=>{ if(sfN(l.qty)>0){ const k = sfGroupKey_(l.seller); sellers.set(k, (sellers.get(k)||0) + sfN(l.qty)*sfN(l.price) + sfN(l.extra)); } });
+    if(r.waste>0) waste.push(cx(p, r.waste));
+    if(r.close!==0) left.push(cx(p, r.close));
+    if(r.sent>0 || r.inFresh>0 || r.inDraw>0 || r.open>0) moved = true;
+  });
+  const exp = (sfCtx && sfCtx.dayExp && Array.isArray(sfCtx.dayExp[iso])) ? sfCtx.dayExp[iso] : null;
+  const noWaste = !!(sfDraft.noWaste||{})[iso];
+  out.lot = {ok: lot.length>0 || bought>0, html: (bought>0 ? `<span class="cx">ซื้อล็อต ${sfR(bought)} กก.</span>` : '') + lot.join('') || (raw>0 ? `ยังไม่เบิก · มีล็อตเหลือ ${sfR(raw)} กก.` : 'ไม่มีล็อตเหลือ')};
+  out.fresh = {ok: sellers.size>0, html: [...sellers].map(([k,v])=>`<span class="cx">${sfEsc(k)} ${money(sfR(v))}</span>`).join('') || 'ยังไม่กรอก'};
+  out.waste = {ok: waste.length>0 || noWaste, html: waste.join('') || (noWaste ? 'ไม่มีของเสีย' : 'ยังไม่กรอก'), need: !waste.length && !noWaste};
+  out.left = {ok: moved, html: left.join('') || (moved ? 'ไม่มีของเหลือ' : 'ยังไม่มียอด')};
+  out.exp = {ok: !!(exp && exp.length), html: exp===null ? 'กำลังโหลด…' : (exp.length ? `<span class="cx">${exp.length} รายการ ${money(exp.reduce((s,e)=>s+(Number(e.amount)||0),0))}</span>` : 'ยังไม่กรอก')};
+  let n = 0;
+  SF_STEPS.forEach(s=>{ const o = out[s.id]; o.err = errs[s.id]; if(o.err){ o.ok = false; o.html = `<span class="er">ต้องแก้ ${o.err} จุด</span>` + o.html; } if(o.ok) n++; });
+  return {steps: out, n, bad: Object.values(errs).some(x=>x>0)};
+}
+function sfFirstTodo_(comp, iso){ const i = sfStepInfo_(comp, iso); const f = SF_STEPS.find(s=>!i.steps[s.id].ok); return f ? f.id : ''; }
+function sfRingAttr_(comp, iso){
+  const i = sfStepInfo_(comp, iso), done = !!(sfDraft.done||{})[iso], syn = sfIsSynced_(iso), ed = !syn && !!(sfDraft.synced||{})[iso];
+  return {cls: 'sfring' + (syn ? ' full sync' : ed ? ' full edit' : done ? ' full' : '') + (i.bad ? ' bad' : ''), p: Math.round(i.n/SF_STEPS.length*100) + '%', t: syn||done ? '✓' : (ed ? '!' : ''),
+    lab: syn ? 'ซิงค์แล้ว' : ed ? 'แก้หลังซิงค์' : done ? 'ครบแล้ว' : `มีข้อมูล ${i.n}/${SF_STEPS.length} ขั้น`};
+}
+function sfWeekLabel_(iso){ const [y,m,d] = iso.split('-').map(Number); return `${SF_TH_MON[m-1]} สัปดาห์ ${Math.ceil((d + new Date(Date.UTC(y,m-1,1)).getUTCDay())/7)}`; }
+// แถบสัปดาห์ อา–ส ของทั้งช่วง ปัดซ้ายขวาได้ (วันนอกช่วงกดไม่ได้)
+function sfWeekHtml_(comp, cur){
+  const dow = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).getUTCDay(); };
+  const inR = new Set(comp.dates), weeks = [];
+  for(let w = addDaysISO(comp.dates[0], -dow(comp.dates[0])); w<=comp.dates[comp.dates.length-1] && weeks.length<12; w = addDaysISO(w, 7)) weeks.push(w);
+  return `<div class="sfw-box"><div class="sfw" id="sfWeek">${weeks.map(w=>`<div class="sfw-k" data-sfw0="${sfDates(w, addDaysISO(w,6)).find(d=>inR.has(d))||w}">${sfDates(w, addDaysISO(w,6)).map((d,i)=>{
+      const ok = inR.has(d), r = ok ? sfRingAttr_(comp, d) : {cls:'sfring', p:'0%', t:'', lab:'นอกช่วงที่กรอก'};
+      return `<button type="button" class="sfw-d${d===cur?' on':''}" ${ok ? `data-sfday="${d}"` : 'disabled'} aria-label="${formatDDMMYYYY(d)} ${r.lab}"><span class="c"><b>${SF_DOW_TH[i]}</b><i class="num">${Number(d.slice(8,10))}</i></span><i class="${r.cls}" ${ok ? `data-sfring="${d}"` : ''} style="--p:${r.p}"><span style="position:relative">${r.t}</span></i></button>`;
+    }).join('')}</div>`).join('')}</div>
+    <div class="sfw-key"><span><i class="sfring" style="--p:60%"></i>บางขั้น</span><span><i class="sfring full"><span style="position:relative">✓</span></i>ครบ</span><span><i class="sfring full sync"><span style="position:relative">✓</span></i>ซิงค์แล้ว</span><span class="sfpill" id="sfWeekLbl">${sfWeekLabel_(cur)}</span></div>
+  </div>`;
+}
+function sfWeekInit_(body){
+  const w = body.querySelector('#sfWeek'); if(!w) return;
+  const on = w.querySelector('.sfw-d.on'), k = on && on.closest('.sfw-k');
+  const toDay = ()=>{ if(k) w.scrollLeft = [...w.children].indexOf(k) * w.clientWidth; };
+  toDay();
+  if(window.ResizeObserver){ let lw = w.clientWidth; new ResizeObserver(()=>{ if(w.isConnected && w.clientWidth!==lw){ lw = w.clientWidth; toDay(); } }).observe(w); } // หมุนจอ/ย่อหน้าต่าง → กลับมาที่สัปดาห์ของวันที่เลือก
+  w.addEventListener('scroll', ()=>{ const c = w.children[Math.round(w.scrollLeft/(w.clientWidth||1))], l = document.getElementById('sfWeekLbl'); if(c && l) l.textContent = sfWeekLabel_(c.getAttribute('data-sfw0')); }, {passive:true});
+}
+// อัปเดตวง/สรุปแต่ละขั้นโดยไม่วาดช่องกรอกใหม่ (นิ้วยังอยู่ในช่องเดิม)
+function sfRefreshSteps_(comp){
+  if(sfView==='grid' || !sfDay || !document.getElementById('sfTl')) return;
+  if(!comp && !sfCtx){ // ข้อมูลอ้างอิงถูกล้าง (หลังซิงค์ล้ม) — กาง/พับให้ก่อน แล้วโหลดใหม่ค่อยคำนวณ
+    document.querySelectorAll('#sfTl [data-sfs-step]').forEach(el=>{ const o = sfStep==='all' || sfStep===el.getAttribute('data-sfs-step'); el.classList.toggle('open', o); el.querySelector('.sft-h').setAttribute('aria-expanded', String(o)); });
+    document.getElementById('sfTl').classList.toggle('all', sfStep==='all');
+    sfLoadCtx_().then(()=>{ if(sfCtx) sfRefreshSteps_(); }).catch(e=>console.error('sfLoadCtx_ failed', e));
+    return;
+  }
+  comp = comp || sfCompute_();
+  document.querySelectorAll('[data-sfring]').forEach(el=>{ const iso = el.getAttribute('data-sfring'), r = sfRingAttr_(comp, iso); el.className = r.cls; el.style.setProperty('--p', r.p); el.firstElementChild.textContent = r.t; el.parentElement.setAttribute('aria-label', `${formatDDMMYYYY(iso)} ${r.lab}`); });
+  const inf = sfStepInfo_(comp, sfDay), now = SF_STEPS.find(s=>!inf.steps[s.id].ok);
+  SF_STEPS.forEach((s,i)=>{
+    const el = document.querySelector(`#sfTl [data-sfs-step="${s.id}"]`), o = inf.steps[s.id]; if(!el) return;
+    el.classList.toggle('ok', o.ok); el.classList.toggle('bad', o.err>0); el.classList.toggle('need', !!o.need); el.classList.toggle('now', !!now && now.id===s.id);
+    const open = sfStep==='all' || sfStep===s.id; el.classList.toggle('open', open); el.querySelector('.sft-h').setAttribute('aria-expanded', String(open));
+    el.querySelector('.sft-no').textContent = o.err ? '!' : (o.ok ? '✓' : String(i+1));
+    const sum = el.querySelector('[data-sfsum]'); if(sum.dataset.v!==o.html){ sum.dataset.v = o.html; sum.innerHTML = o.html; }
+  });
+  document.getElementById('sfTl').classList.toggle('all', sfStep==='all');
+  const nEl = document.getElementById('sfDayN'); if(nEl){ nEl.textContent = `${inf.n}/${SF_STEPS.length} ขั้น`; nEl.className = 'sfpill' + (inf.bad ? ' r' : inf.n<SF_STEPS.length ? ' y' : ''); }
+  const bar = document.getElementById('sfDayBar'); if(bar) bar.style.width = Math.round(inf.n/SF_STEPS.length*100) + '%';
+  const all = document.getElementById('sfAllBtn'); if(all) all.textContent = sfStep==='all' ? 'กางทีละขั้น' : 'กางทุกขั้น';
+  const nw = document.getElementById('sfNoWaste'); if(nw) nw.checked = !!(sfDraft.noWaste||{})[sfDay];
+}
+function sfOpenStep_(id){
+  sfStep = id; sfRefreshSteps_();
+  const el = document.querySelector(`#sfTl [data-sfs-step="${id}"]`); if(!el) return;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  if(!(deskMq_ && deskMq_.matches)){ // ขั้นข้างบนพับแล้วหน้าเลื่อน — พาหัวขั้นที่แตะกลับมาให้เห็น
+    const top = (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--stick-h'))||60) + 56, y = el.getBoundingClientRect().top;
+    if(y<top || y>window.innerHeight*.6) window.scrollBy({top: y-top, behavior:'smooth'});
+  }
 }
 function sfDayHtml_(comp){
   const iso = sfDay;
   const dates = comp.dates;
   const idx = dates.indexOf(iso);
-  const nav = `<div class="card" data-no-collapse="1" style="padding:10px;">
-    <div style="display:flex;gap:6px;align-items:center;">
-      <button class="iconbtn" data-sfnav="-1" ${idx<=0?'disabled':''}>◀</button>
+  const nav = `<div class="card sfd" data-no-collapse="1" style="padding:10px;">
+    <div class="sfd-nav">
+      <button type="button" class="bnext" data-sfnav="-1" aria-label="วันก่อนหน้า" ${idx<=0?'disabled':''}>‹</button>
       <button type="button" id="sfDayBtn" class="sf-daybtn" aria-expanded="false" aria-controls="sfCalPop" aria-label="เลือกวัน ${formatDDMMYYYY(iso)}">${calWideHTML_(iso)}</button>
-      <button class="iconbtn" data-sfnav="1" ${idx>=dates.length-1?'disabled':''}>▶</button>
+      <button type="button" class="bnext" data-sfnav="1" aria-label="วันถัดไป" ${idx>=dates.length-1?'disabled':''}>›</button>
       ${sfDoneRowHtml_(iso)}
     </div>
     ${sfDayCalHtml_(comp, iso)}
+    ${sfWeekHtml_(comp, iso)}
+    <div class="sfd-sum"><span class="sfpill" id="sfDayN"></span><span class="sfbar"><i id="sfDayBar"></i></span><button type="button" class="sfbt sm" id="sfAllBtn" data-sfall="1">กางทุกขั้น</button></div>
   </div>`;
-  const cards = PRODUCTS.map(p=>{
+  const pn = p => `${p.emoji} ${p.name}`;
+  const lotCards = [], lotMore = [], freshCards = [], freshMore = [], wasteRows = [], leftRows = [];
+  PRODUCTS.forEach(p=>{
     const c = sfCell(iso, p.id);
     const r = comp.res[iso][p.id];
     const bu = purchaseBuyUnit(p.id), su = purchaseSellUnit(p.id);
     const k = `${iso}|${p.id}`;
-    const openHtml = iso===sfDraft.from
-      ? `<input type="number" step="any" inputmode="decimal" data-sfo="${p.id}" value="${sfHas(sfDraft.opening[p.id])?sfDraft.opening[p.id]:''}" placeholder="${sfN(sfCtx.prevLeftover[p.id])}" style="width:70px;padding:5px 6px;">`
-      : `<b data-sfout="open|${k}"></b>`;
-    const freshRows = (c.fresh||[]).map((l,i)=>`<div class="sf-fresh" style="margin-top:4px;">
-      <div style="display:flex;gap:4px;align-items:center;">
-        <select data-sff="${k}|${i}|seller" style="flex:1.4;padding:6px;">${sfSellerOptions_(l.seller)}</select>
-        <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|qty" value="${sfEsc(l.qty)}" placeholder="${bu}" style="flex:1;padding:6px;">
-        <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|price" value="${sfEsc(l.price)}" placeholder="ราคา/${bu}" style="flex:1;padding:6px;">
-        <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|yield" value="${sfEsc(l.yield)}" placeholder="ได้${p.id==='p7'?' '+su:''}" style="flex:1;padding:6px;">
-        <button class="iconbtn" data-sfdel="f|${k}|${i}" aria-label="ลบ">✕</button>
-      </div>
-      <div style="display:flex;gap:4px;align-items:center;margin-top:3px;">
-        <input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|extra" value="${sfN(l.extra)!==0?sfEsc(l.extra):''}" placeholder="ค่าใช้จ่ายเพิ่ม (+/-)" aria-label="ค่าใช้จ่ายเพิ่ม" style="flex:1;min-width:0;padding:6px;">
-        <input type="text" data-sff="${k}|${i}|note" value="${sfEsc(l.note)}" placeholder="หมายเหตุ" aria-label="หมายเหตุ" maxlength="200" style="flex:1.6;min-width:0;padding:6px;">
-      </div>
-    </div>`).join('');
+    // ---- ซื้อสด ----
+    if((c.fresh||[]).length){
+      freshCards.push(`<div class="sfp">
+        <div class="sfp-h"><b>${pn(p)}</b><span class="r">รวม <b data-sfout="cost|${k}"></b></span></div>
+        ${c.fresh.map((l,i)=>`<div class="sfln sf-fresh">
+          <div class="g f1">
+            <label class="l">ผู้ขาย<select data-sff="${k}|${i}|seller">${sfSellerOptions_(l.seller)}</select></label>
+            <label class="l">หมายเหตุ<input type="text" data-sff="${k}|${i}|note" value="${sfEsc(l.note)}" maxlength="200"></label>
+            <button type="button" class="iconbtn" data-sfdel="f|${k}|${i}" aria-label="ลบ"><i class="li li-trash" aria-hidden="true"></i></button>
+          </div>
+          <div class="g f2">
+            <label class="l">ซื้อ (${bu})<input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|qty" value="${sfEsc(l.qty)}"></label>
+            <label class="l">ราคา/${bu}<input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|price" value="${sfEsc(l.price)}"></label>
+            <label class="l">ได้ (${su})<input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|yield" value="${sfEsc(l.yield)}" placeholder="${p.id==='p7'?'ต้องใส่':'เท่าซื้อ'}"></label>
+            <label class="l">ค่าเพิ่ม +/−<input type="number" step="any" inputmode="decimal" data-sff="${k}|${i}|extra" value="${sfN(l.extra)!==0?sfEsc(l.extra):''}" aria-label="ค่าใช้จ่ายเพิ่ม"></label>
+          </div>
+        </div>`).join('')}
+        <div class="sfe" data-sfout="errfresh|${k}"></div>
+        <div class="sfadd"><button type="button" class="sfbt sm" data-sfadd="f|${k}"><i class="li li-add" aria-hidden="true"></i>ซื้อสด</button></div>
+      </div>`);
+    }else freshMore.push(`<button type="button" class="sfchip" data-sfadd="f|${k}" aria-label="เพิ่มซื้อสด ${sfEsc(p.name)}">${pn(p)}</button>`);
+    // ---- ล็อต: ซื้อ/เบิก ----
     const showLot = (c.lots||[]).length>0 || (c.draws||[]).length>0 || r.rawOpen>0;
-    const liveD = sfLiveDraws_(sfCtx.lots, iso, p.id);
-    const drawRows = (c.draws||[]).map((row,i)=>{
-      const owned = sfRowOwned_(liveD, iso, p.id, row);
-      const locked = owned.some(x=>sfDrawLocked_(x.d));
-      const dis = locked ? 'disabled' : '';
-      return `<div class="sf-draw" style="margin-top:4px;">
-        <div style="display:flex;gap:4px;align-items:center;">
-          <select data-sfdr="${k}|${i}|lotId" ${dis} style="flex:1;min-width:0;padding:6px;" aria-label="เลือกล็อต">${sfLotOptions_(iso, p.id, row.lotId||'')}</select>
-          ${locked ? '<span style="flex:none;width:30px;text-align:center;">🔒</span>' : `<button class="iconbtn" data-sfdel="d|${k}|${i}" aria-label="ลบรอบเบิก">✕</button>`}
+    if(showLot){
+      const liveD = sfLiveDraws_(sfCtx.lots, iso, p.id);
+      const drawRows = (c.draws||[]).map((row,i)=>{
+        const owned = sfRowOwned_(liveD, iso, p.id, row);
+        const locked = owned.some(x=>sfDrawLocked_(x.d));
+        const dis = locked ? 'disabled' : '';
+        return `<div class="sfln sf-draw">
+          <div class="g d1">
+            <label class="l">เบิกจากล็อต<select data-sfdr="${k}|${i}|lotId" ${dis} aria-label="เลือกล็อต">${sfLotOptions_(iso, p.id, row.lotId||'')}</select></label>
+            <label class="l">กก.<input type="number" step="any" inputmode="decimal" data-sfdr="${k}|${i}|kg" value="${sfEsc(row.kg)}" ${dis} aria-label="กก.ที่เบิก"></label>
+            <label class="l">ได้ (${su})<input type="number" step="any" inputmode="decimal" data-sfdr="${k}|${i}|yield" value="${sfEsc(row.yield)}" ${dis} aria-label="ได้"></label>
+            ${locked ? '<span class="sfx"><i class="li li-lock" role="img" aria-label="ล็อก"></i></span>' : `<button type="button" class="iconbtn" data-sfdel="d|${k}|${i}" aria-label="ลบรอบเบิก"><i class="li li-trash" aria-hidden="true"></i></button>`}
+          </div>
+          <div class="g"><input type="text" data-sfdr="${k}|${i}|note" value="${sfEsc(row.note)}" ${dis} placeholder="หมายเหตุ" title="หมายเหตุรอบเบิก (ว่าง = ไม่เปลี่ยน)" aria-label="หมายเหตุรอบเบิก" maxlength="200"></div>
+          ${locked ? '<div style="font-size:12px;color:var(--text-dim);margin-top:3px;">รอบนี้ตัดต้นทุน/เคลมแล้ว — แก้ที่หน้าเบิกล็อต</div>' : ''}
+        </div>`;
+      }).join('');
+      const lotRows = (c.lots||[]).map((l,i)=>`<div class="sfln sf-lot">
+        <div class="g l1">
+          <label class="l">ซื้อจาก<select data-sfl="${k}|${i}|seller">${sfSellerOptions_(l.seller)}</select></label>
+          <label class="l">กก.<input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|qty" value="${sfEsc(l.qty)}"></label>
+          <label class="l">ราคา/กก.<input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|price" value="${sfEsc(l.price)}"></label>
+          <button type="button" class="iconbtn" data-sfdel="l|${k}|${i}" aria-label="ลบ"><i class="li li-trash" aria-hidden="true"></i></button>
         </div>
-        <div style="display:flex;gap:4px;align-items:center;margin-top:3px;">
-          <input type="number" step="any" inputmode="decimal" data-sfdr="${k}|${i}|kg" value="${sfEsc(row.kg)}" ${dis} placeholder="กก." aria-label="กก.ที่เบิก" style="flex:1;min-width:0;padding:6px;">
-          <input type="number" step="any" inputmode="decimal" data-sfdr="${k}|${i}|yield" value="${sfEsc(row.yield)}" ${dis} placeholder="ได้ ${su}" aria-label="ได้" style="flex:1;min-width:0;padding:6px;">
-          <input type="text" data-sfdr="${k}|${i}|note" value="${sfEsc(row.note)}" ${dis} placeholder="หมายเหตุ" title="หมายเหตุรอบเบิก (ว่าง = ไม่เปลี่ยน)" aria-label="หมายเหตุรอบเบิก" maxlength="200" style="flex:1.6;min-width:0;padding:6px;">
-        </div>
-        ${locked ? '<div style="font-size:11px;color:var(--text-faint);margin-top:2px;">🔒 รอบนี้ตัดต้นทุน/เคลมแล้ว — แก้ที่หน้าเบิกล็อต</div>' : ''}
-      </div>`;
-    }).join('');
-    const lotRows = (c.lots||[]).map((l,i)=>`<div class="sf-lot" style="margin-top:4px;">
-      <div style="display:flex;gap:4px;align-items:center;">
-        <select data-sfl="${k}|${i}|seller" style="flex:1.4;padding:6px;">${sfSellerOptions_(l.seller)}</select>
-        <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|qty" value="${sfEsc(l.qty)}" placeholder="กก." style="flex:1;padding:6px;">
-        <input type="number" step="any" inputmode="decimal" data-sfl="${k}|${i}|price" value="${sfEsc(l.price)}" placeholder="ราคา/กก." style="flex:1;padding:6px;">
-        <button class="iconbtn" data-sfdel="l|${k}|${i}" aria-label="ลบ">✕</button>
-      </div>
-      ${sfLotExtraHtml_(k, i, l)}
-    </div>`).join('');
-    const lotHtml = showLot ? `<div style="margin-top:8px;padding-top:6px;border-top:1px dashed var(--border);">
-        <div class="sf-sec" style="font-size:12px;color:var(--text-dim);">📦 ซื้อล็อต <span class="sf-exp" style="font-size:11px;color:var(--text-faint);">(ผู้ขาย / กก. / ราคา/กก. • 🚚 ค่าขนส่งล็อตนี้ / จ่ายให้ใคร — เข้าต้นทุน/กก.)</span></div>
-        ${lotRows}
-        <button class="btn small secondary" data-sfadd="l|${k}" style="margin-top:4px;">+ ซื้อล็อต</button>
-        <div class="sf-sec" style="font-size:12px;color:var(--text-dim);margin-top:8px;">🔪 เบิกล็อต <span class="sf-exp" style="font-size:11px;color:var(--text-faint);">(ล็อต / กก. / ได้ — แยกแถวต่อรอบ, ไม่เลือกล็อต = ตัดล็อตเก่าสุดก่อน)</span></div>
-        ${drawRows}
-        <button class="btn small secondary" data-sfadd="d|${k}" style="margin-top:4px;">+ เพิ่มรอบเบิก</button>
-        <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">วัตถุดิบล็อตคงเหลือ <b data-sfout="raw|${k}"></b> กก.</div>
-      </div>` : `<button class="btn small secondary" data-sfshowlot="${k}" style="margin-top:6px;">+ ซื้อ/เบิกล็อต</button>`;
-    return `<div class="card" data-no-collapse="1" data-sfcard="${k}" style="padding:10px 12px;">
-      <div class="sf-ph" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div style="font-weight:700;">${p.emoji} ${p.name}</div>
-        <div style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:4px;">ยกมา ${openHtml}</div>
-      </div>
-      <div class="sf-sec" style="margin-top:6px;font-size:12px;color:var(--text-dim);">🛒 ซื้อสด <span class="sf-exp" style="font-size:11px;color:var(--text-faint);">(ผู้ขาย / จำนวน${bu} / ราคา / ได้${su}${p.id==='p7'?'':' ถ้าไม่เท่าที่ซื้อ'})</span></div>
-      ${freshRows}
-      <button class="btn small secondary" data-sfadd="f|${k}" style="margin-top:4px;">+ ซื้อสด</button>
-      ${lotHtml}
-      <div style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px;color:var(--text-dim);">
-        <span style="flex:none;">ส่งสาขา</span>
-        <input type="number" step="any" inputmode="decimal" data-sfs="${k}" value="${sfEsc(c.sent)}" placeholder="${r.sentFromOrders}" style="flex:1;padding:6px;">
-        <span style="flex:none;">เสีย</span>
-        <input type="number" step="any" inputmode="decimal" data-sfw="${k}" value="${sfEsc(c.waste)}" placeholder="0" style="flex:1;padding:6px;">
-        <span style="flex:none;">เคลม</span>
-        <span class="sf-claim" title="ดึงจากรายการเคลมจริง — แก้ที่หน้า Leftover &amp; Claims">${r.claim}</span>
-      </div>
-      <div style="font-size:11px;color:var(--text-faint);margin-top:3px;">ส่งสาขาว่างไว้ = ใช้ยอดออเดอร์ในระบบ (${r.sentFromOrders} ${su}) · เคลมดึงจากรายการเคลมจริง (แก้ที่หน้า Leftover &amp; Claims)</div>
-      <div data-sfout="formula|${k}" style="margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--surface-2);font-size:12.5px;"></div>
-      <div data-sfout="err|${k}" style="color:var(--danger-ink);font-size:12px;margin-top:4px;"></div>
-    </div>`;
-  }).join('');
-  return nav + cards + `<div id="sfPayCard">${sfPayCardHtml_(iso)}</div><div id="sfExpCard">${sfExpCardHtml_(iso)}</div>`;
+        ${sfLotExtraHtml_(k, i, l)}
+      </div>`).join('');
+      lotCards.push(`<div class="sfp">
+        <div class="sfp-h"><b>${pn(p)}</b><span class="r">วัตถุดิบเหลือ <b data-sfout="raw|${k}"></b> กก.</span></div>
+        <div class="sfk"><span class="sfbar"><i data-sfbar="${k}"></i></span><span data-sfout="drawn|${k}"></span></div>
+        ${lotRows ? `<div class="sfsub"><i class="ki ki-truck" aria-hidden="true"></i>ซื้อล็อตเข้าวันนี้</div>${lotRows}` : ''}
+        ${drawRows ? `<div class="sfsub"><i class="ki ki-boxes" aria-hidden="true"></i>เบิกล็อต</div>${drawRows}` : ''}
+        <div class="sfe" data-sfout="errlot|${k}"></div>
+        <div class="sfadd"><button type="button" class="sfbt sm y" data-sfadd="d|${k}"><i class="li li-add" aria-hidden="true"></i>เบิกล็อต</button><button type="button" class="sfbt sm" data-sfadd="l|${k}"><i class="li li-add" aria-hidden="true"></i>ซื้อล็อต</button></div>
+      </div>`);
+    }else lotMore.push(`<button type="button" class="sfchip" data-sfshowlot="${k}" aria-label="ซื้อล็อต ${sfEsc(p.name)}">${pn(p)}</button>`);
+    // ---- ของเสีย / เหลือปลายวัน ----
+    wasteRows.push(`<div class="sfr w" data-sfcard="${k}"><span class="n">${pn(p)}</span><input type="number" step="any" inputmode="decimal" data-sfw="${k}" value="${sfEsc(c.waste)}" placeholder="0" aria-label="เสีย ${sfEsc(p.name)}"><span class="sf-claim" title="ดึงจากรายการเคลมจริง — แก้ที่หน้า Leftover &amp; Claims">${r.claim}</span></div>`);
+    const openHtml = iso===sfDraft.from
+      ? `<input type="number" step="any" inputmode="decimal" data-sfo="${p.id}" value="${sfHas(sfDraft.opening[p.id])?sfEsc(sfDraft.opening[p.id]):''}" placeholder="${sfN(sfCtx.prevLeftover[p.id])}" aria-label="ยกมา ${sfEsc(p.name)}">`
+      : `<span class="c"><b data-sfout="open|${k}"></b></span>`;
+    leftRows.push(`<div class="sfr e"><span class="n">${pn(p)}</span>${openHtml}<input type="number" step="any" inputmode="decimal" data-sfs="${k}" value="${sfEsc(c.sent)}" placeholder="${r.sentFromOrders}" aria-label="ส่งสาขา ${sfEsc(p.name)}"><span class="c big" data-sfout="close|${k}"></span>
+      <div class="fx" data-sfout="formula|${k}"></div><div class="sfe" data-sfout="err|${k}"></div></div>`);
+  });
+  const more = (label, arr) => arr.length ? `<div class="sfmore"><small>${label}</small><div class="sfadd">${arr.join('')}</div></div>` : '';
+  const bodyOf = {
+    lot: `<div class="sfgrid">${lotCards.join('')}</div>${more('แตะสินค้าเพื่อซื้อล็อต', lotMore)}`,
+    fresh: `<div class="sfgrid">${freshCards.join('')}</div>${more('แตะสินค้าเพื่อเพิ่มซื้อสด', freshMore)}<div id="sfPayCard">${sfPayCardHtml_(iso)}</div>`,
+    waste: `<label class="sfok"><input type="checkbox" id="sfNoWaste" data-sfnowaste="${iso}"> วันนี้ไม่มีของเสีย</label><div class="sfr w th"><span></span><span>เสีย</span><span>เคลม</span></div>${wasteRows.join('')}<div class="sfk">เคลมดึงจากรายการเคลมจริง แก้ที่หน้า Leftover &amp; Claims</div>`,
+    left: `<div class="sfr e th"><span></span><span>ยกมา</span><span>ส่งสาขา</span><span>เหลือ</span></div>${leftRows.join('')}<div class="sfk">ช่องส่งสาขาว่าง = ใช้ยอดออเดอร์ในระบบ (เลขจาง)</div>`,
+    exp: `<div id="sfExpCard">${sfExpCardHtml_(iso)}</div>`
+  };
+  const tl = `<div class="sft" id="sfTl">${SF_STEPS.map((s,i)=>`<div class="sft-s" style="--r:${i+1}" data-sfs-step="${s.id}"><i class="sft-no" aria-hidden="true">${i+1}</i>
+    <button type="button" class="sft-h" data-sfstep="${s.id}" aria-expanded="false" aria-controls="sfB-${s.id}"><i class="${s.ic}" aria-hidden="true"></i><span class="sft-t"><b>${s.name}</b><span data-sfsum></span></span></button>
+    ${s.id==='waste' ? `<div class="sft-q"><button type="button" class="sfbt sm y" data-sfstep="waste"><i class="li li-add" aria-hidden="true"></i>กรอกของเสีย</button><button type="button" class="sfbt sm" data-sfnw="1"><i class="li li-none" aria-hidden="true"></i>ไม่มีของเสีย</button></div>` : ''}
+    <div class="sft-b" id="sfB-${s.id}">${bodyOf[s.id]}</div></div>`).join('')}</div>`;
+  return nav + tl;
 }
 // ---------- 💸 รายจ่ายกิจการในฟอร์มจดสต๊อก (ข้อ 32 PR 4) ----------
 // กด "+ เพิ่มรายจ่าย" = ฟอร์มกางลงมา หมวด/ผู้รับ/ช่องพิเศษ (ค่าสินค้า, ค่าส่ง/ลาล่า, น้ำแข็ง) เหมือนฟอร์มในแท็บต้นทุนซื้อ
@@ -24195,7 +24421,7 @@ function sfExpCardHtml_(iso){
         <div class="field"><label>จำนวนเงิน</label><div class="exp-amtwrap"><span aria-hidden="true">฿</span><input type="number" step="1" inputmode="decimal" data-fg-need data-sfx="amount" ${dis} ${goods?'readonly':''} value="${sfEsc(amtVal)}" placeholder="0"></div></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="btn" data-sfexp="save" data-fg-save ${dis} style="flex:1;">${f.busy?'กำลังบันทึก…':'💾 บันทึกรายจ่าย'}</button>
+        <button class="btn" data-sfexp="save" data-fg-save ${dis} style="flex:1;">${f.busy?'กำลังบันทึก…':'<i class="li li-save" aria-hidden="true" style="background-color:#fff;border-radius:7px;"></i> บันทึกรายจ่าย'}</button>
         <button class="btn secondary" data-sfexp="cancel" ${dis} style="flex:none;width:auto;">ยกเลิก</button>
       </div>
     </div></div>`;
@@ -24203,6 +24429,7 @@ function sfExpCardHtml_(iso){
 function sfExpRender_(){
   const el = document.getElementById('sfExpCard');
   if(el && sfView!=='grid') el.innerHTML = sfExpCardHtml_(sfDay);
+  if(sfDraft && sfDraft.from && sfCtx) sfRefreshSteps_();
 }
 function sfExpBind_(body){
   const cur = ()=> (sfExpForm_ && sfExpForm_.iso===sfDay && sfExpForm_.open && !sfExpForm_.busy) ? sfExpForm_ : null;
@@ -24393,7 +24620,7 @@ function sfBindBody_(body){
       c.draws[0][fld] = el.value;
     }
     else if((a = el.getAttribute('data-sfs'))!==null){ const [iso,pid] = a.split('|'); sfCell(iso,pid).sent = el.value; }
-    else if((a = el.getAttribute('data-sfw'))!==null){ const [iso,pid] = a.split('|'); sfCell(iso,pid).waste = el.value; }
+    else if((a = el.getAttribute('data-sfw'))!==null){ const [iso,pid] = a.split('|'); sfCell(iso,pid).waste = el.value; if(sfDraft.noWaste && sfN(el.value)>0) delete sfDraft.noWaste[iso]; }
     else if((a = el.getAttribute('data-sfg'))!==null){
       const [f,iso,pid] = a.split('|'); const c = sfCell(iso,pid);
       const lines = f==='fresh' ? c.fresh : c.lots;
@@ -24410,9 +24637,10 @@ function sfBindBody_(body){
       sfDraft.done = sfDraft.done || {};
       if(e.target.checked) sfDraft.done[iso] = true; else delete sfDraft.done[iso];
       sfLastPlan = null; const pv = document.getElementById('sfPreview'); if(pv) pv.innerHTML = '';
-      sfScheduleSave_(); sfRenderStatus_();
+      sfScheduleSave_(); sfRenderStatus_(); sfRefreshSteps_();
       return;
     }
+    if(e.target.matches('input[data-sfnowaste]')){ sfSetNoWaste_(e.target.getAttribute('data-sfnowaste'), e.target.checked); return; }
     if(e.target.matches('input[data-sfltpay]')){
       const [iso,pid,i] = e.target.getAttribute('data-sfltpay').split('|'); const l = (sfCell(iso,pid).lots||[])[Number(i)]; if(!l) return;
       if(!e.target.checked && l.transBase && l.transBase.paid && !confirm(`เอาติ๊ก "จ่ายค่าขนส่งแล้ว" ออก? บิลค่าขนส่ง ${money(sfN(l.transBase.amount))} ในระบบจ่ายแล้ว${l.transBase.paidDate?' ('+formatDDMMYYYY(l.transBase.paidDate)+')':''} → ตอนซิงค์จะเปลี่ยนเป็นรอจ่าย และล้างวันที่จ่าย`)){ e.target.checked = true; return; }
@@ -24430,9 +24658,21 @@ function sfBindBody_(body){
     if(e.target.matches('select[data-sff],select[data-sfl],select[data-sfdr]')) onEdit(e.target);
   });
   body.addEventListener('click', e=>{
-    const t = e.target.closest('[data-sfadd],[data-sfdel],[data-sfnav],[data-sfgoto],[data-sfshowlot]');
+    const t = e.target.closest('[data-sfadd],[data-sfdel],[data-sfnav],[data-sfgoto],[data-sfshowlot],[data-sfday],[data-sfstep],[data-sfall],[data-sfnw]');
     if(!t) return;
     let a;
+    if((a = t.getAttribute('data-sfday'))!==null){ sfDay = a; sfRenderBody_(); return; }
+    if((a = t.getAttribute('data-sfstep'))!==null){
+      if(sfStep==='all'){ const b = t.closest('[data-sfs-step]').querySelector('.sft-b'); if(b) b.scrollIntoView({block:'nearest', behavior:'smooth'}); return; }
+      if(sfStep===a && !(deskMq_ && deskMq_.matches)){ sfStep = ''; sfRefreshSteps_(); } else sfOpenStep_(a);
+      return;
+    }
+    if(t.hasAttribute('data-sfall')){
+      sfStep = sfStep==='all' ? ((sfCtx && sfFirstTodo_(sfCompute_(), sfDay)) || 'lot') : 'all';
+      try{ if(sfStep==='all') localStorage.setItem('karmto.sfAllSteps','1'); else localStorage.removeItem('karmto.sfAllSteps'); }catch(e2){}
+      sfRefreshSteps_(); return;
+    }
+    if(t.hasAttribute('data-sfnw')){ sfSetNoWaste_(sfDay, true); return; }
     if((a = t.getAttribute('data-sfadd'))!==null){
       const [kind,iso,pid] = a.split('|'); const c = sfCell(iso,pid);
       if(kind==='f') c.fresh.push({lineId: uid('sff'), seller: sfDefaultSeller(pid), qty:'', price:'', yield:'', extra:'', note:''});
@@ -24472,6 +24712,13 @@ function sfBindBody_(body){
       sfDay = a; sfView = 'day'; renderStockForm_();
     }
   });
+}
+// "ไม่มีของเสีย" = เครื่องหมายในร่างว่าเช็คแล้ว (นอก days จึงไม่เปลี่ยนลายเซ็นวัน/แผนซิงค์ ไม่ลบตัวเลขที่กรอกไว้)
+function sfSetNoWaste_(iso, on){
+  if(on && PRODUCTS.some(p=>sfN(sfCell(iso, p.id).waste)>0)){ showToast('มีของเสียกรอกไว้แล้ว — ลบตัวเลขออกก่อน'); sfRefreshSteps_(); return; }
+  sfDraft.noWaste = sfDraft.noWaste || {};
+  if(on) sfDraft.noWaste[iso] = true; else delete sfDraft.noWaste[iso];
+  sfScheduleSave_(); sfRefreshSteps_();
 }
 // ติ๊ก/เอาติ๊ก "จ่ายแล้ว" ของบิลผู้ขาย — แค่เติมค่าในร่าง ยังไม่เขียนลงระบบ (เขียนตอนกดซิงค์ ผ่าน purchaseGroupPaidOps_ เดียวกับหน้าปกติ)
 function sfOnPayChk_(el){
@@ -24520,18 +24767,24 @@ function sfRefreshOutputs_(comp){
     const r = comp.res[iso][p.id]; const k = `${iso}|${p.id}`; const su = purchaseSellUnit(p.id);
     set('open|'+k, `${r.open}`);
     set('raw|'+k, `${r.rawClose}`);
+    set('cost|'+k, money(sfR(r.freshCost)));
+    const rawAll = sfR(r.rawOpen + r.rawIn);
+    set('drawn|'+k, `เบิก <b>${r.drawKg}</b> จาก ${rawAll} กก.`);
+    document.querySelectorAll(`[data-sfbar="${k}"]`).forEach(el=>{ el.style.width = (rawAll>0 ? Math.max(0, Math.min(100, r.drawKg/rawAll*100)) : 0) + '%'; });
+    ['lot','fresh'].forEach(st=>set(`err${st}|`+k, r.errors.filter(m=>sfErrStep_(m)===st).map(sfEsc).join('<br>')));
     const bad = r.errors.length>0;
     set('close|'+k, `<span style="color:${bad?'var(--danger-ink)':(r.close>0?'var(--accent-ink)':'var(--text-dim)')};font-weight:${r.close>0?700:400};">${r.close}</span>`);
     set('formula|'+k, `ยกมา ${r.open} + ซื้อสด ${r.inFresh}${r.inDraw?` + เบิก ${r.inDraw}`:''} − ส่ง ${r.sent}${r.waste?` − เสีย ${r.waste}`:''}${r.claim?` − เคลม ${r.claim}`:''} = <b style="font-size:14px;color:${r.close<0?'var(--danger-ink)':'var(--accent-ink)'};">คงเหลือ ${r.close} ${su}</b>`);
-    set('err|'+k, r.errors.map(m=>'⚠️ '+sfEsc(m)).join('<br>'));
+    set('err|'+k, r.errors.map(sfEsc).join('<br>'));
     document.querySelectorAll(`[data-sfcell="${k}"]`).forEach(td=>{ td.style.background = bad ? 'var(--danger-soft)' : ''; });
   }));
+  sfRefreshSteps_(comp);
   const errEl = document.getElementById('sfErrors');
   if(errEl){
     errEl.innerHTML = comp.errors.length
-      ? `<div style="color:var(--danger-ink);font-weight:600;font-size:13px;">⚠️ จุดที่ต้องแก้ ${comp.errors.length} จุด <span style="font-weight:400;font-size:11px;color:var(--text-dim);">(ขวางการซิงค์เฉพาะวันที่ติ๊กครบแล้ว)</span></div>` + comp.errors.slice(0,30).map(e=>{ const p = PRODUCTS.find(x=>x.id===e.pid); return `<div data-sfjump="${e.iso}" style="cursor:pointer;font-size:12px;margin-top:3px;">• ${formatDDMMYYYY(e.iso)} ${p?p.emoji+p.name:''}: ${sfEsc(e.msg)}</div>`; }).join('')
-      : `<div style="color:var(--success-ink);font-size:13px;">✅ ยอดทุกวันลงตัว ไม่มีจุดผิด</div>`;
-    errEl.querySelectorAll('[data-sfjump]').forEach(el=>el.addEventListener('click', ()=>{ sfDay = el.getAttribute('data-sfjump'); sfView = 'day'; renderStockForm_(); }));
+      ? `<div style="color:var(--danger-ink);font-weight:600;font-size:13px;">จุดที่ต้องแก้ ${comp.errors.length} จุด <span style="font-weight:400;font-size:11px;color:var(--text-dim);">(ขวางการซิงค์เฉพาะวันที่ติ๊กครบแล้ว)</span></div>` + comp.errors.slice(0,30).map(e=>{ const p = PRODUCTS.find(x=>x.id===e.pid); return `<div data-sfjump="${e.iso}" data-sfjs="${sfErrStep_(e.msg)}" style="cursor:pointer;font-size:12px;margin-top:3px;">• ${formatDDMMYYYY(e.iso)} ${p?p.emoji+p.name:''}: ${sfEsc(e.msg)}</div>`; }).join('')
+      : `<div style="color:var(--success-ink);font-size:13px;">✓ ยอดทุกวันลงตัว ไม่มีจุดผิด</div>`;
+    errEl.querySelectorAll('[data-sfjump]').forEach(el=>el.addEventListener('click', ()=>{ sfDay = el.getAttribute('data-sfjump'); sfView = 'day'; if(sfStep!=='all') sfStep = el.getAttribute('data-sfjs'); renderStockForm_().then(()=>{ const t = document.querySelector(`#sfTl [data-sfs-step="${el.getAttribute('data-sfjs')}"]`); if(t) t.scrollIntoView({block:'center'}); }); }));
   }
 }
 
@@ -24618,7 +24871,7 @@ async function sfBuildPlan_(){
   if(prevU && prevU.partial){
     const pd = sfUndoDays_(prevU);
     if(prevU.from===sfDraft.from && pd.every(iso=>daySet.has(iso))) base.prevUndo = prevU;
-    else errors.push({iso:null, pid:null, msg:`ซิงค์รอบก่อน (วันที่ ${pd.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')}) ค้างครึ่งทาง — ซิงค์วันเดิมให้ครบ (ติ๊กครบวันเหล่านั้นในงวดเดิม) หรือกด "↩️ ย้อนกลับการซิงค์ล่าสุด" ก่อน`});
+    else errors.push({iso:null, pid:null, msg:`ซิงค์รอบก่อน (วันที่ ${pd.map(d=>formatDDMMYYYY(d).slice(0,5)).join(', ')}) ค้างครึ่งทาง — ซิงค์วันเดิมให้ครบ (ติ๊กครบวันเหล่านั้นในงวดเดิม) หรือกด "ย้อนกลับการซิงค์ล่าสุด" ก่อน`});
   }
   if(!days.length || errors.length) return base;
 
@@ -24688,7 +24941,7 @@ async function sfBuildPlan_(){
     const extraAt = sfEq(lv.extra, extraT), extraBase = sfEq(lv.extra, b0.extra);
     if(billAt && extraAt) return true; // ซิงค์ไปแล้ว
     if(!(billAt || billBase) || !(extraAt || extraBase)){
-      err(iso, p.id, isNew ? `${lab}: มีบิลค่าขนส่งของล็อตนี้ในระบบที่ไม่ตรงกับฟอร์ม — กด "↩️ ย้อนกลับการซิงค์ล่าสุด" หรือแก้ที่หน้าล็อต` : `${lab}: ค่าขนส่ง/บิลขนส่งในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return false;
+      err(iso, p.id, isNew ? `${lab}: มีบิลค่าขนส่งของล็อตนี้ในระบบที่ไม่ตรงกับฟอร์ม — กด "ย้อนกลับการซิงค์ล่าสุด" หรือแก้ที่หน้าล็อต` : `${lab}: ค่าขนส่ง/บิลขนส่งในระบบถูกแก้ที่อื่นหลังดึงมา — กด "ดึงข้อมูลเดิมจากระบบใหม่" ก่อน กันซิงค์ทับ`); return false;
     }
     const billOps = !billAt, extraOps = !extraAt;
     if(billOps && lv.paid && (!sfEq(lv.amount, want.amount) || lv.payee!==want.payee)){ err(iso, p.id, `${lab}: บิลค่าขนส่งจ่ายแล้ว — แก้ยอด/ผู้รับที่หน้าล็อต (ถ้าจะยกเลิกจ่าย เอาติ๊กออกแล้วซิงค์ก่อน)`); return false; }
@@ -25275,7 +25528,7 @@ function sfPlanHtml_(plan){
     ${(plan.warns||[]).length?`<div style="margin-top:8px;padding:8px;border:1px solid var(--danger);border-radius:8px;font-size:12.5px;color:var(--danger-ink,var(--danger));"><b>⚠️ ยกเลิกการจ่าย (แตะเงิน)</b>${plan.warns.map(w=>`<div style="margin-top:3px;">• ${sfEsc(w)}</div>`).join('')}<div style="margin-top:4px;">จะถามยืนยันอีกครั้งตอนกดซิงค์</div></div>`:''}
     ${plan.notes.length?`<div style="margin-top:8px;font-size:12px;">${plan.notes.map(n=>`<div style="margin-top:3px;">• ${n.iso?formatDDMMYYYY(n.iso)+' ':''}${sfEsc(n.text)}</div>`).join('')}</div>`:''}
     ${waitHtml}
-    <button class="btn" id="sfApplyBtn" style="margin-top:10px;">✅ ยืนยันซิงค์ ${plan.days.length} วันนี้ลงระบบ${plan.count?` (${plan.count} รายการ)`:''}</button>`;
+    <button class="btn" id="sfApplyBtn" style="margin-top:10px;">ยืนยันซิงค์ ${plan.days.length} วันนี้ลงระบบ${plan.count?` (${plan.count} รายการ)`:''}</button>`;
 }
 async function sfCheck_(){
   if(sfBusy) return;
@@ -25342,7 +25595,7 @@ async function sfSync_(){
     renderStockForm_();
   }catch(e){
     console.error('sfSync_ failed', e);
-    pv.innerHTML = `<div class="empty">ซิงค์ไม่ครบ (เน็ตมีปัญหา?) — ส่วนที่เขียนไปแล้วย้อนกลับได้ด้วยปุ่ม "↩️ ย้อนกลับการซิงค์ล่าสุด" หรือกดตรวจแล้วซิงค์ใหม่ (ระบบเทียบรายการเดิมให้ ไม่เพิ่มซ้ำ)</div>`;
+    pv.innerHTML = `<div class="empty">ซิงค์ไม่ครบ (เน็ตมีปัญหา?) — ส่วนที่เขียนไปแล้วย้อนกลับได้ด้วยปุ่ม "ย้อนกลับการซิงค์ล่าสุด" หรือกดตรวจแล้วซิงค์ใหม่ (ระบบเทียบรายการเดิมให้ ไม่เพิ่มซ้ำ)</div>`;
     sfLastPlan = null; sfCtx = null;
   }finally{
     if(lock) await releaseLotSettleLock_();
@@ -25366,11 +25619,8 @@ function sfRenderStatus_(){
   if(!el || !sfDraft || !sfDraft.from) return;
   const st = sfPeriodStatus_();
   const pct = st.total ? Math.round(st.synced/st.total*100) : 0;
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-      <b style="font-size:13px;">${st.closable ? '✅ ซิงค์ครบทั้งงวดแล้ว — ปิดงวดได้' : '📝 งวดนี้ยังไม่ปิด (กรอกต่อได้เรื่อยๆ)'}</b>
-      <span style="font-size:12px;color:var(--text-dim);">กรอกครบ ${st.done}/${st.total} วัน • ซิงค์แล้ว ${st.synced}/${st.total} วัน${st.edited?` • แก้หลังซิงค์ ${st.edited} วัน`:''}</span>
-    </div>
-    <div style="height:6px;border-radius:6px;background:var(--border);margin-top:6px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--success);"></div></div>`;
+  el.innerHTML = `<div class="sfsy"><i class="li li-retry" aria-hidden="true"></i><div class="t"><b>${st.closable ? 'ซิงค์ครบทั้งงวดแล้ว ปิดงวดได้' : 'งวดนี้ยังไม่ปิด กรอกต่อได้'}</b>กรอกครบ ${st.done}/${st.total} วัน • ซิงค์แล้ว ${st.synced}/${st.total} วัน${st.edited?` • แก้หลังซิงค์ ${st.edited} วัน`:''}<div class="sfbar"><i style="width:${pct}%"></i></div></div></div>`;
+  const chip = sfDay && document.querySelector(`[data-sfchip="${sfDay}"]`); if(chip) chip.innerHTML = sfSyncChip_(sfDay);
   const closeBtn = document.getElementById('sfCloseBtn');
   if(closeBtn){ closeBtn.disabled = !st.closable; closeBtn.title = st.closable ? '' : 'ต้องซิงค์ครบทุกวันก่อน'; }
 }

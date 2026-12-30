@@ -15,7 +15,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   async function start(store, from, to) {
     const page = await openApp(browser, { store, date: to, viewport: { width: 420, height: 1400 } });
     await page.evaluate(() => { window.__confirms = []; window.__ans = true; window.confirm = m => { window.__confirms.push(m); return window.__ans; }; window.__toasts = []; const o = window.showToast; window.showToast = m => { window.__toasts.push(m); return o(m); }; });
-    await page.evaluate(() => { localStorage.removeItem('karmto_stockform_draft'); return switchTab('stockform'); });
+    await page.evaluate(() => { localStorage.removeItem('karmto_stockform_draft'); sfStep = 'all'; return switchTab('stockform'); });
     await page.evaluate(([a, b]) => { document.getElementById('sfFromNew').value = a; document.getElementById('sfToNew').value = b; document.getElementById('sfStartBtn').click(); }, [from, to]);
     await page.waitForFunction(() => !!document.getElementById('sfStatus') && document.getElementById('sfStatus').textContent.length > 0, null, { timeout: 15000 });
     return page;

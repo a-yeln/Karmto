@@ -14,7 +14,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     await page.evaluate((theme) => {
       if (theme) document.documentElement.setAttribute('data-theme', theme);
       if (!settings.expenseCategories.includes('ค่าสินค้า')) settings.expenseCategories.splice(settings.expenseCategories.length - 1, 0, 'ค่าสินค้า');
-      localStorage.removeItem('karmto_stockform_draft'); window.__confirms = []; window.__ans = true; window.confirm = m => { window.__confirms.push(m); return window.__ans; };
+      localStorage.removeItem('karmto_stockform_draft'); sfStep = 'all'; window.__confirms = []; window.__ans = true; window.confirm = m => { window.__confirms.push(m); return window.__ans; };
       window.__toasts = []; const o = window.showToast; window.showToast = m => { window.__toasts.push(String(m)); return o(m); };
       return switchTab('stockform');
     }, theme || null);

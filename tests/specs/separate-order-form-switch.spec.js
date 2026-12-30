@@ -74,7 +74,7 @@ const shotCard = async (page, name) => {
 const feeAll = page => page.evaluate(() => Object.fromEntries(Object.keys(window.__store).filter(k => /^day:/.test(k)).map(k => { const d = normalizeDay_(JSON.parse(JSON.stringify(window.__store[k]))); return [k, computeFeeTotals(d.orders, d)]; })));
 // สร้างร่างค้าง: 13 พิมพ์ p1=3 + สินค้าอื่นๆ "ซอส" → สลับไป 13T พิมพ์ p2=1 + "น้ำจิ้ม" (ผ่าน UI จริงทั้งหมด)
 async function addCustom(page, name, qty, price) {
-  await page.click('#customItemOpenBtn');
+  await page.click('#orderMoreBtn'); await page.click('#customItemOpenBtn');
   await page.fill('#customItemName', name); await page.fill('#customItemPrice', String(price)); await page.fill('#customItemQty', String(qty));
   await page.click('#customItemAddBtn');
 }
@@ -152,7 +152,7 @@ async function makeDrafts(page) {
     await openForm(page, '02');
     await resetW(page);
     const A = await form(page);
-    check('F2: 02 ไม่มีคู่ → ช่องแยกส่งเทา (aria-disabled) ข้อความ "ยังไม่เปิดใช้" ฝั่งปกติกดอยู่', A.sw[1].dis && /ยังไม่เปิดใช้/.test(A.sw[1].text) && A.sw[0].pressed === 'true' && !A.sw[0].dis, A.sw);
+    check('F2: 02 ไม่มีคู่ → ช่องแยกส่งเทา (aria-disabled) ไม่มีคำว่า "ยังไม่เปิดใช้"/"กำลังกรอก" ฝั่งปกติกดอยู่', A.sw[1].dis && !/ยังไม่เปิดใช้|กำลังกรอก/.test(A.sw[0].text + A.sw[1].text) && A.sw[0].pressed === 'true' && !A.sw[0].dis, A.sw);
     check('F2: ฟอร์มสาขาเดี่ยวเหมือนเดิม: ปุ่ม "บันทึกสาขานี้" ไม่มีป้ายม่วง data-side=main ช่องกรอกสินค้า 7 ช่อง + ปุ่ม "+ อื่นๆ"', A.save === 'บันทึกสาขานี้' && A.bar === '' && A.side === 'main' && A.nInputs === 7 && await page.evaluate(() => !!document.getElementById('customItemOpenBtn')), A);
     await clickSide(page, 'sep', { force: true });
     const T = await toasts(page);
@@ -199,7 +199,7 @@ async function makeDrafts(page) {
     await openForm(page, '13');
     const A = await form(page);
     const G = await page.evaluate(() => ({ hint: sepHint_('13'), partner: sepPartnerCode_('13'), m13S: sepMainCode_('13S') }));
-    check('F4: มีแต่ 13S (ไม่มี 13T) → 13 ไม่มีคู่: ช่องแยกส่งปิด "ยังไม่เปิดใช้", hint none, 13S ไม่ใช่ T คู่', A.sw[1].dis && /ยังไม่เปิดใช้/.test(A.sw[1].text) && G.hint === 'none' && G.partner === null && G.m13S === null, { sw: A.sw, G });
+    check('F4: มีแต่ 13S (ไม่มี 13T) → 13 ไม่มีคู่: ช่องแยกส่งปิด (ไม่มีข้อความ), hint none, 13S ไม่ใช่ T คู่', A.sw[1].dis && !/ยังไม่เปิดใช้|กำลังกรอก/.test(A.sw[0].text + A.sw[1].text) && G.hint === 'none' && G.partner === null && G.m13S === null, { sw: A.sw, G });
     await page.close();
   }
 
@@ -253,7 +253,7 @@ async function makeDrafts(page) {
     const cases = [
       ['เปลี่ยนวัน (loadForDate)', async page => { await page.evaluate(d => loadForDate(d), OTHER_DAY); }],
       ['✎ แก้ไขแถวในลิสต์', async page => { await page.click('#orderList [data-edit="02"]'); }],
-      ['ปุ่ม "ล้าง"', async page => { await page.evaluate(() => { window.confirm = () => true; }); await page.click('#clearRowBtn'); }],
+      ['ปุ่ม "ล้าง"', async page => { await page.evaluate(() => { window.confirm = () => true; }); await page.click('#orderMoreBtn'); await page.click('#clearRowBtn'); }],
       ['เลือกสาขาจากดรอปดาวน์', async page => { await page.selectOption('#branchPick', '05'); }],
       ['แตะสาขาในตาราง (openBranchForm_)', async page => { await page.evaluate(() => openBranchForm_('05')); }],
       ['OCR/ร่าง LINE เติมฟอร์ม', async page => { await page.evaluate(() => fillOrderFormFromParsed_({ branchCode: '05', items: [] }, document.getElementById('orderImageStatus'), false)); }],

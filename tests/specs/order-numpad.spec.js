@@ -26,7 +26,7 @@ const { launch, openApp, makeChecker } = require('../helpers');
       im: document.querySelector('.prodinput').getAttribute('inputmode') };
   });
   check('7 products in one row, keys >= 44px, no overflow, phone keyboard stays closed', g.n === 7 && g.one && g.ov && g.keyH >= 44 && g.im === 'none', g);
-  check('Header shows code + position; first product active; save grey until filled', g.code === '02' && /^สาขาที่ \d+ จาก \d+/.test(g.pos) && g.on === 'p1' && g.off, g);
+  check('Header shows code + position; first product active; save grey until filled', g.code === '02' && /^\d+\/\d+$/.test(g.pos) && g.on === 'p1' && g.off, g);
 
   await key('1'); await key('2'); await key('.'); await key('5'); await key('7');
   check('Pad types into the active product, 1 decimal max (what gets saved)', (await vals()) === '12.5||||||', await vals());
@@ -38,20 +38,41 @@ const { launch, openApp, makeChecker } = require('../helpers');
   check('ถัดไป and tapping a tile move the active product', (await vals()) === '12|4|||||20', await vals());
   await page.click('[data-optile="p2"]'); await key('6');
   check('Coming back to a filled product: first digit replaces the old value', (await vals()) === '12|6|||||20', await vals());
+  for (const w of [360, 390, 768]) for (const long of [0, 1]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    const h = await page.evaluate(async long => {
+      const b = document.getElementById('orderTopName'), was = b.textContent; if (long) b.textContent = 'ร้านส้มตำมหาชน'; await new Promise(r => setTimeout(r, 400));
+      const sm = document.querySelector('.o-nm small'), box = document.querySelector('.o-nm').getBoundingClientRect();
+      const o = { nameH: b.offsetHeight, fs: parseFloat(getComputedStyle(b).fontSize), smH: sm.offsetHeight, in: [...sm.children].every(x => !x.offsetWidth || x.getBoundingClientRect().right <= box.right + 1), dot: !document.getElementById('orderDirtyDot').hidden };
+      b.textContent = was; return o;
+    }, long);
+    check(`Branch header is 2 lines while unsaved (${w}px${long ? ', long name' : ''})`, h.nameH <= 26 && h.fs >= 12 && h.smH <= 24 && h.in && h.dot, h);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.focus('#productInputs .prodinput[data-pid="p2"]');
   await page.keyboard.press('Enter');
+  const menu = () => page.evaluate(() => { const m = document.getElementById('orderTools'), c = document.getElementById('orderFormCard').getBoundingClientRect(), r = m.getBoundingClientRect(); return { open: !m.hidden && r.height > 0, n: [...m.querySelectorAll('button')].filter(b => b.offsetHeight >= 44).length, in: r.left >= c.left && r.right <= c.right }; });
+  check('Extra options are hidden until เพิ่มเติม is tapped', !(await menu()).open);
+  await page.click('#orderMoreBtn'); const m1 = await menu();
+  check('เพิ่มเติม shows the three options inside the card', m1.open && m1.n === 3 && m1.in, m1);
+  await page.screenshot({ path: '/tmp/order-more.png' });
+  await page.keyboard.press('Escape'); const m2 = await menu(); await page.click('#orderMoreBtn'); await page.click('#orderPadDisp');
+  check('Esc or tapping elsewhere closes it', !m2.open && !(await menu()).open);
   check('Computer keyboard: Enter = next product', (await page.evaluate(() => document.querySelector('.op-t.on').dataset.optile)) === 'p3');
   check('Typing writes nothing', (await dayW()).length === 0);
 
   // ➕ สินค้าอื่น + หมายเหตุ
-  await page.click('#customItemOpenBtn');
+  await page.click('#orderMoreBtn'); await page.click('#customItemOpenBtn');
   await page.fill('#customItemName', 'หัวกระสุน'); await page.fill('#customItemPrice', '90'); await page.fill('#customItemQty', '2');
-  await page.click('#customItemOpenBtn'); await page.click('#saveRowBtn'); await page.waitForTimeout(200);
+  await page.click('#orderMoreBtn'); await page.click('#customItemOpenBtn'); await page.click('#saveRowBtn'); await page.waitForTimeout(200);
   check('Half-typed other item: ➕ keeps it and save refuses instead of dropping it from the bill', (await page.inputValue('#customItemName')) === 'หัวกระสุน' && (await dayW()).length === 0);
   await page.click('#customItemAddBtn');
   await page.click('[data-optile="p7"]');
-  await page.click('#orderNoteBtn');
+  await page.click('#orderMoreBtn'); await page.click('#orderNoteBtn');
   await page.fill('#orderItemNote', 'ไซส์ใหญ่ <b>'); await page.fill('#orderBillNote', 'ส่งก่อน 10 โมง'); await page.check('#orderBillNoteShow');
   await page.screenshot({ path: '/tmp/order-pad-note.png' });
+  await page.click('[data-notedone]');
+  check('เสร็จ folds the notes box and keeps the text', !(await page.isVisible('#orderItemNote')) && /ไซส์ใหญ่ <b>/.test(await page.textContent('#orderNotesBox')));
   check('Notes are staged only (no write before save)', (await dayW()).length === 0);
   await page.click('#saveRowBtn'); await waitSaved();
   const o = await order('02');
@@ -72,7 +93,7 @@ const { launch, openApp, makeChecker } = require('../helpers');
   await page.evaluate(() => { window.__store['day:' + currentDate].billingPaid = {'02': 123}; });
   await page.click('[data-ossedit]');
   await page.click('[data-optile="p1"]');
-  if (!(await page.isVisible('#orderItemNote'))) await page.click('#orderNoteBtn');
+  if (!(await page.isVisible('#orderItemNote'))) { await page.click('#orderMoreBtn'); await page.click('#orderNoteBtn'); }
   await page.fill('#orderItemNote', 'เล็ก');
   await page.click('#saveRowBtn'); await waitSaved();
   const paid = await page.evaluate(() => ({ n: window.__store['day:' + currentDate].itemNote['02'], warn: (document.querySelector('#orderSaveState .oss-warn') || {}).textContent }));
@@ -83,9 +104,9 @@ const { launch, openApp, makeChecker } = require('../helpers');
   await page.click('#branchPrevBtn'); check('‹ goes to the previous branch even when recorded', (await sel()) === '02', await sel());
   await page.click('#branchNextBtn'); check('› goes to the next branch', (await sel()) === '03', await sel());
   await key('9'); accept = false; const before = dlg.length;
-  await page.click('#branchPrevBtn'); await page.click('#clearRowBtn');
+  await page.click('#branchPrevBtn'); await page.click('#orderMoreBtn'); await page.click('#clearRowBtn');
   check('‹ and ล้าง ask first; cancel keeps the numbers', dlg.length === before + 2 && (await sel()) === '03' && (await vals()) === '9||||||', { dlg, v: await vals() });
-  accept = true; await page.click('#clearRowBtn');
+  accept = true; await page.click('#orderMoreBtn'); await page.click('#clearRowBtn');
   check('ล้าง empties the form', (await vals()) === '||||||', await vals());
 
   check('No page errors', errs.length === 0, errs);

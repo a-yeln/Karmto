@@ -17,7 +17,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
   await page.waitForTimeout(400);
   await page.evaluate(() => openBranchForm_('03'));
   await page.waitForTimeout(400);
-  const grid = await page.evaluate(() => ({ save: !!document.querySelector('#orderFormBtnRow #saveRowBtn'), clear: !!document.querySelector('#orderFormBtnRow #clearRowBtn'), other: !!document.querySelector('#orderTools #customItemOpenBtn') }));
+  const grid = await page.evaluate(() => ({ save: !!document.querySelector('#orderFormBtnRow #saveRowBtn'), clear: !!document.querySelector('#orderTools #clearRowBtn'), other: !!document.querySelector('#orderTools #customItemOpenBtn') }));
   check('Save + ล้าง sit in the number pad; สินค้าอื่น above it', grid.save && grid.clear && grid.other, grid);
   // re-render must keep the same buttons (listeners) — save still writes
   await page.evaluate(() => renderProductInputs());

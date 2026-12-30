@@ -4102,9 +4102,14 @@ html[data-theme=neon] .dbt-form .field + .field{border-color:var(--border);}
 [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(1){background:rgba(80,160,255,.14)!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(2){background:rgba(255,210,80,.12)!important;}
 [data-theme="neon"] #dashTrend .tr-grid > div .tr-k{color:#cfd6e6!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(1) b{color:#9CCBFF!important;} [data-theme="neon"] #dashTrend .tr-grid > div:nth-child(2) b{color:#FFD970!important;}
 @media (min-width:1000px){
-  .dash-wide-bento{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:dense;}
-  .dash-wide-bento > .dwtile.chart{grid-column:span 2!important;grid-row:span 2!important;}
-  .dash-wide-bento > .dwtile.kpi{grid-column:span 1!important;}
+  /* 30/12 AY: กำไรวันนี้ + ยอดขายวันนี้ อยู่คู่กันแถวบน • ด้านล่าง = กราฟ Fee ซ้าย + การ์ดเล็ก 3×2 ขวา (ไม่มีช่องโหว่) */
+  .dash-wide-bento{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+  .dash-wide-bento > .dwtile.hero{grid-column:span 3!important;}
+  .dash-wide-bento > .dwtile.chart{grid-column:span 3!important;grid-row:span 2!important;}
+  .dash-wide-bento > .dwtile.kpi.kpi{grid-column:span 1!important;}
+  .dwtile.rev-tile{display:flex;flex-direction:column;} .rev-tile .rev-spark{flex:1 1 44px;height:auto;min-height:44px;}
+  html[data-theme=sea][data-tmode=full] .dash-wide-bento > .dwtile.kpi.kpi{width:100%;max-width:142px;justify-self:center;align-self:center;}
+  html[data-theme=sea][data-tmode=full] #dashTrend{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;} html[data-theme=sea][data-tmode=full] #dashTrend .trendchart{flex:none;}
 }
 /* ข้อ 7: Fee รายเดือน — ซ่อนวันที่ยังไม่ถึง + แถบเดือน มีพื้น + มือถือเห็นครบทุกช่อง */
 .fee-mprog{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 12px;border-radius:14px;font-size:12.5px;font-weight:700;color:#3a4458;background:linear-gradient(90deg,#E8F3FF,#FFF8D9 60%,#FFEEF5);border:1.5px solid #CFE0F2;}
@@ -22516,7 +22521,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.1';
+const APP_BUILD = '2026-12-31.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

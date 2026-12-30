@@ -563,6 +563,12 @@ table.plain td.num{text-align:right;}
   .receipt .idblock{background:none;border-color:#ccc;}
   .receipt input{border:none!important;background:none!important;box-shadow:none!important;padding:0!important;}
 }
+/* ใบบิลบนจอแคบ: ย่อให้เห็นครบทั้งใบ ไม่ต้องเลื่อนขวา (fitReceipts_) — เฉพาะหน้าจอ; รูปที่บันทึก/พิมพ์ใช้ขนาดเต็มเดิม */
+@media screen{
+  .receipt.rfit{width:var(--rw);zoom:var(--rz);padding:16px 14px;}
+  .rc-fit:has(>.receipt.rfit){overflow-x:hidden;}
+  .receipt.rfit .rheadtop{gap:8px;} .receipt.rfit .rheadinfo .addr{margin-right:-28px;}
+}
 .receipt.snap-export .snap-val{display:inline-block;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;}.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .dash-metric{background:var(--surface-2);border:1px solid var(--border-soft);box-shadow:var(--dash-wide-shadow);border-radius:14px;padding:12px;}
 .dash-metric .dm-label{font-size:11.5px;color:var(--text-faint);margin-bottom:4px;}
@@ -5427,7 +5433,7 @@ function snapOpts_(scale, transparent){
         sp.className = 'snap-val'; sp.textContent = v;
         el.replaceWith(sp);
       });
-      doc.querySelectorAll('.receipt').forEach(r=>r.classList.add('snap-export'));
+      doc.querySelectorAll('.receipt').forEach(r=>{ r.classList.add('snap-export'); r.classList.remove('rfit'); }); // รูปที่ส่งลูกค้า = ขนาดเต็มเสมอ ไม่ใช่ขนาดที่ย่อบนจอ
     }catch(e){ /* วาดแบบเดิมต่อได้ */ }
   }};
 }
@@ -11261,7 +11267,7 @@ function compensationSlipText_(code, iso){
 function compensationSlipHtml_(code, iso){
   const bi = settings.billInfo, b = branchByCode(code), buyer = buyerInfoFor(b||{code});
   const items = compensationsOn_(iso, code);
-  return `<div class="scrollx"><div class="receipt" style="margin-top:10px;" id="receiptcard-cmp-${escapeHtml(code)}">
+  return `<div class="scrollx rc-fit"><div class="receipt" style="margin-top:10px;" id="receiptcard-cmp-${escapeHtml(code)}">
     <div class="rheadtop"><img src="${LOGO_DATA_URI}" alt="${escapeHtml(bi.sellerName)}" class="receiptlogo">
       <div class="rheadinfo"><div class="shopname">${escapeHtml(bi.sellerName)}</div><div class="addr">${escapeHtml(bi.sellerAddr1)}<br>${escapeHtml(bi.sellerAddr2)}<br>${receiptContactHtml_(bi.sellerContact)}</div></div>
       <div class="rheadmeta"><div class="rbillno">ใบส่งของชดเชย</div><div class="rdate">${formatDDMMYYYY(iso)}</div></div></div>
@@ -11300,6 +11306,7 @@ async function renderBackorderCard_(){
     ${slipCodes.map(c=>`<div data-cmpslip="${escapeHtml(c)}">${compensationSlipHtml_(c, iso)}
       <div style="display:flex;gap:8px;margin-top:8px;"><button class="btn secondary" data-cmpimg="${escapeHtml(c)}" style="width:auto;">🖼️ บันทึกเป็นรูปภาพ</button><button class="btn secondary" data-cmpcopy="${escapeHtml(c)}" style="width:auto;">คัดลอกข้อความ</button></div></div>`).join('')}
   </div>`;
+  fitReceipts_(wrap);
   if(!wrap.__wired){
     wrap.__wired = true;
     wrap.addEventListener('click', async e=>{
@@ -11487,6 +11494,7 @@ function togglePairReceipt_(code){
       <button class="rc-act" data-pairimg aria-label="บันทึกบิลรวมเป็นรูปภาพ"><span class="rc-ic" aria-hidden="true">🖼️</span>บันทึกเป็นรูปภาพ</button>
       <button class="rc-act" data-paircopy aria-label="คัดลอกข้อความบิลรวม"><span class="rc-ic" aria-hidden="true">📋</span>คัดลอกข้อความบิล</button>
     </div></div>`;
+  fitReceipts_(holder);
   holder.querySelector('[data-pairprint]').addEventListener('click', ()=>window.print());
   holder.querySelector('[data-pairimg]').addEventListener('click', ()=>saveReceiptAsImage('pair-'+code));
   holder.querySelector('[data-paircopy]').addEventListener('click', async ()=>{
@@ -11524,12 +11532,33 @@ function receiptCopyText_(data, iso, extra, sep, more){
 function receiptContactHtml_(t){
   return escapeHtml(t||'').replace(/\s*(line\b|ไลน์)/i, '<span class="r-gap" aria-hidden="true"></span>$1');
 }
+// ย่อใบบิลให้พอดีความกว้างจอ (แสดงผลบนจออย่างเดียว): จัดหน้าที่กว้างอย่างน้อย RC_MIN_W_ แล้วย่อลงเท่าที่ขาด — จอกว้างพออยู่แล้ว = ไม่แตะ
+const RC_MIN_W_ = 400;
+function fitReceipt_(box){
+  const rc = box.querySelector(':scope > .receipt'), avail = box.clientWidth;
+  if(!rc || !(avail > 0)) return;
+  rc.classList.remove('rfit');
+  if(rc.offsetWidth <= avail) return;
+  const w = Math.max(RC_MIN_W_, avail);
+  rc.style.setProperty('--rw', w+'px'); rc.style.setProperty('--rz', String(Math.floor(avail/w*1000)/1000));
+  rc.classList.add('rfit');
+}
+let rcFitRO_ = null;
+function fitReceipts_(root){
+  if(!root) return;
+  if(!rcFitRO_ && window.ResizeObserver) rcFitRO_ = new ResizeObserver(es=>es.forEach(e=>{
+    const b = e.target, w = b.clientWidth;
+    if(!b.isConnected){ rcFitRO_.unobserve(b); return; }
+    if(b._rcW !== w){ b._rcW = w; fitReceipt_(b); } // ความกว้างเปลี่ยนเท่านั้น (หมุนจอ/สลับคอลัมน์) กันวนซ้ำ
+  }));
+  root.querySelectorAll('.rc-fit').forEach(b=>{ b._rcW = b.clientWidth; fitReceipt_(b); if(rcFitRO_) rcFitRO_.observe(b); });
+}
 function buildReceiptCardHTML(code, iso, d, cardId, merged){
   iso = iso || currentDate; d = d || dayData;
   const {billNo, items, discLines, subtotal, extra, total, bi, buyer, claimNotes} = merged || computeReceiptData(code, iso, d);
   const hasBuyerInfo = !!(buyer.name || buyer.addr || buyer.tax);
   return `
-    <div class="scrollx"><div class="receipt" style="margin-top:10px;" id="${cardId || ('receiptcard-'+code)}">
+    <div class="scrollx rc-fit"><div class="receipt" style="margin-top:10px;" id="${cardId || ('receiptcard-'+code)}">
       <div class="rheadtop">
         <img src="${LOGO_DATA_URI}" alt="${escapeHtml(bi.sellerName)}" class="receiptlogo">
         <div class="rheadinfo">
@@ -11586,6 +11615,7 @@ async function toggleReceipt(code){
     </div>
     ${rcGroupsHtml_(code)}
     </div>`;
+  fitReceipts_(holder);
   const {items, discLines, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code);
   // กลุ่มช่องกรอกใต้บิล: เปิดได้ทีละกลุ่ม แตะซ้ำ = พับ (แค่เปิด/ปิด ไม่เขียนข้อมูล)
   holder.querySelectorAll('[data-rcgrp]').forEach(btn=>btn.addEventListener('click', ()=>{
@@ -11710,6 +11740,7 @@ async function toggleBranchDetailReceipt(iso, code){
       <button class="btn secondary" data-bdsavebillimg="1" style="width:auto;">🖼️ บันทึกเป็นรูปภาพ</button>
       <button class="btn secondary" data-bdcopybill="1" style="width:auto;">คัดลอกข้อความบิล</button>
     </div>`;
+  fitReceipts_(holder);
   const {items, discLines, subtotal, extra, total, bi, buyer, billNo, claimNotes} = computeReceiptData(code, iso, d);
   holder.querySelector('[data-bdsavebillimg]').addEventListener('click', async ()=>{
     const node = document.getElementById(cardId);
@@ -22241,7 +22272,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-30.1';
+const APP_BUILD = '2026-12-30.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

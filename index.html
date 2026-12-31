@@ -7477,9 +7477,9 @@ function renderOrderFormGroup_(code){
   const newRow = hint==='none' ? sepNewRow_(g.main) : null; // ยังไม่มี T คู่ แต่แตะแล้วเปิดใช้ได้เลย (openSepPair_)
   const sepCode = g.sep || (hint.startsWith('unticked:') ? hint.slice(9) : (newRow ? newRow.code : null));
   const sepDisabled = hint !== 'pair' && !newRow;
-  const sepFallback = sepOpening_ ? 'กำลังเปิด…' : hint==='pair' ? 'แตะเพื่อสลับ' : (hint.startsWith('unticked:') ? 'ยังไม่ได้ติ๊กแยกส่ง' : (newRow ? 'แตะเปิด' : ''));
+  const sepFallback = sepOpening_ ? 'กำลังเปิด…' : (hint.startsWith('unticked:') ? 'ยังไม่ได้ติ๊กแยกส่ง' : ''); // AY 31/12: ไม่ต้องมีคำว่า "แตะเปิด"/"แตะเพื่อสลับ"
   sw.innerHTML =
-    `<button type="button" class="seg${mainActive?' on-main':''}" data-sepside="main" aria-pressed="${mainActive}"><span class="t">📦 ส่งปกติ ${escapeHtml(g.main)}</span>${sub(g.main, mainActive, 'แตะเพื่อสลับ')}</button>` +
+    `<button type="button" class="seg${mainActive?' on-main':''}" data-sepside="main" aria-pressed="${mainActive}"><span class="t">📦 ส่งปกติ ${escapeHtml(g.main)}</span>${sub(g.main, mainActive, '')}</button>` +
     `<button type="button" class="seg${!mainActive?' on-sep':''}${sepDisabled?' dis':''}${newRow?' add':''}${sepOpening_?' busy':''}" data-sepside="sep" data-sephint="${escapeHtml(hint)}" aria-pressed="${!mainActive}"${sepDisabled?' aria-disabled="true"':''}><span class="t">🚚 แยกส่ง${sepCode?' '+escapeHtml(sepCode):''}</span>${sub(g.sep, !mainActive, sepFallback)}</button>`;
 }
 function sepBlockedMsg_(main, hint){
@@ -23407,7 +23407,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.13';
+const APP_BUILD = '2026-12-31.14';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

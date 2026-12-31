@@ -3182,7 +3182,7 @@ html[data-theme=neon] .h3-info{background:#1B1236;color:#C9A6FF;}
 .h3-info.lf-i{margin-left:0;padding:0;width:44px;height:44px;margin-block:-10px;border:0;background:none!important;box-shadow:none;}
 .h3-info.lf-i span{display:grid;place-items:center;width:22px;height:22px;margin:auto;border-radius:50%;background:#ddd2ff;color:#43318f;font-weight:800;font-size:13px;}
 @container (min-width:600px){.lf-wrap{display:grid;grid-template:"l r" auto "p e" 1fr/1.08fr 1fr;gap:0 14px;align-items:start;}.lf-l{grid-area:l;}.lf-r{grid-area:r;}.lf-e{grid-area:e;align-self:end;}.lf-pad{display:grid;grid-area:p;margin-top:0;}.lf-scene{height:172px;}.lf-truck{bottom:24px;}}
-@container (max-width:345px){.lf-truck{zoom:.88;}#lotForm #lotBuyDate{padding:0 5px;font-size:16px;}.lf-o b{font-size:14px;}}
+@container (max-width:345px){.lf-truck{zoom:.88;}#lotForm #lotBuyDate{padding:0 5px;font-size:16px;}.lf-row{gap:4px;grid-template-columns:26px 57px auto 54px minmax(0,1fr) 26px;}.lf-row .lf-x{width:26px;}.lf-row b{font-size:15px;}.lf-o b{font-size:14px;}}
 @media (prefers-reduced-motion:reduce){.lf-truck,.lf-bin u span,.lf-wh{animation:none!important;}}
 /* ตารางต้นทุนซื้อ: บรรทัดเดียวต่อรายการ + ปุ่มแก้ไขมุมบน */
 table.purch-table .pt-sub{display:none;}
@@ -17034,11 +17034,41 @@ function lotFormInit_(){
 }
 // แกนบันทึกบิลล็อต 1 ใบ (ล็อตต่อสินค้า + บิลสินค้า + บิลขนส่ง + บันทึกกิจกรรม) — ใช้ร่วมกันระหว่างฟอร์ม "เพิ่มล็อตใหม่"
 // กับ "นำเข้าบิลล็อตเป็นก้อน" ให้ข้อมูลที่ได้เหมือนกันทุกตัวอักษร (ล็อตใหม่ draws:[] เสมอ ไม่มีการตัดต้นทุนอัตโนมัติ)
-async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTotal, transportPayee, transportPayeeNote, note}){
+// billId นี้มีอะไรถึงเซิร์ฟเวอร์แล้วบ้าง (อ่านสด) — อ่านไม่ได้/ยังมีคิวออฟไลน์ค้าง = throw ห้ามเดา
+async function lotBillOnServer_(billId){
+  if(isOffline_() || readOfflineQueue_().length > 0) throw new Error('lot bill: offline');
+  const mine = async (key, cache)=>(await readLotBillKeyFresh_(key, (cache||[]).length)).filter(x=>x && String(x.billId)===String(billId));
+  const lotRows = await mine('rawLots', rawLotsCache_);
+  return {lotRows, lots: lotRows.length>0, product: (await mine('lotProductBills', lotProductBillsCache_)).length>0, transport: (await mine('lotTransportBills', lotTransportBillsCache_)).length>0};
+}
+// ล็อตที่ลงระบบแล้ว → ตัวเลขบิลรูปเดียวกับฟอร์ม (ค่าขนส่ง = ผลรวม extra; เศษปัดของการแบ่ง ≤ 10 สต. ใช้ยอดในฟอร์ม)
+function lotBillFromLots_(lots, bill){
+  const ship = Math.round(lots.reduce((s,l)=>s+Number(l.extra||0), 0)*100)/100, near = v=>Math.abs(ship-v)<0.1;
+  return {...bill, seller: lots[0].seller||'', sellerNote: lots[0].sellerNote||'', buyDate: lots[0].buyDate,
+    rows: lots.map(l=>({productId:l.productId, qty:String(l.qtyTotal), price:String(l.pricePerKg)})),
+    transportTotal: near(bill.transportTotal) ? bill.transportTotal : near(Math.round(ship)) ? Math.round(ship) : ship};
+}
+const lotBillCoreSig_ = b => JSON.stringify([b.seller, b.buyDate, Number(b.transportTotal||0), b.rows.map(r=>[r.productId, Number(r.qty), Number(r.price)].join('/')).sort()]);
+// บิลจากฟอร์มที่บันทึกพลาดกลางทาง {billId, sig, bill} — กดซ้ำใช้ billId เดิม เติมเฉพาะส่วนที่ยังไม่ถึง ไม่ได้ล็อต/บิลซ้ำ
+// เก็บในเครื่องด้วย: ปิดแอป/รีเฟรชแล้วพิมพ์ใหม่ก็ยังรู้ว่ามีบิลค้าง
+let lotPendingBill_ = null;
+try{ const v = JSON.parse(localStorage.getItem('karmto_lot_pending')); if(v && isSafeLotBillId_(v.billId) && v.bill && Array.isArray(v.bill.rows)) lotPendingBill_ = v; }catch(_){}
+function setLotPending_(v){
+  lotPendingBill_ = v;
+  try{ if(v) localStorage.setItem('karmto_lot_pending', JSON.stringify(v)); else localStorage.removeItem('karmto_lot_pending'); }catch(_){}
+}
+async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTotal, transportPayee, transportPayeeNote, note, billId = uid('bill'), retryBillId}){
     const carrier = String(transportPayeeNote||'').trim().slice(0, LOT_CARRIER_MAX);
     const validRows = rows;
     const totalQtyAll = validRows.reduce((s,r)=>s+Number(r.qty), 0);
-    const billId = uid('bill');
+    // กดซ้ำ: อ่านสดก่อนเขียน ส่วนที่มีแล้วข้าม (ไม่แตะบิลที่อาจติ๊กจ่าย/ล็อตที่อาจเบิกไปแล้ว) อ่านไม่ได้ = throw ก่อนเขียนอะไร
+    const had = retryBillId ? await lotBillOnServer_(billId) : {};
+    if(had.lots){ // ล็อตที่ลงแล้วต้องตรงกับบิลที่กำลังจะเติม ไม่งั้นได้ล็อตเลขเก่าคู่กับบิลเลขใหม่
+      const now = {seller, sellerNote, buyDate, rows, transportTotal, transportPayee, transportPayeeNote, note}, real = lotBillFromLots_(had.lotRows, now);
+      if(lotBillCoreSig_(real)!==lotBillCoreSig_(now)){ const e = new Error('lot bill: saved lots differ'); e.lotSaved = real; throw e; }
+    }
+    // ลบรหัสเดิม + เพิ่ม ทุกครั้ง: คำขอแรกที่ถึงเซิร์ฟเวอร์ช้ากว่าคำขอกดซ้ำ ก็ยังได้แค่ชุดเดียว
+    const add = o => [{remove:{matchField:'id', matchValue:o.id}}, {push:o}];
     const productLabels = [];
     let productAmountTotal = 0;
     const newLots = [];
@@ -17055,41 +17085,23 @@ async function saveLotBillCore_({seller, sellerNote, buyDate, rows, transportTot
         ...(transportTotal>0 ? {transPayeeNote: carrier} : {})
       });
     });
-    // เดิม toast ตอน error บอกว่า "ข้อมูลที่กรอกไว้ยังอยู่ ยังไม่หาย" ทุกครั้งไม่ว่าจะพังตรงจุดไหนในลำดับบันทึก 3 ขั้นนี้
-    // (ล็อต → บิลสินค้า → บิลขนส่ง) ถ้า rawLots สำเร็จไปแล้วแต่ขั้นถัดไปพัง ของจริงถูกบันทึกไปแล้วบนเซิร์ฟเวอร์ แต่ toast
-    // บอกให้ "กดบันทึกอีกครั้ง" — เพราะ billId สุ่มใหม่ทุกครั้ง กดซ้ำจะสร้างล็อต/สต๊อกซ้ำสอง (ของจริงไม่ได้มี 2 เท่า)
-    // ตอนนี้ถ้าขั้นหลังพัง จะลบส่วนที่เพิ่งบันทึกไปแล้วออกก่อน (ด้วย billId เดียวกัน) กันกดซ้ำแล้วซ้ำสอง — เขียนแต่ละขั้น
-    // แบบล็อกกันชนกันฝั่งเซิร์ฟเวอร์ (patchOps push) แทนโหลดทั้งก้อนมาต่อท้ายเองแล้วเขียนทับทั้งอาเรย์ ไม่ต้องโหลด rawLots
-    // มาก่อนด้วยซ้ำเพราะล็อตใหม่ทุกตัวมี id ไม่ซ้ำกับของเดิมอยู่แล้ว (ผูกกับ billId ที่สุ่มใหม่)
-    let rawLotsSaved = false, productBillsSaved = false;
+    // บันทึก 3 ขั้น (ล็อต → บิลสินค้า → บิลขนส่ง) พังกลางทางได้ และคำขอที่เห็นเป็น error อาจถึงเซิร์ฟเวอร์จริง (withApiTimeout
+    // ไม่ได้ยกเลิกคำขอ) จึงห้ามลบ "ทำความสะอาด" — กดซ้ำด้วย billId เดิมแล้วเติมเฉพาะส่วนที่ขาดแทน
     try{
-      await writeRootArrayOp_('rawLots', newLots.map(l=>({push:l})), arr=>{rawLotsCache_=arr;});
-      rawLotsSaved = true;
-      await writeRootArrayOp_('lotProductBills', {push:{id:'lp'+billId, billId, seller, sellerNote, amount: productAmountTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}}, arr=>{lotProductBillsCache_=arr;});
-      productBillsSaved = true;
-      if(transportTotal>0){
-        await writeRootArrayOp_('lotTransportBills', {push:{id:uid('lt'), billId, payee: transportPayee, payeeNote: carrier, amount: transportTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}}, arr=>{lotTransportBillsCache_=arr;});
+      if(!had.lots){
+        await writeRootArrayOp_('rawLots', newLots.flatMap(add), arr=>{rawLotsCache_=arr;});
+      }
+      if(!had.product){
+        await writeRootArrayOp_('lotProductBills', add({id:'lp'+billId, billId, seller, sellerNote, amount: productAmountTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}), arr=>{lotProductBillsCache_=arr;});
+      }
+      if(transportTotal>0 && !had.transport){
+        await writeRootArrayOp_('lotTransportBills', add({id:'lt'+billId, billId, payee: transportPayee, payeeNote: carrier, amount: transportTotal, buyDate, productLabel: productLabels.join(' '), paid:false, paidDate:null}), arr=>{lotTransportBillsCache_=arr;});
       }
       logActivity_(`ซื้อล็อตใหม่ ${productLabels.join(' ')} ${seller||''} ${money(productAmountTotal)}${transportTotal>0?` + ค่าขนส่ง ${money(transportTotal)}`:''} — ซื้อวันที่ ${formatDDMMYYYY(buyDate)}`.replace(/\s+/g,' '));
     }catch(stepErr){
-      // ก่อนจะ "ลบทำความสะอาด" ส่วนที่คิดว่าไม่สำเร็จ ต้องเช็คก่อนว่าจริงๆ แล้วมันไปถึงเซิร์ฟเวอร์หรือเปล่า (เหตุผลเดียวกับ
-      // confirmLotSettle_ — withApiTimeout ไม่ได้ยกเลิก request จริง คำขอที่ client เห็นเป็น error อาจสำเร็จบนเซิร์ฟเวอร์จริงๆ
-      // ก็ได้ ถ้าลบทั้งที่จริงบันทึกสำเร็จแล้ว จะเป็นการทำลายล็อต/บิลที่เพิ่งสร้างสำเร็จไปเองแบบเงียบๆ ทั้งที่ของจริงมีอยู่)
-      let freshProductBills = null, freshRawLots = null;
-      try{ const r = await window.storage.get('lotProductBills'); freshProductBills = JSON.parse(r.value); }catch(_){}
-      try{ const r = await window.storage.get('rawLots'); freshRawLots = JSON.parse(r.value); }catch(_){}
-      if(productBillsSaved){
-        const stillThere = Array.isArray(freshProductBills) && freshProductBills.some(b=>b.id==='lp'+billId);
-        if(!stillThere){
-          try{ await writeRootArrayOp_('lotProductBills', {remove:{matchField:'billId', matchValue:billId}}, arr=>{lotProductBillsCache_=arr;}); }catch(_){}
-        }else{ lotProductBillsCache_ = freshProductBills; }
-      }
-      if(rawLotsSaved){
-        const stillThere = Array.isArray(freshRawLots) && freshRawLots.some(l=>l.billId===billId);
-        if(!stillThere){
-          try{ await writeRootArrayOp_('rawLots', {remove:{matchField:'billId', matchValue:billId, matchAll:true}}, arr=>{rawLotsCache_=arr;}); }catch(_){}
-        }else{ rawLotsCache_ = freshRawLots; }
-      }
+      // แค่อัปเดตแคชจากของสด (อ่านไม่ได้ = ปล่อยไว้)
+      try{ const r = await window.storage.get('lotProductBills'); const v = JSON.parse(r.value); if(Array.isArray(v)) lotProductBillsCache_ = v; }catch(_){}
+      try{ const r = await window.storage.get('rawLots'); const v = JSON.parse(r.value); if(Array.isArray(v)) rawLotsCache_ = v; }catch(_){}
       throw stepErr;
     }
     return {productLabels, productAmountTotal};
@@ -17110,6 +17122,15 @@ async function lotTruckGo_(){
   tr.classList.remove('bump'); tr.classList.add('go');
   await new Promise(r=>setTimeout(r, 1100));
   tr.classList.remove('go');
+}
+// เอาตัวเลขบิลที่ค้างกลับมาใส่ฟอร์ม (แถวสินค้าอื่นคงไว้) — ไม่บันทึกเอง
+function restoreLotPending_(){
+  const b = lotPendingBill_.bill, set = (id, v)=>{ document.getElementById(id).value = v; };
+  set('lotSeller', b.seller); set('lotSellerNote', b.sellerNote); document.getElementById('lotSellerNote').dataset.typed = '1';
+  set('lotBuyDate', b.buyDate); set('lotNote', b.note);
+  set('lotTransportTotal', b.transportTotal||''); set('lotTransportPayee', b.transportPayee); set('lotTransportPayeeNote', b.transportPayeeNote);
+  lotFormRows = b.rows.map(r=>({...r, rid: ++lotFormRowSeq})).concat(lotFormRows.filter(r=>r.customName!==undefined));
+  renderLotItemRows();
 }
 async function addLot(){
   if(addLotInFlight) return; // กันกดซ้ำ/บันทึกซ้ำตอนรอ apps script ตอบกลับ
@@ -17137,7 +17158,26 @@ async function addLot(){
   const btn = document.getElementById('addLotBtn');
   const btnOrigText = btn.textContent;
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  const bill = {seller, sellerNote, buyDate, rows: validRows.map(r=>({productId:r.productId, qty:r.qty, price:r.price})), transportTotal, transportPayee, transportPayeeNote, note};
+  const sig = JSON.stringify(bill);
   try{
+    if(validRows.length && lotPendingBill_ && lotPendingBill_.sig!==sig){
+      // ตัวเลขไม่ตรงกับบิลที่ค้างอยู่: ถ้าของเดิมถึงเซิร์ฟเวอร์แล้วแม้บางส่วน ห้ามเขียนทับหรือสร้างใบใหม่เงียบๆ
+      let on = null;
+      try{ on = await lotBillOnServer_(lotPendingBill_.billId); }catch(_){}
+      if(!on){ showToast('เช็คบิลที่ค้างอยู่ไม่ได้ (เน็ตมีปัญหา?) ยังไม่ได้บันทึกอะไร ลองกดอีกครั้ง'); return; }
+      if(on.lots || on.product || on.transport){
+        const o = lotPendingBill_.bill, full = on.lots && on.product && (on.transport || !(o.transportTotal>0));
+        const what = `บิลก่อนหน้า ${o.seller} วันที่ ${formatDDMMYYYY(o.buyDate)} ค่าสินค้า ${money(o.rows.reduce((s,r)=>s+Number(r.qty)*Number(r.price), 0))}`;
+        if(full){
+          if(!confirm(`${what} ลงระบบครบแล้ว\n\nตกลง = ที่กรอกอยู่เป็นอีกบิล บันทึกเพิ่ม\nยกเลิก = ไม่บันทึก (ถ้าแค่จะแก้ตัวเลขบิลเดิม ให้แก้ที่รายการล็อต)`)) return;
+          setLotPending_(null);
+        }else{
+          if(confirm(`${what} ลงระบบไปแล้วบางส่วน ยังไม่ครบ\n\nตกลง = เอาตัวเลขบิลนั้นกลับมา แล้วกดบันทึกให้ครบก่อน\nยกเลิก = ยังไม่บันทึกอะไร`)) restoreLotPending_();
+          return;
+        }
+      }
+    }
     if(others.length){
       // บิลผู้ขายของวันนั้นจ่ายแล้ว = ห้ามเพิ่มรายการเงียบๆ (เช็คข้อมูลสดก่อนเขียนอะไรทั้งหมด รวมล็อต)
       let fresh = null;
@@ -17150,7 +17190,17 @@ async function addLot(){
       if(paid){ showToast(`บิล ${seller} วันที่ ${formatDDMMYYYY(buyDate)} จ่ายแล้ว ${money(paid.amount)} เพิ่มสินค้าอื่นไม่ได้ — ยังไม่ได้บันทึกอะไร เปลี่ยนบิลเป็นรอจ่ายที่ 🧾 สรุปบิลก่อน`); return; }
     }
     if(validRows.length){
-      await saveLotBillCore_({seller, sellerNote, buyDate, rows: validRows, transportTotal, transportPayee, transportPayeeNote, note});
+      const retryBillId = lotPendingBill_ && lotPendingBill_.billId;
+      const billId = retryBillId || uid('bill');
+      setLotPending_({billId, sig, bill});
+      try{ await saveLotBillCore_({...bill, billId, retryBillId}); }
+      catch(e){
+        if(!e || !e.lotSaved) throw e;
+        // บิลค้าง = ตัวเลขที่ลงระบบจริง กดบันทึกครั้งถัดไปจะถามก่อนเสมอ
+        setLotPending_({billId, sig: JSON.stringify(e.lotSaved), bill: e.lotSaved});
+        showToast('ล็อตที่ลงระบบไปแล้วตัวเลขไม่ตรงกับในฟอร์ม — ยังไม่ได้บันทึกเพิ่ม กดบันทึกอีกครั้งเพื่อเลือก'); return;
+      }
+      setLotPending_(null);
       // ล็อตลงแล้ว: เอาออกจากฟอร์มทันที ถ้าสินค้าอื่นข้างล่างบันทึกพลาด กดซ้ำจะไม่ได้ล็อตเบิ้ล
       lotsSaved = true;
       lotFormRows = lotFormRows.filter(r=>!validRows.includes(r));
@@ -17180,7 +17230,7 @@ async function addLot(){
     if(!lotFormRows.length) setCardFoldByH3('เพิ่มล็อตใหม่', true); // บันทึกสำเร็จแล้วให้พับฟอร์มกลับไว้เสมอ ไม่ใช่แค่ค่าเริ่มต้นตอนโหลดหน้าครั้งแรก
   } catch(e){
     const lotsOk = !validRows.length || lotsSaved, othersOk = !others.length || othersSaved;
-    showToast(lotsOk && othersOk ? 'บันทึกแล้วครบ แต่หน้าจอโหลดไม่สำเร็จ — รีเฟรชหน้า ไม่ต้องกรอกซ้ำ' : lotsSaved ? 'ล็อตบันทึกแล้ว แต่สินค้าอื่นยังไม่ลง — กดบันทึกอีกครั้งเฉพาะแถวที่เหลือ' : 'บันทึกล็อตไม่สำเร็จ (เน็ตมีปัญหา?) ลองกดบันทึกอีกครั้ง — ข้อมูลที่กรอกไว้ยังอยู่ ยังไม่หาย');
+    showToast(lotsOk && othersOk ? 'บันทึกแล้วครบ แต่หน้าจอโหลดไม่สำเร็จ — รีเฟรชหน้า ไม่ต้องกรอกซ้ำ' : lotsSaved ? 'ล็อตบันทึกแล้ว แต่สินค้าอื่นยังไม่ลง — กดบันทึกอีกครั้งเฉพาะแถวที่เหลือ' : 'บันทึกล็อตไม่สำเร็จ (เน็ตมีปัญหา?) กดบันทึกอีกครั้งได้เลย ตัวเลขยังอยู่ และจะไม่ลงซ้ำ');
     if(lotsSaved && !othersOk){ renderLotItemRows(); renderLotProductBillList(); renderLotTransportList(); renderLotList(); }
   } finally {
     addLotInFlight = false;
@@ -23278,7 +23328,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.11';
+const APP_BUILD = '2026-12-31.12';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

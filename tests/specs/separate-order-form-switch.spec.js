@@ -152,7 +152,7 @@ async function makeDrafts(page) {
     await resetW(page);
     await openForm(page, '02');
     const A = await form(page);
-    check('F2: 02 ไม่มีคู่ → ช่องแยกส่งแตะได้ "แยกส่ง 02T แตะเปิด" ฝั่งปกติกดอยู่', !A.sw[1].dis && /แยกส่ง \+?02T/.test(A.sw[1].text) && /แตะเปิด/.test(A.sw[1].text) && A.sw[0].pressed === 'true', A.sw);
+    check('F2: 02 ไม่มีคู่ → ช่องแยกส่งแตะได้ "แยกส่ง 02T" ไม่มีคำว่า "แตะ…" ฝั่งปกติกดอยู่', !A.sw[1].dis && /แยกส่ง \+?02T/.test(A.sw[1].text) && !/แตะ/.test(A.sw[0].text + A.sw[1].text) && A.sw[0].pressed === 'true', A.sw);
     check('F2: ฟอร์มสาขาเดี่ยวเหมือนเดิม: ปุ่ม "บันทึกสาขานี้" ไม่มีป้ายม่วง data-side=main ช่องกรอกสินค้า 7 ช่อง + ปุ่ม "+ อื่นๆ"', A.save === 'บันทึกสาขานี้' && A.bar === '' && A.side === 'main' && A.nInputs === 7 && await page.evaluate(() => !!document.getElementById('customItemOpenBtn')), A);
     check('F2: แค่เปิดฟอร์มไม่เขียนอะไรเลย และจำนวนสาขาเท่าเดิม', (await wr(page)).length === 0 && await page.evaluate(() => settings.branches.length) === n0);
     await page.close();

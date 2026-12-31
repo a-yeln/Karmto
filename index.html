@@ -3182,7 +3182,7 @@ html[data-theme=neon] .h3-info{background:#1B1236;color:#C9A6FF;}
 .h3-info.lf-i{margin-left:0;padding:0;width:44px;height:44px;margin-block:-10px;border:0;background:none!important;box-shadow:none;}
 .h3-info.lf-i span{display:grid;place-items:center;width:22px;height:22px;margin:auto;border-radius:50%;background:#ddd2ff;color:#43318f;font-weight:800;font-size:13px;}
 @container (min-width:600px){.lf-wrap{display:grid;grid-template:"l r" auto "p e" 1fr/1.08fr 1fr;gap:0 14px;align-items:start;}.lf-l{grid-area:l;}.lf-r{grid-area:r;}.lf-e{grid-area:e;align-self:end;}.lf-pad{display:grid;grid-area:p;margin-top:0;}.lf-scene{height:172px;}.lf-truck{bottom:24px;}}
-@container (max-width:345px){.lf-truck{zoom:.88;}#lotForm #lotBuyDate{padding:0 5px;font-size:16px;}.lf-o b{font-size:14px;}}
+@container (max-width:345px){.lf-truck{zoom:.88;}#lotForm #lotBuyDate{padding:0 5px;font-size:16px;}.lf-row{gap:4px;grid-template-columns:26px 57px auto 54px minmax(0,1fr) 26px;}.lf-row .lf-x{width:26px;}.lf-row b{font-size:15px;}.lf-o b{font-size:14px;}}
 @media (prefers-reduced-motion:reduce){.lf-truck,.lf-bin u span,.lf-wh{animation:none!important;}}
 /* ตารางต้นทุนซื้อ: บรรทัดเดียวต่อรายการ + ปุ่มแก้ไขมุมบน */
 table.purch-table .pt-sub{display:none;}
@@ -23328,7 +23328,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.11';
+const APP_BUILD = '2026-12-31.12';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});

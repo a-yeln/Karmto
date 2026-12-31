@@ -1895,6 +1895,9 @@ html[data-theme=neon] .sfchip{background:#14232B;border-color:#8F7C3C;color:#F3E
 .osw .seg.on-sep .osw-dot{background:#fff;}
 /* ปิดใช้ = เส้นประ + พื้นโปร่ง (ไม่ใช้ opacity — ตัวหนังสืออ่านต้องผ่าน AA) */
 .osw .seg.dis{cursor:default;background:transparent;border:1.5px dashed color-mix(in srgb,var(--text-faint) 75%,transparent);box-shadow:none;}
+/* ยังไม่มีแยกส่ง แต่แตะเพื่อเปิดได้ = เส้นประม่วง */
+.osw .seg.add{border:1.5px dashed var(--sep-fill);}
+.osw .seg.busy{cursor:progress;}
 .osw .seg:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .osw-bar{display:none;position:absolute;top:-19px;left:50%;transform:translateX(-50%);z-index:2;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--sep-fill);color:#fff;font-weight:700;font-size:14px;line-height:1.35;border-radius:999px;padding:4px 16px 3px;box-shadow:0 2px 0 rgba(60,25,90,.5);}
 #orderFormCard[data-side="sep"]{--card-bg:var(--c-lav);--card-bd:var(--b-lav);margin-top:26px;scroll-margin-top:calc(var(--stick-h,130px) + 34px);box-shadow:0 0 0 3px var(--sep-fill),0 3px 0 rgba(60,25,90,.28),0 10px 22px rgba(151,87,184,.14);}
@@ -7471,12 +7474,76 @@ function renderOrderFormGroup_(code){
     return !active && fallback ? `<span class="sub">${escapeHtml(fallback)}</span>` : '';
   };
   const mainActive = g.side==='main';
-  const sepCode = g.sep || (hint.startsWith('unticked:') ? hint.slice(9) : null);
-  const sepDisabled = hint !== 'pair';
-  const sepFallback = hint==='pair' ? 'แตะเพื่อสลับ' : (hint.startsWith('unticked:') ? 'ยังไม่ได้ติ๊กแยกส่ง' : '');
+  const newRow = hint==='none' ? sepNewRow_(g.main) : null; // ยังไม่มี T คู่ แต่แตะแล้วเปิดใช้ได้เลย (openSepPair_)
+  const sepCode = g.sep || (hint.startsWith('unticked:') ? hint.slice(9) : (newRow ? newRow.code : null));
+  const sepDisabled = hint !== 'pair' && !newRow;
+  const sepFallback = sepOpening_ ? 'กำลังเปิด…' : hint==='pair' ? 'แตะเพื่อสลับ' : (hint.startsWith('unticked:') ? 'ยังไม่ได้ติ๊กแยกส่ง' : (newRow ? 'แตะเปิด' : ''));
   sw.innerHTML =
     `<button type="button" class="seg${mainActive?' on-main':''}" data-sepside="main" aria-pressed="${mainActive}"><span class="t">📦 ส่งปกติ ${escapeHtml(g.main)}</span>${sub(g.main, mainActive, 'แตะเพื่อสลับ')}</button>` +
-    `<button type="button" class="seg${!mainActive?' on-sep':''}${sepDisabled?' dis':''}" data-sepside="sep" data-sephint="${escapeHtml(hint)}" aria-pressed="${!mainActive}"${sepDisabled?' aria-disabled="true"':''}><span class="t">🚚 แยกส่ง${sepCode?' '+escapeHtml(sepCode):''}</span>${sub(g.sep, !mainActive, sepFallback)}</button>`;
+    `<button type="button" class="seg${!mainActive?' on-sep':''}${sepDisabled?' dis':''}${newRow?' add':''}${sepOpening_?' busy':''}" data-sepside="sep" data-sephint="${escapeHtml(hint)}" aria-pressed="${!mainActive}"${sepDisabled?' aria-disabled="true"':''}><span class="t">🚚 แยกส่ง${sepCode?' '+escapeHtml(sepCode):''}</span>${sub(g.sep, !mainActive, sepFallback)}</button>`;
+}
+function sepBlockedMsg_(main, hint){
+  return String(hint||'').startsWith('unticked:') ? `${hint.slice(9)} ยังไม่ได้ติ๊กแยกส่งในตั้งค่า — ระบบไม่ติ๊กให้`
+    : /^\d+$/.test(main) ? `สาขา ${main} เลขซ้ำกับสาขาอื่น — เปิดแยกส่งไม่ได้` : `${main} ไม่ใช่สาขารหัสตัวเลข — เปิดแยกส่งไม่ได้`;
+}
+// ---- เปิดใช้แยกส่งจากหน้าออเดอร์ (AY สั่ง 31/12): แตะ "แยกส่ง" ของสาขาที่ยังไม่มี T คู่ = สร้างแถว T ในตั้งค่าแล้วสลับไปให้เลย ----
+// สร้างเฉพาะตอน AY แตะเท่านั้น • อ่านรายชื่อสาขาสดก่อนเสมอ • เพิ่มแถวเดียวด้วย patchOps ห้ามเขียนทับรายชื่อทั้งก้อน (เครื่องอื่นอาจเพิ่งแก้)
+// • มีแถว T แต่ยังไม่ติ๊กแยกส่ง = ไม่แตะ (ติ๊กแล้ว Brand fee ของออเดอร์เก่าเปลี่ยน) • เขียนไม่สำเร็จ/ออฟไลน์ = ไม่สลับ ตัวเลขที่พิมพ์อยู่ครบ
+let sepOpening_ = false;
+function adoptBranches_(value){ settings.branches = applySettingsDefaults_(JSON.parse(value)).branches; } // เอาเฉพาะรายชื่อสาขา — ช่องอื่นในหน้าตั้งค่าที่แก้ค้างไว้ห้ามหาย
+// รายชื่อสาขาเปลี่ยนจากนอกหน้าตั้งค่า → วาดการ์ดสาขาใหม่ ไม่งั้นกดบันทึกจากการ์ดเก่าแล้วแถวใหม่หาย; แก้ค้างอยู่ = เติมแค่แถวใหม่ต่อท้าย
+function syncBranchSettingsCard_(code){
+  if(!document.querySelector('[data-bcode]')) return;
+  if(!setDirty_.has('saveBranchesBtn')){ renderBranchSettings(); return; }
+  const draft = branchesFromDom_(), row = branchByCode(code), real = settings.branches;
+  if(!row || draft.some(b=>b.code===code)) return;
+  settings.branches = draft.concat([row]);
+  try{ renderBranchSettings(); }finally{ settings.branches = real; }
+}
+async function openSepPair_(main){
+  if(sepOpening_) return false;
+  if(isOffline_()){ showToast('ออฟไลน์อยู่ — ต่อเน็ตก่อน แล้วแตะแยกส่งอีกครั้ง'); return false; }
+  const iso = currentDate, sel = document.getElementById('branchSelect'), card = document.getElementById('orderFormCard');
+  const before = JSON.stringify(settings.branches);
+  let made = null, msg = '';
+  sepOpening_ = true; card.inert = true; // กันพิมพ์/กดบันทึก/แตะซ้ำระหว่างรอ
+  renderOrderFormGroup_(sel.value);
+  try{
+    adoptBranches_((await window.storage.get('settings')).value);
+    if(!sepPartnerCode_(main)){ // เครื่องอื่นเปิดไว้แล้ว = ใช้ของเดิม ไม่สร้างซ้ำ
+      const hint = sepHint_(main), row = hint==='none' ? sepNewRow_(main) : null;
+      if(!row) msg = sepBlockedMsg_(main, hint);
+      else{
+        try{
+          // ลบรหัสนี้ถ้ามี + เพิ่ม ในคำขอเดียว = ส่งซ้ำก็ไม่ได้แถวซ้ำ
+          const res = await window.storage.patchOps('settings', [{arrayPath:['branches'], remove:{matchField:'code', matchValue:row.code}}, {arrayPath:['branches'], push:row}], false);
+          if(res.queued) msg = `เน็ตหลุดพอดี — ${row.code} จะเปิดเมื่อเน็ตกลับมา แล้วแตะอีกครั้ง`;
+          else adoptBranches_(res.value);
+        }catch(e){ // ตอบกลับพลาดแต่อาจเขียนถึงแล้ว — ดูของจริงก่อนบอกว่าไม่สำเร็จ
+          adoptBranches_((await window.storage.get('settings')).value);
+          if(!sepPartnerCode_(main)) throw e;
+        }
+        if(!msg) made = row;
+      }
+    }
+    if(!msg && !sepPartnerCode_(main)) throw new Error('sep pair missing after write');
+  }catch(e){
+    console.error(e); made = null;
+    msg = 'เปิดแยกส่งไม่สำเร็จ (เน็ตมีปัญหา?) ตัวเลขที่พิมพ์ยังอยู่ แตะอีกครั้ง';
+  }finally{ sepOpening_ = false; card.inert = false; }
+  const target = msg ? null : sepPartnerCode_(main), cur = sel.value, go = target && cur===main && currentDate===iso; // ระหว่างรอย้ายไปสาขา/วันอื่นแล้ว = ไม่ดึงกลับ
+  if(before !== JSON.stringify(settings.branches)){
+    const grp = orderFormGroup_(cur).main;
+    stashOrderDraft_(cur, grp);
+    renderBranchSelect(); // ดรอปดาวน์ต้องรู้จักรหัสใหม่ก่อนสลับ
+    if(go){ setOrderFormCode_(target); renderProductInputs(); restoreOrderDraft_(target, main); }
+    else restoreOrderDraft_(cur, grp);
+    renderBranchGrid_();
+    syncBranchSettingsCard_(target);
+  }else renderOrderFormGroup_(cur);
+  showToast(msg || (made ? `เปิดแยกส่ง ${target} ให้แล้ว` : `${target} มีอยู่แล้ว`));
+  if(made) logActivity_(`เปิดแยกส่ง ${target} จากหน้าออเดอร์`);
+  return !!target;
 }
 function wireOrderFormSwitch_(){
   const sel = document.getElementById('branchSelect');
@@ -7494,12 +7561,13 @@ function wireOrderFormSwitch_(){
     const side = btn.getAttribute('data-sepside');
     if(btn.getAttribute('aria-disabled') === 'true'){
       const h = btn.getAttribute('data-sephint') || '';
-      showToast(h.startsWith('unticked:') ? `${h.slice(9)} ยังไม่ได้ติ๊กแยกส่งในตั้งค่า — ระบบไม่ติ๊กให้` : `สาขา ${g.main} ยังไม่มีสาขาแยกส่งในตั้งค่า — ระบบไม่สร้างให้`);
+      showToast(sepBlockedMsg_(g.main, h));
       return;
     }
     if(side === g.side) return;
     const saveBtn = document.getElementById('saveRowBtn');
     if(saveBtn && saveBtn.disabled) return; // กำลังบันทึกอยู่ — ไม่สลับกลางทาง
+    if(side==='sep' && !g.sep){ openSepPair_(g.main); return; } // ยังไม่มีแยกส่งของสาขานี้ → เปิดใช้ให้ตามที่แตะ
     const target = side==='sep' ? g.sep : g.main;
     if(!target) return;
     stashOrderDraft_(sel.value, g.main);  // เก็บตัวเลขที่พิมพ์ค้างของฝั่งนี้ไว้ก่อน (ถ้ามี) — สวิตช์ไม่เขียนข้อมูลใดๆ
@@ -14425,6 +14493,17 @@ function sepHint_(main){
   const n = Number(main);
   const t = (settings.branches||[]).find(b=>{ const mm = b && b.code && /^(\d+)t$/i.exec(b.code); return !!mm && Number(mm[1])===n && !isFeeExempt(b.code); });
   return t ? 'unticked:'+t.code : 'none';
+}
+// แถว T คู่ที่จะสร้างถ้า AY แตะ "แยกส่ง" ของสาขาหลักที่ยังไม่มีคู่ (อ่านอย่างเดียว — คนเขียนคือ openSepPair_) รูปเดียวกับ 13T/16T/17T ที่ AY ทำเอง
+// null = เปิดไม่ได้: รหัสไม่ใช่ตัวเลขล้วน / เป็นสาขาแยกส่งอยู่แล้ว / มี T เลขนี้อยู่แล้ว / 1 กับ 01 ซ้ำเลขกัน (T จะไปจับคู่กับตัวแรก)
+function sepNewRow_(main){
+  const list = settings.branches || [], b = branchByCode(main);
+  if(!b || !/^\d+$/.test(main) || b.separate) return null;
+  const n = Number(main);
+  if(list.some(x=>{ const m = x && /^(\d+)t$/i.exec(x.code||''); return !!m && Number(m[1])===n; })) return null;
+  if(list.find(x=>x && /^\d+$/.test(x.code||'') && !x.separate && Number(x.code)===n) !== b) return null;
+  const area = b.area || b.label || '';
+  return {code: main+'T', area: `${area} (ส่งแยกบิล)`.trim(), label: n ? `สาขา ${n}(แยกส่ง)` : `${area}(แยกส่ง)`, separate:true, rare:true, billName: b.billName||'', billAddr: b.billAddr||'', billTax: b.billTax||''};
 }
 // {main, sep, side}: side 'sep' = code เป็น T คู่ (main = สาขาหลัก) • side 'main' = สาขาหลัก/สาขาเดี่ยว (sep = T คู่ ถ้ามี) — รหัสเดี่ยว (19T ไม่มี 19, 13S, 00) = sep:null
 function orderFormGroup_(code){
@@ -23328,7 +23407,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.12';
+const APP_BUILD = '2026-12-31.13';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23352,7 +23431,7 @@ function userBusy_(){
   if(editingCode) return true;
   if(typeof setDirty_!=='undefined' && setDirty_.size) return true; // หน้าตั้งค่ามีที่แก้ยังไม่บันทึก — ซิงค์/รีโหลดเวอร์ชันใหม่ห้ามวาดทับ
   // กำลังบันทึกออเดอร์ / ตัวเลขที่พิมพ์ค้างยังไม่บันทึก (รวมร่างอีกฝั่งของสวิตช์ ส่งปกติ|แยกส่ง) — ซิงค์/รีโหลด build ใหม่ห้ามวาดทับหรือทิ้ง
-  if(orderSaving_ || (orderSavedView_ && orderSavedView_.phase === 'saving')) return true;
+  if(sepOpening_ || orderSaving_ || (orderSavedView_ && orderSavedView_.phase === 'saving')) return true;
   if(orderDraftMem_ && orderDraftMem_.iso === currentDate && Object.keys(orderDraftMem_.drafts||{}).length) return true;
   const po = document.getElementById('panel-order');
   if(po && po.classList.contains('active') && orderFormDirty_()) return true;

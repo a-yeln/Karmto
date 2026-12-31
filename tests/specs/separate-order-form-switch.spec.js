@@ -2,7 +2,7 @@ const path = require('path');
 const { launch, mkDay, openApp, makeChecker, stripBanner } = require('../helpers');
 
 // แยกส่ง ชุด 2 ส่วน F: ฟอร์มบันทึกออเดอร์สลับ "ส่งปกติ | แยกส่ง" (13 กับ 13T) — #branchPick แสดงเฉพาะสาขาหลัก, #branchSelect (ซ่อน) = แหล่งความจริงของรหัส
-// กฎเหล็ก: สวิตช์ไม่เขียนข้อมูล / ไม่ติ๊กแยกส่งให้ / ไม่สร้างสาขา / ผูกกับ "ตัวเลข+T ที่ติ๊กแยกส่งแล้ว" เท่านั้น (13S ไม่นับ)
+// กฎเหล็ก: สวิตช์ไม่เขียนข้อมูล / ไม่ติ๊กแยกส่งให้ / สร้าง T เฉพาะตอน AY แตะช่องแยกส่งที่ยังไม่มีคู่ / ผูกกับ "ตัวเลข+T ที่ติ๊กแยกส่งแล้ว" เท่านั้น (13S ไม่นับ)
 // บันทึกฝั่งแยกส่ง = patchField ['orders','13T'] รหัสเดียว (ไม่ set ทับ ไม่แตะ settings/billingPaid) และ Brand fee ไม่เปลี่ยน
 const TODAY = '2026-11-20', OTHER_DAY = '2026-11-21';
 const SHOT_DIR = process.env.SHOT_DIR || path.join(__dirname, '..', 'screenshots');
@@ -145,22 +145,16 @@ async function makeDrafts(page) {
     await page.close();
   }
 
-  // ============ F2: ไม่มีแถว T = ช่องแยกส่งเทา "ยังไม่เปิดใช้" ไม่เขียนอะไร + ฟอร์มสาขาเดี่ยวเหมือนเดิม ============
+  // ============ F2: ไม่มีแถว T = ช่องแยกส่งแตะเปิดได้ (สร้างตอนแตะ → order-open-sep.spec.js) แค่เปิดฟอร์มไม่เขียนอะไร ============
   {
     const { page } = await boot(browser, { store: { ['day:' + TODAY]: mkDay({ orders: {} }) } });
     const n0 = await page.evaluate(() => settings.branches.length);
-    await openForm(page, '02');
     await resetW(page);
+    await openForm(page, '02');
     const A = await form(page);
-    check('F2: 02 ไม่มีคู่ → ช่องแยกส่งเทา (aria-disabled) ไม่มีคำว่า "ยังไม่เปิดใช้"/"กำลังกรอก" ฝั่งปกติกดอยู่', A.sw[1].dis && !/ยังไม่เปิดใช้|กำลังกรอก/.test(A.sw[0].text + A.sw[1].text) && A.sw[0].pressed === 'true' && !A.sw[0].dis, A.sw);
+    check('F2: 02 ไม่มีคู่ → ช่องแยกส่งแตะได้ "แยกส่ง 02T แตะเปิด" ฝั่งปกติกดอยู่', !A.sw[1].dis && /แยกส่ง \+?02T/.test(A.sw[1].text) && /แตะเปิด/.test(A.sw[1].text) && A.sw[0].pressed === 'true', A.sw);
     check('F2: ฟอร์มสาขาเดี่ยวเหมือนเดิม: ปุ่ม "บันทึกสาขานี้" ไม่มีป้ายม่วง data-side=main ช่องกรอกสินค้า 7 ช่อง + ปุ่ม "+ อื่นๆ"', A.save === 'บันทึกสาขานี้' && A.bar === '' && A.side === 'main' && A.nInputs === 7 && await page.evaluate(() => !!document.getElementById('customItemOpenBtn')), A);
-    await clickSide(page, 'sep', { force: true });
-    const T = await toasts(page);
-    check('F2: แตะช่องที่ปิดอยู่ (ต้อง click force) → toast "ยังไม่มีสาขาแยกส่งในตั้งค่า — ระบบไม่สร้างให้" ฟอร์มยังเป็น 02', T.some(t => /สาขา 02 ยังไม่มีสาขาแยกส่งในตั้งค่า — ระบบไม่สร้างให้/.test(t)) && (await form(page)).sel === '02', T);
-    check('F2: ไม่เขียนอะไรเลย (ไม่สร้างสาขา/ไม่เขียน settings) และจำนวนสาขาเท่าเดิม', (await wr(page)).length === 0 && await page.evaluate(() => settings.branches.length) === n0);
-    // ปุ่มจริงของผู้ใช้ปิดอยู่: Playwright ปกติคลิกไม่ได้เพราะ pointer-events — ยืนยันว่าต้อง force
-    const normal = await page.click('#sepSwitch [data-sepside="sep"]', { timeout: 800 }).then(() => 'clicked', () => 'blocked');
-    check('F2: (ข้อสังเกต) คลิกปกติโดนบล็อกหรือคลิกได้แต่ไม่ทำอะไร — ไม่ว่าทางไหนฟอร์มยังเป็น 02 และไม่เขียน', (await form(page)).sel === '02' && (await wr(page)).length === 0, normal);
+    check('F2: แค่เปิดฟอร์มไม่เขียนอะไรเลย และจำนวนสาขาเท่าเดิม', (await wr(page)).length === 0 && await page.evaluate(() => settings.branches.length) === n0);
     await page.close();
   }
 
@@ -199,7 +193,7 @@ async function makeDrafts(page) {
     await openForm(page, '13');
     const A = await form(page);
     const G = await page.evaluate(() => ({ hint: sepHint_('13'), partner: sepPartnerCode_('13'), m13S: sepMainCode_('13S') }));
-    check('F4: มีแต่ 13S (ไม่มี 13T) → 13 ไม่มีคู่: ช่องแยกส่งปิด (ไม่มีข้อความ), hint none, 13S ไม่ใช่ T คู่', A.sw[1].dis && !/ยังไม่เปิดใช้|กำลังกรอก/.test(A.sw[0].text + A.sw[1].text) && G.hint === 'none' && G.partner === null && G.m13S === null, { sw: A.sw, G });
+    check('F4: มีแต่ 13S (ไม่มี 13T) → 13 ไม่มีคู่: ช่องแยกส่งชวนเปิด 13T, hint none, 13S ไม่ใช่ T คู่', !A.sw[1].dis && /แยกส่ง \+?13T/.test(A.sw[1].text) && G.hint === 'none' && G.partner === null && G.m13S === null, { sw: A.sw, G });
     await page.close();
   }
 

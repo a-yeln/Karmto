@@ -8,7 +8,7 @@ const T = '2027-01-01', SHOT = process.env.SHOT_DIR;
   const { check, finish } = makeChecker();
   const errs = [], dlg = [];
   const page = await openApp(browser, { viewport: { width: 390, height: 844 }, date: T, store: {
-    rawLots: [],
+    rawLots: [], 'day:2027-01-02': mkDay({}),
     ['day:' + T]: mkDay({
       orders: { '03': { p3: 2, custom: [{ name: 'คอหมึก', qty: 1, price: 0 }] }, '16': { p3: 10 }, '16T': { p3: 5, free: { p3: 2 } }, '04': { free: { p1: 3 } } },
       unitPrice: { '02': { p3: 300 } }, unitDiscount: { '02': { p3: 5 } },
@@ -103,6 +103,32 @@ const T = '2027-01-01', SHOT = process.env.SHOT_DIR;
     check(`กล่องสมนาคุณไม่ล้น ${w}px ${th || 'macaron'}`, r.ov && !r.cut.length, r);
     if (w === 430) await shot('#orderFormCard', 'free-theme-' + (th || 'macaron'));
   }
+  // กำไรโดยประมาณหน้าซื้อ: สมนาคุณ = รายได้ 0 ต้นทุนยังอยู่
+  const est = await page.evaluate(async iso => {
+    const k = 'day:' + iso, keep = JSON.stringify(window.__store[k]), P = priceOnDate('p3', iso), out = { P };
+    const run = async (orders, purchases, extra) => { window.__store[k] = Object.assign(JSON.parse(keep), { orders, purchases, noStock: undefined }, extra || {}); await loadDay(iso); return computePurchaseMonth(iso.slice(0, 7)); };
+    const buy = [{ id: 'a', productId: 'p3', qty: 30, sellableQty: 30, price: 100 }], neck = pr => [{ id: 'n', customName: 'คอหมึก', qty: 10, price: 50, customSellPrice: pr }];
+    const fr = q => ({ '02': { p3: 10, free: { p3: q } } }), fo = { '02': { custom: [{ name: 'คอหมึก ', qty: 4, price: 0, free: true }] } };
+    out.none = (await run({ '02': { p3: 10 } }, buy)).grandProfit;
+    const a = await run(fr(10), buy); out.ten = a.grandProfit; out.row = a.byProduct.p3.profit; out.cost = a.grandTotal; out.sold = a.byProduct.p3.soldProfit;
+    out.over = (await run(fr(50), buy)).grandProfit;
+    out.noBuy = (await run(fr(10), [])).grandProfit;
+    out.ns = (await run(fr(10), buy, { noStock: { all: { p3: true }, branch: {} } })).grandProfit;
+    out.neckSell = (await run(fo, neck(80))).grandProfit; out.neckNo = (await run(fo, neck(null))).grandProfit;
+    const odd = await run({ '02': { custom: ['__proto__', 'constructor'].map(name => ({ name, qty: 1, price: 0, free: true })) } }, ['__proto__', 'constructor'].map((customName, i) => ({ id: 'o' + i, customName, qty: 2, price: 50 })));
+    out.odd = odd.grandProfit; out.clean = ({}).qty === undefined;
+    const P7 = priceOnDate('p7', iso), y = await run({ '02': { p7: 5, free: { p7: 4 } } }, [{ id: 'y', productId: 'p7', qty: 2, sellableQty: 30, price: 150 }]);
+    out.oyster = y.grandProfit === 26 * P7 - 300;
+    const real = priceOnDate; priceOnDate = (pid, d) => d.endsWith('-01') ? 300 : 350; // ราคาขายเปลี่ยนกลางเดือน ให้หมด = ขาดทุนเท่าทุนพอดี
+    const k2 = 'day:' + iso.slice(0, 8) + '02'; window.__store[k2] = Object.assign(JSON.parse(keep), { orders: fr(30), purchases: [] });
+    try { await loadDay(iso.slice(0, 8) + '02'); out.mid = (await run({}, buy)).grandProfit; } finally { priceOnDate = real; window.__store[k2] = { orders: {}, purchases: [] }; await loadDay(iso.slice(0, 8) + '02'); }
+    window.__store[k] = JSON.parse(keep); await loadDay(iso); return out;
+  }, T);
+  const base = 30 * (est.P - 100);
+  check('กำไรโดยประมาณ: ให้ 10 กก. = หักรายได้ 10 กก. ต้นทุนเท่าเดิม', est.none === base && est.ten === base - 10 * est.P && est.row === est.ten && est.cost === 3000 && est.sold === base, est);
+  check('กำไรโดยประมาณ: หักไม่เกินที่ซื้อ / ไม่มีซื้อ = 0 / ไม่มีสินค้า = ไม่หัก', est.over === -3000 && est.noBuy === 0 && est.ns === base, est);
+  check('กำไรโดยประมาณ: คอหมึกสมนาคุณ (มี/ไม่มีราคาขาย)', est.neckSell === 300 - 320 && est.neckNo === -200, est);
+  check('กำไรโดยประมาณ: ชื่อแปลกไม่ทำระบบเพี้ยน, หอยนางรมคิดเป็นกระปุก, ราคาเปลี่ยนกลางเดือน', est.odd === -100 && est.clean && est.oyster && est.mid === -3000, est);
   check('ไม่มี error บนหน้า', errs.length === 0, errs);
   await finish(browser);
 })();

@@ -56,7 +56,7 @@ const { launch, openApp, makeChecker } = require('../helpers');
   await page.click('#orderMoreBtn'); const m1 = await menu();
   check('เพิ่มเติม shows the four options inside the card', m1.open && m1.n === 4 && m1.in, m1);
   await page.screenshot({ path: '/tmp/order-more.png' });
-  await page.keyboard.press('Escape'); const m2 = await menu(); await page.click('#orderMoreBtn'); await page.click('#orderPadDisp');
+  await page.keyboard.press('Escape'); const m2 = await menu(); await page.click('#orderMoreBtn'); await page.click('#orderPadDisp', { position: { x: 318, y: 20 } });
   check('Esc or tapping elsewhere closes it', !m2.open && !(await menu()).open);
   check('Computer keyboard: Enter = next product', (await page.evaluate(() => document.querySelector('.op-t.on').dataset.optile)) === 'p3');
   check('Typing writes nothing', (await dayW()).length === 0);

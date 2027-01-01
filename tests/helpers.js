@@ -98,8 +98,10 @@ function mkDay(over){
 }
 
 // เปิดแอปพร้อม mock storage + seed ข้อมูล (map ของ key -> value) แล้วตั้ง currentDate/dayData ให้ตรง
-async function openApp(browser, {viewport = {width: 420, height: 1400}, store = {}, date} = {}){
+async function openApp(browser, {viewport = {width: 420, height: 1400}, store = {}, date, freeze} = {}){
   const page = await browser.newPage({viewport});
+  // freeze = ตรึงนาฬิกาที่ date ตั้งแต่ก่อนเปิดหน้า (ช่องเลือกเดือนของแอปตั้งค่าตอนเปิด — ตรึงทีหลังเทสจะแดงเมื่อขึ้นเดือนใหม่)
+  if(freeze && date) await page.clock.setFixedTime(new Date(date + 'T10:00:00+07:00'));
   page.on('pageerror', err => console.log('PAGE EXCEPTION:', err.message));
   await page.goto(BASE, {waitUntil: 'domcontentloaded'});
   await page.waitForFunction(() => typeof settings !== 'undefined' && settings && settings.branches, null, {timeout: 15000});

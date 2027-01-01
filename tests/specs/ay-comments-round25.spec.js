@@ -16,7 +16,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     });
   }
   store['day:2026-12-03'].feeNote = LONG; store['day:2026-12-04'].orders['02'] = { p3: 1 }; store['day:2026-12-04'].noStock = { all: { p3: 1 }, branch: {} };
-  const page = await openApp(browser, { store, date: T, viewport: { width: 360, height: 800 } });
+  const page = await openApp(browser, { store, date: T, freeze: true, viewport: { width: 360, height: 800 } });
   await page.clock.setFixedTime(new Date(T + 'T10:00:00+07:00'));
   const go = async (tab, ms) => { await page.evaluate(async t => { await switchTab(t); }, tab); await page.waitForTimeout(ms || 1500); };
   await page.evaluate(() => { window.__writes = []; });

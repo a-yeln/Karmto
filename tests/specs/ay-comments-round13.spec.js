@@ -9,7 +9,7 @@ const { launch, mkDay, openApp, makeChecker } = require('../helpers');
     ['day:2026-12-06']: mkDay({ orders: { '01': { p1: 10, p7: 20 }, '05': { p3: 4 } } }),
     ['day:' + T]: mkDay({ orders: { '01': { p1: 2, p6: 3 } } }),
   };
-  const page = await openApp(browser, { date: T, store, viewport: { width: 360, height: 900 } });
+  const page = await openApp(browser, { date: T, freeze: true, store, viewport: { width: 360, height: 900 } });
   await page.clock.setFixedTime(new Date(T + 'T10:00:00+07:00'));
   await page.evaluate(() => { window.__writes = []; });
   await page.evaluate(async () => { await switchTab('fee'); });

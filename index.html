@@ -1652,6 +1652,17 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 #orderFormCard .op-t.has .prodinput{color:#14508F;}
 .op-t.on{border:1.5px solid #E0AE1E;background:linear-gradient(180deg,#FFF6D6,#FFE08A);box-shadow:0 0 0 2px #FFEFB0,0 4px 8px -4px rgba(150,110,0,.55);transform:translateY(-2px);}
 .op-t.on .op-i{animation:opBob 1.8s ease-in-out infinite;}@keyframes opBob{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-5deg)}}
+.li-gift{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9480C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23FFDDBF' d='M5 11h14v9H5z'/%3E%3Cpath d='M3.5 7.5h17V11h-17z M12 7.5V20'/%3E%3Cpath d='M12 7.5C9 7.5 7.5 6.3 7.5 5S10.5 3 12 7.5c1.5-4.5 4.5-3.8 4.5-2.5S15 7.5 12 7.5'/%3E%3C/svg%3E");}
+.op-t[data-free]::before{content:"+" attr(data-free);position:absolute;top:-7px;left:-3px;z-index:1;padding:0 5px;border-radius:9px;background:#FFD9E6;border:1px solid #E58CAB;color:#8A1440;font-size:11.5px;font-weight:700;line-height:16px;font-variant-numeric:tabular-nums;}
+#orderFreeBox .of-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;margin-bottom:7px;font-size:15px;font-weight:700;color:var(--text);}
+#orderFreeBox .of-h small{font-size:12.5px;font-weight:400;color:var(--text-dim);}
+#orderFreeBox .of-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+#orderFreeBox .of-t{display:flex;flex-direction:column;align-items:center;min-width:0;margin:0;padding:5px 3px 4px;border-radius:12px;border:1.5px solid #E9B4C7;background:#FFF4F8;color:#5C1B34;font-size:12.5px;line-height:1.3;}
+#orderFreeBox .of-t input{width:100%;min-width:0;min-height:36px;margin:3px 0 0;padding:0 2px;text-align:center;font-size:17px;font-weight:700;color:#1F2B33;background:#fff;}
+#orderFreeBox .of-o{display:grid;grid-template-columns:minmax(0,1fr) 78px 62px;gap:6px;margin-top:8px;}
+#orderFreeBox .of-o input{min-width:0;min-height:44px;margin:0;}
+#orderFreeBox .of-o button{min-height:44px;border-radius:12px;border:1.5px solid #E58CAB;background:#FFD9E6;color:#8A1440;font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer;}
+#orderFreeBox .of-x{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:14px;color:var(--text);overflow-wrap:anywhere;}
 .op-t.noted::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#E0344B;}
 #orderPadDisp{display:flex;align-items:center;gap:9px;margin:9px 0 8px;padding:5px 12px;min-height:50px;border-radius:15px;background:linear-gradient(90deg,#E6F1FF,#F3EDFF);color:#1F2B33;}
 #orderPadDisp .opd-i{font-size:29px;line-height:1;}
@@ -1668,11 +1679,11 @@ html[data-theme=sea][data-tmode=full] .dwh-sticky-wrap::after{height:28px;}
 #orderTools #clearRowBtn{color:#7A1414;background:#FFF0EE;border-color:#EDA9A1;}
 #orderFormBtnRow #orderMoreBtn{flex-direction:column;gap:0;font-size:12.5px;line-height:1.3;color:#43275C;background:linear-gradient(180deg,#FBF4FF,#E9D6F7);border-color:#C9A7DC;box-shadow:0 3px 0 #B48FCB;}
 #orderMoreBtn .li{width:22px;height:18px;}
-#orderNotesBox .on-done{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:4px;border-radius:12px;border:1.5px solid #D9C3E8;background:#FBF4FF;color:#43275C;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
+#orderNotesBox .on-done,#orderFreeBox .on-done{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:4px;border-radius:12px;border:1.5px solid #D9C3E8;background:#FBF4FF;color:#43275C;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;}
 #orderFormCard #customItemsSection{margin:0!important;}
-#orderFormCard #customItemsSection:not(:empty),#orderNotesBox:not(:empty){margin:0 0 9px!important;padding:9px 10px;border-radius:15px;border:1.5px dashed var(--field-bd);background:var(--surface);}
+#orderFormCard #customItemsSection:not(:empty),#orderNotesBox:not(:empty),#orderFreeBox:not(:empty){margin:0 0 9px!important;padding:9px 10px;border-radius:15px;border:1.5px dashed var(--field-bd);background:var(--surface);}
 #orderNotesBox .field{margin-bottom:7px;}
-#orderNotesBox .on-sum{font-size:13.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere;}
+#orderNotesBox .on-sum,#orderFreeBox .on-sum{font-size:13.5px;line-height:1.45;color:var(--text);overflow-wrap:anywhere;}
 #orderNotesBox .on-chk{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13.5px;color:var(--text);}
 #orderNotesBox .on-chk input{width:20px;height:20px;}
 #orderFormBtnRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
@@ -1935,8 +1946,8 @@ html[data-theme=neon] .sfchip{background:#14232B;border-color:#8F7C3C;color:#F3E
 .oss-actions .oss-next{flex:1;background:var(--accent);color:var(--accent-text);border-color:transparent;box-shadow:0 3px 0 var(--btn-depth);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .oss-alldone{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--success-ink);}
 .oss-err{border:2px solid var(--danger);background:var(--danger-soft);color:var(--danger-ink);border-radius:14px;padding:9px 12px;font-size:14.5px;font-weight:700;line-height:1.4;}
-#orderFormCard:is([data-save="saved"],[data-save="done"],[data-save="queued"]) :is(#productInputs,#customItemsSection,#orderFormBtnRow,#orderPadDisp,#orderTools,#orderNotesBox){display:none;}
-#orderFormCard[data-save="saving"] :is(#productInputs,#customItemsSection,#orderPadDisp,#orderTools,#orderNotesBox){opacity:.55;pointer-events:none;}
+#orderFormCard:is([data-save="saved"],[data-save="done"],[data-save="queued"]) :is(#productInputs,#customItemsSection,#orderFormBtnRow,#orderPadDisp,#orderTools,#orderNotesBox,#orderFreeBox){display:none;}
+#orderFormCard[data-save="saving"] :is(#productInputs,#customItemsSection,#orderPadDisp,#orderTools,#orderNotesBox,#orderFreeBox){opacity:.55;pointer-events:none;}
 #orderFormCard[data-save="saving"] :is(#sepSwitch,#branchPick,#orderFormBtnRow button){pointer-events:none;}
 #orderFormCard[data-save="saving"] :is(#sepSwitch,#branchPick){opacity:.6;}
 #orderFormCard[data-save="error"]{box-shadow:0 0 0 2.5px var(--danger),0 3px 0 rgba(120,20,50,.25);}
@@ -2090,7 +2101,7 @@ html[data-theme=mermaid] .osw .seg.on-sep{box-shadow:0 3px 0 rgba(40,15,80,.55),
 .disc-seg{display:inline-flex;border:1.5px solid var(--border);border-radius:999px;overflow:hidden;background:var(--surface-2);}
 .disc-seg button{min-width:44px;min-height:44px;border:0;background:transparent;font-family:inherit;font-size:17px;font-weight:700;color:var(--text-dim);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease;}
 .disc-seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text,#fff);}
-.item-note{font-size:.8em;font-weight:400;color:#93897C;}
+.item-note{font-size:.8em;font-weight:400;color:#93897C;}.r-free .item-note{font-size:.9em;color:#7A2447;}
 .disc-hint{margin-top:6px;font-size:12px;color:var(--text-dim);min-width:0;overflow-wrap:anywhere;}
 .receipt .discline{margin:3px 2px;}
 .receipt .discdim{opacity:.55;}
@@ -4955,10 +4966,12 @@ html[data-theme=neon] .ph-sum{background:linear-gradient(120deg,#173A66,#4A3A12 
       <div id="productInputs"></div>
       <div id="orderPadDisp"><span class="opd-i" aria-hidden="true"></span><span class="opd-n"></span><b class="num" aria-live="polite"></b><small></small></div>
       <div id="customItemsSection"></div>
+      <div id="orderFreeBox"></div>
       <div id="orderNotesBox"></div>
       <div class="o-pad">
       <div id="orderTools" role="group" aria-label="เพิ่มเติม" hidden>
         <button type="button" id="customItemOpenBtn"><i class="li li-add" aria-hidden="true"></i><span>สินค้าอื่น</span></button>
+        <button type="button" id="orderFreeBtn" aria-expanded="false" aria-controls="orderFreeBox"><i class="li li-gift" aria-hidden="true"></i><span>สินค้าสมนาคุณ</span></button>
         <button type="button" id="orderNoteBtn" aria-expanded="false" aria-controls="orderNotesBox"><i class="li li-edit" aria-hidden="true"></i><span>หมายเหตุ</span></button>
         <button type="button" id="clearRowBtn"><i class="li li-trash" aria-hidden="true"></i><span>ล้างทั้งสาขานี้</span></button>
       </div>
@@ -6014,7 +6027,7 @@ const fgFields_ = scope => fgOwn_(scope, FG_FIELDS_).filter(f=>!f.hasAttribute('
 const fgSig_ = scope => fgFields_(scope).map(f=>f.type === 'checkbox' || f.type === 'radio' ? (f.checked ? 1 : 0) : String(f.value)).join('\u0001') + '#' + scope.getElementsByTagName('*').length;
 function fgFilled_(scope, plain){
   // ฟอร์มออเดอร์: รายการ "+ อื่นๆ" ที่กดเพิ่มแล้วไม่เหลือช่องกรอก (อยู่ใน customItemsStaged) — มีอย่างน้อย 1 รายการ = กรอกแล้ว
-  if(scope.querySelector('#customItemsSection') && customItemsStaged.length) return true;
+  if(scope.querySelector('#customItemsSection') && (customItemsStaged.length || Object.keys(orderFreeClean_()).length)) return true;
   if(scope.querySelector('#lotItemRows') && lotFormRows.some(r=>Number(r.qty)>0)) return true; // วาดแถวใหม่แล้วปุ่มบันทึกล็อตห้ามกลับเป็นเทา
   // รอบ 14 (AY: "มีสินค้าเพิ่มในบิลแล้ว ปุ่มบันทึกต้องไม่กลับเป็นเทา") — มีรายการพักไว้ในบิลอย่างน้อย 1 = บันทึกได้
   if(scope.querySelector('#purchStagedList') && purchStagedRows.length) return true;
@@ -7135,10 +7148,12 @@ function lotLabel_(lotId){
   const p = PRODUCTS.find(x=>x.id===l.productId);
   return `ล็อต ${p?p.emoji+p.name:(l.customName||l.productId||'')}${l.buyDate?` (ซื้อ ${formatDDMMYYYY(l.buyDate)})`:''}`;
 }
+function freeChips_(row){ return PRODUCTS.filter(p=>freeQtyOf_(row, p.id)>0).map(p=>p.emoji+freeQtyOf_(row, p.id)).join(' '); }
 function orderRowSummary_(row){
   if(!row) return '';
   const parts = PRODUCTS.filter(p=>Number(row[p.id]||0)>0).map(p=>p.emoji+Number(row[p.id]));
-  (row.custom||[]).forEach(it=>{ if(Number(it.qty||0)>0) parts.push('📦'+it.name+' '+it.qty); });
+  (row.custom||[]).forEach(it=>{ if(Number(it.qty||0)>0) parts.push('📦'+customLabel_(it, row)+' '+it.qty); });
+  if(rowHasFree_(row)) parts.push(freeWord_(row)+' '+freeChips_(row));
   return parts.join(' ');
 }
 // ชื่อเครื่อง (ตั้งเองในหน้าตั้งค่า ไม่ตั้งก็เดาจากชนิดเครื่อง) — แสดงในรายการกิจกรรมว่าใครแก้จากเครื่องไหน
@@ -7184,7 +7199,19 @@ function renderActivityFeed_(){
 
 // ปัดผลรวมจำนวนเป็นทศนิยม 2 ตำแหน่ง — กันเศษ float จากการบวก 0.1 หลายครั้ง (เช่น 1.1+2.2 โชว์ "3.3000000000000003 กก.")
 function qtySum2_(t){ Object.keys(t).forEach(k=>{ t[k] = Math.round(t[k]*100)/100; }); return t; }
-function computeTotals(orders){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0); Object.values(orders).forEach(row=>{ PRODUCTS.forEach(p=>{ t[p.id]+=Number(row[p.id]||0); }); }); return qtySum2_(t); }
+// ---- สินค้าสมนาคุณ (row.free = {pid: จำนวน}) ---- ให้ลูกค้าฟรีคู่กับออเดอร์ เก็บในแถวออเดอร์เดียวกัน (บันทึก/ลบพร้อมกัน)
+// ไม่เข้ายอดเงิน/ส่วนลด/Brand fee (ทุกสูตรเงินอ่านแค่ row[pid]) แต่ "นับเป็นของออกจากร้าน": ยอดสั่งของ ใบจัด สต๊อก ล็อต ซื้อ ต้นทุนต่อหน่วย
+// สินค้าอื่นที่ให้ฟรี = row.custom {name, qty, price:0, free:true}; รายการ 0 บาทเดิมที่ไม่มี free = ไม่แตะ
+const FREE_WORD_ = 'สมนาคุณ'; // คำตั้งต้นเมื่อไม่ได้พิมพ์ข้อความเอง
+// ข้อความที่ขึ้นคู่ของสมนาคุณ แก้ได้ต่อออเดอร์ (row.freeLabel เช่น "สนับสนุนจัดเลี้ยงปีใหม่ 2027") ใช้ทั้งบิล/รูป/ข้อความ
+function freeWord_(row){ return cleanItemNote_((row||{}).freeLabel) || FREE_WORD_; }
+function freeQtyOf_(row, pid){ const v = Number(((row && row.free) || {})[pid]); return (isFinite(v) && v > 0) ? Math.round(v*10)/10 : 0; }
+function freeSentQty_(d, code, row, pid){ return isNoStock_(d, code, pid) ? 0 : freeQtyOf_(row, pid); } // ไม่มีสินค้า = ของสมนาคุณก็ไม่ได้ส่ง
+function rowHasFree_(row){ return PRODUCTS.some(p=>freeQtyOf_(row, p.id) > 0); }
+function qtyWithFree_(row, pid){ return Math.round((Number((row||{})[pid]||0) + freeQtyOf_(row, pid))*100)/100; }
+function customLabel_(it, row){ return String(it.name) + (it.free ? ` (${freeWord_(row)})` : ''); }
+// noFree = นับเฉพาะที่ขาย (ใช้กับค่าเฉลี่ยคาดการณ์ — ของสมนาคุณครั้งเดียวไม่ควรดันยอดคาด)
+function computeTotals(orders, noFree){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0); Object.values(orders).forEach(row=>{ PRODUCTS.forEach(p=>{ t[p.id]+=Number(row[p.id]||0) + (noFree ? 0 : freeQtyOf_(row, p.id)); }); }); return qtySum2_(t); }
 // ---- ป้าย "ไม่มีสินค้า" (d.noStock) ----
 // ออเดอร์ยังเก็บจำนวนที่สาขาสั่งไว้ตามจริง (ใช้สั่งของ/จัดของ/ล็อต/สต๊อกเหมือนเดิม) แต่ "เงิน" ทุกจุด (บิล ค้างโอน จับคู่สลิป P&L
 // ศูนย์บัญชาการ Brand fee) นับช่องที่ไม่มีสินค้าเป็น 0 — ค่าของสาขาชนะค่าทั้งวัน (false = สาขานี้ได้ของ แม้ทั้งวันติ๊กไม่มี)
@@ -7305,7 +7332,7 @@ function computeFeeTotals(orders, d){ const t={}; PRODUCTS.forEach(p=>t[p.id]=0)
 // ตามปกติ) — หายไปจากแทบทุกจุดที่นับ/รวมยอด/แสดงรายชื่อสาขา (ลิสต์ออเดอร์วันนี้, ยอดขายแดชบอร์ด, สรุปรายเดือน/ช่วงวันที่,
 // ข้อความแจ้งหนี้, นับจำนวนสาขา ฯลฯ) ใช้ร่วมกันแทนการเช็ค PRODUCTS.some(...) เปล่าๆ ทุกจุดที่ความหมายคือ "มีออเดอร์ไหม"
 function orderRowHasOrder_(row){
-  return !!row && (PRODUCTS.some(p=>Number(row[p.id]||0)>0) || (row.custom||[]).length>0);
+  return !!row && (PRODUCTS.some(p=>Number(row[p.id]||0)>0) || (row.custom||[]).length>0 || rowHasFree_(row));
 }
 // นับจำนวนสาขาที่สั่งวันนี้ แยกเป็น "สาขาปกติ" + "สาขาแยกส่ง" (ติ๊ก "แยกส่ง (ไม่รวมค่าธรรมเนียมบริษัท)" ในตั้งค่า) ชัดเจน
 // แทนที่จะรวมเป็นตัวเลขก้อนเดียวเงียบๆ — คืนเป็น label เช่น "15+1" ถ้าวันนั้นมีสาขาแยกส่งสั่งด้วย หรือแค่ "15" เฉยๆ ถ้าไม่มี
@@ -7413,7 +7440,7 @@ function setOrderFormCode_(code){
 function orderFormDirty_(){
   const inputs = document.querySelectorAll('#productInputs .prodinput');
   for(const inp of inputs){ if(Number(inp.value||0) !== Number(inp.defaultValue||0)) return true; }
-  return JSON.stringify(customItemsStaged) !== orderFormCustomSnap_ || orderNotesDirty_();
+  return JSON.stringify(customItemsStaged) !== orderFormCustomSnap_ || orderNotesDirty_() || orderFreeState_() !== orderFreeSnap_;
 }
 function clearOrderDrafts_(){ orderDraftMem_ = null; }
 // เก็บร่างของรหัสที่กำลังจะสลับออก (เฉพาะเมื่อมีตัวเลขค้าง) — เปลี่ยนวัน/เปลี่ยนสาขาหลัก = ทิ้งร่างเก่าทั้งหมด
@@ -7422,7 +7449,7 @@ function stashOrderDraft_(code, main){
   if(!orderFormDirty_()){ delete orderDraftMem_.drafts[code]; return; }
   const vals = {};
   document.querySelectorAll('#productInputs .prodinput').forEach(inp=>{ vals[inp.getAttribute('data-pid')] = inp.value; });
-  orderDraftMem_.drafts[code] = {vals, custom: customItemsStaged.map(it=>({...it})), notes: JSON.stringify(orderNotes_)};
+  orderDraftMem_.drafts[code] = {vals, custom: customItemsStaged.map(it=>({...it})), notes: JSON.stringify(orderNotes_), free: {...orderFree_}};
 }
 function restoreOrderDraft_(code, main){
   const m = orderDraftMem_;
@@ -7432,7 +7459,7 @@ function restoreOrderDraft_(code, main){
     const v = d.vals[inp.getAttribute('data-pid')];
     if(v !== undefined) inp.value = v;
   });
-  customItemsStaged = d.custom.map(it=>({...it}));
+  customItemsStaged = d.custom.map(it=>({...it})); orderFree_ = {...(d.free||{})};
   renderCustomItemsSection_();
   if(d.notes){ orderNotes_ = JSON.parse(d.notes); renderOrderNotes_(); }
   delete m.drafts[code]; // ตัวเลขกลับมาอยู่ในฟอร์มแล้ว (ถ้าสลับไปอีกครั้งจะเก็บใหม่) — ไม่ทิ้งร่างซ้ำค้างจน userBusy_ ค้าง
@@ -7581,12 +7608,13 @@ function renderProductInputs(){
   const row = dayData.orders[code] || {};
   // ช่องกรอกจริงอยู่ในไทล์ (inputmode=none: แป้นมือถือไม่เด้ง ใช้แป้นในการ์ด · คีย์บอร์ดคอมพิมพ์ได้ปกติ)
   document.getElementById('productInputs').innerHTML = PRODUCTS.map(p=>`<label class="op-t" data-optile="${p.id}"><span class="op-i" aria-hidden="true">${p.emoji}</span><span class="op-n">${ORDER_SHORT_[p.id]||escapeHtml(p.name)}</span><input type="text" inputmode="none" autocomplete="off" data-pid="${p.id}" class="prodinput" value="${escapeHtml(row[p.id]||'')}" placeholder="0" aria-label="${escapeHtml(p.name)} (${escapeHtml(p.unit)})"></label>`).join('');
-  if(orderPadCode_ !== currentDate+'|'+code){ orderPadCode_ = currentDate+'|'+code; orderPadPid_ = PRODUCTS[0].id; orderNoteOpen_ = false; }
+  if(orderPadCode_ !== currentDate+'|'+code){ orderPadCode_ = currentDate+'|'+code; orderPadPid_ = PRODUCTS[0].id; orderNoteOpen_ = false; orderFreeOpen_ = false; }
   orderPadFresh_ = true;
   orderNotes_ = loadOrderNotes_(code); orderNotesSnap_ = JSON.stringify(orderNotes_);
   // โหลดสินค้าอื่นๆ ที่เคยบันทึกไว้ของสาขานี้มาพักไว้ในฟอร์มด้วย (เหมือนที่ .prodinput โหลดค่าจาก row[p.id] ด้านบน)
   customItemsStaged = ((row.custom||[]).map(it=>({...it})));
   customItemFormOpen = false;
+  orderFree_ = {...(row.free||{}), label:row.freeLabel||''}; orderFreeSnap_ = orderFreeState_();
   renderCustomItemsSection_();
   orderFormIso_ = currentDate;
   orderFormCustomSnap_ = JSON.stringify(customItemsStaged);
@@ -7608,13 +7636,14 @@ function renderOrderPad_(){
     t.classList.toggle('on', pid===orderPadPid_);
     t.classList.toggle('has', Number(t.querySelector('.prodinput').value||0) > 0);
     t.classList.toggle('noted', !!orderNotes_.items[pid]);
+    const fq = freeQtyOf_({free:orderFree_}, pid); if(fq) t.setAttribute('data-free', fq); else t.removeAttribute('data-free');
   });
   if(disp.dataset.pid !== p.id){ // ไอคอน/ชื่อเปลี่ยนเฉพาะตอนย้ายสินค้า (กันกระพริบทุกครั้งที่กดเลข)
     disp.dataset.pid = p.id;
     disp.querySelector('.opd-i').textContent = p.emoji; disp.querySelector('.opd-n').textContent = p.name; disp.querySelector('small').textContent = p.unit;
   }
   const v = el.value || '0', b = disp.querySelector('b'); if(b.textContent !== v) b.textContent = v;
-  const t = document.querySelector('#customItemOpenBtn span'), n = customItemsStaged.length, lbl = 'สินค้าอื่น' + (n ? ` (${n})` : '');
+  const t = document.querySelector('#customItemOpenBtn span'), n = customItemsStaged.filter(it=>!it.free).length, lbl = 'สินค้าอื่น' + (n ? ` (${n})` : '');
   if(t && t.textContent !== lbl) t.textContent = lbl;
 }
 function setOrderPadPid_(pid){
@@ -7650,11 +7679,31 @@ function wireOrderPad_(){
   document.addEventListener('click', e=>{ if(!menu.hidden && !more.contains(e.target)) setMore(false); });
   document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && !menu.hidden){ setMore(false); more.focus(); } });
   document.getElementById('customItemOpenBtn').addEventListener('click', ()=>{
-    if(customItemFormOpen && customFormPending_()){ document.getElementById('customItemName').focus(); return; } // กรอกค้างอยู่ ห้ามปิดทิ้ง
+    if(customItemFormOpen && customPending_(['customItemName','customItemPrice','customItemQty'])){ document.getElementById('customItemName').focus(); return; } // กรอกค้างอยู่ ห้ามปิดทิ้ง
     customItemFormOpen = !customItemFormOpen;
     renderCustomItemsSection_();
     const nameInput = document.getElementById('customItemName');
     if(nameInput) nameInput.focus();
+  });
+  document.getElementById('orderFreeBtn').addEventListener('click', ()=>{
+    if(orderFreeOpen_ && !addFreeOther_()) return; // พิมพ์สินค้าอื่นค้างไม่ครบ = ยังไม่พับ
+    orderFreeOpen_ = !orderFreeOpen_; renderOrderFree_(); onOrderFormChanged_();
+  });
+  const fbox = document.getElementById('orderFreeBox');
+  fbox.addEventListener('input', e=>{
+    if(e.target.id === 'orderFreeLabel'){ orderFree_.label = e.target.value; onOrderFormChanged_(); return; }
+    const pid = e.target.getAttribute('data-freepid'); if(!pid) return;
+    const v = orderNum_(e.target.value); if(v !== e.target.value) e.target.value = v;
+    if(v) orderFree_[pid] = v; else delete orderFree_[pid];
+    onOrderFormChanged_();
+  });
+  fbox.addEventListener('click', e=>{
+    const del = e.target.closest('[data-freedel]');
+    if(del) customItemsStaged.splice(Number(del.getAttribute('data-freedel')), 1);
+    else if(e.target.closest('[data-freeadd]')){ if(!customPending_(['freeOtherName','freeOtherQty'])){ showToast('กรอกชื่อสินค้าและจำนวนก่อน'); return; } if(!addFreeOther_()) return; }
+    else if(e.target.closest('[data-freedone]')){ if(!addFreeOther_()) return; orderFreeOpen_ = false; }
+    else return;
+    renderOrderFree_(); onOrderFormChanged_();
   });
   document.getElementById('orderNoteBtn').addEventListener('click', ()=>{ orderNoteOpen_ = !orderNoteOpen_; renderOrderNotes_(); if(orderNoteOpen_) document.getElementById('orderItemNote').focus(); });
   document.getElementById('orderNotesBox').addEventListener('click', e=>{ if(e.target.closest('[data-notedone]')){ orderNoteOpen_ = false; renderOrderNotes_(); } }); // แค่พับ ข้อความยังอยู่ในฟอร์ม
@@ -7676,6 +7725,41 @@ function renderOrderTop_(code){
   const list = pick ? [...pick.options].map(o=>o.value) : [], i = list.indexOf(orderFormGroup_(code).main);
   document.getElementById('orderTopPos').textContent = i >= 0 ? `${i+1}/${list.length}` : '';
   document.getElementById('orderTopSaved').hidden = !orderRowHasOrder_((dayData.orders||{})[code]);
+}
+// ---- สินค้าสมนาคุณในฟอร์มออเดอร์ ---- พักในฟอร์ม เขียนพร้อมแถวออเดอร์ตอนกดบันทึก (row.free + row.custom ที่ free:true)
+let orderFree_ = {}, orderFreeSnap_ = '[{},""]', orderFreeOpen_ = false; // orderFree_ = {pid: จำนวน, label: ข้อความที่ขึ้นในบิล}
+const orderFreeState_ = ()=>JSON.stringify([orderFreeClean_(), cleanItemNote_(orderFree_.label)]);
+function orderFreeClean_(){ const o = {}; PRODUCTS.forEach(p=>{ const q = freeQtyOf_({free:orderFree_}, p.id); if(q) o[p.id] = q; }); return o; }
+function customPending_(ids){ return ids.some(id=>{ const e = document.getElementById(id); return e && e.value.trim() !== ''; }); }
+// เพิ่มสินค้าอื่นที่พิมพ์ไว้ในกล่องสมนาคุณ — คืน false เฉพาะกรอกไม่ครบ (ไม่ให้หายเงียบๆ)
+function addFreeOther_(){
+  if(!customPending_(['freeOtherName','freeOtherQty'])) return true;
+  const name = document.getElementById('freeOtherName').value.trim(), qty = freeQtyOf_({free:{x:document.getElementById('freeOtherQty').value}}, 'x');
+  if(!name){ showToast('กรอกชื่อสินค้าก่อน'); return false; }
+  if(!qty){ showToast('กรอกจำนวนก่อน'); return false; }
+  customItemsStaged.push({name, price:0, qty, free:true});
+  ['freeOtherName','freeOtherQty'].forEach(id=>{ document.getElementById(id).value = ''; });
+  return true;
+}
+function renderOrderFree_(){
+  const box = document.getElementById('orderFreeBox'), btn = document.getElementById('orderFreeBtn');
+  if(!box) return;
+  btn.classList.toggle('on', orderFreeOpen_); btn.setAttribute('aria-expanded', String(orderFreeOpen_));
+  const typed = ['freeOtherName','freeOtherQty'].map(id=>[id, (document.getElementById(id)||{}).value||'']); // วาดใหม่แล้วที่พิมพ์ค้างไม่หาย
+  const others = customItemsStaged.map((it,i)=>({it,i})).filter(x=>x.it.free);
+  if(orderFreeOpen_){
+    box.innerHTML = `<div class="of-h">สินค้า${FREE_WORD_}<small>ไม่คิดเงิน</small></div>
+      <div class="of-g">${PRODUCTS.map(p=>`<label class="of-t"><span>${p.emoji} ${ORDER_SHORT_[p.id]||escapeHtml(p.name)}</span><input type="text" inputmode="decimal" autocomplete="off" data-freepid="${p.id}" value="${escapeHtml(orderFree_[p.id]||'')}" placeholder="0" aria-label="${escapeHtml(`${FREE_WORD_} ${p.name} (${p.unit})`)}"></label>`).join('')}</div>
+      ${others.map(x=>`<div class="of-x"><span>📦 ${escapeHtml(x.it.name)} ${escapeHtml(x.it.qty)}</span><button type="button" class="iconbtn danger" data-freedel="${x.i}" aria-label="ลบ ${escapeHtml(x.it.name)}">✕</button></div>`).join('')}
+      <div class="of-o"><input type="text" id="freeOtherName" placeholder="สินค้าอื่น เช่น คอหมึก" aria-label="ชื่อสินค้าอื่น" autocomplete="off"><input type="text" inputmode="decimal" id="freeOtherQty" placeholder="จำนวน" aria-label="จำนวนสินค้าอื่น" autocomplete="off"><button type="button" data-freeadd="1">เพิ่ม</button></div>
+      <div class="field" style="margin:9px 0 7px;"><label for="orderFreeLabel">ข้อความในบิล</label><input type="text" id="orderFreeLabel" maxlength="${ITEM_NOTE_MAX_}" value="${escapeHtml(orderFree_.label||'')}" placeholder="${FREE_WORD_}" autocomplete="off"></div>
+      <button type="button" class="on-done" data-freedone="1">เสร็จ</button>`;
+    typed.forEach(([id,v])=>{ document.getElementById(id).value = v; });
+  }else{
+    const c = orderFreeClean_(), list = PRODUCTS.filter(p=>c[p.id]).map(p=>`${p.emoji} ${escapeHtml(p.name)} ${c[p.id]}`).concat(others.map(x=>`📦 ${escapeHtml(x.it.name)} ${escapeHtml(x.it.qty)}`));
+    box.innerHTML = list.length ? `<div class="on-sum"><b>${escapeHtml(freeWord_({freeLabel:orderFree_.label}))}:</b> ${list.join(' · ')}</div>` : '';
+  }
+  renderOrderPad_();
 }
 // ---- หมายเหตุในฟอร์มออเดอร์ ---- ใช้ช่องเดิมของบิล ไม่มีข้อมูลชนิดใหม่: itemNote[code][pid] (รายละเอียดต่อสินค้า), billNote/billNoteShowOnBill
 let orderNotes_ = {bill:'', show:false, items:{}}, orderNotesSnap_ = JSON.stringify(orderNotes_), orderNoteOpen_ = false;
@@ -7740,11 +7824,12 @@ async function saveOrderNotes_(iso, code, ch, row, queued){
 // รายการเดียว จุดที่เช็ค "สาขานี้มีออเดอร์วันนี้ไหม" หลายจุดในแอป (ยึดตาม PRODUCTS หลักเป็นหลักมาตั้งแต่แรก) จะยังไม่นับ
 // สาขานั้นว่าบันทึกแล้ว — ต้องมีสินค้าหลักอย่างน้อย 1 รายการคู่กันไปด้วยเสมอ
 // ฟอร์ม "สินค้าอื่น" มีค่าที่พิมพ์ไว้แต่ยังไม่กด "เพิ่ม" ไหม
-function customFormPending_(){ return ['customItemName','customItemPrice','customItemQty'].some(id=>{ const e = document.getElementById(id); return e && e.value.trim() !== ''; }); }
+function customFormPending_(){ return customPending_(['customItemName','customItemPrice','customItemQty','freeOtherName','freeOtherQty']); }
 function renderCustomItemsSection_(){
   const wrap = document.getElementById('customItemsSection');
   if(!wrap) return;
-  const rowsHtml = customItemsStaged.map((it,i)=>`
+  renderOrderFree_(); // สินค้าอื่นที่ให้ฟรีโชว์ในกล่องสมนาคุณ ไม่ปนกับรายการขาย
+  const rowsHtml = customItemsStaged.map((it,i)=>it.free ? '' : `
     <div class="lrow">
       <div class="lname">${escapeHtml(it.name)}</div>
       <div class="lin num" style="width:auto;flex:1;text-align:right;">${it.qty} × ${money(it.price)} = ${money(Number(it.qty||0)*Number(it.price||0))}</div>
@@ -7877,7 +7962,8 @@ function renderOrderList(){
   list.innerHTML = entries.map(([code,row])=>{
     const armed = orderTicketArmed_ === code;
     const items = PRODUCTS.filter(p=>Number(row[p.id]||0)>0).map(p=>`${p.emoji}${row[p.id]}`).join(' ')
-      + ((row.custom||[]).length ? ' ' + row.custom.map(it=>`📦${escapeHtml(it.name)} ${escapeHtml(it.qty)}`).join(' ') : '');
+      + ((row.custom||[]).length ? ' ' + row.custom.map(it=>`📦${escapeHtml(customLabel_(it, row))} ${escapeHtml(it.qty)}`).join(' ') : '')
+      + (rowHasFree_(row) ? ` · ${escapeHtml(freeWord_(row))} ${freeChips_(row)}` : '');
     const exemptTag = isFeeExempt(code) ? `<span class="ex-tag" title="แยกส่ง ไม่คิดค่าธรรมเนียม">แยกส่ง<span class="ex-more"> ไม่คิดค่าธรรมเนียม</span></span>` : '';
     const codeEsc = escapeHtml(code); // รหัสสาขามาจากตั้งค่า (พิมพ์เองได้) — escape ทุกจุดที่ลง HTML/attribute
     return `<div class="orow${orderDelShown_===code?' del-on':''}"><div><div class="name"><span class="code">${codeEsc}</span><span class="nm">${escapeHtml(String(branchName(code)).replace(/^(สาขา)\s*[0-9A-Za-z]+\s+/, '$1 '))}</span>${exemptTag}</div><div class="items">${items}</div></div>
@@ -8008,8 +8094,10 @@ function orderMotionOn_(){
 }
 function orderRowsEqual_(a, b){
   a = a || {}; b = b || {};
-  if(PRODUCTS.some(p=>Number(a[p.id]||0) !== Number(b[p.id]||0))) return false;
-  const norm = r=>(r.custom||[]).map(it=>[String((it && it.name) || ''), Number((it && it.qty) || 0), Number((it && it.price) || 0)]);
+  if(PRODUCTS.some(p=>Number(a[p.id]||0) !== Number(b[p.id]||0) || freeQtyOf_(a, p.id) !== freeQtyOf_(b, p.id))) return false;
+  const anyFree = r=>rowHasFree_(r) || (r.custom||[]).some(it=>it && it.free);
+  if((anyFree(a) || anyFree(b)) && freeWord_(a) !== freeWord_(b)) return false;
+  const norm = r=>(r.custom||[]).map(it=>[String((it && it.name) || ''), Number((it && it.qty) || 0), Number((it && it.price) || 0), !!(it && it.free)]);
   return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 }
 function orderDayHasData_(d){ return !!d && (Object.keys(d.orders||{}).length > 0 || Object.keys(d.billingPaid||{}).length > 0); }
@@ -8094,7 +8182,7 @@ function applyRowToOrderForm_(row){
     const inp = document.querySelector(`#productInputs .prodinput[data-pid="${p.id}"]`);
     if(inp){ const q = Number(row[p.id]||0); inp.value = q ? String(q) : ''; }
   });
-  customItemsStaged = (row.custom||[]).map(it=>({...it}));
+  customItemsStaged = (row.custom||[]).map(it=>({...it})); orderFree_ = {...(row.free||{}), label:row.freeLabel||''};
   renderCustomItemsSection_();
 }
 function orderSavedCardHtml_(v, st){
@@ -8104,7 +8192,8 @@ function orderSavedCardHtml_(v, st){
   const side = sideLbl ? `<span class="oss-side ${sideLbl === 'แยกส่ง' ? 'sep' : 'main'}">${sideLbl}</span>` : '';
   const code = escapeHtml(v.code);
   const chips = PRODUCTS.filter(p=>Number(row[p.id]||0) > 0).map(p=>`<span class="oss-chip">${p.emoji} ${escapeHtml(row[p.id])}</span>`)
-    .concat((row.custom||[]).map(it=>`<span class="oss-chip">📦 ${escapeHtml(it.name)} ${escapeHtml(it.qty)}</span>`));
+    .concat((row.custom||[]).map(it=>`<span class="oss-chip">📦 ${escapeHtml(customLabel_(it, row))} ${escapeHtml(it.qty)}</span>`))
+    .concat(rowHasFree_(row) ? [`<span class="oss-chip">${escapeHtml(freeWord_(row))} ${freeChips_(row)}</span>`] : []);
   let cls = 'oss-card', head, note = '';
   if(v.phase === 'queued'){
     cls += ' queued';
@@ -8240,6 +8329,8 @@ async function saveRow(){
   // ปัด 1 ตำแหน่งทศนิยม (ตรงกับ step="0.1" ของช่องกรอก) กันเศษทศนิยมแปลกๆ จากการคำนวณ float (เช่น 2.3000000000000003)
   document.querySelectorAll('.prodinput').forEach(inp=>{ row[inp.getAttribute('data-pid')] = Math.max(0, Math.round((Number(inp.value)||0)*10)/10); }); // ติดลบ/ไม่ใช่ตัวเลข = 0 (กันยอดบิลติดลบ)
   if(customItemsStaged.length) row.custom = customItemsStaged.map(it=>({...it})); // สินค้าอื่นๆ ที่พิมพ์เอง (ดูคอมเมนต์ที่ renderCustomItemsSection_)
+  const fr_ = orderFreeClean_(); if(Object.keys(fr_).length) row.free = fr_;
+  const fl_ = cleanItemNote_(orderFree_.label); if(fl_ && (row.free || customItemsStaged.some(it=>it.free))) row.freeLabel = fl_;
   const t0 = Date.now();
   const noteCh = orderNoteChanges_(); // จับตอนกด — เขียนหลังออเดอร์สำเร็จเท่านั้น
   const v = orderSavedView_ = {iso, code, row: JSON.parse(JSON.stringify(row)), notes: JSON.stringify(orderNotes_), phase: 'saving', seq: ++orderSaveSeq_};
@@ -8298,7 +8389,7 @@ async function saveRow(){
     logActivity_(`${hadOrder?'แก้ไขออเดอร์':'บันทึกออเดอร์'} ${branchRef_(code)} ${orderRowSummary_(row)}${queued?' (รอส่ง)':''}${paidBefore?' (บิลจ่ายแล้ว — ยืนยันแก้)':''} — วันที่ ${formatDDMMYYYY(iso)}`);
     const noteWarn = await saveOrderNotes_(iso, code, noteCh, row, queued);
     if(noteWarn){ showToast('⚠️ ' + noteWarn); warn = warn ? `${warn} • ${noteWarn}` : noteWarn; }
-    editingCode = null; orderNoteOpen_ = false;
+    editingCode = null; orderNoteOpen_ = false; orderFreeOpen_ = false;
     if(orderDraftMem_ && orderDraftMem_.drafts) delete orderDraftMem_.drafts[code]; // ร่างค้างของรหัสนี้หมดหน้าที่แล้ว (ร่างอีกฝั่งคงไว้)
     // ถึงตรงนี้เขียนเสร็จจริงแล้ว — ปล่อยตัวกันซ้ำทันที แอนิเมชันที่ตามมาเป็นแค่การโชว์ ไม่หน่วงการเขียน/ไม่ทำให้ saveRow ช้าลง
     orderSaving_ = false;
@@ -8543,7 +8634,7 @@ function buildOrderTicketHTML(code, iso, row, cardId){
   const branchAreaLabel = code==='00' ? 'ธงหมูกระทะ' : (branchObj ? (branchObj.label || branchObj.area) : branchName(code));
   // ตั้ง "ป้ายชื่อกำหนดเอง" ไว้ = ใช้ชื่อนั้นแทนชื่อสาขาทั้งก้อน (เช่น ลูกค้าทั่วไปรหัส KT ใส่ชื่อลูกค้า) เลยไม่ขึ้นคำว่า "สาขา" นำหน้า
   const showSaxaKicker = !(branchObj && branchObj.label);
-  const items = PRODUCTS.map(p=>({emoji:p.emoji, name:p.name, qty:Number(row[p.id]||0), unit:p.unit}));
+  const items = PRODUCTS.map(p=>({emoji:p.emoji, name:p.name, qty:qtyWithFree_(row, p.id), unit:p.unit}));
   (row.custom||[]).forEach(it=>{ if(Number(it.qty||0)>0) items.push({emoji:'📦', name:it.name, qty:Number(it.qty||0), unit:''}); });
   const rowsHtml = items.map(it=>{
     const ordered = it.qty > 0;
@@ -8758,7 +8849,7 @@ async function computeOrderForecast_(iso){
   let branches = 0;
   used.forEach(d=>{
     const o = map[d].orders||{};
-    const t = computeTotals(o);
+    const t = computeTotals(o, true);
     PRODUCTS.forEach(p=>{ avg[p.id] += t[p.id]; });
     branches += Object.values(o).filter(hasNonEmptyOrder_).length;
   });
@@ -9104,7 +9195,8 @@ function fillOrderFormFromParsed_(parsed, statusEl, fromLine){
     if(hasNonEmptyOrder_(existing)){
       const existingText = [
         ...PRODUCTS.filter(p=>Number(existing[p.id]||0)>0).map(p=>`${p.emoji}${p.name} ${existing[p.id]}`),
-        ...(existing.custom||[]).map(it=>`📦${it.name} ${it.qty}`),
+        ...(existing.custom||[]).map(it=>`📦${customLabel_(it, existing)} ${it.qty}`),
+        ...(rowHasFree_(existing) ? [`${freeWord_(existing)} ${freeChips_(existing)}`] : []),
       ].join(', ');
       statusEl.innerHTML = `⚠️ <b style="color:var(--danger-ink);">สาขา ${escapeHtml(branchDisplayName(branch))} มีออเดอร์บันทึกไว้แล้วในวันที่ ${formatDDMMYYYY(currentDate)} (${escapeHtml(existingText)}) — ถ้ากด "บันทึกสาขานี้" ตอนนี้จะเขียนทับของเดิมทันที เช็คให้ชัวร์ก่อนว่ารูปที่อ่านนี้เป็นของวันที่ ${formatDDMMYYYY(currentDate)} จริงๆ (ไม่ใช่วันอื่น) ก่อนบันทึก</b>${escapeHtml(unmatchedMsg)}`;
     }else{
@@ -9290,9 +9382,9 @@ async function renderMessages(){
   const mahkardNet = Math.max(totals.p3 - Number(leftIn.p3||0), 0);
   // สาขาปกติขึ้นก่อนเสมอ ส่วนสาขา "แยกส่ง" (เป็นสาขาเดียวกันแค่แยกบิล/คนรับคนละทาง) แยกไว้ใต้หัวข้อ "แยกส่ง" ท้ายสุด
   // เหมือนข้อความแจ้งหนี้ — ไม่ปนเรียงรวมกับสาขาปกติกลางลิสต์
-  const mahkardEntries = Object.entries(dayData.orders).filter(([c,row])=>Number(row.p3||0)>0).sort(branchEntrySortSeparateLast_);
+  const mahkardEntries = Object.entries(dayData.orders).filter(([c,row])=>qtyWithFree_(row, 'p3')>0).sort(branchEntrySortSeparateLast_);
   // ข้อความม๊ะก๊าด: ไม่มีคำว่า "แยกส่ง" (เจ้าของสั่ง 2/12) — สาขาปกติขึ้นก่อน สาขาแยกส่งตามท้ายด้วยลำดับเท่านั้น (รหัสสาขา เช่น 13S บอกอยู่แล้ว)
-  const mahkardRowText = ([c,row])=>`${c} : ${row.p3}`;
+  const mahkardRowText = ([c,row])=>`${c} : ${qtyWithFree_(row, 'p3')}`;
   const mahkardRows = mahkardEntries.map(mahkardRowText);
   const mahkardLines = [`🚩ออเดอร์ม๊ะก๊าด ${dateStr}`, '', ...mahkardRows, '', `รวมทั้งหมด ${mahkardNet} กก.${Number(leftIn.p3||0)>0?` (สั่ง ${totals.p3} − เหลือจากเมื่อวาน ${leftIn.p3})`:''}`];
   const MONK_EMOJI_OVERRIDE = {p1:'✅', p2:'❎'};
@@ -11509,7 +11601,7 @@ function renderNoStockCard_(){
   const wrap = document.getElementById('noStockCard');
   if(!wrap) return;
   const orders = dayData.orders || {};
-  const prods = PRODUCTS.filter(p=>Object.values(orders).some(row=>Number((row||{})[p.id]||0)>0));
+  const prods = PRODUCTS.filter(p=>Object.values(orders).some(row=>qtyWithFree_(row, p.id)>0));
   if(!prods.length){ wrap.innerHTML = ''; return; }
   const summary = noStockSummaryText_(dayData);
   let cut = 0;
@@ -11642,7 +11734,7 @@ function shippedTotals_(d, iso, boList){
   const t = {}; PRODUCTS.forEach(p=>t[p.id]=0);
   Object.entries((d && d.orders) || {}).forEach(([code,row])=>{
     const r = billRow_(d, code, row);
-    PRODUCTS.forEach(p=>{ t[p.id] += Number(r[p.id]||0); });
+    PRODUCTS.forEach(p=>{ t[p.id] += Number(r[p.id]||0) + freeSentQty_(d, code, row, p.id); });
   });
   const froms = boList ? boList.filter(b=>b.fromIso===iso) : backordersFrom_(iso);
   const comps = boList ? boList.filter(b=>b.status==='sent' && b.sentIso===iso) : compensationsOn_(iso);
@@ -11883,6 +11975,7 @@ function receiptDiscText_(discLines){
 function receiptItemText_(it){
   const unit = it.p ? (it.p.id==='p7'?'กระปุก':it.p.unit) : '';
   if(it.comp) return `${it.qty} ${unit}  ${it.p.name}  — ชดเชยค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)} = 0`;
+  if(it.free && !it.noStock) return `${it.qty}${unit ? ' '+unit : ''}  ${it.p ? it.p.name : it.name} (${it.word}) = 0`;
   if(it.custom) return `${it.qty}  ${it.name}  ${it.price} x ${it.qty} = ${it.amount.toLocaleString('th-TH')}`;
   if(it.shortLine) return `${it.qty} ${unit}  ${it.p.name}  — ส่งขาด = 0`;
   if(it.noStock) return `${it.qty} ${unit}  ${it.p.name}  — ไม่มีสินค้า = 0`;
@@ -11897,7 +11990,9 @@ function computeReceiptData(code, iso, d){
   // โชว์ทศนิยมสตางค์แปลกๆ (เช่น 113.333) ตอนนี้จำนวนสั่งอนุญาตทศนิยม 1 ตำแหน่งแล้ว ผลคูณ จำนวน×ราคา จึงไม่ลงตัวเป็น
   // บาทเต็มเสมอไปอีกต่อไป — ปัดทีละรายการก่อนรวม ทำให้ยอดรวมย่อยตรงกับผลรวมของแต่ละบรรทัดที่โชว์บนบิลเป๊ะๆ เสมอ
   const discLines = []; // บรรทัดส่วนลดใต้ตาราง: kind 'unit' (แสดงอย่างเดียว — หักในแถวสินค้าแล้ว) / 'bill' (ลดทั้งบิล หักจริงจากผลรวมย่อย)
-  const items = PRODUCTS.filter(p=>Number(row[p.id]||0)>0).map(p=>{
+  // สินค้าสมนาคุณ: บรรทัดของตัวเอง 0 บาท ต่อจากบรรทัดขายของสินค้าเดียวกัน — ส่วนลด/ยอดเงินไม่เกี่ยว
+  const freeLine = p=>{ const q = freeQtyOf_(row, p.id); return q > 0 ? [Object.assign({p, qty:q, price:0, amount:0, free:true, word:freeWord_(row)}, isNoStock_(d, code, p.id) ? {noStock:true} : {})] : []; };
+  const paidLines = p=>{
     const qty = Number(row[p.id]); const price = sellPriceFor_(d, code, p.id, iso);
     if(isNoStock_(d, code, p.id)) return [{p, qty, price, amount:0, noStock:true}]; // สั่งแต่ไม่มีสินค้า: โชว์ขีดฆ่า ยอด 0
     const sent = deliveredQty_(d, code, row, p.id);
@@ -11918,13 +12013,14 @@ function computeReceiptData(code, iso, d){
     const boQ = backorderQtyOf_(iso, code, p.id);
     if(boQ > 0) out[0].bo = {qty: boQ, recv: Math.max(0, Math.round((sent-boQ)*10)/10), sent: backordersFrom_(iso, code).some(b=>b.pid===p.id && b.status==='sent')};
     return out;
-  }).flat();
+  };
+  const items = PRODUCTS.flatMap(p=>(Number(row[p.id]||0)>0 ? paidLines(p) : []).concat(freeLine(p)));
   // ส่งชดเชยของที่ค้างจากวันก่อน: บรรทัด ฿0 (ยอดไม่เพิ่ม)
   compensationsOn_(iso, code).forEach(b=>{ const p = PRODUCTS.find(x=>x.id===b.pid); if(p) items.push({p, qty: boQty_(b), price:0, amount:0, comp:true, fromIso: b.fromIso}); });
   // สินค้าอื่นๆ (นอกแคตตาล็อก) ใช้ราคาที่พิมพ์เองตอนบันทึกออเดอร์ตรงๆ (ไม่มี priceOnDate ให้ค้นเหมือนสินค้าหลัก)
   (row.custom||[]).forEach(it=>{
     const qty = Number(it.qty||0); const price = Number(it.price||0); const amount = Math.round(qty*price);
-    items.push({custom:true, name:it.name, qty, price, amount});
+    items.push(Object.assign({custom:true, name:it.name, qty, price, amount}, it.free ? {free:true, word:freeWord_(row)} : {}));
   });
   // ส่วนลดทั้งบิล: ยอดจาก billDiscountAmountFor_ ตัวเดียวกับ branchBillAmount (ห้ามคิดซ้ำที่นี่) — ผลรวมย่อย = Σ แถว (สุทธิ) + อื่นๆ − ส่วนลดทั้งบิล
   const billDiscAmt = billDiscountAmountFor_(d, code, row, iso);
@@ -11962,7 +12058,7 @@ function computePairReceiptData_(codes, iso, d){
   parts.forEach(pt=>pt.items.forEach(it=>{
     // รวมบรรทัดเฉพาะของที่ราคา/ส่วนลด/รายละเอียดเหมือนกันทุกอย่าง — ไม่งั้นแยกบรรทัด
     const plain = it.p && !it.comp && !it.shortLine && !it.noStock && !it.bo;
-    const key = plain ? [it.p.id, it.price, it.discUnit||0, it.note||''].join('|') : null;
+    const key = plain ? [it.p.id, it.price, it.discUnit||0, it.note||'', it.free?it.word:''].join('|') : null;
     const m = key && seen[key];
     // รวมแล้วต้องคูณเลขลงตัวตรงกับผลบวก (จำนวนมีทศนิยมอาจปัดต่างกัน 1 บาท) — ไม่ตรง = แยกบรรทัด
     if(m && Math.round((m.qty+it.qty)*(it.price-(it.discUnit||0)))===m.amount+it.amount){
@@ -11979,7 +12075,7 @@ function computePairReceiptData_(codes, iso, d){
     const m = dl.kind==='unit' && discLines.find(x=>x.kind==='unit' && x.p.id===dl.p.id && x.perUnit===dl.perUnit);
     if(m){ m.qty = Math.round((m.qty+dl.qty)*100)/100; m.amount += dl.amount; } else discLines.push(Object.assign({}, dl));
   }));
-  const rank = it=>it.custom ? 200 : it.comp ? 100 : PRODUCTS.findIndex(p=>p.id===it.p.id);
+  const rank = it=>it.custom ? 200 : it.comp ? 100 : PRODUCTS.findIndex(p=>p.id===it.p.id) + (it.free ? .5 : 0);
   items.sort((a,b)=>rank(a)-rank(b));
   const sum = f=>parts.reduce((s,x)=>s+x[f], 0);
   // โอนแล้วบางรหัส = บอกในบิลว่าเหลือโอนเท่าไร กันสาขาโอนซ้ำ
@@ -12109,6 +12205,8 @@ function buildReceiptCardHTML(code, iso, d, cardId, merged){
         <tr><th>จำนวน</th><th>รายการ</th><th class="num">ราคา</th><th class="num">จำนวนเงิน</th></tr>
         ${items.map(it=>it.comp
           ? `<tr class="r-cmp" data-cmpline="${it.p.id}"><td>${it.qty} ${it.p.id==='p7'?'กระปุก':it.p.unit}</td><td>${it.p.emoji} ${escapeHtml(it.p.name)} <span class="cmp-tag">ชดเชย</span><br><small>ค้างส่งจากวันที่ ${formatDDMMYYYY(it.fromIso)}</small></td><td class="num num">-</td><td class="num num">0</td></tr>`
+          : it.free && !it.noStock
+          ? `<tr class="r-free" data-freeline="${it.p ? it.p.id : 'custom'}"><td>${it.qty}${it.p ? ' '+(it.p.id==='p7'?'กระปุก':it.p.unit) : ''}</td><td>${it.p ? it.p.emoji : '📦'} ${escapeHtml(it.p ? it.p.name : it.name)} <small class="item-note">(${escapeHtml(it.word)})</small></td><td class="num num">-</td><td class="num num">0</td></tr>`
           : it.custom
           ? `<tr><td>${it.qty}</td><td>📦 ${escapeHtml(it.name)}</td><td class="num num">${it.price}</td><td class="num num">${it.amount.toLocaleString('th-TH')}</td></tr>`
           : it.shortLine
@@ -12632,7 +12730,7 @@ async function addExpense(){
   // addExpenseCore_ เรียก renderExpenseList() ไปแล้วข้างใน ซึ่งถ้าวันนี้มีออเดอร์จะสั่ง applyDailyExpenseRoutine_() กรอกฟอร์ม
   // ล่วงหน้าให้ขั้นถัดไปอัตโนมัติ (เช่น ค่าแรงพี่พัฒน์ 700 -> น้ำแข็งพี่พัฒน์) ไปแล้ว ห้ามมาเคลียร์ทับตรงนี้ซ้ำ ไม่งั้นจะล้างค่าที่
   // เพิ่งกรอกไว้ให้อัตโนมัติจนว่างเปล่าไปเฉยๆ — เคลียร์ฟอร์มเองแบบเดิมเฉพาะวันที่ไม่มีออเดอร์เลย (ไม่มีรูทีนมาจัดการให้)
-  const hasOrdersToday = Object.values(dayData.orders||{}).some(r=>PRODUCTS.some(p=>Number(r[p.id]||0)>0) || (r.custom||[]).length>0);
+  const hasOrdersToday = Object.values(dayData.orders||{}).some(r=>orderRowHasOrder_(r));
   if(!hasOrdersToday){
     document.getElementById('expNote').value=''; document.getElementById('expAmount').value='';
     document.getElementById('expCategory').selectedIndex = 0;
@@ -13272,6 +13370,7 @@ async function computePLBreakdown_(monthVal){
       // รายได้แยกสินค้า: ราคาขายจริง × จำนวนส่ง − ส่วนลดต่อหน่วย; ส่วนลดทั้งบิลแบ่งตามสัดส่วนรายได้ (สินค้า + อื่นๆ) ปัดเศษให้สินค้าตัวสุดท้ายรับส่วนที่เหลือ → ผลรวม = ส่วนลดเป๊ะ
       const brow_ = billRow_(d, code, row); const pv = {};
       PRODUCTS.forEach(p=>{ const q = Number(brow_[p.id]||0); if(!q) return; const v = q*sellPriceFor_(d, code, p.id, iso) - unitDiscountAmountFor_(d, code, row, p.id, iso); pv[p.id] = v; prod[p.id].qty += q; prod[p.id].rev += v; b.qty[p.id] = (b.qty[p.id]||0)+q; });
+      PRODUCTS.forEach(p=>{ const q = freeSentQty_(d, code, row, p.id); if(q){ prod[p.id].qty += q; b.qty[p.id] = (b.qty[p.id]||0)+q; } });
       const cu = (row.custom||[]).reduce((s2,it)=>s2+Number(it.qty||0)*Number(it.price||0),0);
       b.custom += cu; customGross += cu;
       const bdAmt = billDiscountAmountFor_(d, code, row, iso);
@@ -14514,7 +14613,7 @@ function orderFormGroup_(code){
 // จำนวนชิ้นรวมของแถวออเดอร์ — ใช้โชว์ "N ชิ้น" ในสวิตช์อย่างเดียว ไม่เกี่ยวกับเงิน/บิล
 function orderRowQty_(row){
   if(!row) return 0;
-  let q = PRODUCTS.reduce((s,p)=>s+Number(row[p.id]||0), 0);
+  let q = PRODUCTS.reduce((s,p)=>s+qtyWithFree_(row, p.id), 0);
   (row.custom||[]).forEach(it=>{ q += Number(it && it.qty || 0); });
   return Math.round(q*10)/10;
 }
@@ -20529,7 +20628,7 @@ function branchQtyHtml_(codes, agg, period){
       ${rows.map(r=>`<tr data-bqtyrow="${r.key}"><td>${lbl(r.key)}</td>${prods.map(p=>cell(q(r,'main',p.id), q(r,'sep',p.id))).join('')}</tr>`).join('')}
       ${rows.length>1 ? `<tr class="bqty-sum"><td>รวม</td>${prods.map(p=>cell(tot('main',p.id), tot('sep',p.id))).join('')}</tr>` : ''}
     </table></div>
-    <div class="hint" style="margin-top:6px;">นับตามที่ส่งจริงในบิล${all.length>rows.length ? ` • แสดง ${rows.length} วันล่าสุดที่สั่ง ดูยอดเต็มที่รายเดือน` : ''}</div>`;
+    <div class="hint" style="margin-top:6px;">นับตามที่ส่งจริงในบิล${codes.some(c=>((agg[c]||{}).allBillsList||[]).some(b=>rowHasFree_(b.row))) ? ` ไม่รวมสินค้า${FREE_WORD_}` : ''}${all.length>rows.length ? ` • แสดง ${rows.length} วันล่าสุดที่สั่ง ดูยอดเต็มที่รายเดือน` : ''}</div>`;
 }
 function mountBranchQty_(el, codes, agg, cId){
   if(!el) return;
@@ -21206,7 +21305,7 @@ async function renderPurchaseGapsToday_(){
     // แจ้งสถานะให้เห็นชัดทุกกรณี ไม่ใช่แค่ตอนมีปัญหา — ขาด/เกิน/ไม่ตรงออเดอร์ แจ้งเป็น 🔔 อยู่แล้ว (gapsHtml ด้านล่าง) ส่วนกรณี
     // "ครบแล้วตรงกับออเดอร์วันนี้เป๊ะ" (มีออเดอร์จริง และไม่มี gap ชนิดที่เกี่ยวกับออเดอร์วันนี้เหลือเลย) ก็ต้องขึ้นยืนยันชัดๆ
     // ด้วย (✔️) ไม่ใช่ปล่อยว่างเงียบๆ ให้ต้องเดาเอาเองว่า "เงียบ = ครบ"
-    const hasOrdersToday = Object.values(dayData.orders||{}).some(r=>PRODUCTS.some(p=>Number(r[p.id]||0)>0) || (r.custom||[]).length>0);
+    const hasOrdersToday = Object.values(dayData.orders||{}).some(r=>orderRowHasOrder_(r));
     // purchaseComplete/early-return อิงจาก gaps ทั้งหมดจริงๆ เสมอ (ไม่ใช่ visibleGaps ที่กรองอันที่กดปิดออกแล้ว) — กดปิด
     // แจ้งเตือนแค่ซ่อนจากสายตา ไม่ทำให้สถานะ "ครบแล้ว" เพี้ยนไปจากของจริง
     const purchaseComplete = hasOrdersToday && purchaseFormGaps.length===0;
@@ -23407,7 +23506,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2026-12-31.14';
+const APP_BUILD = '2027-01-01.1';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -23622,7 +23721,7 @@ function updatePurchaseFormAutoFold(purchaseFormGaps){
     updateLotListAutoFold();
     return;
   }
-  const hasOrders = Object.values(dayData.orders||{}).some(r=>PRODUCTS.some(p=>Number(r[p.id]||0)>0) || (r.custom||[]).length>0);
+  const hasOrders = Object.values(dayData.orders||{}).some(r=>orderRowHasOrder_(r));
   const incomplete = hasOrders && purchaseFormGaps.length>0;
   purchHubSt_.gaps = incomplete ? purchaseFormGaps.length : 0; purchHubDraw_();
   if(warnEl){
@@ -23695,7 +23794,7 @@ function updateExpenseFormAutoFold(){
 let expenseRoutineLastKey_ = null;
 function applyDailyExpenseRoutine_(){
   const iso = currentDate;
-  const hasOrders = Object.values(dayData.orders||{}).some(r=>PRODUCTS.some(p=>Number(r[p.id]||0)>0) || (r.custom||[]).length>0);
+  const hasOrders = Object.values(dayData.orders||{}).some(r=>orderRowHasOrder_(r));
   if(!hasOrders){
     expenseRoutineLastKey_ = null;
     updateExpenseFormAutoFold();
@@ -26184,14 +26283,14 @@ async function init(){
   // ไม่เขียนข้อมูลอะไร — ออเดอร์ที่บันทึกไว้ยังอยู่จนกว่าจะกด "บันทึกสาขานี้" (บิลจ่ายแล้วถามยืนยันตามเดิม) หรือกดลบในรายการ
   document.getElementById('clearRowBtn').addEventListener('click', ()=>{
     if(orderSaving_) return;
-    const anyVal = customItemsStaged.length || orderFormDirty_() || [...document.querySelectorAll('.prodinput')].some(i=>Number(i.value||0) > 0);
+    const anyVal = customItemsStaged.length || Object.keys(orderFreeClean_()).length || orderFormDirty_() || [...document.querySelectorAll('.prodinput')].some(i=>Number(i.value||0) > 0);
     const others = orderDraftMem_ && orderDraftMem_.iso === currentDate ? Object.keys(orderDraftMem_.drafts||{}) : []; // ร่างอีกฝั่ง (13/13T) ถูกล้างด้วย ต้องบอกให้ครบ
     if((anyVal || others.length || customFormPending_()) && !confirm(`ล้างช่องที่กรอกของสาขา ${[...new Set([document.getElementById('branchSelect').value, ...others])].join(' และ ')} ทั้งหมดไหม?`)) return;
     editingCode=null; orderSavedView_ = null; clearOrderDrafts_(); renderProductInputs();
     const code = document.getElementById('branchSelect').value;
     const had = orderRowHasOrder_(dayData.orders[code]);
     document.querySelectorAll('.prodinput').forEach(inp=>{ inp.value = ''; });
-    customItemsStaged = []; renderCustomItemsSection_(); renderOrderPad_();
+    customItemsStaged = []; orderFree_ = {}; orderFreeOpen_ = false; renderCustomItemsSection_(); renderOrderPad_();
     const st = document.getElementById('orderImageStatus'); if(st) st.textContent = '';
     if(had){ onOrderFormChanged_(); showToast('ล้างช่องแล้ว — ออเดอร์ที่บันทึกไว้ยังอยู่ ถ้าจะลบให้กดลบในรายการด้านล่าง'); }
   });

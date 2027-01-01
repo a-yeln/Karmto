@@ -54,7 +54,7 @@ const { launch, openApp, makeChecker } = require('../helpers');
   const menu = () => page.evaluate(() => { const m = document.getElementById('orderTools'), c = document.getElementById('orderFormCard').getBoundingClientRect(), r = m.getBoundingClientRect(); return { open: !m.hidden && r.height > 0, n: [...m.querySelectorAll('button')].filter(b => b.offsetHeight >= 44).length, in: r.left >= c.left && r.right <= c.right }; });
   check('Extra options are hidden until เพิ่มเติม is tapped', !(await menu()).open);
   await page.click('#orderMoreBtn'); const m1 = await menu();
-  check('เพิ่มเติม shows the three options inside the card', m1.open && m1.n === 3 && m1.in, m1);
+  check('เพิ่มเติม shows the four options inside the card', m1.open && m1.n === 4 && m1.in, m1);
   await page.screenshot({ path: '/tmp/order-more.png' });
   await page.keyboard.press('Escape'); const m2 = await menu(); await page.click('#orderMoreBtn'); await page.click('#orderPadDisp');
   check('Esc or tapping elsewhere closes it', !m2.open && !(await menu()).open);

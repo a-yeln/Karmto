@@ -19980,8 +19980,14 @@ async function computePurchaseMonth(monthVal){
   const byProduct = {};
   let grandTotal = 0;
   let grandProfit = 0;
+  // ของสมนาคุณ = รายได้ 0 แต่ต้นทุนยังอยู่: เก็บจำนวนไว้ก่อน แล้วหักทีเดียวท้ายเดือนด้วยราคาขายเฉลี่ยของที่ซื้อในเดือน (ของที่ให้วันนี้อาจซื้อไว้เมื่อวาน)
+  const free = {}, freeOther = Object.create(null), other = Object.create(null); // ชื่อที่พิมพ์เองเป็น key → ต้องไม่มี prototype
   for(const iso of isoList){
     const d = dayMap[iso];
+    Object.entries(d.orders||{}).forEach(([code,row])=>{
+      PRODUCTS.forEach(p=>{ const q = freeSentQty_(d, code, row, p.id); if(q) free[p.id] = (free[p.id]||0) + q; });
+      ((row && row.custom) || []).forEach(c=>{ const q = c && c.free ? Number(c.qty) : 0; if(q > 0){ const n = String(c.name||'').trim(); freeOther[n] = (freeOther[n]||0) + q; } });
+    });
     (d.purchases||[]).forEach(e=>{
       const ct = purchaseCostTotal(e);
       const sq = purchaseSellableQty(e);
@@ -19990,18 +19996,25 @@ async function computePurchaseMonth(monthVal){
       // (grandTotal) ไม่รวมเข้า byProduct (ตารางแยกตามสินค้าหลัก) และคิดกำไรได้ก็ต่อเมื่อกรอกราคาขายเองไว้ตอนบันทึก
       if(e.customName){
         if(e.customSellPrice) grandProfit += (Number(e.customSellPrice) - purchaseCostPerUnit(e)) * sq;
+        // ไม่ได้กรอกราคาขาย = เดิมไม่คิดกำไรเลย → ส่วนที่ให้ฟรีหักเป็นต้นทุน
+        if(sq > 0){ const n = String(e.customName).trim(), o = other[n] = other[n] || {qty:0, amt:0}; o.qty += sq; o.amt += (Number(e.customSellPrice) || purchaseCostPerUnit(e)) * sq; }
         return;
       }
       // กำไรคิดตามราคาขาย ณ วันที่ซื้อ/ทำนั้นๆ (ราคาขายอาจเปลี่ยนระหว่างเดือน) หักต้นทุนของรายการนั้น
       const profit = (priceOnDate(e.productId, iso) - purchaseCostPerUnit(e)) * sq;
       grandProfit += profit;
-      if(!byProduct[e.productId]) byProduct[e.productId] = {qty:0, sellQty:0, cost:0, profit:0};
+      if(!byProduct[e.productId]) byProduct[e.productId] = {qty:0, sellQty:0, cost:0, profit:0, soldProfit:0, rev:0};
       byProduct[e.productId].qty += Number(e.qty||0);
       byProduct[e.productId].sellQty += sq;
       byProduct[e.productId].cost += ct;
       byProduct[e.productId].profit += profit;
+      byProduct[e.productId].rev += priceOnDate(e.productId, iso) * sq;
+      byProduct[e.productId].soldProfit += profit; // กำไรต่อหน่วยที่ขายปกติ (ไม่หักของสมนาคุณ) ใช้กับ "กำไร/หน่วยดีสุด"
     });
   }
+  // หักไม่เกินจำนวนที่ซื้อในเดือนนั้น (ส่วนที่เกิน = ของจากล็อตที่ยังไม่ได้กดตัดต้นทุน ไม่เคยถูกนับเป็นรายได้)
+  Object.entries(free).forEach(([pid,q])=>{ const b = byProduct[pid]; if(!b || !(b.sellQty > 0)) return; const cut = b.rev/b.sellQty * Math.min(q, b.sellQty); b.profit -= cut; grandProfit -= cut; });
+  Object.entries(freeOther).forEach(([n,q])=>{ const o = other[n]; if(o) grandProfit -= o.amt/o.qty * Math.min(q, o.qty); });
   return {byProduct, grandTotal, grandProfit};
 }
 async function renderPurchMonthSummary(){
@@ -20019,7 +20032,7 @@ async function renderPurchMonthSummary(){
     const top = rows.slice().sort((a,b)=>b[1].cost-a[1].cost)[0];
     const topP = PRODUCTS.find(x=>x.id===top[0]);
     const topShare = grandTotal>0 ? Math.round(top[1].cost/grandTotal*100) : 0;
-    const best = rows.filter(([,v])=>v.sellQty>0).map(([pid,v])=>[pid, v.profit/v.sellQty]).sort((a,b)=>b[1]-a[1])[0];
+    const best = rows.filter(([,v])=>v.sellQty>0).map(([pid,v])=>[pid, v.soldProfit/v.sellQty]).sort((a,b)=>b[1]-a[1])[0];
     const bestP = best ? PRODUCTS.find(x=>x.id===best[0]) : null;
     const PM_GRAD = ['#7C6CF0,#5AB8F2','#F28CC0,#C27BEA','#5AB8F2,#7EE3C9','#F5A623,#F2B705','#7EE3C9,#A6E36F','#F05A8B,#FFB37A','#C27BEA,#7C6CF0'];
     el.innerHTML = `<div class="pm-hero">
@@ -20029,7 +20042,7 @@ async function renderPurchMonthSummary(){
       <div class="pm-insight"><span class="pmi">💡 ต้นทุนมากสุด <b>${topP.emoji} ${topP.name}</b> ${topShare}% ของเดือน</span>${bestP?`<span class="pmi">⭐ กำไร/หน่วยดีสุด <b>${bestP.emoji} ${bestP.name}</b> ${money(best[1])}</span>`:''}</div>
       <table class="pm-table"><thead><tr><th>สินค้า</th><th>ซื้อ</th><th>ทุน/หน่วย</th><th>ต้นทุน ฿</th><th>กำไร ฿</th></tr></thead><tbody>${rows.map(([pid,v],i)=>{ const p = PRODUCTS.find(x=>x.id===pid); const cpu = v.sellQty>0 ? v.cost/v.sellQty : 0; const pct = Math.max(3, Math.round(v.cost/maxCost*100)); const share = grandTotal>0 ? Math.round(v.cost/grandTotal*100) : 0;
         return `<tr class="pm-item"><td class="pm-n"><div class="pm-nn">${p.emoji} ${p.name}</div></td><td class="num">${v.qty.toLocaleString('th-TH')} <small style="font-size:9.5px;color:var(--text-faint);">${purchaseBuyUnit(pid)}</small>${v.sellQty!==v.qty?`<div class="hint" style="margin:0;font-size:10.5px;">ได้ ${v.sellQty.toLocaleString('th-TH')} ${purchaseSellUnit(pid)}</div>`:''}</td><td class="num">${money(cpu)}</td><td class="num"><b>${money(v.cost).replace('฿','')}</b><span class="pm-bar pm-mbar" role="img" aria-label="${share}% ของต้นทุนเดือน"><i style="display:block;height:100%;border-radius:999px;width:${pct}%;background:linear-gradient(90deg,${PM_GRAD[i%PM_GRAD.length]});"></i></span></td><td class="num ${v.profit>=0?'up':'down'}">${money(v.profit).replace('฿','')}</td></tr>`; }).join('')}<tr class="pm-tot"><td>รวม</td><td></td><td></td><td class="num">${money(grandTotal).replace('฿','')}</td><td class="num ${grandProfit>=0?'up':'down'}">${money(grandProfit).replace('฿','')}</td></tr></tbody></table>
-      <details class="pm-how"><summary>วิธีคิดกำไร</summary>กำไรคิดจาก (ราคาขาย ณ วันที่ซื้อ/ทำ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" ของแต่ละรายการซื้อ ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่ได้</details>`;
+      <details class="pm-how"><summary>วิธีคิดกำไร</summary>กำไรคิดจาก (ราคาขาย ณ วันที่ซื้อ/ทำ − ต้นทุน/หน่วยขาย) × จำนวนที่ "ทำได้" ของแต่ละรายการซื้อ • สินค้าสมนาคุณคิดรายได้ 0 บาท แต่ยังคิดต้นทุน • ยังไม่ได้หักของเหลือค้าง/ของเสียที่ขายไม่ได้</details>`;
   }catch(e){ el.className='empty'; el.innerHTML = 'โหลดข้อมูลไม่สำเร็จ'; }
 }
 function renderPurchSellerSettings(){
@@ -23506,7 +23519,7 @@ function setDateNavControlsDisabled_(disabled){
 // ซิงค์ข้ามเครื่อง: เมื่อกลับมาที่แอป (และทุก 60 วิ ขณะเปิดค้าง) เช็ค dayRevs บนเซิร์ฟเวอร์ ถ้าวันไหนมีเครื่องอื่นแก้ ล้างแคชวันนั้นแล้ววาดใหม่
 // ไม่วาดใหม่ระหว่างกำลังพิมพ์/เปิดหน้าต่างอยู่ — รอรอบถัดไปแทน กันฟอร์มที่กรอกค้างหาย
 let syncInFlight_ = false, pendingSyncRender_ = false, hiddenAt_ = 0;
-const APP_BUILD = '2027-01-01.1';
+const APP_BUILD = '2027-01-01.2';
 function setLastSyncLabel_(){
   const el = document.getElementById('lastSyncLabel');
   if(el) el.textContent = new Date().toLocaleTimeString('th-TH', {timeZone:'Asia/Bangkok', hour:'2-digit', minute:'2-digit', second:'2-digit'});
